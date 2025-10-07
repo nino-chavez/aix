@@ -4,8 +4,8 @@
  */
 
 import { OpenAIEmbeddingsClient } from '@/lib/api/openai-client';
-import { JourneyStage } from '@/types';
-import { CostTracker } from '@/lib/utils/cost-tracker';
+import type { JourneyStage } from '@/types';
+import type { CostTracker } from '@/lib/utils/cost-tracker';
 
 export interface EmbeddingClassificationResult {
   stage: JourneyStage;
@@ -57,7 +57,10 @@ export class EmbeddingClassifier {
    */
   async classify(query: string): Promise<EmbeddingClassificationResult> {
     if (this.exampleEmbeddings.size === 0) {
-      throw new Error('Classifier not initialized. Call initialize() first.');
+      throw new Error(
+        'Classifier not initialized. Call initialize() with example queries for each journey stage (awareness, consideration, decision) before using classify(). ' +
+        'Example: await classifier.initialize({ awareness: [...], consideration: [...], decision: [...] })'
+      );
     }
 
     // Generate embedding for query

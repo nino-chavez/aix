@@ -4,9 +4,9 @@
  */
 
 import { GeminiClient } from '@/lib/api/gemini-client';
-import { getPersona } from '@/lib/data/personas';
-import { GeneratedQuery, JourneyStage } from '@/types';
-import { CostTracker } from '@/lib/utils/cost-tracker';
+import { getPersona, getAllPersonaIds } from '@/lib/data/personas';
+import type { GeneratedQuery, JourneyStage, StakeholderPersona } from '@/types';
+import type { CostTracker } from '@/lib/utils/cost-tracker';
 import { v4 as uuidv4 } from 'uuid';
 
 export interface LLMGeneratorContext {
@@ -31,7 +31,10 @@ export class LLMGenerator {
   async generate(context: LLMGeneratorContext, count: number = 10): Promise<GeneratedQuery[]> {
     const persona = getPersona(context.personaId);
     if (!persona) {
-      throw new Error(`Persona not found: ${context.personaId}`);
+      const availableIds = getAllPersonaIds().slice(0, 5).join(', ');
+      throw new Error(
+        `Persona not found: "${context.personaId}". Available personas include: ${availableIds}... (${getAllPersonaIds().length} total). Check lib/data/personas.ts for full list.`
+      );
     }
 
     const prompt = this.buildPrompt(persona.title, context, count);
@@ -100,7 +103,7 @@ Return ONLY the queries, one per line, numbered 1-${count}.`;
     return lines.map((text) => ({
       id: uuidv4(),
       text,
-      persona: personaId as any,
+      persona: personaId as StakeholderPersona,
       journeyStage: this.inferJourneyStage(text),
       problemFocused: true,
       brandMentions: this.detectBrandMentions(text),
@@ -174,7 +177,7 @@ Return ONLY the queries, one per line, numbered 1-${count}.`;
   /**
    * Get coverage estimate (always 1.0 since LLM can handle anything)
    */
-  getCoverage(): number {
+  static getCoverage(): number {
     return 1.0;
   }
 }

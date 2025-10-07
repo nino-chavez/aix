@@ -4,7 +4,7 @@
 
 import { generateQueriesFromGraph, getIndustryIds } from '@/lib/data/knowledge-graph';
 import { getPersona } from '@/lib/data/personas';
-import { GeneratedQuery, JourneyStage } from '@/types';
+import type { GeneratedQuery, JourneyStage, StakeholderPersona } from '@/types';
 import { v4 as uuidv4 } from 'uuid';
 
 export interface GraphGeneratorContext {
@@ -29,7 +29,7 @@ export class GraphGenerator {
     return queryTexts.map((text) => ({
       id: uuidv4(),
       text,
-      persona: context.personaId as any,
+      persona: context.personaId as StakeholderPersona,
       journeyStage: this.inferJourneyStage(text),
       problemFocused: true,
       brandMentions: [],

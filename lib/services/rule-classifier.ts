@@ -3,7 +3,7 @@
  * Uses regex patterns to classify obvious cases
  */
 
-import { JourneyStage } from '@/types';
+import type { JourneyStage } from '@/types';
 
 export interface ClassificationResult {
   stage: JourneyStage;
@@ -12,6 +12,11 @@ export interface ClassificationResult {
 }
 
 export class RuleClassifier {
+  // Confidence scoring constants
+  private static readonly HIGH_CONFIDENCE = 0.95; // 3+ rule matches
+  private static readonly MEDIUM_CONFIDENCE = 0.85; // 2 rule matches
+  private static readonly LOW_CONFIDENCE = 0.7; // 1 rule match
+
   // Awareness stage patterns
   private static readonly AWARENESS_PATTERNS = [
     { pattern: /what (is|are|causes|makes)/i, name: 'what_is' },
@@ -123,16 +128,15 @@ export class RuleClassifier {
    */
   private calculateConfidence(matchCount: number): number {
     // More matches = higher confidence
-    // 1 match = 0.7, 2 matches = 0.85, 3+ matches = 0.95
-    if (matchCount >= 3) return 0.95;
-    if (matchCount === 2) return 0.85;
-    return 0.7;
+    if (matchCount >= 3) return RuleClassifier.HIGH_CONFIDENCE;
+    if (matchCount === 2) return RuleClassifier.MEDIUM_CONFIDENCE;
+    return RuleClassifier.LOW_CONFIDENCE;
   }
 
   /**
    * Get coverage estimate (70% of queries match rules)
    */
-  getCoverage(): number {
+  static getCoverage(): number {
     return 0.7;
   }
 }

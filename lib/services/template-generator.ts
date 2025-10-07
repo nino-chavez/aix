@@ -3,8 +3,8 @@
  */
 
 import { fillTemplate, getTemplatesByPersonaLevel } from '@/lib/data/query-templates';
-import { getPersona } from '@/lib/data/personas';
-import { GeneratedQuery } from '@/types';
+import { getPersona, getAllPersonaIds } from '@/lib/data/personas';
+import type { GeneratedQuery, StakeholderPersona } from '@/types';
 import { v4 as uuidv4 } from 'uuid';
 
 export interface TemplateGeneratorContext {
@@ -20,6 +20,9 @@ export interface TemplateGeneratorContext {
 }
 
 export class TemplateGenerator {
+  // Minimum number of satisfied templates required to proceed
+  private static readonly MIN_SATISFIED_TEMPLATES = 5;
+
   /**
    * Generate queries using templates for a persona
    */
@@ -30,7 +33,10 @@ export class TemplateGenerator {
   ): GeneratedQuery[] {
     const persona = getPersona(personaId);
     if (!persona) {
-      throw new Error(`Persona not found: ${personaId}`);
+      const availableIds = getAllPersonaIds().slice(0, 5).join(', ');
+      throw new Error(
+        `Persona not found: "${personaId}". Available personas include: ${availableIds}... (${getAllPersonaIds().length} total). Check lib/data/personas.ts for full list.`
+      );
     }
 
     // Get templates matching persona level
@@ -54,7 +60,7 @@ export class TemplateGenerator {
       queries.push({
         id: uuidv4(),
         text: queryText,
-        persona: personaId as any, // Type will be expanded in types/index.ts
+        persona: personaId as StakeholderPersona,
         journeyStage: template.journeyStage,
         problemFocused: true,
         brandMentions: [],
@@ -74,12 +80,12 @@ export class TemplateGenerator {
 
     const availableTemplates = getTemplatesByPersonaLevel(persona.level);
 
-    // Check if we have at least 5 templates with satisfied variables
+    // Check if we have minimum required templates with satisfied variables
     const satisfiedTemplates = availableTemplates.filter((template) =>
       template.variables.every((v) => context[v])
     );
 
-    return satisfiedTemplates.length >= 5;
+    return satisfiedTemplates.length >= TemplateGenerator.MIN_SATISFIED_TEMPLATES;
   }
 
   /**

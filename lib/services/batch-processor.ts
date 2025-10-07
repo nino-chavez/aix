@@ -3,8 +3,8 @@
  * Reduces API overhead by grouping requests
  */
 
-import { QueryRouter, RouterContext } from './query-router';
-import { GeneratedQuery } from '@/types';
+import type { QueryRouter, RouterContext } from './query-router';
+import type { GeneratedQuery } from '@/types';
 import { getAllPersonaIds } from '@/lib/data/personas';
 
 export interface BatchContext {
@@ -78,13 +78,19 @@ export class BatchProcessor {
       return { personaId, queries };
     });
 
-    const results = await Promise.all(promises);
+    const results = await Promise.allSettled(promises);
 
-    // Organize results
+    // Organize results - handle both fulfilled and rejected promises
     const allQueries: GeneratedQuery[] = [];
-    for (const { personaId, queries } of results) {
-      byPersona.set(personaId, queries);
-      allQueries.push(...queries);
+    for (const result of results) {
+      if (result.status === 'fulfilled') {
+        const { personaId, queries } = result.value;
+        byPersona.set(personaId, queries);
+        allQueries.push(...queries);
+      } else {
+        // Log error but continue processing other personas
+        console.error(`Failed to generate queries for a persona: ${result.reason}`);
+      }
     }
 
     return {

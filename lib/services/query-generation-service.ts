@@ -10,8 +10,13 @@ import { Deduplicator } from './deduplicator';
 import { BatchProcessor } from './batch-processor';
 import { Cache } from '@/lib/utils/cache';
 import { CostTracker } from '@/lib/utils/cost-tracker';
-import { GeneratedQuery } from '@/types';
+import type { GeneratedQuery } from '@/types';
 import { EXAMPLE_QUERIES } from '@/lib/data/example-embeddings';
+import {
+  QueryGenerationRequestSchema,
+  formatValidationErrors,
+} from './validation-schemas';
+import { ZodError } from 'zod';
 
 export interface QueryGenerationRequest {
   personaIds: string[]; // One or more personas
@@ -80,6 +85,16 @@ export class QueryGenerationService {
    * Generate queries with full pipeline
    */
   async generate(request: QueryGenerationRequest): Promise<QueryGenerationResponse> {
+    // Validate input
+    try {
+      QueryGenerationRequestSchema.parse(request);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        throw new Error(formatValidationErrors(error));
+      }
+      throw error;
+    }
+
     if (!this.initialized) {
       await this.initialize();
     }
@@ -179,21 +194,21 @@ export class QueryGenerationService {
   /**
    * Get cost summary
    */
-  getCostSummary() {
+  getCostSummary(): ReturnType<CostTracker['getSummary']> {
     return this.costTracker.getSummary();
   }
 
   /**
    * Get cache statistics
    */
-  getCacheStats() {
+  getCacheStats(): ReturnType<Cache<GeneratedQuery[]>['getStats']> {
     return this.cache.getStats();
   }
 
   /**
    * Clear cache
    */
-  clearCache() {
+  clearCache(): void {
     this.cache.clear();
   }
 

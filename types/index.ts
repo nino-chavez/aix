@@ -2,8 +2,38 @@
  * Core types for AEO/GEO application
  */
 
-// Stakeholder persona types
-export type StakeholderPersona = 'customer' | 'employee' | 'investor' | 'partner';
+// Stakeholder persona types - all 24 personas across organizational hierarchy
+export type StakeholderPersona =
+  // Level 1: C-Suite
+  | 'ceo'
+  | 'cfo'
+  | 'cto'
+  | 'cmo'
+  // Level 2: VP/Director
+  | 'vp_engineering'
+  | 'vp_sales'
+  | 'vp_operations'
+  | 'director_product'
+  // Level 3: Manager
+  | 'engineering_manager'
+  | 'product_manager'
+  | 'marketing_manager'
+  | 'operations_manager'
+  // Level 4: Team Lead
+  | 'tech_lead'
+  | 'project_manager'
+  | 'team_supervisor'
+  | 'scrum_master'
+  // Level 5: Senior IC
+  | 'senior_engineer'
+  | 'senior_analyst'
+  | 'senior_designer'
+  | 'solution_architect'
+  // Level 6: Operator
+  | 'developer'
+  | 'data_analyst'
+  | 'coordinator'
+  | 'support_engineer';
 
 // Journey stage in buying process
 export type JourneyStage = 'awareness' | 'consideration' | 'decision';

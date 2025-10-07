@@ -6,8 +6,8 @@
 import { RuleClassifier } from './rule-classifier';
 import { EmbeddingClassifier } from './embedding-classifier';
 import { GeminiClient } from '@/lib/api/gemini-client';
-import { JourneyStage } from '@/types';
-import { CostTracker } from '@/lib/utils/cost-tracker';
+import type { JourneyStage } from '@/types';
+import type { CostTracker } from '@/lib/utils/cost-tracker';
 
 export interface JourneyClassificationResult {
   stage: JourneyStage;
@@ -30,11 +30,16 @@ export class JourneyClassifier {
   private costTracker: CostTracker;
   private confidenceThreshold: number;
 
+  // Default confidence threshold for classification routing
+  private static readonly DEFAULT_CONFIDENCE_THRESHOLD = 0.7;
+  // LLM classification confidence (generally reliable)
+  private static readonly LLM_CONFIDENCE = 0.9;
+
   constructor(
     geminiApiKey: string,
     openaiApiKey: string,
     costTracker: CostTracker,
-    confidenceThreshold: number = 0.7
+    confidenceThreshold: number = JourneyClassifier.DEFAULT_CONFIDENCE_THRESHOLD
   ) {
     this.ruleClassifier = new RuleClassifier();
     this.embeddingClassifier = new EmbeddingClassifier(openaiApiKey, costTracker);
@@ -119,7 +124,7 @@ Respond with ONLY one word: AWARENESS, CONSIDERATION, or DECISION`;
 
     return {
       stage,
-      confidence: 0.9, // LLM classification is generally reliable
+      confidence: JourneyClassifier.LLM_CONFIDENCE,
       method: 'llm',
     };
   }

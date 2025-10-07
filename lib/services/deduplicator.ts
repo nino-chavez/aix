@@ -4,8 +4,8 @@
  */
 
 import { OpenAIEmbeddingsClient } from '@/lib/api/openai-client';
-import { GeneratedQuery } from '@/types';
-import { CostTracker } from '@/lib/utils/cost-tracker';
+import type { GeneratedQuery } from '@/types';
+import type { CostTracker } from '@/lib/utils/cost-tracker';
 
 export interface DeduplicationResult {
   unique: GeneratedQuery[];
@@ -22,10 +22,13 @@ export class Deduplicator {
   private costTracker: CostTracker;
   private similarityThreshold: number;
 
+  // Default similarity threshold for semantic duplicates
+  private static readonly DEFAULT_SIMILARITY_THRESHOLD = 0.9;
+
   constructor(
     apiKey: string,
     costTracker: CostTracker,
-    similarityThreshold: number = 0.9
+    similarityThreshold: number = Deduplicator.DEFAULT_SIMILARITY_THRESHOLD
   ) {
     this.openai = new OpenAIEmbeddingsClient(apiKey);
     this.costTracker = costTracker;

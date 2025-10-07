@@ -3,7 +3,7 @@
  * Used to initialize embedding-based classifier
  */
 
-import { JourneyStage } from '@/types';
+import type { JourneyStage } from '@/types';
 
 export const EXAMPLE_QUERIES: { [key in JourneyStage]: string[] } = {
   awareness: [

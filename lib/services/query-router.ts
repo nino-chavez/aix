@@ -3,10 +3,12 @@
  * Maximizes cost efficiency by using cheapest viable generator
  */
 
-import { TemplateGenerator, TemplateGeneratorContext } from './template-generator';
-import { GraphGenerator, GraphGeneratorContext } from './graph-generator';
-import { LLMGenerator, LLMGeneratorContext } from './llm-generator';
-import { GeneratedQuery } from '@/types';
+import type { TemplateGeneratorContext } from './template-generator';
+import { TemplateGenerator } from './template-generator';
+import type { GraphGeneratorContext } from './graph-generator';
+import { GraphGenerator } from './graph-generator';
+import type { LLMGenerator, LLMGeneratorContext } from './llm-generator';
+import type { GeneratedQuery } from '@/types';
 
 export type GeneratorType = 'template' | 'graph' | 'llm';
 
@@ -41,6 +43,9 @@ export class QueryRouter {
     llm: 0.001, // ~$0.001 per query with Gemini Flash
   };
 
+  // Coverage thresholds
+  private static readonly MIN_TEMPLATE_COVERAGE = 0.5; // Require 50% template variable coverage
+
   constructor(llmGen: LLMGenerator) {
     this.templateGen = new TemplateGenerator();
     this.graphGen = new GraphGenerator();
@@ -63,8 +68,7 @@ export class QueryRouter {
 
     if (this.templateGen.canGenerate(context.personaId, templateContext)) {
       const coverage = this.templateGen.getCoverage(context.personaId, templateContext);
-      if (coverage >= 0.5) {
-        // At least 50% of templates can be satisfied
+      if (coverage >= QueryRouter.MIN_TEMPLATE_COVERAGE) {
         return {
           generator: 'template',
           confidence: coverage,
