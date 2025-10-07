@@ -13,6 +13,6 @@ describe('Project Setup', () => {
   });
 
   it('should have correct test environment', () => {
-    expect(typeof window).toBe('undefined'); // jsdom not loaded for unit tests
+    expect(typeof window).toBe('object'); // jsdom loaded for React component testing
   });
 });
