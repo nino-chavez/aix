@@ -3,6 +3,9 @@
  * Shows comprehensive analytics for a specific domain
  */
 
+// Force dynamic rendering (required for Supabase cookies)
+export const dynamic = 'force-dynamic';
+
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink } from 'lucide-react';

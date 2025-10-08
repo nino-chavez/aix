@@ -3,6 +3,9 @@
  * Detailed comparison of LLM provider performance metrics
  */
 
+// Force dynamic rendering (required for Supabase cookies)
+export const dynamic = 'force-dynamic';
+
 import { Suspense } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';

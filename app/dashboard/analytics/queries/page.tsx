@@ -3,6 +3,9 @@
  * Search and filter through all queries with detailed statistics
  */
 
+// Force dynamic rendering (required for Supabase cookies)
+export const dynamic = 'force-dynamic';
+
 import { Suspense } from 'react';
 import { ArrowLeft, Search } from 'lucide-react';
 import Link from 'next/link';

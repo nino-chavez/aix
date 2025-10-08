@@ -41,7 +41,24 @@ export function QueryExecutionForm({ configuredProviders }: QueryExecutionFormPr
   const [batchQueries, setBatchQueries] = useState('');
   const [selectedProviders, setSelectedProviders] = useState<LLMProvider[]>(configuredProviders);
   const [isExecuting, setIsExecuting] = useState(false);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<{
+    success: boolean;
+    data?: {
+      totalResponses?: number;
+      completedQueries?: number;
+      totalCitations: number;
+      totalCost: number;
+      executionTimeMs: number;
+      results?: Array<{
+        provider: LLMProvider;
+        responseText: string;
+        citationCount: number;
+        cost: number;
+        latencyMs: number;
+      }>;
+    };
+    error?: string;
+  } | null>(null);
 
   const handleProviderToggle = (provider: LLMProvider) => {
     setSelectedProviders((prev) =>
@@ -256,7 +273,7 @@ export function QueryExecutionForm({ configuredProviders }: QueryExecutionFormPr
                 {mode === 'single' && result.data.results && (
                   <div className="space-y-2">
                     <p className="text-sm font-medium">Provider Results:</p>
-                    {result.data.results.map((providerResult: any) => (
+                    {result.data.results.map((providerResult) => (
                       <div
                         key={providerResult.provider}
                         className="border rounded-md p-3 space-y-2"

@@ -3,6 +3,9 @@
  * Interface for running queries against multiple LLM providers
  */
 
+// Force dynamic rendering (server actions need dynamic context)
+export const dynamic = 'force-dynamic';
+
 import { QueryExecutionForm } from '@/components/dashboard/execute/QueryExecutionForm';
 import { ApiKeyStatus } from '@/components/dashboard/execute/ApiKeyStatus';
 import { validateApiKeys } from '@/app/actions/queries';

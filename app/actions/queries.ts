@@ -6,7 +6,7 @@
 'use server';
 
 import { ClaudeClient } from '@/lib/api/claude-client';
-import { GeminiClient } from '@/lib/api/gemini-llm-client';
+import { GeminiLLMClient } from '@/lib/api/gemini-llm-client';
 import { GPT4Client } from '@/lib/api/gpt4-client';
 import { PerplexityClient } from '@/lib/api/perplexity-client';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
@@ -142,7 +142,7 @@ export async function executeQuery(
           if (!process.env.GOOGLE_AI_API_KEY) {
             throw new Error('Gemini API key not configured');
           }
-          client = new GeminiClient(process.env.GOOGLE_AI_API_KEY);
+          client = new GeminiLLMClient(process.env.GOOGLE_AI_API_KEY);
           break;
 
         case 'gpt4':
@@ -277,7 +277,7 @@ export async function executeBatch(
 
         case 'gemini':
           if (!process.env.GOOGLE_AI_API_KEY) continue;
-          client = new GeminiClient(process.env.GOOGLE_AI_API_KEY);
+          client = new GeminiLLMClient(process.env.GOOGLE_AI_API_KEY);
           break;
 
         case 'gpt4':

@@ -3,6 +3,9 @@
  * Displays citation analytics, provider comparisons, and trends
  */
 
+// Force dynamic rendering (required for Supabase cookies)
+export const dynamic = 'force-dynamic';
+
 import { Suspense } from 'react';
 import {
   getDashboardSummary,
