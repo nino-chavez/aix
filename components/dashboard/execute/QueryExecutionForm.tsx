@@ -1,0 +1,307 @@
+'use client';
+
+/**
+ * Query Execution Form Component
+ * Handles single and batch query execution with real-time progress
+ */
+
+import { useState } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { executeQuery, executeBatch } from '@/app/actions/queries';
+import {
+  Loader2,
+  Play,
+  FileText,
+  CheckCircle2,
+  XCircle,
+  DollarSign,
+  Clock,
+  LinkIcon,
+} from 'lucide-react';
+import type { LLMProvider } from '@/lib/api/llm-client-base';
+import Link from 'next/link';
+
+interface QueryExecutionFormProps {
+  configuredProviders: LLMProvider[];
+}
+
+const PROVIDER_LABELS: Record<LLMProvider, string> = {
+  claude: 'Claude',
+  gemini: 'Gemini',
+  gpt4: 'GPT-4',
+  perplexity: 'Perplexity',
+};
+
+export function QueryExecutionForm({ configuredProviders }: QueryExecutionFormProps) {
+  const [mode, setMode] = useState<'single' | 'batch'>('single');
+  const [queryText, setQueryText] = useState('');
+  const [batchQueries, setBatchQueries] = useState('');
+  const [selectedProviders, setSelectedProviders] = useState<LLMProvider[]>(configuredProviders);
+  const [isExecuting, setIsExecuting] = useState(false);
+  const [result, setResult] = useState<any>(null);
+
+  const handleProviderToggle = (provider: LLMProvider) => {
+    setSelectedProviders((prev) =>
+      prev.includes(provider) ? prev.filter((p) => p !== provider) : [...prev, provider]
+    );
+  };
+
+  const handleExecute = async () => {
+    if (selectedProviders.length === 0) {
+      alert('Please select at least one provider');
+      return;
+    }
+
+    if (mode === 'single' && !queryText.trim()) {
+      alert('Please enter a query');
+      return;
+    }
+
+    if (mode === 'batch' && !batchQueries.trim()) {
+      alert('Please enter at least one query');
+      return;
+    }
+
+    setIsExecuting(true);
+    setResult(null);
+
+    try {
+      if (mode === 'single') {
+        const response = await executeQuery({
+          queryText,
+          providers: selectedProviders,
+        });
+        setResult(response);
+      } else {
+        const queries = batchQueries
+          .split('\n')
+          .map((q) => q.trim())
+          .filter((q) => q.length > 0);
+
+        const response = await executeBatch({
+          queries,
+          providers: selectedProviders,
+          batchName: `Batch Execution - ${new Date().toLocaleDateString()}`,
+        });
+        setResult(response);
+      }
+    } catch (error) {
+      console.error('Execution error:', error);
+      setResult({
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      });
+    } finally {
+      setIsExecuting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Execution Mode */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Execution Mode</CardTitle>
+          <CardDescription>Choose between single query or batch execution</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex gap-2">
+            <Button
+              variant={mode === 'single' ? 'default' : 'outline'}
+              onClick={() => setMode('single')}
+            >
+              Single Query
+            </Button>
+            <Button
+              variant={mode === 'batch' ? 'default' : 'outline'}
+              onClick={() => setMode('batch')}
+            >
+              Batch Queries
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Query Input */}
+      <Card>
+        <CardHeader>
+          <CardTitle>{mode === 'single' ? 'Query Text' : 'Batch Queries'}</CardTitle>
+          <CardDescription>
+            {mode === 'single'
+              ? 'Enter a problem-focused query for AEO/GEO analysis'
+              : 'Enter one query per line'}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {mode === 'single' ? (
+            <Input
+              placeholder="e.g., How do I fix a leaking faucet?"
+              value={queryText}
+              onChange={(e) => setQueryText(e.target.value)}
+              disabled={isExecuting}
+              className="text-base"
+            />
+          ) : (
+            <textarea
+              placeholder="What are the best running shoes for beginners?&#10;How do I remove wine stains from carpet?&#10;What are the symptoms of vitamin D deficiency?"
+              value={batchQueries}
+              onChange={(e) => setBatchQueries(e.target.value)}
+              disabled={isExecuting}
+              className="w-full min-h-[200px] p-3 border rounded-md text-sm resize-y"
+            />
+          )}
+          {mode === 'batch' && (
+            <p className="text-xs text-muted-foreground mt-2">
+              {batchQueries.split('\n').filter((q) => q.trim()).length} queries
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Provider Selection */}
+      <Card>
+        <CardHeader>
+          <CardTitle>LLM Providers</CardTitle>
+          <CardDescription>Select which providers to query (at least one required)</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-2">
+            {configuredProviders.map((provider) => (
+              <Badge
+                key={provider}
+                variant={selectedProviders.includes(provider) ? 'default' : 'outline'}
+                className="cursor-pointer"
+                onClick={() => handleProviderToggle(provider)}
+              >
+                {PROVIDER_LABELS[provider]}
+                {selectedProviders.includes(provider) && ' ✓'}
+              </Badge>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Execute Button */}
+      <div className="flex gap-2">
+        <Button onClick={handleExecute} disabled={isExecuting} size="lg" className="w-full">
+          {isExecuting ? (
+            <>
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              Executing...
+            </>
+          ) : (
+            <>
+              <Play className="h-4 w-4 mr-2" />
+              Execute {mode === 'single' ? 'Query' : 'Batch'}
+            </>
+          )}
+        </Button>
+      </div>
+
+      {/* Results */}
+      {result && (
+        <Card className={result.success ? 'border-green-500' : 'border-destructive'}>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              {result.success ? (
+                <>
+                  <CheckCircle2 className="h-5 w-5 text-green-500" />
+                  Execution Complete
+                </>
+              ) : (
+                <>
+                  <XCircle className="h-5 w-5 text-destructive" />
+                  Execution Failed
+                </>
+              )}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {result.success && result.data ? (
+              <div className="space-y-4">
+                {/* Summary Stats */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div>
+                    <p className="text-xs text-muted-foreground">Responses</p>
+                    <p className="text-2xl font-bold">
+                      {result.data.totalResponses || result.data.completedQueries}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Citations</p>
+                    <p className="text-2xl font-bold">{result.data.totalCitations}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground flex items-center gap-1">
+                      <DollarSign className="h-3 w-3" />
+                      Total Cost
+                    </p>
+                    <p className="text-2xl font-bold">${result.data.totalCost.toFixed(4)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      Time
+                    </p>
+                    <p className="text-2xl font-bold">
+                      {(result.data.executionTimeMs / 1000).toFixed(1)}s
+                    </p>
+                  </div>
+                </div>
+
+                {/* Single Query Results */}
+                {mode === 'single' && result.data.results && (
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium">Provider Results:</p>
+                    {result.data.results.map((providerResult: any) => (
+                      <div
+                        key={providerResult.provider}
+                        className="border rounded-md p-3 space-y-2"
+                      >
+                        <div className="flex items-center justify-between">
+                          <Badge>{PROVIDER_LABELS[providerResult.provider]}</Badge>
+                          <div className="flex gap-3 text-xs text-muted-foreground">
+                            <span>
+                              <LinkIcon className="h-3 w-3 inline mr-1" />
+                              {providerResult.citationCount} citations
+                            </span>
+                            <span>
+                              <DollarSign className="h-3 w-3 inline mr-1" />
+                              ${providerResult.cost.toFixed(4)}
+                            </span>
+                            <span>
+                              <Clock className="h-3 w-3 inline mr-1" />
+                              {providerResult.latencyMs}ms
+                            </span>
+                          </div>
+                        </div>
+                        <p className="text-xs text-muted-foreground line-clamp-3">
+                          {providerResult.responseText}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* View Results Link */}
+                <div className="pt-4 border-t">
+                  <Link href="/dashboard/analytics">
+                    <Button variant="outline" className="w-full">
+                      <FileText className="h-4 w-4 mr-2" />
+                      View Results in Analytics Dashboard
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-destructive">{result.error || 'Unknown error'}</p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

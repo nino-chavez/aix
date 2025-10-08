@@ -1,0 +1,379 @@
+/**
+ * Server Actions for Query Execution
+ * Handles LLM query execution, batch processing, and result storage
+ */
+
+'use server';
+
+import { ClaudeClient } from '@/lib/api/claude-client';
+import { GeminiClient } from '@/lib/api/gemini-llm-client';
+import { GPT4Client } from '@/lib/api/gpt4-client';
+import { PerplexityClient } from '@/lib/api/perplexity-client';
+import type { LLMProvider } from '@/lib/api/llm-client-base';
+import { LLMBatchProcessor, type BatchQuery } from '@/lib/services/llm-batch-processor';
+import { LLMDatabaseService } from '@/lib/services/llm-database-service';
+
+interface ExecuteQueryRequest {
+  queryText: string;
+  providers: LLMProvider[];
+  personaId?: string;
+  journeyStage?: 'awareness' | 'consideration' | 'decision';
+  metadata?: Record<string, unknown>;
+}
+
+interface ExecuteQueryResponse {
+  success: boolean;
+  data?: {
+    queryId: string;
+    totalResponses: number;
+    totalCitations: number;
+    totalCost: number;
+    executionTimeMs: number;
+    results: {
+      provider: LLMProvider;
+      responseText: string;
+      citationCount: number;
+      cost: number;
+      latencyMs: number;
+    }[];
+  };
+  error?: string;
+}
+
+interface ExecuteBatchRequest {
+  queries: string[];
+  providers: LLMProvider[];
+  batchName?: string;
+  batchDescription?: string;
+}
+
+interface ExecuteBatchResponse {
+  success: boolean;
+  data?: {
+    batchId: string;
+    totalQueries: number;
+    completedQueries: number;
+    failedQueries: number;
+    totalCost: number;
+    totalCitations: number;
+    executionTimeMs: number;
+  };
+  error?: string;
+}
+
+interface ValidateApiKeysResponse {
+  success: boolean;
+  data?: {
+    configured: LLMProvider[];
+    missing: LLMProvider[];
+  };
+  error?: string;
+}
+
+/**
+ * Validate which LLM API keys are configured
+ */
+export async function validateApiKeys(): Promise<ValidateApiKeysResponse> {
+  try {
+    const configured: LLMProvider[] = [];
+    const missing: LLMProvider[] = [];
+
+    // Check each provider's API key
+    const checks: Record<LLMProvider, string | undefined> = {
+      claude: process.env.ANTHROPIC_API_KEY,
+      gemini: process.env.GOOGLE_AI_API_KEY,
+      gpt4: process.env.OPENAI_API_KEY,
+      perplexity: process.env.PERPLEXITY_API_KEY,
+    };
+
+    for (const [provider, apiKey] of Object.entries(checks)) {
+      if (apiKey && apiKey.length > 0) {
+        configured.push(provider as LLMProvider);
+      } else {
+        missing.push(provider as LLMProvider);
+      }
+    }
+
+    return {
+      success: true,
+      data: { configured, missing },
+    };
+  } catch (error) {
+    console.error('Validate API keys error:', error);
+    return {
+      success: false,
+      error: 'Failed to validate API keys',
+    };
+  }
+}
+
+/**
+ * Execute a single query across multiple LLM providers
+ */
+export async function executeQuery(
+  request: ExecuteQueryRequest
+): Promise<ExecuteQueryResponse> {
+  const startTime = Date.now();
+
+  try {
+    // Validate Supabase configuration
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!supabaseUrl || !supabaseKey) {
+      throw new Error('Supabase configuration missing');
+    }
+
+    // Initialize clients for requested providers
+    const clients = new Map();
+
+    for (const provider of request.providers) {
+      let client;
+
+      switch (provider) {
+        case 'claude':
+          if (!process.env.ANTHROPIC_API_KEY) {
+            throw new Error('Claude API key not configured');
+          }
+          client = new ClaudeClient(process.env.ANTHROPIC_API_KEY);
+          break;
+
+        case 'gemini':
+          if (!process.env.GOOGLE_AI_API_KEY) {
+            throw new Error('Gemini API key not configured');
+          }
+          client = new GeminiClient(process.env.GOOGLE_AI_API_KEY);
+          break;
+
+        case 'gpt4':
+          if (!process.env.OPENAI_API_KEY) {
+            throw new Error('GPT-4 API key not configured');
+          }
+          client = new GPT4Client(process.env.OPENAI_API_KEY);
+          break;
+
+        case 'perplexity':
+          if (!process.env.PERPLEXITY_API_KEY) {
+            throw new Error('Perplexity API key not configured');
+          }
+          client = new PerplexityClient(process.env.PERPLEXITY_API_KEY);
+          break;
+
+        default:
+          throw new Error(`Unknown provider: ${provider}`);
+      }
+
+      clients.set(provider, client);
+    }
+
+    // Initialize batch processor
+    const processor = new LLMBatchProcessor(clients, {
+      providers: request.providers,
+      extractCitations: true,
+    });
+
+    // Create batch query
+    const batchQuery: BatchQuery = {
+      id: crypto.randomUUID(),
+      text: request.queryText,
+      personaId: request.personaId,
+      journeyStage: request.journeyStage,
+      metadata: request.metadata,
+    };
+
+    // Execute query
+    const results = await processor.processBatch([batchQuery]);
+
+    if (results.length === 0) {
+      throw new Error('No results returned from batch processor');
+    }
+
+    const result = results[0];
+
+    // Save to database
+    const dbService = new LLMDatabaseService(supabaseUrl, supabaseKey);
+    const { queryId } = await dbService.saveBatchResult(result);
+
+    // Calculate totals
+    const totalCitations = Array.from(result.citations.values()).reduce(
+      (sum, cites) => sum + cites.length,
+      0
+    );
+
+    // Format response
+    const formattedResults = Array.from(result.responses.entries()).map(
+      ([provider, response]) => ({
+        provider,
+        responseText: response.text,
+        citationCount: result.citations.get(provider)?.length || 0,
+        cost: response.cost,
+        latencyMs: response.latencyMs,
+      })
+    );
+
+    return {
+      success: true,
+      data: {
+        queryId,
+        totalResponses: result.responses.size,
+        totalCitations,
+        totalCost: result.totalCost,
+        executionTimeMs: Date.now() - startTime,
+        results: formattedResults,
+      },
+    };
+  } catch (error) {
+    console.error('Execute query error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to execute query',
+    };
+  }
+}
+
+/**
+ * Execute multiple queries as a batch
+ */
+export async function executeBatch(
+  request: ExecuteBatchRequest
+): Promise<ExecuteBatchResponse> {
+  const startTime = Date.now();
+
+  try {
+    // Validate Supabase configuration
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!supabaseUrl || !supabaseKey) {
+      throw new Error('Supabase configuration missing');
+    }
+
+    // Initialize database service
+    const dbService = new LLMDatabaseService(supabaseUrl, supabaseKey);
+
+    // Create batch execution record
+    const batchId = await dbService.createBatchExecution({
+      name: request.batchName,
+      description: request.batchDescription,
+      totalQueries: request.queries.length,
+      completedQueries: 0,
+      failedQueries: 0,
+      totalCost: 0,
+      status: 'running',
+      startedAt: new Date(),
+    });
+
+    // Initialize clients
+    const clients = new Map();
+
+    for (const provider of request.providers) {
+      let client;
+
+      switch (provider) {
+        case 'claude':
+          if (!process.env.ANTHROPIC_API_KEY) continue;
+          client = new ClaudeClient(process.env.ANTHROPIC_API_KEY);
+          break;
+
+        case 'gemini':
+          if (!process.env.GOOGLE_AI_API_KEY) continue;
+          client = new GeminiClient(process.env.GOOGLE_AI_API_KEY);
+          break;
+
+        case 'gpt4':
+          if (!process.env.OPENAI_API_KEY) continue;
+          client = new GPT4Client(process.env.OPENAI_API_KEY);
+          break;
+
+        case 'perplexity':
+          if (!process.env.PERPLEXITY_API_KEY) continue;
+          client = new PerplexityClient(process.env.PERPLEXITY_API_KEY);
+          break;
+      }
+
+      if (client) {
+        clients.set(provider, client);
+      }
+    }
+
+    if (clients.size === 0) {
+      throw new Error('No API keys configured for selected providers');
+    }
+
+    // Initialize batch processor
+    const processor = new LLMBatchProcessor(clients, {
+      providers: Array.from(clients.keys()) as LLMProvider[],
+      extractCitations: true,
+      onProgress: async (progress) => {
+        // Update batch execution progress
+        await dbService.updateBatchExecution(batchId, {
+          completedQueries: progress.completedQueries,
+          failedQueries: progress.failedQueries,
+        });
+      },
+    });
+
+    // Create batch queries
+    const batchQueries: BatchQuery[] = request.queries.map((text) => ({
+      id: crypto.randomUUID(),
+      text,
+    }));
+
+    // Execute batch
+    const results = await processor.processBatch(batchQueries);
+
+    // Save all results to database
+    const queryIds: string[] = [];
+    let totalCost = 0;
+    let totalCitations = 0;
+    let completedQueries = 0;
+    let failedQueries = 0;
+
+    for (const result of results) {
+      try {
+        const { queryId } = await dbService.saveBatchResult(result);
+        queryIds.push(queryId);
+        totalCost += result.totalCost;
+        totalCitations += Array.from(result.citations.values()).reduce(
+          (sum, cites) => sum + cites.length,
+          0
+        );
+        completedQueries++;
+      } catch (error) {
+        console.error('Failed to save result:', error);
+        failedQueries++;
+      }
+    }
+
+    // Link queries to batch
+    await dbService.linkQueriesToBatch(batchId, queryIds);
+
+    // Update batch execution with final stats
+    await dbService.updateBatchExecution(batchId, {
+      completedQueries,
+      failedQueries,
+      totalCost,
+      status: failedQueries > 0 ? 'completed' : 'completed',
+      completedAt: new Date(),
+    });
+
+    return {
+      success: true,
+      data: {
+        batchId,
+        totalQueries: request.queries.length,
+        completedQueries,
+        failedQueries,
+        totalCost,
+        totalCitations,
+        executionTimeMs: Date.now() - startTime,
+      },
+    };
+  } catch (error) {
+    console.error('Execute batch error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to execute batch',
+    };
+  }
+}
