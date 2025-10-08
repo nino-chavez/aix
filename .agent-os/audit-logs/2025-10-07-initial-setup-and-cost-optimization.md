@@ -612,7 +612,7 @@ export interface EvaluationResult {
 ### Message 1: Initial Project Request
 > "we need to design an application for aeo/geo solutions for our own brand. the high level goal is to uncover how potential clients might search for solutions we offer before they are even aware of our brand or solution offerings and services. it should generate unbranded problem focused queries. the attached pdf lays out a deep research based analysis of how we might go about this. distill this into a plan for build a custom app to achieve the goal."
 
-*User provided PDF: LLM Prompt Analysis for Accenture.pdf*
+*User provided PDF: LLM Prompt Analysis for brand-x.pdf*
 
 ### Message 2: Workflow Protocol Request
 > "before we begin we need to develop protocols for our development workflow. this will be built entirely by you, an LLM agent. Using what I am now dubbing 'intent driven engineering' we will need to adopt a flow that provides you with autonomy but maintains quality and guards against drift from the goal. there are existing applications i've used similar workflows with. you can look at folders under ~/Workspace to look for markdown files and scripts that will give you a full view of how we have been doing this so far. intent based, spec driven, test driven flows, with specialized subagents for support and quality checks. search for these files in that directory and synthesize it into an optimal workflow for yourself for this project"
