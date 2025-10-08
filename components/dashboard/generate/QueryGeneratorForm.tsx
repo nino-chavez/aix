@@ -1,0 +1,330 @@
+'use client';
+
+/**
+ * Query Generator Form
+ * Interface for AI-powered query generation
+ */
+
+import { useState } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { generateQueries, type GeneratedQuery } from '@/app/actions/query-generation';
+import { saveQuerySet } from '@/app/actions/query-library';
+import { Loader2, Sparkles, Save, Download, Play } from 'lucide-react';
+import Link from 'next/link';
+
+const INDUSTRIES = [
+  'home-improvement',
+  'saas',
+  'ecommerce',
+  'healthcare',
+  'finance',
+  'education',
+  'real-estate',
+  'automotive',
+  'food-beverage',
+  'fitness',
+];
+
+const PERSONAS = ['consumer', 'professional', 'beginner', 'expert', 'decision-maker'];
+
+const JOURNEY_STAGES: Array<'awareness' | 'consideration' | 'decision'> = [
+  'awareness',
+  'consideration',
+  'decision',
+];
+
+export function QueryGeneratorForm() {
+  const [industry, setIndustry] = useState('home-improvement');
+  const [customIndustry, setCustomIndustry] = useState('');
+  const [focus, setFocus] = useState('');
+  const [selectedPersonas, setSelectedPersonas] = useState<string[]>(['consumer', 'beginner']);
+  const [selectedStages, setSelectedStages] = useState<typeof JOURNEY_STAGES>([
+    'awareness',
+    'consideration',
+    'decision',
+  ]);
+  const [count, setCount] = useState(20);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [generatedQueries, setGeneratedQueries] = useState<GeneratedQuery[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+
+  const handleGenerate = async () => {
+    setIsGenerating(true);
+    setError(null);
+    setSaveSuccess(false);
+
+    try {
+      const result = await generateQueries({
+        industry: customIndustry || industry,
+        focus: focus || undefined,
+        personas: selectedPersonas,
+        journeyStages: selectedStages,
+        count,
+        problemFocused: true,
+      });
+
+      if (result.success && result.data) {
+        setGeneratedQueries(result.data.queries);
+      } else {
+        setError(result.error || 'Failed to generate queries');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown error');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (generatedQueries.length === 0) return;
+
+    setIsSaving(true);
+    setError(null);
+
+    try {
+      const name = `${customIndustry || industry} - ${new Date().toLocaleDateString()}`;
+      const result = await saveQuerySet({
+        name,
+        description: focus ? `Focus: ${focus}` : undefined,
+        industry: customIndustry || industry,
+        focus: focus || undefined,
+        queries: generatedQueries,
+        tags: [customIndustry || industry, 'ai-generated'],
+      });
+
+      if (result.success) {
+        setSaveSuccess(true);
+        setTimeout(() => setSaveSuccess(false), 3000);
+      } else {
+        setError(result.error || 'Failed to save queries');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown error');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleExport = () => {
+    const csv = [
+      'Query Text,Persona,Journey Stage,Category,Intent',
+      ...generatedQueries.map(
+        (q) =>
+          `"${q.text}","${q.persona || ''}","${q.journeyStage || ''}","${q.category || ''}","${q.intent || ''}"`
+      ),
+    ].join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `queries-${Date.now()}.csv`;
+    a.click();
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Configuration Form */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Query Generation Settings</CardTitle>
+          <CardDescription>Configure AI parameters for query generation</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* Industry Selection */}
+          <div>
+            <label className="text-sm font-medium mb-2 block">Industry</label>
+            <div className="flex flex-wrap gap-2 mb-2">
+              {INDUSTRIES.map((ind) => (
+                <Badge
+                  key={ind}
+                  variant={industry === ind && !customIndustry ? 'default' : 'outline'}
+                  className="cursor-pointer"
+                  onClick={() => {
+                    setIndustry(ind);
+                    setCustomIndustry('');
+                  }}
+                >
+                  {ind}
+                </Badge>
+              ))}
+            </div>
+            <Input
+              placeholder="Or enter custom industry..."
+              value={customIndustry}
+              onChange={(e) => setCustomIndustry(e.target.value)}
+              className="mt-2"
+            />
+          </div>
+
+          {/* Focus Area */}
+          <div>
+            <label className="text-sm font-medium mb-2 block">Focus Area (Optional)</label>
+            <Input
+              placeholder="e.g., DIY plumbing repairs, CRM software comparison"
+              value={focus}
+              onChange={(e) => setFocus(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              Narrow down queries to a specific topic within the industry
+            </p>
+          </div>
+
+          {/* Personas */}
+          <div>
+            <label className="text-sm font-medium mb-2 block">Target Personas</label>
+            <div className="flex flex-wrap gap-2">
+              {PERSONAS.map((persona) => (
+                <Badge
+                  key={persona}
+                  variant={selectedPersonas.includes(persona) ? 'default' : 'outline'}
+                  className="cursor-pointer"
+                  onClick={() => {
+                    setSelectedPersonas((prev) =>
+                      prev.includes(persona)
+                        ? prev.filter((p) => p !== persona)
+                        : [...prev, persona]
+                    );
+                  }}
+                >
+                  {persona}
+                  {selectedPersonas.includes(persona) && ' ✓'}
+                </Badge>
+              ))}
+            </div>
+          </div>
+
+          {/* Journey Stages */}
+          <div>
+            <label className="text-sm font-medium mb-2 block">Buyer Journey Stages</label>
+            <div className="flex flex-wrap gap-2">
+              {JOURNEY_STAGES.map((stage) => (
+                <Badge
+                  key={stage}
+                  variant={selectedStages.includes(stage) ? 'default' : 'outline'}
+                  className="cursor-pointer"
+                  onClick={() => {
+                    setSelectedStages((prev) =>
+                      prev.includes(stage)
+                        ? prev.filter((s) => s !== stage)
+                        : [...prev, stage]
+                    );
+                  }}
+                >
+                  {stage}
+                  {selectedStages.includes(stage) && ' ✓'}
+                </Badge>
+              ))}
+            </div>
+          </div>
+
+          {/* Query Count */}
+          <div>
+            <label className="text-sm font-medium mb-2 block">
+              Number of Queries: {count}
+            </label>
+            <input
+              type="range"
+              min="10"
+              max="100"
+              step="10"
+              value={count}
+              onChange={(e) => setCount(Number(e.target.value))}
+              className="w-full"
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              Cost: ~${(count * 0.002).toFixed(3)} (uses Claude API)
+            </p>
+          </div>
+
+          {/* Generate Button */}
+          <Button onClick={handleGenerate} disabled={isGenerating} size="lg" className="w-full">
+            {isGenerating ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Generating...
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-4 w-4 mr-2" />
+                Generate Queries
+              </>
+            )}
+          </Button>
+
+          {error && (
+            <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-md">{error}</div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Generated Queries */}
+      {generatedQueries.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between">
+              <span>Generated Queries ({generatedQueries.length})</span>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={handleExport}>
+                  <Download className="h-4 w-4 mr-1" />
+                  Export CSV
+                </Button>
+                <Button variant="outline" size="sm" onClick={handleSave} disabled={isSaving}>
+                  {isSaving ? (
+                    <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                  ) : (
+                    <Save className="h-4 w-4 mr-1" />
+                  )}
+                  Save to Library
+                </Button>
+                <Link href="/dashboard/execute">
+                  <Button size="sm">
+                    <Play className="h-4 w-4 mr-1" />
+                    Execute Batch
+                  </Button>
+                </Link>
+              </div>
+            </CardTitle>
+            {saveSuccess && (
+              <p className="text-sm text-green-600">✓ Saved to query library successfully!</p>
+            )}
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2 max-h-[500px] overflow-y-auto">
+              {generatedQueries.map((q, idx) => (
+                <div key={idx} className="border rounded-md p-3 space-y-1">
+                  <p className="text-sm">{q.text}</p>
+                  <div className="flex gap-2 flex-wrap">
+                    {q.persona && (
+                      <Badge variant="outline" className="text-xs">
+                        {q.persona}
+                      </Badge>
+                    )}
+                    {q.journeyStage && (
+                      <Badge variant="outline" className="text-xs">
+                        {q.journeyStage}
+                      </Badge>
+                    )}
+                    {q.category && (
+                      <Badge variant="outline" className="text-xs">
+                        {q.category}
+                      </Badge>
+                    )}
+                  </div>
+                  {q.intent && (
+                    <p className="text-xs text-muted-foreground italic">{q.intent}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

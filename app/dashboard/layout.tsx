@@ -4,7 +4,7 @@
  */
 
 import Link from 'next/link';
-import { BarChart3, Play } from 'lucide-react';
+import { BarChart3, Play, Sparkles, Library } from 'lucide-react';
 
 export default function DashboardLayout({
   children,
@@ -34,6 +34,20 @@ export default function DashboardLayout({
               >
                 <BarChart3 className="h-4 w-4" />
                 Analytics
+              </Link>
+              <Link
+                href="/dashboard/generate"
+                className="flex items-center gap-2 px-4 py-2 rounded-md hover:bg-accent transition-colors"
+              >
+                <Sparkles className="h-4 w-4" />
+                Generate
+              </Link>
+              <Link
+                href="/dashboard/library"
+                className="flex items-center gap-2 px-4 py-2 rounded-md hover:bg-accent transition-colors"
+              >
+                <Library className="h-4 w-4" />
+                Library
               </Link>
               <Link
                 href="/dashboard/execute"

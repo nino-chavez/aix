@@ -1,0 +1,289 @@
+/**
+ * Server Actions for Query Generation
+ * AI-powered generation of realistic consumer queries
+ */
+
+'use server';
+
+import { ClaudeClient } from '@/lib/api/claude-client';
+
+export interface QueryGenerationRequest {
+  industry: string;
+  focus?: string;
+  personas?: string[];
+  journeyStages?: Array<'awareness' | 'consideration' | 'decision'>;
+  count?: number;
+  problemFocused?: boolean;
+}
+
+export interface GeneratedQuery {
+  text: string;
+  persona?: string;
+  journeyStage?: 'awareness' | 'consideration' | 'decision';
+  category?: string;
+  intent?: string;
+}
+
+export interface QueryGenerationResponse {
+  success: boolean;
+  data?: {
+    queries: GeneratedQuery[];
+    totalGenerated: number;
+    industry: string;
+    generationTime: number;
+  };
+  error?: string;
+}
+
+/**
+ * Generate queries using AI based on industry and parameters
+ */
+export async function generateQueries(
+  request: QueryGenerationRequest
+): Promise<QueryGenerationResponse> {
+  const startTime = Date.now();
+
+  try {
+    // Validate Claude API key
+    if (!process.env.ANTHROPIC_API_KEY) {
+      throw new Error(
+        'Claude API key not configured. Add ANTHROPIC_API_KEY to environment variables.'
+      );
+    }
+
+    const count = request.count || 20;
+    const personas = request.personas || ['consumer', 'professional', 'beginner'];
+    const journeyStages = request.journeyStages || ['awareness', 'consideration', 'decision'];
+    const problemFocused = request.problemFocused !== false; // Default true
+
+    // Build prompt for Claude
+    const prompt = buildQueryGenerationPrompt(
+      request.industry,
+      request.focus,
+      personas,
+      journeyStages,
+      count,
+      problemFocused
+    );
+
+    // Call Claude API
+    const client = new ClaudeClient(process.env.ANTHROPIC_API_KEY);
+    const response = await client.query(prompt);
+
+    // Parse JSON response
+    const queries = parseQueriesFromResponse(response.text);
+
+    return {
+      success: true,
+      data: {
+        queries,
+        totalGenerated: queries.length,
+        industry: request.industry,
+        generationTime: Date.now() - startTime,
+      },
+    };
+  } catch (error) {
+    console.error('Query generation error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to generate queries',
+    };
+  }
+}
+
+/**
+ * Build prompt for Claude to generate queries
+ */
+function buildQueryGenerationPrompt(
+  industry: string,
+  focus: string | undefined,
+  personas: string[],
+  journeyStages: string[],
+  count: number,
+  problemFocused: boolean
+): string {
+  const focusText = focus ? `Focus area: ${focus}` : '';
+  const problemText = problemFocused
+    ? 'Focus on problem-oriented queries (how to fix, solve, improve, choose, compare).'
+    : '';
+
+  return `You are an expert in consumer search behavior and query generation for AEO (Answer Engine Optimization) analysis.
+
+Generate ${count} realistic consumer queries that people would ask AI assistants about ${industry}. ${focusText}
+
+Requirements:
+1. Queries should be natural, conversational questions real people would ask
+2. Mix of question types: "how to", "what is", "best", "compare", "should I", "when to", etc.
+3. ${problemText}
+4. Distribute across personas: ${personas.join(', ')}
+5. Distribute across buyer journey stages: ${journeyStages.join(', ')}
+6. Vary query length (5-20 words)
+7. Include specific details where relevant (prices, locations, time frames)
+
+Buyer Journey Stages:
+- Awareness: Learning about problems, general education
+- Consideration: Comparing options, evaluating solutions
+- Decision: Ready to take action, specific choices
+
+Return ONLY a JSON array with this exact structure (no markdown, no explanation):
+[
+  {
+    "text": "the query text here",
+    "persona": "consumer|professional|beginner",
+    "journeyStage": "awareness|consideration|decision",
+    "category": "how-to|comparison|problem-solving|educational|decision-making",
+    "intent": "brief description of user intent"
+  }
+]
+
+Generate exactly ${count} queries in valid JSON format.`;
+}
+
+/**
+ * Parse queries from Claude's response
+ */
+function parseQueriesFromResponse(responseText: string): GeneratedQuery[] {
+  try {
+    // Remove markdown code blocks if present
+    let jsonText = responseText.trim();
+    if (jsonText.startsWith('```json')) {
+      jsonText = jsonText.replace(/```json\n?/g, '').replace(/```\n?/g, '');
+    } else if (jsonText.startsWith('```')) {
+      jsonText = jsonText.replace(/```\n?/g, '');
+    }
+
+    // Parse JSON
+    const parsed = JSON.parse(jsonText);
+
+    // Validate structure
+    if (!Array.isArray(parsed)) {
+      throw new Error('Response is not an array');
+    }
+
+    // Map to our interface
+    return parsed.map((q) => ({
+      text: q.text || '',
+      persona: q.persona,
+      journeyStage: q.journeyStage,
+      category: q.category,
+      intent: q.intent,
+    }));
+  } catch (parseError) {
+    console.error('Failed to parse queries:', parseError);
+    console.error('Response text:', responseText);
+    throw new Error('Failed to parse generated queries. Invalid JSON format.');
+  }
+}
+
+/**
+ * Get pre-built query templates by industry
+ */
+export async function getQueryTemplates(
+  industry: string
+): Promise<{
+  success: boolean;
+  data?: { templates: GeneratedQuery[] };
+  error?: string;
+}> {
+  try {
+    const templates = QUERY_TEMPLATES[industry.toLowerCase()] || [];
+    return {
+      success: true,
+      data: { templates },
+    };
+  } catch {
+    return {
+      success: false,
+      error: 'Failed to load query templates',
+    };
+  }
+}
+
+/**
+ * Pre-built query templates by industry
+ */
+const QUERY_TEMPLATES: Record<string, GeneratedQuery[]> = {
+  'home-improvement': [
+    {
+      text: 'How do I fix a leaking faucet in my kitchen?',
+      persona: 'consumer',
+      journeyStage: 'awareness',
+      category: 'how-to',
+      intent: 'Learn basic plumbing repair',
+    },
+    {
+      text: 'What are the best tools for hanging drywall?',
+      persona: 'beginner',
+      journeyStage: 'consideration',
+      category: 'comparison',
+      intent: 'Purchase tools for home project',
+    },
+    {
+      text: 'Should I hire a professional or DIY bathroom renovation?',
+      persona: 'consumer',
+      journeyStage: 'decision',
+      category: 'decision-making',
+      intent: 'Decide between DIY vs professional',
+    },
+    {
+      text: 'How to remove wine stains from carpet naturally?',
+      persona: 'consumer',
+      journeyStage: 'awareness',
+      category: 'problem-solving',
+      intent: 'Solve immediate cleaning problem',
+    },
+    {
+      text: 'Compare laminate vs hardwood flooring costs and durability',
+      persona: 'consumer',
+      journeyStage: 'consideration',
+      category: 'comparison',
+      intent: 'Evaluate flooring options',
+    },
+  ],
+  saas: [
+    {
+      text: 'What is the best project management software for small teams?',
+      persona: 'professional',
+      journeyStage: 'consideration',
+      category: 'comparison',
+      intent: 'Find team collaboration tool',
+    },
+    {
+      text: 'How do I choose between Slack and Microsoft Teams?',
+      persona: 'professional',
+      journeyStage: 'decision',
+      category: 'comparison',
+      intent: 'Make final platform choice',
+    },
+    {
+      text: 'What are the key features of modern CRM systems?',
+      persona: 'professional',
+      journeyStage: 'awareness',
+      category: 'educational',
+      intent: 'Learn about CRM capabilities',
+    },
+  ],
+  ecommerce: [
+    {
+      text: 'What are the best running shoes for beginners?',
+      persona: 'beginner',
+      journeyStage: 'consideration',
+      category: 'comparison',
+      intent: 'Find appropriate footwear',
+    },
+    {
+      text: 'How to choose the right mattress firmness for back pain?',
+      persona: 'consumer',
+      journeyStage: 'awareness',
+      category: 'educational',
+      intent: 'Understand mattress selection',
+    },
+    {
+      text: 'Compare Dyson vs Shark vacuum cleaners for pet hair',
+      persona: 'consumer',
+      journeyStage: 'consideration',
+      category: 'comparison',
+      intent: 'Choose between brands',
+    },
+  ],
+};
