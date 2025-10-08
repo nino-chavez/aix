@@ -5,12 +5,13 @@
  * Handles single and batch query execution with real-time progress
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { executeQuery, executeBatch } from '@/app/actions/queries';
+import { getQueriesFromSet } from '@/app/actions/query-library';
 import {
   Loader2,
   Play,
@@ -20,12 +21,14 @@ import {
   DollarSign,
   Clock,
   LinkIcon,
+  Library,
 } from 'lucide-react';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import Link from 'next/link';
 
 interface QueryExecutionFormProps {
   configuredProviders: LLMProvider[];
+  querySetId?: string;
 }
 
 const PROVIDER_LABELS: Record<LLMProvider, string> = {
@@ -35,10 +38,15 @@ const PROVIDER_LABELS: Record<LLMProvider, string> = {
   perplexity: 'Perplexity',
 };
 
-export function QueryExecutionForm({ configuredProviders }: QueryExecutionFormProps) {
-  const [mode, setMode] = useState<'single' | 'batch'>('single');
+export function QueryExecutionForm({
+  configuredProviders,
+  querySetId,
+}: QueryExecutionFormProps) {
+  const [mode, setMode] = useState<'single' | 'batch'>(querySetId ? 'batch' : 'single');
   const [queryText, setQueryText] = useState('');
   const [batchQueries, setBatchQueries] = useState('');
+  const [querySetName, setQuerySetName] = useState<string | null>(null);
+  const [isLoadingQuerySet, setIsLoadingQuerySet] = useState(false);
   const [selectedProviders, setSelectedProviders] = useState<LLMProvider[]>(configuredProviders);
   const [isExecuting, setIsExecuting] = useState(false);
   const [result, setResult] = useState<{
@@ -59,6 +67,26 @@ export function QueryExecutionForm({ configuredProviders }: QueryExecutionFormPr
     };
     error?: string;
   } | null>(null);
+
+  // Load query set if provided
+  useEffect(() => {
+    if (querySetId) {
+      setIsLoadingQuerySet(true);
+      getQueriesFromSet(querySetId)
+        .then((response) => {
+          if (response.success && response.data) {
+            const { querySet, queries } = response.data;
+            const queryTexts = queries.map((q) => q.queryText).join('\n');
+            setBatchQueries(queryTexts);
+            setQuerySetName(querySet.name);
+            setMode('batch');
+          }
+        })
+        .finally(() => {
+          setIsLoadingQuerySet(false);
+        });
+    }
+  }, [querySetId]);
 
   const handleProviderToggle = (provider: LLMProvider) => {
     setSelectedProviders((prev) =>
@@ -118,29 +146,70 @@ export function QueryExecutionForm({ configuredProviders }: QueryExecutionFormPr
 
   return (
     <div className="space-y-6">
+      {/* Query Set Loaded Banner */}
+      {querySetName && (
+        <Card className="border-blue-200 bg-blue-50">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <Library className="h-5 w-5 text-blue-600" />
+              <div className="flex-1">
+                <p className="font-medium text-blue-900">Query Set Loaded: {querySetName}</p>
+                <p className="text-sm text-blue-700">
+                  {batchQueries.split('\n').filter((q) => q.trim()).length} queries ready for
+                  execution
+                </p>
+              </div>
+              <Link href="/dashboard/library">
+                <Button variant="outline" size="sm">
+                  Back to Library
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Loading Query Set */}
+      {isLoadingQuerySet && (
+        <Card>
+          <CardContent className="py-8 text-center">
+            <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground mb-4" />
+            <p className="text-sm text-muted-foreground">Loading query set...</p>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Execution Mode */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Execution Mode</CardTitle>
-          <CardDescription>Choose between single query or batch execution</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex gap-2">
-            <Button
-              variant={mode === 'single' ? 'default' : 'outline'}
-              onClick={() => setMode('single')}
-            >
-              Single Query
-            </Button>
-            <Button
-              variant={mode === 'batch' ? 'default' : 'outline'}
-              onClick={() => setMode('batch')}
-            >
-              Batch Queries
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      {!isLoadingQuerySet && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Execution Mode</CardTitle>
+            <CardDescription>Choose between single query or batch execution</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-2">
+              <Button
+                variant={mode === 'single' ? 'default' : 'outline'}
+                onClick={() => setMode('single')}
+                disabled={!!querySetId}
+              >
+                Single Query
+              </Button>
+              <Button
+                variant={mode === 'batch' ? 'default' : 'outline'}
+                onClick={() => setMode('batch')}
+              >
+                Batch Queries
+              </Button>
+            </div>
+            {querySetId && (
+              <p className="text-xs text-muted-foreground mt-2">
+                Mode locked to batch when loading from query set
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Query Input */}
       <Card>

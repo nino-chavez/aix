@@ -16,7 +16,13 @@ export const metadata = {
   description: 'Run queries across multiple LLM providers and analyze citations',
 };
 
-export default async function ExecuteQueryPage() {
+interface PageProps {
+  searchParams: Promise<{ setId?: string }>;
+}
+
+export default async function ExecuteQueryPage({ searchParams }: PageProps) {
+  const { setId } = await searchParams;
+
   // Check API key status
   const apiKeyResult = await validateApiKeys();
 
@@ -36,7 +42,10 @@ export default async function ExecuteQueryPage() {
 
       {/* Query Execution Form */}
       {apiKeyResult.success && apiKeyResult.data && apiKeyResult.data.configured.length > 0 ? (
-        <QueryExecutionForm configuredProviders={apiKeyResult.data.configured} />
+        <QueryExecutionForm
+          configuredProviders={apiKeyResult.data.configured}
+          querySetId={setId}
+        />
       ) : (
         <Card>
           <CardHeader>
