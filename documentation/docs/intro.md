@@ -2,46 +2,103 @@
 sidebar_position: 1
 ---
 
-# Tutorial Intro
+# Introduction
 
-Let's discover **Docusaurus in less than 5 minutes**.
+Welcome to **AEO/GEO Analytics** – the comprehensive platform for citation analysis and query discovery, designed to help you optimize your content for Answer Engines and Generative AI.
+
+## What is AEO/GEO Analytics?
+
+AEO/GEO Analytics is a powerful tool that helps you:
+
+- **Discover** what questions consumers are asking AI assistants
+- **Execute** queries across multiple LLM providers (Claude, GPT-4, Gemini, Perplexity)
+- **Analyze** which domains get cited in AI-generated responses
+- **Optimize** your content strategy for maximum visibility in AI answers
+
+## Why AEO/GEO Matters
+
+As AI assistants become the primary way people search for information, traditional SEO is evolving into:
+
+- **AEO (Answer Engine Optimization)**: Optimizing for AI-powered answer engines
+- **GEO (Generative Engine Optimization)**: Ensuring your content is cited by generative AI models
+
+**The Problem**: Before AI assistants mention your brand, consumers search for solutions to their problems. If your domain isn't cited during this "pre-brand awareness" phase, you miss critical opportunities.
+
+**The Solution**: AEO/GEO Analytics helps you identify these queries, track citation patterns, and optimize your content to become the trusted source AI models cite.
+
+## Key Features
+
+### 🤖 AI-Powered Query Generation
+Generate realistic consumer queries using Claude AI:
+- Industry-specific queries (home improvement, SaaS, e-commerce, etc.)
+- Persona targeting (consumer, professional, beginner)
+- Buyer journey stages (awareness, consideration, decision)
+- Problem-focused queries that mirror real search patterns
+
+### 📚 Query Library Management
+Organize and reuse your queries:
+- Save generated queries as reusable query sets
+- Tag and categorize for easy discovery
+- Browse with advanced filtering
+- Track execution history and statistics
+
+### ⚡ Multi-Provider Execution
+Test queries across leading LLM providers:
+- **Claude** (Anthropic)
+- **GPT-4** (OpenAI)
+- **Gemini** (Google AI)
+- **Perplexity**
+
+Run single queries or batch execute 20-100 queries at once for systematic testing.
+
+### 📊 Citation Analytics
+Track which domains get cited:
+- Domain-level citation tracking
+- Provider comparison metrics
+- Query history and trends
+- Citation rate analysis
+- Competitive insights
+
+## Complete Workflow
+
+```
+1. Generate → AI creates realistic consumer queries
+2. Save    → Store queries as organized sets
+3. Execute → Run queries across LLM providers
+4. Analyze → Track citation patterns and insights
+```
+
+## Who Should Use This?
+
+- **Content Strategists**: Identify what questions your audience is asking AI
+- **SEO Professionals**: Adapt strategies for the AI-powered search era
+- **Marketing Teams**: Understand citation opportunities and gaps
+- **Product Teams**: Discover how AI describes your category
+- **Agencies**: Provide citation analysis services to clients
+
+## How It Works
+
+AEO/GEO Analytics combines:
+1. **AI Query Generation**: Claude generates queries based on your industry and focus
+2. **Multi-LLM Execution**: Queries run across multiple AI providers in parallel
+3. **Citation Extraction**: Automatically extracts and tracks cited URLs
+4. **Data Persistence**: All results stored in Supabase for analysis
+5. **Analytics Dashboard**: Visualize trends, compare providers, identify opportunities
 
 ## Getting Started
 
-Get started by **creating a new site**.
+Ready to start optimizing for Answer Engines? Follow these guides:
 
-Or **try Docusaurus immediately** with **[docusaurus.new](https://docusaurus.new)**.
+1. **Installation** - Set up your local environment
+2. **Configuration** - Configure API keys and database
+3. **Quick Start** - Execute your first query in 5 minutes
 
-### What you'll need
+## Need Help?
 
-- [Node.js](https://nodejs.org/en/download/) version 20.0 or above:
-  - When installing Node.js, you are recommended to check all checkboxes related to dependencies.
+- **GitHub Issues**: [Report bugs or request features](https://github.com/signal-x-studio/aeo-geo/issues)
+- **Documentation**: Browse the guides in the sidebar
+- **Main App**: [Launch AEO/GEO Analytics](https://aeo-geo-app.vercel.app)
 
-## Generate a new site
+---
 
-Generate a new Docusaurus site using the **classic template**.
-
-The classic template will automatically be added to your project after you run the command:
-
-```bash
-npm init docusaurus@latest my-website classic
-```
-
-You can type this command into Command Prompt, Powershell, Terminal, or any other integrated terminal of your code editor.
-
-The command also installs all necessary dependencies you need to run Docusaurus.
-
-## Start your site
-
-Run the development server:
-
-```bash
-cd my-website
-npm run start
-```
-
-The `cd` command changes the directory you're working with. In order to work with your newly created Docusaurus site, you'll need to navigate the terminal there.
-
-The `npm run start` command builds your website locally and serves it through a development server, ready for you to view at http://localhost:3000/.
-
-Open `docs/intro.md` (this page) and edit some lines: the site **reloads automatically** and displays your changes.
+**Ready to get started?** Continue to the next section to learn about installation and setup.

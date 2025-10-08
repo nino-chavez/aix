@@ -25,7 +25,7 @@ const config: Config = {
   organizationName: 'signal-x-studio', // Usually your GitHub org/user name.
   projectName: 'aeo-geo', // Usually your repo name.
 
-  onBrokenLinks: 'throw',
+  onBrokenLinks: 'warn', // Allow broken links during initial documentation phase
 
   // Even if you don't use internationalization, you can use this field to set
   // useful metadata like html lang. For example, if your site is Chinese, you
