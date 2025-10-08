@@ -1,0 +1,8 @@
+{
+  "label": "User Guide",
+  "position": 3,
+  "link": {
+    "type": "generated-index",
+    "description": "Complete guide to using all features of AEO/GEO Analytics, from query generation to citation analysis."
+  }
+}
