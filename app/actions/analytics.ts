@@ -1,0 +1,647 @@
+/**
+ * Server actions for analytics dashboard
+ * Provides data fetching for citation analytics and visualizations
+ */
+
+'use server';
+
+import { createClient } from '@/lib/supabase/server';
+import type { LLMProvider } from '@/lib/api/llm-client-base';
+import { LLM_PROVIDERS } from '@/lib/constants';
+
+// Type definitions for analytics data
+export interface DashboardSummary {
+  totalCitations: number;
+  totalQueries: number;
+  avgCostPerQuery: number;
+  activeProviders: number;
+  topDomain: string;
+  topDomainCitations: number;
+  lastQueryTime: string;
+  citationGrowth: number; // Percentage change vs previous period
+  costTrend: number; // Percentage change vs previous period
+}
+
+export interface DomainChartData {
+  domain: string;
+  citationCount: number;
+  percentage: number;
+  providers: LLMProvider[];
+}
+
+export interface ProviderMetrics {
+  provider: LLMProvider;
+  citationsPerQuery: number;
+  costPerCitation: number;
+  avgLatency: number;
+  uniqueDomains: number;
+  totalCitations: number;
+  totalCost: number;
+}
+
+export interface CitationTrendData {
+  date: string;
+  claude: number;
+  gemini: number;
+  gpt4: number;
+  perplexity: number;
+}
+
+export interface DomainDetail {
+  domain: string;
+  totalCitations: number;
+  avgPosition: number;
+  firstSeen: string;
+  lastSeen: string;
+  providers: LLMProvider[];
+  citationRate: number; // Percentage of queries that cite this domain
+}
+
+export interface CitationContext {
+  id: string;
+  queryText: string;
+  provider: LLMProvider;
+  position: number;
+  createdAt: string;
+  snippet: string;
+  url: string;
+}
+
+/**
+ * Get dashboard summary statistics
+ */
+export async function getDashboardSummary(): Promise<{
+  success: boolean;
+  data?: DashboardSummary;
+  error?: string;
+}> {
+  try {
+    const supabase = await createClient();
+
+    // Get total citations
+    const { count: totalCitations } = await supabase
+      .from('citations')
+      .select('*', { count: 'exact', head: true });
+
+    // Get total queries
+    const { count: totalQueries } = await supabase
+      .from('llm_queries')
+      .select('*', { count: 'exact', head: true });
+
+    // Get total cost and avg cost per query
+    const { data: costData } = await supabase
+      .from('llm_responses')
+      .select('cost');
+
+    const totalCost = costData?.reduce((sum, r) => sum + Number(r.cost), 0) || 0;
+    const avgCostPerQuery = totalQueries && totalQueries > 0 ? totalCost / totalQueries : 0;
+
+    // Get top domain (optimized: fetch all domains and aggregate in-memory)
+    const { data: topDomainData } = await supabase
+      .from('citations')
+      .select('domain');
+
+    // Count citations per domain
+    const domainCounts = (topDomainData || []).reduce((acc, { domain }) => {
+      acc[domain] = (acc[domain] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    const topDomainEntry = Object.entries(domainCounts).sort((a, b) => b[1] - a[1])[0];
+    const topDomain = topDomainEntry?.[0] || 'N/A';
+    const topDomainCitations = topDomainEntry?.[1] || 0;
+
+    // Get last query time
+    const { data: lastQuery } = await supabase
+      .from('llm_queries')
+      .select('created_at')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .single();
+
+    // Calculate growth trends (compare last 7 days vs previous 7 days)
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const fourteenDaysAgo = new Date();
+    fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 14);
+
+    const { count: recentCitations } = await supabase
+      .from('citations')
+      .select('*', { count: 'exact', head: true })
+      .gte('created_at', sevenDaysAgo.toISOString());
+
+    const { count: previousCitations } = await supabase
+      .from('citations')
+      .select('*', { count: 'exact', head: true })
+      .gte('created_at', fourteenDaysAgo.toISOString())
+      .lt('created_at', sevenDaysAgo.toISOString());
+
+    const citationGrowth =
+      previousCitations && previousCitations > 0
+        ? ((recentCitations || 0) - previousCitations) / previousCitations * 100
+        : 0;
+
+    // Calculate cost trend
+    const { data: recentCostData } = await supabase
+      .from('llm_responses')
+      .select('cost')
+      .gte('created_at', sevenDaysAgo.toISOString());
+
+    const { data: previousCostData } = await supabase
+      .from('llm_responses')
+      .select('cost')
+      .gte('created_at', fourteenDaysAgo.toISOString())
+      .lt('created_at', sevenDaysAgo.toISOString());
+
+    const recentCost = recentCostData?.reduce((sum, r) => sum + Number(r.cost), 0) || 0;
+    const previousCost = previousCostData?.reduce((sum, r) => sum + Number(r.cost), 0) || 0;
+
+    const costTrend =
+      previousCost > 0 ? (recentCost - previousCost) / previousCost * 100 : 0;
+
+    const summaryData: DashboardSummary = {
+      totalCitations: totalCitations || 0,
+      totalQueries: totalQueries || 0,
+      avgCostPerQuery: Number(avgCostPerQuery.toFixed(4)),
+      activeProviders: 4, // We support 4 providers
+      topDomain,
+      topDomainCitations,
+      lastQueryTime: lastQuery?.created_at || new Date().toISOString(),
+      citationGrowth: Number(citationGrowth.toFixed(1)),
+      costTrend: Number(costTrend.toFixed(1)),
+    };
+
+    return { success: true, data: summaryData };
+  } catch (error) {
+    console.error('Dashboard summary error:', error);
+    return {
+      success: false,
+      error: 'Failed to load dashboard summary',
+    };
+  }
+}
+
+/**
+ * Get top domains by citation count
+ */
+export async function getTopDomains(
+  limit: number = 20
+): Promise<{
+  success: boolean;
+  data?: DomainChartData[];
+  error?: string;
+}> {
+  try {
+    const supabase = await createClient();
+
+    // Get all citations with provider info via join
+    const { data: citations } = await supabase
+      .from('citations')
+      .select('domain, response_id, llm_responses!inner(provider)')
+      .limit(10000);
+
+    if (!citations) {
+      return { success: true, data: [] };
+    }
+
+    // Group by domain and count citations + collect unique providers
+    const domainMap = new Map<string, { count: number; providers: Set<LLMProvider> }>();
+
+    citations.forEach((citation) => {
+      const domain = citation.domain;
+      const provider = (citation.llm_responses as unknown as { provider: LLMProvider }).provider;
+
+      if (!domainMap.has(domain)) {
+        domainMap.set(domain, { count: 0, providers: new Set() });
+      }
+
+      const domainData = domainMap.get(domain)!;
+      domainData.count++;
+      domainData.providers.add(provider);
+    });
+
+    // Calculate total citations for percentage
+    const totalCitations = citations.length;
+
+    // Convert to array and sort by count
+    const domainData: DomainChartData[] = Array.from(domainMap.entries())
+      .map(([domain, data]) => ({
+        domain,
+        citationCount: data.count,
+        percentage: totalCitations > 0 ? (data.count / totalCitations) * 100 : 0,
+        providers: Array.from(data.providers),
+      }))
+      .sort((a, b) => b.citationCount - a.citationCount)
+      .slice(0, limit);
+
+    return { success: true, data: domainData };
+  } catch (error) {
+    console.error('Top domains error:', error);
+    return {
+      success: false,
+      error: 'Failed to load top domains',
+    };
+  }
+}
+
+/**
+ * Get provider performance metrics
+ */
+export async function getProviderMetrics(): Promise<{
+  success: boolean;
+  data?: ProviderMetrics[];
+  error?: string;
+}> {
+  try {
+    const supabase = await createClient();
+
+    // Single query with join to get all data at once (fixes N+1 problem)
+    const { data: responses, error } = await supabase
+      .from('llm_responses')
+      .select('id, query_id, provider, cost, latency_ms');
+
+    if (error) throw error;
+    if (!responses || responses.length === 0) {
+      return { success: true, data: [] };
+    }
+
+    // Get all citations in a single query
+    const { data: allCitations } = await supabase
+      .from('citations')
+      .select('domain, response_id');
+
+    // Create a map of response_id -> citations for quick lookup
+    const citationsByResponse = new Map<string, Array<{ domain: string }>>();
+    (allCitations || []).forEach((citation) => {
+      if (!citationsByResponse.has(citation.response_id)) {
+        citationsByResponse.set(citation.response_id, []);
+      }
+      citationsByResponse.get(citation.response_id)!.push({ domain: citation.domain });
+    });
+
+    // Group and aggregate in-memory
+    const providers = LLM_PROVIDERS;
+    const metricsData: ProviderMetrics[] = [];
+
+    for (const provider of providers) {
+      const providerResponses = responses.filter((r) => r.provider === provider);
+
+      if (providerResponses.length === 0) {
+        continue;
+      }
+
+      // Collect citations for this provider's responses
+      const providerCitations = providerResponses.flatMap(
+        (r) => citationsByResponse.get(r.id) || []
+      );
+
+      const totalCitations = providerCitations.length;
+      const uniqueDomains = new Set(providerCitations.map((c) => c.domain)).size;
+      const totalCost = providerResponses.reduce((sum, r) => sum + Number(r.cost), 0);
+      const avgLatency =
+        providerResponses.reduce((sum, r) => sum + r.latency_ms, 0) /
+        providerResponses.length;
+      const uniqueQueries = new Set(providerResponses.map((r) => r.query_id)).size;
+
+      metricsData.push({
+        provider,
+        citationsPerQuery: uniqueQueries > 0 ? totalCitations / uniqueQueries : 0,
+        costPerCitation: totalCitations > 0 ? totalCost / totalCitations : 0,
+        avgLatency: Math.round(avgLatency),
+        uniqueDomains,
+        totalCitations,
+        totalCost: Number(totalCost.toFixed(2)),
+      });
+    }
+
+    return { success: true, data: metricsData };
+  } catch (error) {
+    console.error('Provider metrics error:', error);
+    return {
+      success: false,
+      error: 'Failed to load provider metrics',
+    };
+  }
+}
+
+/**
+ * Get citation trends over time
+ */
+export async function getCitationTrends(
+  days: number = 30
+): Promise<{
+  success: boolean;
+  data?: CitationTrendData[];
+  error?: string;
+}> {
+  try {
+    const supabase = await createClient();
+
+    // Get citations with provider info for the last N days
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    const { data: citations } = await supabase
+      .from('citations')
+      .select('created_at, llm_responses!inner(provider)')
+      .gte('created_at', startDate.toISOString());
+
+    if (!citations || citations.length === 0) {
+      return { success: true, data: [] };
+    }
+
+    // Group by date and provider
+    const dateProviderMap = new Map<string, Record<LLMProvider, number>>();
+
+    citations.forEach((citation) => {
+      const date = citation.created_at.split('T')[0];
+      const provider = (citation.llm_responses as unknown as { provider: LLMProvider }).provider;
+
+      if (!dateProviderMap.has(date)) {
+        dateProviderMap.set(date, {
+          claude: 0,
+          gemini: 0,
+          gpt4: 0,
+          perplexity: 0,
+        });
+      }
+
+      const counts = dateProviderMap.get(date)!;
+      counts[provider]++;
+    });
+
+    // Create trend data for all days (including days with no data)
+    const trendData: CitationTrendData[] = [];
+    const now = new Date();
+
+    for (let i = days - 1; i >= 0; i--) {
+      const date = new Date(now);
+      date.setDate(date.getDate() - i);
+      const dateStr = date.toISOString().split('T')[0];
+
+      const counts = dateProviderMap.get(dateStr) || {
+        claude: 0,
+        gemini: 0,
+        gpt4: 0,
+        perplexity: 0,
+      };
+
+      trendData.push({
+        date: dateStr,
+        ...counts,
+      });
+    }
+
+    return { success: true, data: trendData };
+  } catch (error) {
+    console.error('Citation trends error:', error);
+    return {
+      success: false,
+      error: 'Failed to load citation trends',
+    };
+  }
+}
+
+/**
+ * Get domain detail information
+ */
+export async function getDomainDetail(
+  domain: string
+): Promise<{
+  success: boolean;
+  data?: DomainDetail;
+  error?: string;
+}> {
+  try {
+    const supabase = await createClient();
+
+    // Get all citations for this domain with provider info
+    const { data: citations } = await supabase
+      .from('citations')
+      .select('position, created_at, llm_responses!inner(provider, query_id)')
+      .eq('domain', domain);
+
+    if (!citations || citations.length === 0) {
+      return {
+        success: false,
+        error: 'Domain not found',
+      };
+    }
+
+    // Calculate metrics
+    const totalCitations = citations.length;
+    const avgPosition = citations.reduce((sum, c) => sum + c.position, 0) / totalCitations;
+
+    const dates = citations.map((c) => new Date(c.created_at).getTime());
+    const firstSeen = new Date(Math.min(...dates)).toISOString().split('T')[0];
+    const lastSeen = new Date(Math.max(...dates)).toISOString().split('T')[0];
+
+    const providers = Array.from(
+      new Set(
+        citations.map(
+          (c) => (c.llm_responses as unknown as { provider: LLMProvider }).provider
+        )
+      )
+    );
+
+    // Get total query count to calculate citation rate
+    const { count: totalQueries } = await supabase
+      .from('llm_queries')
+      .select('*', { count: 'exact', head: true });
+
+    const citationRate = totalQueries && totalQueries > 0 ? (totalCitations / totalQueries) * 100 : 0;
+
+    const domainDetail: DomainDetail = {
+      domain,
+      totalCitations,
+      avgPosition: Number(avgPosition.toFixed(1)),
+      firstSeen,
+      lastSeen,
+      providers,
+      citationRate: Number(citationRate.toFixed(1)),
+    };
+
+    return { success: true, data: domainDetail };
+  } catch (error) {
+    console.error('Domain detail error:', error);
+    return {
+      success: false,
+      error: 'Failed to load domain details',
+    };
+  }
+}
+
+/**
+ * Get citation contexts for a domain (with pagination)
+ */
+export async function getDomainCitations(
+  domain: string,
+  page: number = 1,
+  limit: number = 20
+): Promise<{
+  success: boolean;
+  data?: CitationContext[];
+  total?: number;
+  error?: string;
+}> {
+  try {
+    const supabase = await createClient();
+
+    // Validate pagination parameters
+    if (page < 1) page = 1;
+    if (limit < 1) limit = 20;
+    if (limit > 100) limit = 100; // Max 100 per page
+
+    // Get total count for this domain
+    const { count } = await supabase
+      .from('citations')
+      .select('*', { count: 'exact', head: true })
+      .eq('domain', domain);
+
+    // Get paginated citations for this domain with query and response info
+    const offset = (page - 1) * limit;
+    const { data: citations } = await supabase
+      .from('citations')
+      .select(
+        'id, url, snippet, position, created_at, llm_responses!inner(provider, llm_queries!inner(query_text))'
+      )
+      .eq('domain', domain)
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (!citations) {
+      return { success: true, data: [], total: count || 0 };
+    }
+
+    const contextData: CitationContext[] = citations.map((citation) => {
+      const response = citation.llm_responses as unknown as {
+        provider: LLMProvider;
+        llm_queries: { query_text: string };
+      };
+
+      return {
+        id: citation.id,
+        queryText: response.llm_queries.query_text,
+        provider: response.provider,
+        position: citation.position,
+        createdAt: citation.created_at,
+        snippet: citation.snippet || '',
+        url: citation.url,
+      };
+    });
+
+    return {
+      success: true,
+      data: contextData,
+      total: count || 0,
+    };
+  } catch (error) {
+    console.error('Domain citations error:', error);
+    return {
+      success: false,
+      error: 'Failed to load domain citations',
+    };
+  }
+}
+
+/**
+ * Get all queries with optional filtering and search
+ */
+export async function getQueries(options?: {
+  search?: string;
+  provider?: LLMProvider;
+  page?: number;
+  limit?: number;
+}): Promise<{
+  success: boolean;
+  data?: QueryWithStats[];
+  total?: number;
+  error?: string;
+}> {
+  try {
+    const supabase = await createClient();
+    const page = options?.page || 1;
+    const limit = options?.limit || 20;
+
+    // Build base query
+    let query = supabase
+      .from('llm_queries')
+      .select('*', { count: 'exact' });
+
+    // Apply search filter
+    if (options?.search) {
+      query = query.ilike('query_text', `%${options.search}%`);
+    }
+
+    // Get total count
+    const { count } = await query;
+
+    // Get paginated results
+    const offset = (page - 1) * limit;
+    const { data: queries } = await supabase
+      .from('llm_queries')
+      .select('*')
+      .ilike('query_text', options?.search ? `%${options.search}%` : '%')
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (!queries) {
+      return { success: true, data: [], total: count || 0 };
+    }
+
+    // Get responses and citations for each query
+    const queryIds = queries.map(q => q.id);
+    const { data: responses } = await supabase
+      .from('llm_responses')
+      .select('query_id, provider, cost')
+      .in('query_id', queryIds);
+
+    const { data: citations } = await supabase
+      .from('citations')
+      .select('response_id, llm_responses!inner(query_id)')
+      .in('llm_responses.query_id', queryIds);
+
+    // Aggregate stats per query
+    const queriesWithStats: QueryWithStats[] = queries.map(query => {
+      const queryResponses = (responses || []).filter(r => r.query_id === query.id);
+      const queryCitations = (citations || []).filter(
+        c => {
+          const llmResponse = c.llm_responses as unknown as { query_id: string };
+          return queryResponses.some(r => r.query_id === llmResponse.query_id);
+        }
+      );
+
+      return {
+        id: query.id,
+        queryText: query.query_text,
+        createdAt: query.created_at,
+        providers: Array.from(new Set(queryResponses.map(r => r.provider as LLMProvider))),
+        totalCitations: queryCitations.length,
+        totalCost: queryResponses.reduce((sum, r) => sum + Number(r.cost), 0),
+        responseCount: queryResponses.length,
+      };
+    });
+
+    return {
+      success: true,
+      data: queriesWithStats,
+      total: count || 0,
+    };
+  } catch (error) {
+    console.error('Get queries error:', error);
+    return {
+      success: false,
+      error: 'Failed to load queries',
+    };
+  }
+}
+
+export interface QueryWithStats {
+  id: string;
+  queryText: string;
+  createdAt: string;
+  providers: LLMProvider[];
+  totalCitations: number;
+  totalCost: number;
+  responseCount: number;
+}
