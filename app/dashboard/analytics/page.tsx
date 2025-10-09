@@ -28,20 +28,20 @@ import {
 // Loading skeleton components
 function MetricsCardSkeleton() {
   return (
-    <div className="rounded-xl border bg-card p-6 animate-pulse">
-      <div className="mb-4 h-10 w-10 rounded-lg bg-muted/50" />
-      <div className="h-3 w-24 bg-muted/50 rounded" />
-      <div className="mt-3 h-8 w-32 bg-muted/50 rounded" />
-      <div className="mt-2 h-3 w-20 bg-muted/50 rounded" />
+    <div className="shimmer rounded-xl border bg-card p-6">
+      <div className="mb-4 h-10 w-10 rounded-lg bg-muted/50 animate-pulse" />
+      <div className="h-3 w-24 bg-muted/50 rounded animate-pulse" />
+      <div className="mt-3 h-8 w-32 bg-muted/50 rounded animate-pulse" />
+      <div className="mt-2 h-3 w-20 bg-muted/50 rounded animate-pulse" />
     </div>
   );
 }
 
 function ChartSkeleton() {
   return (
-    <div className="rounded-xl border bg-card p-6 animate-pulse">
-      <div className="h-6 w-32 bg-muted/50 rounded mb-4" />
-      <div className="h-64 bg-muted/50 rounded" />
+    <div className="shimmer rounded-xl border bg-card p-6">
+      <div className="h-6 w-32 bg-muted/50 rounded mb-4 animate-pulse" />
+      <div className="h-64 bg-muted/50 rounded animate-pulse" />
     </div>
   );
 }

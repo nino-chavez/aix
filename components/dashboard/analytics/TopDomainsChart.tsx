@@ -1,11 +1,12 @@
 /**
  * TopDomainsChart component
  * Horizontal bar chart showing top domains by citation count
- * Redesigned with dark mode-first styling
+ * Redesigned with dark mode-first styling and entrance animations
  */
 
 'use client';
 
+import { motion } from 'framer-motion';
 import {
   BarChart,
   Bar,
@@ -45,7 +46,12 @@ export function TopDomainsChart({ data }: TopDomainsChartProps) {
   }
 
   return (
-    <ResponsiveContainer width="100%" height={400}>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.2 }}
+    >
+      <ResponsiveContainer width="100%" height={400}>
       <BarChart
         data={data}
         layout="vertical"
@@ -123,5 +129,6 @@ export function TopDomainsChart({ data }: TopDomainsChartProps) {
         </Bar>
       </BarChart>
     </ResponsiveContainer>
+    </motion.div>
   );
 }

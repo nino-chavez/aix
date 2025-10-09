@@ -1,12 +1,13 @@
 /**
  * CitationTrendsChart component
  * Line chart showing citation trends over time for each provider
- * Redesigned with dark mode-first styling
+ * Redesigned with dark mode-first styling and entrance animations
  */
 
 'use client';
 
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   LineChart,
   Line,
@@ -60,7 +61,12 @@ export function CitationTrendsChart({ data }: CitationTrendsChartProps) {
   };
 
   return (
-    <div className="space-y-4">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.4 }}
+      className="space-y-4"
+    >
       {/* Provider Toggle Buttons */}
       <div className="flex gap-2 flex-wrap">
         {LLM_PROVIDERS.map((provider) => (
@@ -189,6 +195,6 @@ export function CitationTrendsChart({ data }: CitationTrendsChartProps) {
           )}
         </LineChart>
       </ResponsiveContainer>
-    </div>
+    </motion.div>
   );
 }

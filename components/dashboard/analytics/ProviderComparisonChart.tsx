@@ -1,11 +1,12 @@
 /**
  * ProviderComparisonChart component
  * Radar chart comparing provider metrics across multiple dimensions
- * Redesigned with dark mode-first styling
+ * Redesigned with dark mode-first styling and entrance animations
  */
 
 'use client';
 
+import { motion } from 'framer-motion';
 import {
   RadarChart,
   PolarGrid,
@@ -114,7 +115,12 @@ export function ProviderComparisonChart({
   ];
 
   return (
-    <ResponsiveContainer width="100%" height={400}>
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.5, delay: 0.3 }}
+    >
+      <ResponsiveContainer width="100%" height={400}>
       <RadarChart data={radarData}>
         <PolarGrid
           stroke="rgba(255, 255, 255, 0.05)"
@@ -189,5 +195,6 @@ export function ProviderComparisonChart({
         />
       </RadarChart>
     </ResponsiveContainer>
+    </motion.div>
   );
 }
