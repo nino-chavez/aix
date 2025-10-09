@@ -38,6 +38,8 @@ export function getSupabaseClient() {
 
 /**
  * Sign up new user
+ * Note: User profile creation is handled server-side in auth callback
+ * This ensures proper separation of concerns and security
  */
 export async function signUp(data: SignUpData): Promise<{
   user: User | null;
@@ -56,6 +58,10 @@ export async function signUp(data: SignUpData): Promise<{
       emailRedirectTo: `${window.location.origin}/auth/callback`,
     },
   });
+
+  // If email confirmations are disabled, user is immediately signed in
+  // Profile will be created via auth state change or on next page load
+  // If confirmations are enabled, profile created when they click email link -> callback
 
   return {
     user: authData.user,

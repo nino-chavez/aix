@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { signUp, signInWithGoogle } from '@/lib/auth/client-auth';
+import { ensureUserProfile } from '@/app/actions/user-setup';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -44,8 +45,12 @@ export function SignupForm() {
         return;
       }
 
-      // Success
+      // Success - create user profile
       setSuccess(true);
+
+      // Ensure user profile is created (application logic, not database trigger)
+      await ensureUserProfile();
+
       // Redirect to onboarding after a moment
       setTimeout(() => {
         router.push('/onboarding');
