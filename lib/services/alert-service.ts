@@ -3,6 +3,8 @@
  * Supports email, Slack, and in-app notifications
  */
 
+import { Resend } from 'resend';
+
 // ============================================================================
 // Types
 // ============================================================================
@@ -37,44 +39,60 @@ export interface AlertChannel {
 // ============================================================================
 
 export class EmailAlertService implements AlertChannel {
+  private resend: Resend | null = null;
+
+  constructor() {
+    // Initialize Resend if API key is available
+    if (process.env.RESEND_API_KEY) {
+      this.resend = new Resend(process.env.RESEND_API_KEY);
+    }
+  }
+
   async send(data: BudgetAlertData): Promise<{
     success: boolean;
     channelName: string;
     error?: string;
   }> {
     try {
-      // TODO: Integrate with Resend or other email provider
-      // For now, log to console (will implement in production)
-
       const emailContent = this.formatEmailContent(data);
+      const fromEmail = process.env.RESEND_FROM_EMAIL || 'alerts@yourdomain.com';
+      const toEmail = process.env.RESEND_ADMIN_EMAIL || 'admin@yourdomain.com';
 
-      console.log('📧 Email Alert:', {
-        to: 'admin@example.com', // TODO: Get from budget config
+      // If Resend is not configured, log to console (development mode)
+      if (!this.resend) {
+        console.log('📧 Email Alert (Development Mode):', {
+          from: fromEmail,
+          to: toEmail,
+          subject: emailContent.subject,
+          html: emailContent.html.substring(0, 200) + '...',
+        });
+
+        return {
+          success: true,
+          channelName: 'email',
+        };
+      }
+
+      // Send email via Resend
+      const response = await this.resend.emails.send({
+        from: fromEmail,
+        to: toEmail,
         subject: emailContent.subject,
-        body: emailContent.body,
+        html: emailContent.html,
       });
 
-      // Simulate email send
-      // const response = await fetch('https://api.resend.com/emails', {
-      //   method: 'POST',
-      //   headers: {
-      //     'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-      //     'Content-Type': 'application/json',
-      //   },
-      //   body: JSON.stringify({
-      //     from: 'alerts@yourapp.com',
-      //     to: data.recipientEmail,
-      //     subject: emailContent.subject,
-      //     html: emailContent.html,
-      //   }),
-      // });
+      if (response.error) {
+        throw new Error(response.error.message);
+      }
+
+      console.log('✅ Email alert sent:', response.data?.id);
 
       return {
         success: true,
         channelName: 'email',
       };
     } catch (error) {
-      console.error('Email alert error:', error);
+      console.error('❌ Email alert error:', error);
       return {
         success: false,
         channelName: 'email',
