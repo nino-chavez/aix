@@ -53,7 +53,7 @@ export default function ContentGapsPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Content Gap Analysis</h1>
           <p className="mt-2 text-sm text-gray-600">
-            Identify high-value content opportunities where competitors cite but you don't
+            Identify high-value content opportunities where competitors cite but you don&apos;t
           </p>
         </div>
 
@@ -173,7 +173,7 @@ export default function ContentGapsPage() {
                 </h3>
                 <div className="text-xs text-blue-700 space-y-1 text-left">
                   <div>1. We analyze all your queries for citation patterns</div>
-                  <div>2. Identify queries where competitors cite but you don't</div>
+                  <div>2. Identify queries where competitors cite but you don&apos;t</div>
                   <div>3. Calculate opportunity scores and difficulty levels</div>
                   <div>4. Suggest optimal content types to create</div>
                 </div>

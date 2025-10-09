@@ -44,9 +44,9 @@ interface BatchCompleteEvent {
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { batchId: string } }
+  { params }: { params: Promise<{ batchId: string }> }
 ) {
-  const { batchId } = params;
+  const { batchId } = await params;
 
   const encoder = new TextEncoder();
   let intervalId: NodeJS.Timeout | null = null;

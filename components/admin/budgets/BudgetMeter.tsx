@@ -175,7 +175,7 @@ export function BudgetMeter({
                   <TrendingUp className="w-4 h-4 text-orange-600 mt-0.5" />
                   <div className="flex-1">
                     <p className="text-body-sm text-orange-900">
-                      At current burn rate, you'll exceed budget by{' '}
+                      At current burn rate, you&apos;ll exceed budget by{' '}
                       <span className="font-semibold">{formatCurrency(projectedOverage)}</span>
                     </p>
                   </div>

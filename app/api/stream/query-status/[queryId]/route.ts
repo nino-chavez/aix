@@ -33,9 +33,9 @@ interface QueryRecord {
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { queryId: string } }
+  { params }: { params: Promise<{ queryId: string }> }
 ) {
-  const { queryId } = params;
+  const { queryId } = await params;
 
   // Validate queryId format
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
