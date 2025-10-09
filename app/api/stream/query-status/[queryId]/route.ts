@@ -7,8 +7,7 @@
 
 import { NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { QueryStatus } from '@/lib/hooks/useQueryStatus';
-import type { QueryStatusEvent } from '@/lib/hooks/useQueryStatus';
+import { QueryStatus, type QueryStatusEvent } from '@/lib/hooks/useQueryStatus';
 
 // ============================================================================
 // Types

@@ -91,7 +91,8 @@ export class ExportService {
           (sum: number, r: any) => sum + (r.citations?.length || 0),
           0
         );
-        const providers: string[] = [...new Set(responses.map((r: any) => r.provider as string))];
+        const providerSet = new Set<string>(responses.map((r: any) => r.provider as string));
+        const providers: string[] = [...providerSet];
 
         return {
           query_text: q.query_text,
@@ -321,11 +322,10 @@ export class ExportService {
    * Export to Excel format (XLSX)
    * Note: Requires external library like xlsx or exceljs
    */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   private exportToExcel(
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    data: any[],
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    options: ExportOptions
+    _data: any[],
+    _options: ExportOptions
   ): { success: boolean; error: string } {
     // TODO: Implement Excel export using xlsx library
     // For now, return CSV as fallback
@@ -339,11 +339,10 @@ export class ExportService {
    * Export to PDF format
    * Note: Requires external library like pdfkit or jspdf
    */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   private exportToPDF(
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    data: any[],
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    options: ExportOptions
+    _data: any[],
+    _options: ExportOptions
   ): { success: boolean; error: string } {
     // TODO: Implement PDF export using pdfkit or jspdf
     return {
