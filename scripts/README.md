@@ -81,12 +81,46 @@ See [docs/BUDGET_ALERTS_SETUP.md](../docs/BUDGET_ALERTS_SETUP.md) for detailed s
 
 ---
 
+## User Seeding
+
+### seed-users.sql
+
+Creates demo and admin users for local development.
+
+**Users created:**
+- **Admin User**: `admin@geoapp.com` / `password123` (role: admin)
+- **Demo User**: `demo@geoapp.com` / `password123` (role: editor)
+
+**Usage:**
+
+```bash
+npm run seed:users
+```
+
+**What it does:**
+1. Creates or updates users in `auth.users`
+2. Creates user profiles in `user_profiles`
+3. Adds users to the default organization with appropriate roles
+4. Creates identity records for email authentication
+5. Auto-confirms email addresses (no confirmation required)
+
+**Safe to run multiple times:**
+- Existing users will be updated with new passwords
+- Profiles and org memberships will be upserted
+- No duplicate records will be created
+
+**Notes:**
+- Users are created in the default organization (`00000000-0000-0000-0000-000000000001`)
+- Both users are auto-confirmed and can log in immediately
+- Admin user has full access to all features
+- Demo user has editor permissions (can create/edit but not manage org settings)
+
+---
+
 ## Future Scripts
 
 Additional scripts will be added here as needed:
 
-- Database migrations
-- Seed data generation
 - Cost calculation reconciliation
 - Performance benchmarking
 - Report generation
