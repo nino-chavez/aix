@@ -6,6 +6,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import { LLM_PROVIDERS } from '@/lib/constants';
 
@@ -76,6 +77,8 @@ export async function getDashboardSummary(): Promise<{
   error?: string;
 }> {
   try {
+    // Verify authentication and get org context
+    const { orgId } = await getUserOrgContext();
     const supabase = await createClient();
 
     // Get total citations
