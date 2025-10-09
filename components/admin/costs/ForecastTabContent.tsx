@@ -152,7 +152,7 @@ export function ForecastTabContent({
         <ForecastMethodSelector
           selected={method}
           onSelect={(m) => setMethod(m)}
-          recommendation={recommendation}
+          recommendation={recommendation || undefined}
         />
 
         {/* Horizon Selector */}

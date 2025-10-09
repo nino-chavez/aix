@@ -8,6 +8,7 @@
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import { getServerSupabase } from '@/lib/supabase/server-client';
 import { requireAuth } from '@/lib/auth/server-auth';
+import { checkAndTriggerAlerts, checkAllBudgetsForAlerts } from '@/lib/services/budget-alert-trigger';
 
 // ============================================================================
 // Types
@@ -516,5 +517,114 @@ export async function checkBudgetBeforeQuery(params: {
     console.error('Check budget error:', error);
     // Fail open - allow query if budget check fails
     return { allowed: true };
+  }
+}
+
+/**
+ * Manually trigger budget alert check for a specific budget
+ */
+export async function triggerBudgetAlertCheck(budgetId: string): Promise<{
+  success: boolean;
+  alertsTriggered: number;
+  errors?: string[];
+}> {
+  try {
+    // Require authentication
+    await requireAuth();
+
+    const result = await checkAndTriggerAlerts(budgetId);
+
+    return result;
+  } catch (error) {
+    console.error('Trigger budget alert check error:', error);
+    return {
+      success: false,
+      alertsTriggered: 0,
+      errors: [error instanceof Error ? error.message : 'Failed to trigger alert check'],
+    };
+  }
+}
+
+/**
+ * Check all budgets and trigger alerts as needed
+ */
+export async function triggerAllBudgetAlerts(): Promise<{
+  success: boolean;
+  budgetsChecked: number;
+  totalAlertsTriggered: number;
+  errors?: string[];
+}> {
+  try {
+    // Require authentication
+    await requireAuth();
+
+    const result = await checkAllBudgetsForAlerts();
+
+    return result;
+  } catch (error) {
+    console.error('Trigger all budget alerts error:', error);
+    return {
+      success: false,
+      budgetsChecked: 0,
+      totalAlertsTriggered: 0,
+      errors: [error instanceof Error ? error.message : 'Failed to trigger alerts'],
+    };
+  }
+}
+
+/**
+ * Get alert history for a budget
+ */
+export async function getBudgetAlerts(budgetId: string): Promise<{
+  success: boolean;
+  alerts?: Array<{
+    id: string;
+    threshold: number;
+    currentSpend: number;
+    budgetAmount: number;
+    percentageConsumed: number;
+    status: string;
+    channelsSent: string[];
+    createdAt: string;
+  }>;
+  error?: string;
+}> {
+  try {
+    // Require authentication
+    await requireAuth();
+
+    const supabase = getServerSupabase();
+
+    const { data, error } = await supabase
+      .from('budget_alerts')
+      .select('*')
+      .eq('budget_id', budgetId)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      throw new Error(`Failed to get alerts: ${error.message}`);
+    }
+
+    const alerts = data?.map((alert) => ({
+      id: alert.id,
+      threshold: alert.threshold_percentage,
+      currentSpend: Number(alert.current_spend),
+      budgetAmount: Number(alert.budget_amount),
+      percentageConsumed: Number(alert.percentage_consumed),
+      status: alert.status,
+      channelsSent: alert.channels_sent || [],
+      createdAt: alert.created_at,
+    }));
+
+    return {
+      success: true,
+      alerts,
+    };
+  } catch (error) {
+    console.error('Get budget alerts error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to get alerts',
+    };
   }
 }
