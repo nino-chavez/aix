@@ -93,8 +93,22 @@ Creates demo and admin users for local development.
 
 **Usage:**
 
+**Local Development:**
 ```bash
 npm run seed:users
+```
+
+**Remote/Production:**
+```bash
+# Get your database connection string from Supabase Dashboard:
+# Settings > Database > Connection string > Transaction mode
+
+# Option 1: Pass as argument
+./scripts/seed-remote-users.sh "postgresql://postgres:[PASSWORD]@[HOST]:5432/postgres"
+
+# Option 2: Use environment variable
+export SUPABASE_DB_URL="postgresql://postgres:[PASSWORD]@[HOST]:5432/postgres"
+./scripts/seed-remote-users.sh
 ```
 
 **What it does:**
