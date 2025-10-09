@@ -1122,15 +1122,57 @@ npm install -D @tailwindcss/typography
 **Files Modified**: 6 (3 charts, analytics page, 2 new UI components)
 **Build Status**: ✅ Passed (2.9s)
 
+### Week 3: Layout & Navigation (Complete) ✅
+
+**Mobile Navigation Implemented**:
+- **Sheet Component** (Radix UI Dialog-based):
+  - Slide-in drawer for mobile menu
+  - Backdrop overlay with blur effect
+  - Smooth animations (slide, fade)
+  - Accessible (keyboard support, close button)
+
+**Dashboard Layout Redesigned**:
+- **Sticky Header**: Backdrop blur, brand logo with icon badge
+- **Responsive Navigation**:
+  - Desktop (md+): Full horizontal nav bar with active states
+  - Mobile (<md): Hamburger menu with Sheet drawer
+  - Active highlighting: brand-500 background
+- **Mobile-First Padding**: px-4 sm:px-6 lg:px-8
+
+**Responsive Grids**:
+- **Analytics Page**:
+  - Metrics: grid-cols-1 sm:grid-cols-2 lg:grid-cols-4
+  - Charts: grid-cols-1 lg:grid-cols-2
+  - Spacing: gap-4 sm:gap-6
+  - Padding: py-6 sm:py-8
+
+**Landing Page Redesigned**:
+- Dark mode design system applied
+- Gradient text title (brand-500 to brand-600)
+- Feature cards: grid-cols-1 sm:grid-cols-2
+- Buttons: flex-col sm:flex-row with responsive spacing
+- Brand color buttons with shadows
+
+**Mobile-First Features**:
+- ✅ 375px (xs) breakpoint support
+- ✅ Touch-friendly targets (44px+ buttons)
+- ✅ Hamburger menu for mobile
+- ✅ Responsive typography scales
+- ✅ Stacked to horizontal layouts
+
+**Dependencies Added**: @radix-ui/react-dialog
+**Files Modified**: 6 (layout, analytics page, landing page, Sheet component, package.json)
+**Build Status**: ✅ Passed (4.0s)
+
 ### Current Status
 
 **Completed** ✅:
 - Design planning and documentation (Week 0)
 - Week 1: Foundation setup (dark mode, design system, MetricsCard)
 - Week 2: Core components (charts, loading states, empty states)
+- Week 3: Layout & Navigation (mobile-first grids, responsive nav, Sheet)
 
 **Next Steps** 🚧:
-- Week 3: Layout & Navigation (Mobile-first grids, responsive nav)
 - Week 4: Animations & Polish (Page transitions, micro-interactions)
 - Week 5: Testing & Optimization (Lighthouse, mobile testing, performance)
 
@@ -1142,25 +1184,33 @@ npm install -D @tailwindcss/typography
 **Animations**: Framer Motion ✅ (installed)
 **Colors**: Custom palette based on competitive analysis
 
-### Commits (3 total)
+### Commits (5 total)
 
 1. **docs: add comprehensive UI/UX design transformation guide**
-   - Created DESIGN_TRANSFORMATION_GUIDE.md
-   - Created DESIGN_IMPLEMENTATION_STARTER.md
+   - Created DESIGN_TRANSFORMATION_GUIDE.md (1,200+ lines)
+   - Created DESIGN_IMPLEMENTATION_STARTER.md (500+ lines)
    - Updated README with design documentation
 
 2. **feat: implement Phase 1 design transformation with dark mode**
    - Week 1: Foundation setup complete
-   - Dark mode design system
+   - Dark mode design system (Tailwind config, CSS variables)
    - Redesigned MetricsCard with Framer Motion
 
 3. **feat: implement Week 2 core components with dark mode charts**
    - Week 2: Core components complete
-   - All charts redesigned for dark mode
+   - All charts redesigned for dark mode (TopDomains, ProviderComparison, CitationTrends)
    - Loading and empty state components
+
+4. **feat: implement Week 3 mobile-first layout and navigation**
+   - Week 3: Layout & Navigation complete
+   - Sheet component for mobile navigation
+   - Responsive dashboard layout with sticky header
+   - Landing page redesign with dark mode
+
+5. **docs: update Phase 12 milestone with Week 3 completion** (this commit)
 
 ---
 
 **Last Updated**: October 8, 2025
-**Current Phase**: Phase 12 - Week 2 Complete ✅
-**Next**: Week 3 - Layout & Navigation (Mobile-first responsive grids)
+**Current Phase**: Phase 12 - Week 3 Complete ✅ (3/5 weeks done)
+**Next**: Week 4 - Animations & Polish (Page transitions, micro-interactions)
