@@ -12,6 +12,8 @@ import { PerplexityClient } from '@/lib/api/perplexity-client';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import { LLMBatchProcessor, type BatchQuery } from '@/lib/services/llm-batch-processor';
 import { LLMDatabaseService } from '@/lib/services/llm-database-service';
+import { calculateCost, PROVIDER_PRICING } from '@/lib/utils/cost-calculator';
+import { createClient } from '@supabase/supabase-js';
 
 interface ExecuteQueryRequest {
   queryText: string;
@@ -194,6 +196,42 @@ export async function executeQuery(
     const dbService = new LLMDatabaseService(supabaseUrl, supabaseKey);
     const { queryId } = await dbService.saveBatchResult(result);
 
+    // Track costs for each provider response
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    for (const [provider, response] of result.responses.entries()) {
+      // Get token counts from response (if available) or estimate
+      const tokensInput = response.tokensUsed?.input || Math.ceil(request.queryText.length / 4);
+      const tokensOutput = response.tokensUsed?.output || Math.ceil(response.text.length / 4);
+
+      // Calculate cost breakdown
+      const costDetails = calculateCost({
+        provider,
+        tokensInput,
+        tokensOutput,
+      });
+
+      // Insert cost tracking record
+      await supabase.from('cost_tracking').insert({
+        query_id: queryId,
+        query_text: request.queryText,
+        query_type: 'single',
+        provider,
+        model: PROVIDER_PRICING[provider].model,
+        cost_usd: costDetails.cost,
+        tokens_input: tokensInput,
+        tokens_output: tokensOutput,
+        input_cost_per_token: costDetails.inputCostPerToken,
+        output_cost_per_token: costDetails.outputCostPerToken,
+        metadata: {
+          persona_id: request.personaId,
+          journey_stage: request.journeyStage,
+          latency_ms: response.latencyMs,
+          citation_count: result.citations.get(provider)?.length || 0,
+        },
+      });
+    }
+
     // Calculate totals
     const totalCitations = Array.from(result.citations.values()).reduce(
       (sum, cites) => sum + cites.length,
@@ -323,6 +361,7 @@ export async function executeBatch(
     const results = await processor.processBatch(batchQueries);
 
     // Save all results to database
+    const supabase = createClient(supabaseUrl, supabaseKey);
     const queryIds: string[] = [];
     let totalCost = 0;
     let totalCitations = 0;
@@ -339,6 +378,36 @@ export async function executeBatch(
           0
         );
         completedQueries++;
+
+        // Track costs for each provider response in this batch query
+        for (const [provider, response] of result.responses.entries()) {
+          const tokensInput = response.tokensUsed?.input || Math.ceil(result.query.length / 4);
+          const tokensOutput = response.tokensUsed?.output || Math.ceil(response.text.length / 4);
+
+          const costDetails = calculateCost({
+            provider,
+            tokensInput,
+            tokensOutput,
+          });
+
+          await supabase.from('cost_tracking').insert({
+            query_id: queryId,
+            query_text: result.query,
+            query_type: 'batch',
+            provider,
+            model: PROVIDER_PRICING[provider].model,
+            cost_usd: costDetails.cost,
+            tokens_input: tokensInput,
+            tokens_output: tokensOutput,
+            input_cost_per_token: costDetails.inputCostPerToken,
+            output_cost_per_token: costDetails.outputCostPerToken,
+            metadata: {
+              batch_id: batchId,
+              latency_ms: response.latencyMs,
+              citation_count: result.citations.get(provider)?.length || 0,
+            },
+          });
+        }
       } catch (error) {
         console.error('Failed to save result:', error);
         failedQueries++;
