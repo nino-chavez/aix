@@ -616,8 +616,98 @@ Use Analytics insights to:
 3. **Monitor Progress** - Track improvements over time
 4. **Optimize Execution** - Test more queries in winning topics
 
+## Advanced Analytics (Phase 14)
+
+### Citation Change Detection
+
+Track what caused citation changes:
+
+**Citation Timeline**:
+- View when domains entered/exited citations
+- Compare snapshots over time
+- Detect citation volatility
+
+**Change Attribution**:
+- Content updates detected
+- Competitor activity tracked
+- Seasonal patterns identified
+
+**Access**: Analytics > Citations > Change History
+
+### Competitive Intelligence
+
+**Market Share Analysis**:
+- Your domain vs top competitors
+- Share of voice calculation
+- Win/loss reporting
+
+**Citation Gap Analysis**: See [Content Strategy](./content-strategy.md)
+
+**Competitive Dashboard**:
+- Track competitor citation dominance
+- Monitor query-level competition
+- Identify market gaps
+
+**Access**: Analytics > Competitive
+
+### Citation Volatility
+
+**Volatility Score**: How stable are citations?
+- **Low (<20%)**: Stable rankings
+- **Medium (20-40%)**: Normal fluctuation
+- **High (>40%)**: Unstable positions
+
+**Volatility Factors**:
+- Query ambiguity
+- Content freshness
+- Competitive intensity
+- Seasonal trends
+
+**Use Case**: Identify which queries need content refresh
+
+### Performance Trends
+
+**Citation Forecasting**:
+- Predict future citation trends
+- Seasonal adjustment
+- Confidence intervals
+
+**Domain Authority Trajectory**:
+- Track authority over time
+- Compare to competitors
+- Project future performance
+
+## AI-Powered Insights (Phase 16)
+
+### Automated Insights
+
+The system analyzes your data and provides:
+
+**Weekly Insights**:
+- Top 3 changes and why
+- Top 3 action items
+- Top 3 opportunities
+
+**Anomaly Detection**:
+- Unusual citation patterns
+- Unexpected ranking changes
+- Budget anomalies
+
+**Access**: Dashboard > Insights (coming soon)
+
+### Content Recommendations
+
+**Gap-Based**: See queries where you should create content
+**Performance-Based**: See content needing refresh
+**Topic-Based**: See themes to expand
+
+See [Content Strategy](./content-strategy.md) for details.
+
 ## Related Guides
 
 - **[Query Execution](./query-execution.md)** - Execute more queries
 - **[Query Generation](./query-generation.md)** - Generate targeted queries
+- **[Content Strategy](./content-strategy.md)** - Content gap analysis
+- **[Budget Management](./budget-management.md)** - Cost analytics
+- **[Reports & Exports](./reports-exports.md)** - Export analytics data
 - **[Concepts: Citations](../concepts/citation-tracking.md)** - Understanding citations
