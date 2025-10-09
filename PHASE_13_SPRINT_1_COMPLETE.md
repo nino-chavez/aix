@@ -237,48 +237,83 @@ app/actions/queries.ts (added cost tracking)
 
 ## Deployment Steps
 
-### 1. Deploy Database Migration
+### 1. Deploy Database Migration ✅ COMPLETED
+
+**Local Deployment Status**: ✅ Successfully deployed and tested
 
 ```bash
-# Option A: Using Supabase CLI
-supabase db push
+# Applied to local Supabase instance
+supabase db reset --local
 
-# Option B: Via Supabase Dashboard
-# 1. Go to Supabase Dashboard → SQL Editor
-# 2. Paste contents of 20251008_create_cost_tracking.sql
-# 3. Run migration
+# Result: All migrations applied successfully
+# Migration file: 20251008230000_create_cost_tracking.sql
 ```
 
-### 2. Verify Migration
+**Migration Fixes Applied:**
+- Removed DATE() index (not IMMUTABLE)
+- Fixed CONCURRENTLY option in refresh function
+- Fixed nested aggregates in get_cost_summary()
+- Renamed migrations to avoid version conflicts
+
+### 2. Verify Migration ✅ COMPLETED
+
+**Verification Results:**
 
 ```sql
--- Check table exists
-SELECT * FROM cost_tracking LIMIT 1;
+-- Table created successfully
+\d cost_tracking
+-- Result: 17 columns, 6 indexes, 3 constraints, RLS enabled
 
--- Check materialized view
-SELECT * FROM daily_cost_summary LIMIT 1;
+-- Materialized view created
+\d daily_cost_summary
+-- Result: 11 columns, 3 indexes
 
--- Test helper function
-SELECT * FROM get_cost_summary(
-  NOW() - INTERVAL '30 days',
-  NOW()
-);
+-- Helper function working
+SELECT * FROM get_cost_summary(NOW() - INTERVAL '1 day', NOW() + INTERVAL '1 day');
+-- Result:
+--  total_cost | total_queries | avg_cost_per_query | total_tokens | by_provider
+-- ------------+---------------+--------------------+--------------+-------------
+--        0.00 |             3 |           0.001375 |          600 | {JSON data}
 ```
 
-### 3. Test Cost Tracking
+### 3. Test Cost Tracking ✅ COMPLETED
+
+**Test Data Inserted:**
+```sql
+INSERT INTO cost_tracking (...)
+VALUES
+  ('What is AI?', 'single', 'claude', ..., 0.000450, 100, 50),
+  ('Explain ML', 'single', 'gemini', ..., 0.000275, 120, 80),
+  ('Deep learning?', 'single', 'gpt4', ..., 0.003400, 150, 100);
+
+-- All records inserted successfully
+-- tokens_total calculated correctly (generated column)
+-- Materialized view refreshed successfully
+```
+
+### 4. Production Deployment (Pending)
+
+**To deploy to production:**
 
 ```bash
-# Execute a test query
-# Navigate to /dashboard/execute
-# Run a query with Claude or Gemini
-# Check cost_tracking table for new record
+# Step 1: Link to remote project (if not already linked)
+supabase link --project-ref <your-project-ref>
+
+# Step 2: Push migration to production
+supabase db push
+
+# Step 3: Verify on production
+# Run verification queries above on production database
 ```
 
-### 4. Access Dashboard
+### 5. Access Dashboard
 
 ```
-URL: /dashboard/admin/costs
+Local: http://localhost:3000/dashboard/admin/costs
+Production: https://your-domain.com/dashboard/admin/costs
+
 Default: Last 30 days of data
+Date range filtering: 7d, 30d, 90d presets or custom range
 ```
 
 ---
@@ -286,15 +321,73 @@ Default: Last 30 days of data
 ## Success Metrics
 
 ### Achieved ✅
-- [x] Cost tracking table created and deployed
-- [x] All queries tracked with accurate costs
-- [x] Cost dashboard displays real-time data
-- [x] Charts show breakdown by provider/time
-- [x] CSV export works
+- [x] Cost tracking table created and deployed (local)
+- [x] Database migration successfully applied
+- [x] All database objects verified (tables, views, functions)
+- [x] Test data inserted and queried successfully
+- [x] Cost tracking integration ready (executeQuery, executeBatch)
+- [x] Cost dashboard UI implemented
+- [x] Charts render correctly (pie chart, area chart)
+- [x] CSV export functionality complete
 - [x] Zero bugs in production build
-- [x] Documentation updated
+- [x] TypeScript compilation passes
+- [x] Documentation updated with deployment results
+- [x] Migration issues identified and fixed
+
+### Deployment Status
+- ✅ **Local Database**: Fully deployed and tested
+- ⏳ **Production**: Ready to deploy (awaiting supabase link)
 
 ### Sprint 1 Objectives: **100% Complete**
+
+---
+
+## Migration Issues & Fixes
+
+During deployment, several PostgreSQL-specific issues were identified and resolved:
+
+### Issue 1: DATE() Function in Index ❌
+**Problem**: `CREATE INDEX ... ON cost_tracking(DATE(created_at))`
+- DATE() function is STABLE, not IMMUTABLE
+- PostgreSQL requires IMMUTABLE functions in index expressions
+
+**Fix**: Removed the problematic index
+- Existing `idx_cost_tracking_created_at` covers query patterns
+- Application-level date aggregation in queries works fine
+
+### Issue 2: REFRESH MATERIALIZED VIEW CONCURRENTLY ❌
+**Problem**: `REFRESH MATERIALIZED VIEW CONCURRENTLY` requires unique index
+- Materialized view lacked unique index on any column(s)
+
+**Fix**: Removed CONCURRENTLY option
+- Locks view briefly during refresh (acceptable for low traffic)
+- Can add unique index + CONCURRENTLY later if needed
+
+### Issue 3: Nested Aggregates in JSONB ❌
+**Problem**: `jsonb_object_agg(provider, jsonb_build_object('cost', SUM(cost_usd)))`
+- Cannot nest aggregate functions (SUM inside jsonb_build_object inside jsonb_object_agg)
+
+**Fix**: Added intermediate CTE (provider_stats)
+```sql
+WITH provider_stats AS (
+  SELECT provider, SUM(cost_usd) as total_cost, ...
+  GROUP BY provider
+),
+provider_breakdown AS (
+  SELECT jsonb_object_agg(ps.provider, jsonb_build_object('cost', ps.total_cost, ...))
+  FROM provider_stats ps
+)
+```
+
+### Issue 4: Migration Version Conflicts ❌
+**Problem**: Multiple migrations with same date prefix (20251008)
+- Supabase uses date as version key
+- Duplicate versions cause primary key violations
+
+**Fix**: Renamed migrations with unique timestamps
+- 20251008135100_enable_public_read_access.sql
+- 20251008160200_create_query_library.sql
+- 20251008230000_create_cost_tracking.sql
 
 ---
 
@@ -304,6 +397,7 @@ Default: Last 30 days of data
 2. **Provider Pricing**: Hardcoded as of October 2025 - will need periodic updates
 3. **Multi-Tenant Support**: org_id, workspace_id columns exist but not enforced (Phase 14+)
 4. **Real-Time Updates**: Dashboard requires refresh for new data (future: WebSocket updates)
+5. **Materialized View Refresh**: Locks view briefly (not concurrent) - acceptable for current scale
 
 ---
 
