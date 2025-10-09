@@ -42,7 +42,7 @@ export function TeamMemberList({ members, isAdmin }: TeamMemberListProps) {
     }
   };
 
-  const handleRemoveMember = async (userId: string, name: string) {
+  const handleRemoveMember = async (userId: string, name: string) => {
     if (!confirm(`Are you sure you want to remove ${name} from the organization?`)) {
       return;
     }

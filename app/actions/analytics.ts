@@ -78,7 +78,7 @@ export async function getDashboardSummary(): Promise<{
 }> {
   try {
     // Verify authentication and get org context
-    const { orgId } = await getUserOrgContext();
+    await getUserOrgContext();
     const supabase = await createClient();
 
     // Get total citations

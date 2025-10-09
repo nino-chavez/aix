@@ -10,6 +10,8 @@ export const metadata = {
   description: 'Manage team members and invitations',
 };
 
+export const dynamic = 'force-dynamic';
+
 export default async function TeamSettingsPage() {
   const [
     { data: members, error: membersError },

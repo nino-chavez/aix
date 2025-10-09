@@ -8,6 +8,8 @@ export const metadata = {
   description: 'Configure LLM provider API keys',
 };
 
+export const dynamic = 'force-dynamic';
+
 export default async function ApiKeysSettingsPage() {
   const [{ data: apiKeys, error }, { role }] = await Promise.all([
     getApiKeys(),

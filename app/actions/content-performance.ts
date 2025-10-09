@@ -4,6 +4,7 @@
  * Server Actions for Content Performance Tracking
  */
 
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import {
   contentPerformanceTracker,
   type ContentType,
@@ -32,6 +33,7 @@ export async function registerContent(params: {
   primaryTopic?: string;
   tags?: string[];
 }): Promise<{ success: boolean; content?: ContentAsset; error?: string }> {
+  await getUserOrgContext();
   return await contentPerformanceTracker.registerContent({
     org_id: params.orgId,
     url: params.url,
@@ -51,6 +53,7 @@ export async function updateContentTimestamp(
   contentId: string,
   lastUpdated: Date
 ): Promise<{ success: boolean; error?: string }> {
+  await getUserOrgContext();
   return await contentPerformanceTracker.updateContentTimestamp(
     contentId,
     lastUpdated
@@ -67,6 +70,7 @@ export async function createPerformanceSnapshot(params: {
   periodStart?: Date;
   periodEnd?: Date;
 }): Promise<{ success: boolean; snapshot?: any; error?: string }> {
+  await getUserOrgContext();
   return await contentPerformanceTracker.createSnapshot({
     content_id: params.contentId,
     snapshot_type: params.snapshotType,
@@ -83,6 +87,7 @@ export async function getContentPerformanceSummary(
   orgId: string,
   contentType?: ContentType
 ): Promise<{ success: boolean; summary?: ContentPerformanceSummary; error?: string }> {
+  await getUserOrgContext();
   return await contentPerformanceTracker.getPerformanceSummary(
     orgId,
     contentType
@@ -95,6 +100,7 @@ export async function getContentPerformance(params: {
   limit?: number;
   orderBy?: 'citations' | 'citation_rate' | 'trend';
 }): Promise<{ success: boolean; content?: ContentPerformanceDetail[]; error?: string }> {
+  await getUserOrgContext();
   return await contentPerformanceTracker.getContentPerformance(params.orgId, {
     content_type: params.contentType,
     limit: params.limit,
@@ -116,6 +122,7 @@ export async function getStaleContent(
   }>;
   error?: string
 }> {
+  await getUserOrgContext();
   return await contentPerformanceTracker.getStaleContent(
     orgId,
     daysThreshold

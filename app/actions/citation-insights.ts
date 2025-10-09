@@ -5,6 +5,7 @@
 
 'use server';
 
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import { CitationInsightsEngine } from '@/lib/services/citation-insights-engine';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import type {
@@ -42,6 +43,7 @@ export async function analyzePatterns(params: {
   lookbackDays?: number;
 }): Promise<{ success: boolean; analysis?: PatternAnalysis; error?: string }> {
   try {
+    await getUserOrgContext();
     const engine = new CitationInsightsEngine();
     return await engine.analyzePatterns(params);
   } catch (error) {
@@ -61,6 +63,7 @@ export async function generateInsights(params: {
   provider: LLMProvider;
 }): Promise<{ success: boolean; insights?: CitationInsight[]; error?: string }> {
   try {
+    await getUserOrgContext();
     const engine = new CitationInsightsEngine();
     return await engine.generateInsights(params);
   } catch (error) {
@@ -79,6 +82,7 @@ export async function getRecommendations(params: {
   insights: CitationInsight[];
 }): Promise<{ success: boolean; recommendations?: Recommendation[]; error?: string }> {
   try {
+    await getUserOrgContext();
     const engine = new CitationInsightsEngine();
     return await engine.getRecommendations(params);
   } catch (error) {

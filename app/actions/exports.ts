@@ -4,6 +4,7 @@
  * Server Actions for Data Exports
  */
 
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import {
   exportService,
   type ExportFormat,
@@ -22,6 +23,7 @@ export async function exportQueries(
   format: ExportFormat,
   filename?: string
 ): Promise<{ success: boolean; data?: string | Uint8Array; filename?: string; error?: string }> {
+  await getUserOrgContext();
   return await exportService.exportQueries(orgId, {
     format,
     filename,
@@ -37,6 +39,7 @@ export async function exportCitations(params: {
   dateRange?: { start: Date; end: Date };
   filename?: string;
 }): Promise<{ success: boolean; data?: string | Uint8Array; filename?: string; error?: string }> {
+  await getUserOrgContext();
   return await exportService.exportCitations(params.orgId, {
     format: params.format,
     domain: params.domain,
@@ -52,6 +55,7 @@ export async function exportAnalyticsSummary(
   format: ExportFormat,
   filename?: string
 ): Promise<{ success: boolean; data?: string | Uint8Array; filename?: string; error?: string }> {
+  await getUserOrgContext();
   return await exportService.exportAnalyticsSummary(orgId, {
     format,
     filename,

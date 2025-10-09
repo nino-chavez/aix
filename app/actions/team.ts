@@ -252,12 +252,6 @@ export async function inviteUser(
 
     const supabase = await createClient();
 
-    // Check if user is already a member
-    const { data: existingMember } = await supabase
-      .from('organization_members')
-      .select('user_id')
-      .eq('org_id', orgId);
-
     // We can't easily check if email matches existing user without admin access
     // So we'll just create the invite and let the acceptance flow handle duplicates
 

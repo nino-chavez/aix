@@ -7,6 +7,7 @@
 
 'use server';
 
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import { contentGapAnalyzer } from '@/lib/services/content-gap-analyzer';
 import type {
   ContentGap,
@@ -35,6 +36,7 @@ export async function analyzeContentGaps(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const result = await contentGapAnalyzer.analyzeContentGaps({
       orgId: params.orgId,
       yourDomain: params.yourDomain,
@@ -67,6 +69,7 @@ export async function getContentGapRecommendations(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const result = await contentGapAnalyzer.getContentGapRecommendations(params);
     return result;
   } catch (error) {
@@ -89,6 +92,7 @@ export async function getGapAnalysisSummary(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const supabase = await createClient();
 
     const { data } = await supabase.rpc('get_gap_analysis_summary', {
@@ -144,6 +148,7 @@ export async function dismissContentGap(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const supabase = await createClient();
 
     const { error } = await supabase
@@ -177,6 +182,7 @@ export async function restoreContentGap(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const supabase = await createClient();
 
     const { error } = await supabase
@@ -217,6 +223,7 @@ export async function exportContentGaps(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const supabase = await createClient();
 
     const { data: gaps } = await supabase.rpc('get_content_gaps', {
@@ -296,6 +303,7 @@ export async function createContentRecommendation(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const supabase = await createClient();
 
     const { data, error } = await supabase
@@ -339,6 +347,7 @@ export async function updateRecommendationStatus(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const supabase = await createClient();
 
     const updates: any = {

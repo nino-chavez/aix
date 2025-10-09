@@ -92,6 +92,70 @@ This application provides a systematic approach to **Answer Engine Optimization 
 - **Database**: Supabase (managed PostgreSQL)
 - **Cost**: ~$100-200/month for 1000 queries/month
 
+**Security & Multi-Tenancy**:
+- **Authentication**: Supabase Auth with SSR support
+- **Multi-Organization**: Complete data isolation via Row Level Security
+- **Role-Based Access**: Admin, Editor, Analyst, Viewer roles
+- **API Key Management**: Encrypted per-organization API key storage
+- **Team Management**: Invite users, manage permissions, track activity
+
+---
+
+## Authentication & Team Management
+
+### Multi-Tenant Architecture
+
+The platform supports **multiple organizations** with complete data isolation:
+
+- **Organizations**: Each team/company gets isolated workspace
+- **Team Members**: Invite users with specific roles and permissions
+- **Data Isolation**: Row Level Security ensures no cross-org data leakage
+- **API Keys**: Each organization manages their own encrypted LLM provider keys
+
+### User Roles & Permissions
+
+| Role | Description | Permissions |
+|------|-------------|-------------|
+| **Admin** | Full control | Manage team, API keys, org settings, run queries, view all analytics |
+| **Editor** | Content management | Manage API keys, run queries, create content, view analytics |
+| **Analyst** | Read-write queries | Run queries, view analytics, export data |
+| **Viewer** | Read-only access | View analytics and reports only |
+
+### Getting Started as Organization Admin
+
+1. **Sign Up**: Create account at `/signup`
+2. **Organization Setup**: Auto-created on first login
+3. **Configure API Keys**: Settings → API Keys (add provider keys)
+4. **Invite Team**: Settings → Team → Invite User
+5. **Set Budgets**: Settings → Budgets (optional cost controls)
+
+### Team Management
+
+**Invite Members**:
+- Navigate to Settings → Team
+- Click "Invite User"
+- Enter email and select role
+- Share invitation link (email delivery coming soon)
+
+**Manage Roles**:
+- Admins can change member roles
+- Role changes take effect immediately
+- Prevents self-demotion from admin
+
+**API Key Management**:
+- Settings → API Keys
+- Add keys for: Anthropic (Claude), OpenAI (GPT-4), Google (Gemini), Perplexity
+- Keys encrypted with AES-256-GCM per organization
+- Fallback to environment variables if no org-specific key
+
+### Security Features
+
+- **Row Level Security (RLS)**: Database-level data isolation
+- **Encrypted API Keys**: AES-256-GCM encryption per org
+- **Session Security**: HTTP-only cookies, automatic refresh
+- **Middleware Protection**: All dashboard routes require authentication
+- **Audit Trails**: Track who created/invited/modified resources
+
 ---
 
 ## Quick Start
@@ -119,17 +183,24 @@ cp .env.example .env.local
 ### Environment Variables
 
 ```bash
-# Supabase
+# Supabase (Required)
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 
-# LLM Provider API Keys
-ANTHROPIC_API_KEY=your_anthropic_key
-OPENAI_API_KEY=your_openai_key
-GOOGLE_AI_API_KEY=your_google_ai_key
-PERPLEXITY_API_KEY=your_perplexity_key
+# API Key Encryption (Required)
+# Generate with: openssl rand -base64 32
+API_KEY_ENCRYPTION_SECRET=your_random_32_byte_secret
+
+# LLM Provider API Keys (Optional - can be set per-org in Settings)
+# These act as fallbacks if no organization-specific keys are configured
+ANTHROPIC_API_KEY=your_anthropic_key      # For Claude
+OPENAI_API_KEY=your_openai_key            # For GPT-4
+GOOGLE_API_KEY=your_google_ai_key         # For Gemini
+PERPLEXITY_API_KEY=your_perplexity_key    # For Perplexity
 ```
+
+**Note**: Organizations can configure their own API keys in Settings → API Keys. Environment variable keys are used as fallbacks.
 
 ### Database Setup
 

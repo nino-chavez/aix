@@ -5,7 +5,8 @@
 
 'use server';
 
-import { ClaudeClient } from '@/lib/api/claude-client';
+import { createLLMClient } from '@/lib/api/llm-client-factory';
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
 
 export interface QueryGenerationRequest {
   industry: string;
@@ -44,12 +45,8 @@ export async function generateQueries(
   const startTime = Date.now();
 
   try {
-    // Validate Claude API key
-    if (!process.env.ANTHROPIC_API_KEY) {
-      throw new Error(
-        'Claude API key not configured. Add ANTHROPIC_API_KEY to environment variables.'
-      );
-    }
+    // Verify authentication
+    await getUserOrgContext();
 
     const count = request.count || 20;
     const personas = request.personas || ['consumer', 'professional', 'beginner'];
@@ -66,8 +63,8 @@ export async function generateQueries(
       problemFocused
     );
 
-    // Call Claude API
-    const client = new ClaudeClient(process.env.ANTHROPIC_API_KEY);
+    // Create Claude client using factory (uses org-specific key or env var)
+    const client = await createLLMClient('claude');
     const response = await client.query(prompt);
 
     // Parse JSON response
@@ -186,6 +183,9 @@ export async function getQueryTemplates(
   error?: string;
 }> {
   try {
+    // Verify authentication
+    await getUserOrgContext();
+
     const templates = QUERY_TEMPLATES[industry.toLowerCase()] || [];
     return {
       success: true,

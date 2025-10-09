@@ -5,11 +5,8 @@
 
 'use server';
 
-import { ClaudeClient } from '@/lib/api/claude-client';
-import { GeminiLLMClient } from '@/lib/api/gemini-llm-client';
-import { GPT4Client } from '@/lib/api/gpt4-client';
-import { PerplexityClient } from '@/lib/api/perplexity-client';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
+import { createLLMClient, getAvailableProviders } from '@/lib/api/llm-client-factory';
 import { LLMBatchProcessor, type BatchQuery } from '@/lib/services/llm-batch-processor';
 import { LLMDatabaseService } from '@/lib/services/llm-database-service';
 import { calculateCost, PROVIDER_PRICING } from '@/lib/utils/cost-calculator';
@@ -77,25 +74,19 @@ interface ValidateApiKeysResponse {
 
 /**
  * Validate which LLM API keys are configured
+ * Checks both organization-specific keys and environment variables
  */
 export async function validateApiKeys(): Promise<ValidateApiKeysResponse> {
   try {
+    const providers = await getAvailableProviders();
     const configured: LLMProvider[] = [];
     const missing: LLMProvider[] = [];
 
-    // Check each provider's API key
-    const checks: Record<LLMProvider, string | undefined> = {
-      claude: process.env.ANTHROPIC_API_KEY,
-      gemini: process.env.GOOGLE_AI_API_KEY,
-      gpt4: process.env.OPENAI_API_KEY,
-      perplexity: process.env.PERPLEXITY_API_KEY,
-    };
-
-    for (const [provider, apiKey] of Object.entries(checks)) {
-      if (apiKey && apiKey.length > 0) {
-        configured.push(provider as LLMProvider);
+    for (const { provider, source } of providers) {
+      if (source !== 'none') {
+        configured.push(provider);
       } else {
-        missing.push(provider as LLMProvider);
+        missing.push(provider);
       }
     }
 
@@ -160,46 +151,19 @@ export async function executeQuery(
       }
     }
 
-    // Initialize clients for requested providers
+    // Initialize clients for requested providers using factory
+    // This automatically uses org-specific keys or falls back to environment variables
     const clients = new Map();
 
     for (const provider of request.providers) {
-      let client;
-
-      switch (provider) {
-        case 'claude':
-          if (!process.env.ANTHROPIC_API_KEY) {
-            throw new Error('Claude API key not configured');
-          }
-          client = new ClaudeClient(process.env.ANTHROPIC_API_KEY);
-          break;
-
-        case 'gemini':
-          if (!process.env.GOOGLE_AI_API_KEY) {
-            throw new Error('Gemini API key not configured');
-          }
-          client = new GeminiLLMClient(process.env.GOOGLE_AI_API_KEY);
-          break;
-
-        case 'gpt4':
-          if (!process.env.OPENAI_API_KEY) {
-            throw new Error('GPT-4 API key not configured');
-          }
-          client = new GPT4Client(process.env.OPENAI_API_KEY);
-          break;
-
-        case 'perplexity':
-          if (!process.env.PERPLEXITY_API_KEY) {
-            throw new Error('Perplexity API key not configured');
-          }
-          client = new PerplexityClient(process.env.PERPLEXITY_API_KEY);
-          break;
-
-        default:
-          throw new Error(`Unknown provider: ${provider}`);
+      try {
+        const client = await createLLMClient(provider);
+        clients.set(provider, client);
+      } catch (error) {
+        throw new Error(
+          `Failed to initialize ${provider} client: ${error instanceof Error ? error.message : 'Unknown error'}`
+        );
       }
-
-      clients.set(provider, client);
     }
 
     // Initialize batch processor
@@ -385,36 +349,18 @@ export async function executeBatch(
       startedAt: new Date(),
     });
 
-    // Initialize clients
+    // Initialize clients using factory
+    // This automatically uses org-specific keys or falls back to environment variables
     const clients = new Map();
 
     for (const provider of request.providers) {
-      let client;
-
-      switch (provider) {
-        case 'claude':
-          if (!process.env.ANTHROPIC_API_KEY) continue;
-          client = new ClaudeClient(process.env.ANTHROPIC_API_KEY);
-          break;
-
-        case 'gemini':
-          if (!process.env.GOOGLE_AI_API_KEY) continue;
-          client = new GeminiLLMClient(process.env.GOOGLE_AI_API_KEY);
-          break;
-
-        case 'gpt4':
-          if (!process.env.OPENAI_API_KEY) continue;
-          client = new GPT4Client(process.env.OPENAI_API_KEY);
-          break;
-
-        case 'perplexity':
-          if (!process.env.PERPLEXITY_API_KEY) continue;
-          client = new PerplexityClient(process.env.PERPLEXITY_API_KEY);
-          break;
-      }
-
-      if (client) {
+      try {
+        const client = await createLLMClient(provider);
         clients.set(provider, client);
+      } catch (error) {
+        console.warn(`Skipping ${provider}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        // Continue with other providers even if one fails
+        continue;
       }
     }
 

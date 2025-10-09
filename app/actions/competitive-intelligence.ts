@@ -5,6 +5,7 @@
 
 'use server';
 
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import { DomainTrackingService } from '@/lib/services/domain-tracking-service';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import type { Citation } from '@/lib/services/citation-snapshot-service';
@@ -39,6 +40,7 @@ export async function trackDomainCitations(params: {
   citations: Citation[];
 }): Promise<{ success: boolean; tracked?: number; error?: string }> {
   try {
+    await getUserOrgContext();
     const service = new DomainTrackingService();
     return await service.trackDomainCitations(params);
   } catch (error) {
@@ -61,6 +63,7 @@ export async function getDomainPerformance(params: {
   endDate?: Date;
 }): Promise<{ success: boolean; performance?: DomainPerformance; error?: string }> {
   try {
+    await getUserOrgContext();
     const service = new DomainTrackingService();
     return await service.getDomainPerformance(params);
   } catch (error) {
@@ -81,6 +84,7 @@ export async function calculateMarketShare(params: {
   citations: Citation[];
 }): Promise<{ success: boolean; marketShares?: MarketShare[]; error?: string }> {
   try {
+    await getUserOrgContext();
     const service = new DomainTrackingService();
     return await service.calculateMarketShare(params);
   } catch (error) {
@@ -101,6 +105,7 @@ export async function getTopDomains(params: {
   limit?: number;
 }): Promise<{ success: boolean; domains?: DomainRanking[]; error?: string }> {
   try {
+    await getUserOrgContext();
     const service = new DomainTrackingService();
     return await service.getTopDomains(params);
   } catch (error) {
@@ -123,6 +128,7 @@ export async function getDomainCitations(params: {
   offset?: number;
 }): Promise<{ success: boolean; citations?: DomainCitation[]; error?: string }> {
   try {
+    await getUserOrgContext();
     const service = new DomainTrackingService();
     return await service.getDomainCitations(params);
   } catch (error) {

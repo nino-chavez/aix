@@ -7,6 +7,8 @@ export const metadata = {
   description: 'Manage your organization profile and preferences',
 };
 
+export const dynamic = 'force-dynamic';
+
 export default async function OrganizationSettingsPage() {
   const { data: organization, error } = await getCurrentOrganization();
 

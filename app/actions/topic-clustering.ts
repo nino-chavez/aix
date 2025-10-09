@@ -4,6 +4,7 @@
  * Server Actions for Topic Clustering
  */
 
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import {
   topicClusteringService,
   type QueryTopic,
@@ -25,12 +26,14 @@ export async function generateQueryEmbedding(
   queryId: string,
   queryText: string
 ): Promise<{ success: boolean; embedding?: QueryEmbedding; error?: string }> {
+  await getUserOrgContext();
   return await topicClusteringService.storeEmbedding(queryId, queryText);
 }
 
 export async function batchGenerateEmbeddings(
   queries: Array<{ id: string; query_text: string }>
 ): Promise<{ success: boolean; count?: number; error?: string }> {
+  await getUserOrgContext();
   return await topicClusteringService.batchGenerateEmbeddings(queries);
 }
 
@@ -43,6 +46,7 @@ export async function findSimilarQueries(
   threshold?: number,
   limit?: number
 ): Promise<{ success: boolean; similar?: SimilarQuery[]; error?: string }> {
+  await getUserOrgContext();
   return await topicClusteringService.findSimilarQueries(
     queryId,
     threshold,
@@ -65,6 +69,7 @@ export async function createTopic(params: {
   clusterParams?: Record<string, any>;
   createdBy?: string;
 }): Promise<{ success: boolean; topic?: QueryTopic; error?: string }> {
+  await getUserOrgContext();
   return await topicClusteringService.createTopic({
     org_id: params.orgId,
     name: params.name,
@@ -85,6 +90,7 @@ export async function assignQueryToTopic(params: {
   isManual?: boolean;
   assignedBy?: string;
 }): Promise<{ success: boolean; assignment?: TopicAssignment; error?: string }> {
+  await getUserOrgContext();
   return await topicClusteringService.assignQueryToTopic({
     query_id: params.queryId,
     topic_id: params.topicId,
@@ -103,6 +109,7 @@ export async function autoClusterQueries(params: {
   queryIds?: string[];
   numClusters?: number;
 }): Promise<{ success: boolean; topics?: QueryTopic[]; error?: string }> {
+  await getUserOrgContext();
   return await topicClusteringService.autoClusterQueries({
     org_id: params.orgId,
     query_ids: params.queryIds,
@@ -117,5 +124,6 @@ export async function autoClusterQueries(params: {
 export async function getTopicMetrics(
   orgId: string
 ): Promise<{ success: boolean; metrics?: TopicMetrics[]; error?: string }> {
+  await getUserOrgContext();
   return await topicClusteringService.getTopicMetrics(orgId);
 }

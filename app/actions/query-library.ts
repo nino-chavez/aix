@@ -6,6 +6,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import type { GeneratedQuery } from './query-generation';
 
 export interface QuerySet {
@@ -75,6 +76,9 @@ export async function saveQuerySet(data: {
   error?: string;
 }> {
   try {
+    // Verify authentication and get org context
+    await getUserOrgContext();
+
     const supabase = await createClient();
 
     // Create query set
@@ -153,6 +157,9 @@ export async function getQuerySets(filters?: {
   error?: string;
 }> {
   try {
+    // Verify authentication - RLS will filter by org
+    await getUserOrgContext();
+
     const supabase = await createClient();
 
     let query = supabase
@@ -218,6 +225,9 @@ export async function getQueriesFromSet(
   error?: string;
 }> {
   try {
+    // Verify authentication - RLS will filter by org
+    await getUserOrgContext();
+
     const supabase = await createClient();
 
     // Get query set details
@@ -289,6 +299,9 @@ export async function deleteQuerySet(
   querySetId: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    // Verify authentication - RLS will filter by org
+    await getUserOrgContext();
+
     const supabase = await createClient();
 
     const { error } = await supabase.from('query_sets').delete().eq('id', querySetId);
@@ -314,6 +327,9 @@ export async function recordQueryExecution(
   queryId: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    // Verify authentication - RLS will filter by org
+    await getUserOrgContext();
+
     const supabase = await createClient();
 
     const { error } = await supabase

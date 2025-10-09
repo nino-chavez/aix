@@ -5,6 +5,7 @@
 
 'use server';
 
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import { CitationSnapshotService } from '@/lib/services/citation-snapshot-service';
 import { CitationChangeDetector } from '@/lib/services/citation-change-detector';
 import { CitationVolatilityCalculator } from '@/lib/services/citation-volatility-calculator';
@@ -55,6 +56,7 @@ export async function createCitationSnapshot(params: {
   citations: Citation[];
 }): Promise<{ success: boolean; snapshotId?: string; error?: string }> {
   try {
+    await getUserOrgContext();
     const service = new CitationSnapshotService();
     return await service.createSnapshot(params);
   } catch (error) {
@@ -77,6 +79,7 @@ export async function getLatestCitationSnapshot(
   provider: LLMProvider
 ): Promise<{ success: boolean; snapshot?: CitationSnapshot; error?: string }> {
   try {
+    await getUserOrgContext();
     const service = new CitationSnapshotService();
     return await service.getLatestSnapshot(queryId, provider);
   } catch (error) {
@@ -98,6 +101,7 @@ export async function getCitationSnapshotById(
   snapshotId: string
 ): Promise<{ success: boolean; snapshot?: CitationSnapshot; error?: string }> {
   try {
+    await getUserOrgContext();
     const service = new CitationSnapshotService();
     return await service.getSnapshotById(snapshotId);
   } catch (error) {
@@ -126,6 +130,7 @@ export async function getCitationSnapshots(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const service = new CitationSnapshotService();
     return await service.getSnapshotsForQuery(params);
   } catch (error) {
@@ -152,6 +157,7 @@ export async function compareCitationSnapshots(
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const service = new CitationSnapshotService();
     return await service.compareSnapshots(oldSnapshotId, newSnapshotId);
   } catch (error) {
@@ -179,6 +185,7 @@ export async function compareWithLatestSnapshot(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const service = new CitationSnapshotService();
     return await service.compareWithLatest(params);
   } catch (error) {
@@ -214,6 +221,7 @@ export async function detectAndRecordCitationChanges(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const detector = new CitationChangeDetector();
     return await detector.detectAndRecordChanges(params);
   } catch (error) {
@@ -244,6 +252,7 @@ export async function getCitationChanges(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const detector = new CitationChangeDetector();
     return await detector.getChangesForQuery(params);
   } catch (error) {
@@ -271,6 +280,7 @@ export async function getRecentSignificantChanges(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const detector = new CitationChangeDetector();
     return await detector.getRecentSignificantChanges(params);
   } catch (error) {
@@ -304,6 +314,7 @@ export async function calculateCitationVolatility(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const calculator = new CitationVolatilityCalculator();
     return await calculator.calculateVolatility(params);
   } catch (error) {
@@ -334,6 +345,7 @@ export async function calculateAndRecordVolatility(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const calculator = new CitationVolatilityCalculator();
     return await calculator.calculateAndRecordVolatility(params);
   } catch (error) {
@@ -360,6 +372,7 @@ export async function getLatestVolatility(
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const calculator = new CitationVolatilityCalculator();
     return await calculator.getLatestVolatility(queryId, provider);
   } catch (error) {
@@ -388,6 +401,7 @@ export async function getVolatilityHistory(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const calculator = new CitationVolatilityCalculator();
     return await calculator.getVolatilityHistory(params);
   } catch (error) {
@@ -415,6 +429,7 @@ export async function getMostVolatileQueries(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const calculator = new CitationVolatilityCalculator();
     return await calculator.getMostVolatileQueries(params);
   } catch (error) {
@@ -451,6 +466,7 @@ export async function trackCitationChanges(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const snapshotService = new CitationSnapshotService();
     const changeDetector = new CitationChangeDetector();
 
@@ -544,6 +560,7 @@ export async function calculateRecentVolatility(params: {
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     const days = params.days || 30;
     const periodEnd = new Date();
     const periodStart = new Date(periodEnd.getTime() - days * 24 * 60 * 60 * 1000);

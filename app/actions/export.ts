@@ -4,6 +4,7 @@
 
 'use server';
 
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import { getTopDomains, getProviderMetrics } from './analytics';
 
 export interface ExportOptions {
@@ -22,6 +23,7 @@ export async function exportData(options: ExportOptions): Promise<{
   error?: string;
 }> {
   try {
+    await getUserOrgContext();
     let exportData: unknown;
     let filename: string;
 
