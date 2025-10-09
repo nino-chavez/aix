@@ -10,6 +10,8 @@ import { BrandWatchlist } from '@/components/brands/BrandWatchlist';
 import { BrandStats } from '@/components/brands/BrandStats';
 import { TopBrandsList } from '@/components/brands/TopBrandsList';
 import { NarrativeTrends } from '@/components/brands/NarrativeTrends';
+import { BrandQueryInsights } from '@/components/brands/BrandQueryInsights';
+import { NarrativeQueryCorrelation } from '@/components/brands/NarrativeQueryCorrelation';
 
 export const metadata: Metadata = {
   title: 'Brand Intelligence | AEO/GEO Platform',
@@ -65,6 +67,27 @@ export default async function BrandsPage() {
       >
         <NarrativeTrends />
       </Suspense>
+
+      {/* Integrated Insights Section */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Brand Query Insights */}
+        <Suspense
+          fallback={
+            <div className="h-96 animate-pulse rounded-lg bg-muted" />
+          }
+        >
+          <BrandQueryInsights />
+        </Suspense>
+
+        {/* Narrative Query Correlation */}
+        <Suspense
+          fallback={
+            <div className="h-96 animate-pulse rounded-lg bg-muted" />
+          }
+        >
+          <NarrativeQueryCorrelation />
+        </Suspense>
+      </div>
 
       {/* Brand Watchlist Management */}
       <Suspense
