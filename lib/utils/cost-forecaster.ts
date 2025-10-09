@@ -26,17 +26,20 @@ export interface ForecastPoint {
   upper: number; // 95% confidence interval upper bound
 }
 
+export interface ForecastMetrics {
+  r2: number;
+  rSquared: number; // Alias for r2
+  mape: number;
+  rmse: number;
+  trend: 'up' | 'down' | 'stable';
+  seasonal?: boolean;
+}
+
 export interface ForecastResult {
   method: 'linear' | 'exponential' | 'moving_average';
   historical: DataPoint[];
   forecast: ForecastPoint[];
-  metrics: {
-    r2?: number;
-    mape: number;
-    rmse: number;
-    trend?: 'up' | 'down' | 'stable';
-    seasonal?: boolean;
-  };
+  metrics: ForecastMetrics;
   parameters?: Record<string, number>;
 }
 
@@ -110,6 +113,7 @@ export function linearRegressionForecast(
     forecast: forecastPoints,
     metrics: {
       r2,
+      rSquared: r2, // Alias
       mape: mapeValue,
       rmse: rmseValue,
       trend,
@@ -184,11 +188,17 @@ export function exponentialSmoothingForecast(
     });
   }
 
+  // Calculate R² for the smoothed values
+  const smoothedActual = smoothed.slice(1); // Skip first point
+  const r2 = rSquared(y.slice(1), smoothedActual);
+
   return {
     method: 'exponential',
     historical: sorted,
     forecast: forecastPoints,
     metrics: {
+      r2,
+      rSquared: r2,
       mape: mapeValue,
       rmse: rmseValue,
       trend,
@@ -283,11 +293,17 @@ export function movingAverageForecast(
     });
   }
 
+  // Calculate R² using moving average as predictions
+  const actualValues = y.slice(window - 1); // Skip first window-1 points
+  const r2 = movingAvgs.length > 0 ? rSquared(actualValues, movingAvgs) : 0;
+
   return {
     method: 'moving_average',
     historical: sorted,
     forecast: forecastPoints,
     metrics: {
+      r2,
+      rSquared: r2,
       mape: mapeValue,
       rmse: rmseValue,
       trend,
