@@ -10,7 +10,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Trash2, Download, X, Tag, Archive } from 'lucide-react';
+import { Trash2, Download, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,

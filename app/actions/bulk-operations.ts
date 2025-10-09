@@ -25,6 +25,16 @@ import {
   type ActiveOperation,
 } from '@/lib/services/bulk-operations-service';
 
+// Re-export types for client use
+export type {
+  OperationType,
+  OperationStatus,
+  TargetTable,
+  BulkOperation,
+  BulkOperationItem,
+  OperationSummary,
+} from '@/lib/services/bulk-operations-service';
+
 // ============================================================================
 // RESULT TYPES
 // ============================================================================
@@ -49,11 +59,11 @@ export async function createBulkOperation(params: {
 }): Promise<Result<BulkOperation>> {
   try {
     const user = await requireAuth();
-    const { organization } = await getUserOrgContext();
+    const { orgId } = await getUserOrgContext();
     const service = getBulkOperationsService();
 
     const operation = await service.createOperation({
-      organizationId: organization.id,
+      organizationId: orgId,
       createdBy: user.id,
       operationType: params.operationType,
       targetTable: params.targetTable,
@@ -103,11 +113,11 @@ export async function getBulkOperations(params?: {
 }): Promise<Result<BulkOperation[]>> {
   try {
     await requireAuth();
-    const { organization } = await getUserOrgContext();
+    const { orgId } = await getUserOrgContext();
     const service = getBulkOperationsService();
 
     const operations = await service.getOperations({
-      organizationId: organization.id,
+      organizationId: orgId,
       ...params,
     });
 
@@ -227,12 +237,12 @@ export async function executeBulkDelete(params: {
 }): Promise<Result<BulkOperation>> {
   try {
     const user = await requireAuth();
-    const { organization } = await getUserOrgContext();
+    const { orgId } = await getUserOrgContext();
     const service = getBulkOperationsService();
 
     // Create operation
     const operation = await service.createOperation({
-      organizationId: organization.id,
+      organizationId: orgId,
       createdBy: user.id,
       operationType: 'delete',
       targetTable: params.targetTable,
@@ -268,12 +278,12 @@ export async function executeBulkExport(params: {
 }): Promise<Result<BulkOperation>> {
   try {
     const user = await requireAuth();
-    const { organization } = await getUserOrgContext();
+    const { orgId } = await getUserOrgContext();
     const service = getBulkOperationsService();
 
     // Create operation
     const operation = await service.createOperation({
-      organizationId: organization.id,
+      organizationId: orgId,
       createdBy: user.id,
       operationType: 'export',
       targetTable: params.targetTable,

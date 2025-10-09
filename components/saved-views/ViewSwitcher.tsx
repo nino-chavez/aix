@@ -31,7 +31,6 @@ import {
 import {
   getUserSavedViews,
   applySavedView,
-  trackViewAccess,
   type ViewType,
 } from '@/app/actions/saved-views';
 import type { SavedView, ViewConfig } from '@/lib/services/saved-views-service';

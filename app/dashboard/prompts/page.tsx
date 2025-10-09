@@ -7,7 +7,7 @@
 export const dynamic = 'force-dynamic';
 
 import { Suspense } from 'react';
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { listPromptTemplates, getPopularTemplates } from '@/app/actions/prompt-templates';
 import {
   Card,

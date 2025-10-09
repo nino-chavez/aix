@@ -19,7 +19,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 export default async function SavedViewsPage() {
   const user = await requireAuth();
-  const { organization } = await getUserOrgContext();
+  const { orgId } = await getUserOrgContext();
 
   return (
     <div className="container max-w-4xl py-8 space-y-6">
@@ -37,7 +37,7 @@ export default async function SavedViewsPage() {
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Suspense fallback={<StatsCardSkeleton />}>
-          <StatsCards organizationId={organization.id} userId={user.id} />
+          <StatsCards organizationId={orgId} userId={user.id} />
         </Suspense>
       </div>
 
@@ -46,12 +46,12 @@ export default async function SavedViewsPage() {
         <CardHeader>
           <CardTitle>All Saved Views</CardTitle>
           <CardDescription>
-            Views you've created and views shared with you
+            Views you&apos;ve created and views shared with you
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Suspense fallback={<ViewsListSkeleton />}>
-            <ViewsManager organizationId={organization.id} />
+            <ViewsManager organizationId={orgId} />
           </Suspense>
         </CardContent>
       </Card>
@@ -91,7 +91,6 @@ function ViewsListSkeleton() {
 
 async function StatsCards({
   organizationId,
-  userId,
 }: {
   organizationId: string;
   userId: string;

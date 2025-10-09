@@ -4,8 +4,8 @@
  * Manage brand watchlist and view brand mentions, sentiment, and visibility scores.
  */
 
-import { Metadata } from 'next';
-import type { Suspense } from 'react';
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { BrandWatchlist } from '@/components/brands/BrandWatchlist';
 import { BrandStats } from '@/components/brands/BrandStats';
 import { TopBrandsList } from '@/components/brands/TopBrandsList';

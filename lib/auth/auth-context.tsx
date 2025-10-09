@@ -6,7 +6,7 @@
  */
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { User, Session } from '@supabase/supabase-js';
+import type { User, Session } from '@supabase/supabase-js';
 import { getSupabaseClient, onAuthStateChange } from './client-auth';
 
 interface AuthContextType {
