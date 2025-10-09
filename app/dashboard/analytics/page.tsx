@@ -53,6 +53,7 @@ async function MetricsCards() {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <MetricsCard
+        index={0}
         label="Total Citations"
         value={data.totalCitations.toLocaleString()}
         subtitle={`from ${data.totalQueries} queries`}
@@ -62,6 +63,7 @@ async function MetricsCards() {
       />
 
       <MetricsCard
+        index={1}
         label="Avg Cost per Query"
         value={`$${data.avgCostPerQuery.toFixed(4)}`}
         subtitle="across all providers"
@@ -71,6 +73,7 @@ async function MetricsCards() {
       />
 
       <MetricsCard
+        index={2}
         label="Top Domain"
         value={data.topDomain}
         subtitle={`${data.topDomainCitations.toLocaleString()} citations`}
@@ -78,6 +81,7 @@ async function MetricsCards() {
       />
 
       <MetricsCard
+        index={3}
         label="Active Providers"
         value={`${data.activeProviders}/4`}
         subtitle="All systems operational"
