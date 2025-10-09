@@ -13,7 +13,8 @@ import type { LLMProvider } from '@/lib/api/llm-client-base';
 import { LLMBatchProcessor, type BatchQuery } from '@/lib/services/llm-batch-processor';
 import { LLMDatabaseService } from '@/lib/services/llm-database-service';
 import { calculateCost, PROVIDER_PRICING } from '@/lib/utils/cost-calculator';
-import { createClient } from '@supabase/supabase-js';
+import { getServerSupabase } from '@/lib/supabase/server-client';
+import { requireAuth } from '@/lib/auth/server-auth';
 
 interface ExecuteQueryRequest {
   queryText: string;
@@ -118,13 +119,8 @@ export async function executeQuery(
   const startTime = Date.now();
 
   try {
-    // Validate Supabase configuration
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    if (!supabaseUrl || !supabaseKey) {
-      throw new Error('Supabase configuration missing');
-    }
+    // Require authentication
+    await requireAuth();
 
     // Initialize clients for requested providers
     const clients = new Map();
@@ -192,12 +188,20 @@ export async function executeQuery(
 
     const result = results[0];
 
+    // Get Supabase configuration for database service
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!supabaseUrl || !serviceRoleKey) {
+      throw new Error('Supabase configuration missing');
+    }
+
     // Save to database
-    const dbService = new LLMDatabaseService(supabaseUrl, supabaseKey);
+    const dbService = new LLMDatabaseService(supabaseUrl, serviceRoleKey);
     const { queryId } = await dbService.saveBatchResult(result);
 
     // Track costs for each provider response
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = getServerSupabase();
 
     for (const [provider, response] of result.responses.entries()) {
       // Get token counts from response (if available) or estimate
@@ -278,16 +282,19 @@ export async function executeBatch(
   const startTime = Date.now();
 
   try {
-    // Validate Supabase configuration
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    // Require authentication
+    await requireAuth();
 
-    if (!supabaseUrl || !supabaseKey) {
+    // Get Supabase configuration
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!supabaseUrl || !serviceRoleKey) {
       throw new Error('Supabase configuration missing');
     }
 
     // Initialize database service
-    const dbService = new LLMDatabaseService(supabaseUrl, supabaseKey);
+    const dbService = new LLMDatabaseService(supabaseUrl, serviceRoleKey);
 
     // Create batch execution record
     const batchId = await dbService.createBatchExecution({
@@ -361,7 +368,7 @@ export async function executeBatch(
     const results = await processor.processBatch(batchQueries);
 
     // Save all results to database
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = getServerSupabase();
     const queryIds: string[] = [];
     let totalCost = 0;
     let totalCitations = 0;

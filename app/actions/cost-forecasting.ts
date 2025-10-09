@@ -5,8 +5,9 @@
 
 'use server';
 
-import { createClient } from '@supabase/supabase-js';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
+import { getServerSupabase } from '@/lib/supabase/server-client';
+import { requireAuth } from '@/lib/auth/server-auth';
 import {
   linearRegressionForecast,
   exponentialSmoothingForecast,
@@ -42,14 +43,10 @@ export async function getForecast(
   params: GetForecastParams
 ): Promise<GetForecastResponse> {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    // Require authentication
+    await requireAuth();
 
-    if (!supabaseUrl || !supabaseKey) {
-      throw new Error('Supabase configuration missing');
-    }
-
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = getServerSupabase();
     const { startDate, endDate, method, horizon, provider } = params;
 
     // Fetch historical cost data
@@ -171,15 +168,10 @@ export async function compareForecastMethods(
   params: CompareMethodsParams
 ): Promise<CompareMethodsResponse> {
   try {
-    // Fetch data once
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    // Require authentication
+    await requireAuth();
 
-    if (!supabaseUrl || !supabaseKey) {
-      throw new Error('Supabase configuration missing');
-    }
-
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = getServerSupabase();
     const { startDate, endDate, horizon, provider } = params;
 
     let query = supabase
@@ -290,6 +282,9 @@ interface ScenarioResponse {
  */
 export async function getScenario(params: ScenarioParams): Promise<ScenarioResponse> {
   try {
+    // Require authentication
+    await requireAuth();
+
     // Get baseline forecast
     const baselineForecast = await getForecast({
       startDate: params.baseline.startDate,

@@ -5,8 +5,9 @@
 
 'use server';
 
-import { createClient } from '@supabase/supabase-js';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
+import { getServerSupabase } from '@/lib/supabase/server-client';
+import { requireAuth } from '@/lib/auth/server-auth';
 
 interface CostDashboardParams {
   startDate: Date;
@@ -66,14 +67,10 @@ export async function getCostDashboard(
   params: CostDashboardParams
 ): Promise<CostDashboardResponse> {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    // Require authentication
+    await requireAuth();
 
-    if (!supabaseUrl || !supabaseKey) {
-      throw new Error('Supabase configuration missing');
-    }
-
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = getServerSupabase();
     const { startDate, endDate, userId, workspaceId, provider } = params;
 
     // Build query with filters
@@ -243,6 +240,9 @@ export async function getCostTrends(params: {
   error?: string;
 }> {
   try {
+    // Require authentication
+    await requireAuth();
+
     const { startDate, endDate } = params;
 
     // Calculate previous period
@@ -300,14 +300,10 @@ export async function exportCostData(params: {
   error?: string;
 }> {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    // Require authentication
+    await requireAuth();
 
-    if (!supabaseUrl || !supabaseKey) {
-      throw new Error('Supabase configuration missing');
-    }
-
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = getServerSupabase();
     const { startDate, endDate, provider } = params;
 
     let query = supabase
@@ -399,6 +395,9 @@ export async function getCostBreakdown(params: {
   error?: string;
 }> {
   try {
+    // Require authentication
+    await requireAuth();
+
     const result = await getCostDashboard(params);
 
     if (!result.success || !result.data) {
@@ -433,14 +432,7 @@ export async function getCostBreakdown(params: {
     }
 
     // For query_type, we need to fetch directly
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    if (!supabaseUrl || !supabaseKey) {
-      throw new Error('Supabase configuration missing');
-    }
-
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = getServerSupabase();
 
     const { data: costs, error } = await supabase
       .from('cost_tracking')
