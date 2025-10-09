@@ -43,6 +43,7 @@ export function OperationProgress({
       const interval = setInterval(loadOperation, 2000);
       return () => clearInterval(interval);
     }
+    return undefined;
   }, [operationId, autoRefresh, operation?.status]);
 
   async function loadOperation() {
@@ -85,6 +86,7 @@ export function OperationProgress({
   const isComplete = operation.status === 'completed' || operation.status === 'failed';
 
   function getStatusIcon() {
+    if (!operation) return null;
     switch (operation.status) {
       case 'completed':
         return <CheckCircle2 className="h-5 w-5 text-green-500" />;
@@ -98,6 +100,7 @@ export function OperationProgress({
   }
 
   function getStatusText() {
+    if (!operation) return '';
     switch (operation.status) {
       case 'completed':
         return 'Completed';

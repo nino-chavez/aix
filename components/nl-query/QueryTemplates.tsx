@@ -102,7 +102,8 @@ export function QueryTemplates({
 
   const categoryCounts = templates.reduce(
     (acc, t) => {
-      acc[t.template_category] = (acc[t.template_category] || 0) + 1;
+      const category = t.template_category as TemplateCategory;
+      acc[category] = (acc[category] || 0) + 1;
       return acc;
     },
     {} as Record<TemplateCategory, number>
@@ -192,7 +193,7 @@ export function QueryTemplates({
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 space-y-1">
                         <div className="flex items-center gap-2">
-                          {CATEGORY_ICONS[template.template_category]}
+                          {CATEGORY_ICONS[template.template_category as TemplateCategory]}
                           <span className="font-medium text-sm">
                             {template.template_name}
                           </span>

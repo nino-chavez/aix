@@ -12,7 +12,6 @@
  */
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from '@/lib/database.types';
 
 // ============================================================================
 // TYPES
@@ -129,7 +128,7 @@ export interface ViewFilter {
 // ============================================================================
 
 export class SavedViewsService {
-  private client: SupabaseClient<Database> | null = null;
+  private client: SupabaseClient | null = null;
   private initPromise: Promise<void> | null = null;
 
   /**
@@ -140,8 +139,8 @@ export class SavedViewsService {
 
     if (!this.initPromise) {
       this.initPromise = (async () => {
-        const { createServerClient } = await import('@/lib/supabase/server');
-        this.client = await createServerClient();
+        const { createClient } = await import('@/lib/supabase/server');
+        this.client = await createClient();
       })();
     }
 
@@ -151,7 +150,7 @@ export class SavedViewsService {
   /**
    * Ensure client is initialized
    */
-  private async getClient(): Promise<SupabaseClient<Database>> {
+  private async getClient(): Promise<SupabaseClient> {
     await this.initialize();
     if (!this.client) {
       throw new Error('Supabase client not initialized');

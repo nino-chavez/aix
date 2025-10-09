@@ -24,6 +24,16 @@ import {
   type PopularView,
 } from '@/lib/services/saved-views-service';
 
+// Re-export types for client use
+export type {
+  ViewConfig,
+  ViewType,
+  ViewVisibility,
+  FilterDefinition,
+  SavedView,
+  ViewShare,
+} from '@/lib/services/saved-views-service';
+
 // ============================================================================
 // RESULT TYPES
 // ============================================================================

@@ -8,7 +8,6 @@
  */
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from '@/lib/database.types';
 import Anthropic from '@anthropic-ai/sdk';
 
 // ============================================================================
@@ -73,7 +72,7 @@ export type TemplateCategory = 'brand' | 'sentiment' | 'performance' | 'comparis
 // ============================================================================
 
 export class NLQueryParserService {
-  private client: SupabaseClient<Database> | null = null;
+  private client: SupabaseClient | null = null;
   private initPromise: Promise<void> | null = null;
   private anthropic: Anthropic | null = null;
 
@@ -85,8 +84,8 @@ export class NLQueryParserService {
 
     if (!this.initPromise) {
       this.initPromise = (async () => {
-        const { createServerClient } = await import('@/lib/supabase/server');
-        this.client = await createServerClient();
+        const { createClient } = await import('@/lib/supabase/server');
+        this.client = await createClient();
 
         // Initialize Anthropic client
         const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -104,7 +103,7 @@ export class NLQueryParserService {
   /**
    * Ensure client is initialized
    */
-  private async getClient(): Promise<SupabaseClient<Database>> {
+  private async getClient(): Promise<SupabaseClient> {
     await this.initialize();
     if (!this.client) {
       throw new Error('Supabase client not initialized');

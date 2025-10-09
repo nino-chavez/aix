@@ -10,6 +10,8 @@
  * Part of Phase 22 Sprint 2: Saved Views & Filters
  */
 
+export const dynamic = 'force-dynamic';
+
 import { Suspense } from 'react';
 import { BookmarkIcon } from 'lucide-react';
 import { requireAuth } from '@/lib/auth/server-auth';

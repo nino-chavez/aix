@@ -42,6 +42,7 @@ export function QueryHistory({ onSelectHistory }: QueryHistoryProps) {
       return () => clearTimeout(timer);
     } else {
       loadHistory();
+      return undefined;
     }
   }, [searchTerm]);
 
