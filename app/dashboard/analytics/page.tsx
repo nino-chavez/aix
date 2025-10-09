@@ -7,6 +7,7 @@
 export const dynamic = 'force-dynamic';
 
 import { Suspense } from 'react';
+import dynamicImport from 'next/dynamic';
 import {
   getDashboardSummary,
   getTopDomains,
@@ -14,9 +15,6 @@ import {
   getCitationTrends,
 } from '@/app/actions/analytics';
 import { MetricsCard } from '@/components/dashboard/analytics/MetricsCard';
-import { TopDomainsChart } from '@/components/dashboard/analytics/TopDomainsChart';
-import { ProviderComparisonChart } from '@/components/dashboard/analytics/ProviderComparisonChart';
-import { CitationTrendsChart } from '@/components/dashboard/analytics/CitationTrendsChart';
 import { AnalyticsHeader } from '@/components/dashboard/analytics/AnalyticsHeader';
 import {
   BarChart3Icon,
@@ -24,6 +22,20 @@ import {
   DollarSignIcon,
   ActivityIcon,
 } from 'lucide-react';
+
+// Dynamic imports for chart components (Phase 1 Performance Optimization)
+// Reduces initial bundle size by code-splitting chart components
+const TopDomainsChart = dynamicImport(
+  () => import('@/components/dashboard/analytics/TopDomainsChart').then(mod => ({ default: mod.TopDomainsChart }))
+);
+
+const ProviderComparisonChart = dynamicImport(
+  () => import('@/components/dashboard/analytics/ProviderComparisonChart').then(mod => ({ default: mod.ProviderComparisonChart }))
+);
+
+const CitationTrendsChart = dynamicImport(
+  () => import('@/components/dashboard/analytics/CitationTrendsChart').then(mod => ({ default: mod.CitationTrendsChart }))
+);
 
 // Loading skeleton components
 function MetricsCardSkeleton() {
