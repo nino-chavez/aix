@@ -9,6 +9,7 @@ import { Suspense } from 'react';
 import { BrandWatchlist } from '@/components/brands/BrandWatchlist';
 import { BrandStats } from '@/components/brands/BrandStats';
 import { TopBrandsList } from '@/components/brands/TopBrandsList';
+import { NarrativeTrends } from '@/components/brands/NarrativeTrends';
 
 export const metadata: Metadata = {
   title: 'Brand Intelligence | AEO/GEO Platform',
@@ -54,6 +55,15 @@ export default async function BrandsPage() {
         }
       >
         <TopBrandsList />
+      </Suspense>
+
+      {/* Trending Narratives */}
+      <Suspense
+        fallback={
+          <div className="h-96 animate-pulse rounded-lg bg-muted" />
+        }
+      >
+        <NarrativeTrends />
       </Suspense>
 
       {/* Brand Watchlist Management */}

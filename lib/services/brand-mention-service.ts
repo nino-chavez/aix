@@ -7,6 +7,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { createClient } from '@/lib/supabase/server';
+import { getNarrativeService } from './narrative-service';
 
 // =====================================================
 // Types
@@ -58,13 +59,21 @@ export interface BrandVisibilityScore {
 
 export class BrandMentionService {
   private anthropic: Anthropic;
-  private supabase: ReturnType<typeof createClient>;
+  private supabase: Awaited<ReturnType<typeof createClient>>;
 
   constructor() {
     this.anthropic = new Anthropic({
       apiKey: process.env.ANTHROPIC_API_KEY,
     });
-    this.supabase = createClient();
+    // Supabase client will be initialized lazily
+    this.supabase = null as any; // Will be set on first use
+  }
+
+  private async getSupabase() {
+    if (!this.supabase) {
+      this.supabase = await createClient();
+    }
+    return this.supabase;
   }
 
   /**
@@ -93,7 +102,26 @@ export class BrandMentionService {
     );
 
     // 4. Save mentions to database
-    await this.saveMentions(responseId, orgId, enrichedMentions);
+    const savedMentions = await this.saveMentions(responseId, orgId, enrichedMentions);
+
+    // 5. Extract narratives from mentions (fire-and-forget)
+    const narrativeService = getNarrativeService();
+    Promise.all(
+      savedMentions.map(async (mention) => {
+        try {
+          await narrativeService.extractNarratives(
+            mention.id,
+            mention.brand_name,
+            mention.context_snippet,
+            orgId
+          );
+        } catch (error) {
+          console.error(`Failed to extract narratives for mention ${mention.id}:`, error);
+        }
+      })
+    ).catch((error) => {
+      console.error('Narrative extraction failed:', error);
+    });
 
     return enrichedMentions;
   }
@@ -102,7 +130,8 @@ export class BrandMentionService {
    * Get brand watchlist for an organization
    */
   private async getBrandWatchlist(orgId: string): Promise<BrandDefinition[]> {
-    const { data, error } = await this.supabase
+    const supabase = await this.getSupabase();
+    const { data, error } = await supabase
       .from('brand_definitions')
       .select('*')
       .eq('org_id', orgId);
@@ -265,9 +294,9 @@ If no mentions are found, return: {"mentions": []}`;
     responseId: string,
     orgId: string,
     mentions: BrandMention[]
-  ): Promise<void> {
+  ): Promise<Array<{ id: string; brand_name: string; context_snippet: string }>> {
     if (mentions.length === 0) {
-      return;
+      return [];
     }
 
     // Get brand IDs from brand names
@@ -298,10 +327,12 @@ If no mentions are found, return: {"mentions": []}`;
       citation_id: mention.citation_id || null,
     }));
 
-    // Insert into database
-    const { error } = await this.supabase
+    // Insert into database and return created records
+    const supabase = await this.getSupabase();
+    const { data, error } = await supabase
       .from('brand_mentions')
-      .insert(mentionRecords);
+      .insert(mentionRecords)
+      .select('id, brand_name, context_snippet');
 
     if (error) {
       console.error('Error saving brand mentions:', error);
@@ -309,6 +340,7 @@ If no mentions are found, return: {"mentions": []}`;
     }
 
     console.log(`Saved ${mentions.length} brand mentions for response ${responseId}`);
+    return data || [];
   }
 
   /**
@@ -369,7 +401,8 @@ If no mentions are found, return: {"mentions": []}`;
     startDate?: Date,
     endDate?: Date
   ): Promise<BrandVisibilityScore> {
-    const { data, error } = await this.supabase.rpc(
+    const supabase = await this.getSupabase();
+    const { data, error } = await supabase.rpc(
       'get_brand_visibility_score',
       {
         p_brand_id: brandId,
@@ -397,7 +430,8 @@ If no mentions are found, return: {"mentions": []}`;
     startDate?: Date,
     endDate?: Date
   ) {
-    const { data, error } = await this.supabase.rpc(
+    const supabase = await this.getSupabase();
+    const { data, error } = await supabase.rpc(
       'get_brand_mention_trends',
       {
         p_brand_id: brandId,
@@ -425,7 +459,8 @@ If no mentions are found, return: {"mentions": []}`;
     startDate?: Date,
     endDate?: Date
   ) {
-    const { data, error } = await this.supabase.rpc(
+    const supabase = await this.getSupabase();
+    const { data, error } = await supabase.rpc(
       'get_top_brands_by_visibility',
       {
         p_org_id: orgId,

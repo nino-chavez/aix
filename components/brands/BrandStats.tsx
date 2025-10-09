@@ -8,11 +8,9 @@ import { getBrandStats } from '@/app/actions/brands';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Building2, MessageSquare, ThumbsUp, ThumbsDown } from 'lucide-react';
 
 export async function BrandStats() {

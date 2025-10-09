@@ -45,7 +45,7 @@ export interface UpdateBrandInput {
 export async function getBrands() {
   try {
     const { orgId } = await getUserOrgContext();
-    const supabase = createClient();
+    const supabase = await createClient();
 
     const { data, error } = await supabase
       .from('brand_definitions')
@@ -71,7 +71,7 @@ export async function getBrands() {
 export async function getBrandById(brandId: string) {
   try {
     const { orgId } = await getUserOrgContext();
-    const supabase = createClient();
+    const supabase = await createClient();
 
     const { data, error } = await supabase
       .from('brand_definitions')
@@ -108,7 +108,7 @@ export async function createBrand(input: CreateBrandInput) {
       };
     }
 
-    const supabase = createClient();
+    const supabase = await createClient();
 
     const { data, error } = await supabase
       .from('brand_definitions')
@@ -156,7 +156,7 @@ export async function updateBrand(brandId: string, input: UpdateBrandInput) {
       };
     }
 
-    const supabase = createClient();
+    const supabase = await createClient();
 
     const { data, error } = await supabase
       .from('brand_definitions')
@@ -199,7 +199,7 @@ export async function deleteBrand(brandId: string) {
       };
     }
 
-    const supabase = createClient();
+    const supabase = await createClient();
 
     const { error } = await supabase
       .from('brand_definitions')
@@ -324,7 +324,7 @@ export async function getBrandMentions(
 ) {
   try {
     const { orgId } = await getUserOrgContext();
-    const supabase = createClient();
+    const supabase = await createClient();
 
     const { data, error, count } = await supabase
       .from('brand_mentions')
@@ -388,7 +388,7 @@ export async function backfillBrandMentions(limit = 100) {
 export async function getBrandStats() {
   try {
     const { orgId } = await getUserOrgContext();
-    const supabase = createClient();
+    const supabase = await createClient();
 
     // Get counts
     const [brandsResult, mentionsResult, yourBrandResult, competitorResult] =

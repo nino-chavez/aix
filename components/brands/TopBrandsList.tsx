@@ -15,6 +15,21 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Trophy, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
+interface TopBrand {
+  brand_id: string;
+  brand_name: string;
+  is_your_brand: boolean;
+  is_competitor: boolean;
+  visibility_data: {
+    score: number;
+    mention_count: number;
+    citation_count: number;
+    citation_rate: number;
+    avg_sentiment: number;
+    grade: string;
+  };
+}
+
 function getGradeColor(grade: string): string {
   if (grade.startsWith('A')) return 'text-green-600';
   if (grade.startsWith('B')) return 'text-blue-600';
@@ -84,7 +99,7 @@ export async function TopBrandsList() {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {brands.map((brand, index) => {
+          {brands.map((brand: TopBrand, index: number) => {
             const visibilityData = brand.visibility_data;
             const score = visibilityData.score;
             const grade = visibilityData.grade;
