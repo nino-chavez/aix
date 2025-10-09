@@ -10,6 +10,10 @@ const nextConfig = {
     ignoreDuringBuilds: false,
   },
 
+  // Fix workspace root warning (multiple lockfiles detected)
+  output: 'standalone',
+  outputFileTracingRoot: __dirname,
+
   // Phase 1 Performance Optimization: Better tree-shaking for Recharts
   modularizeImports: {
     'recharts': {
