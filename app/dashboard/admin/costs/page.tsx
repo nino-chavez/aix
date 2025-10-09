@@ -9,6 +9,8 @@ import { CostMetricCard } from '@/components/admin/costs/CostMetricCard';
 import { CostBreakdownChart } from '@/components/admin/costs/CostBreakdownChart';
 import { CostTrendChart } from '@/components/admin/costs/CostTrendChart';
 import { CostDataTable } from '@/components/admin/costs/CostDataTable';
+import { CostTabs } from '@/components/admin/costs/CostTabs';
+import { ForecastTabContent } from '@/components/admin/costs/ForecastTabContent';
 import { DateRangePicker } from '@/components/admin/costs/DateRangePicker';
 import { ExportButton } from '@/components/admin/costs/ExportButton';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -49,8 +51,15 @@ async function CostDashboardContent({
 
   const { summary, byProvider, timeSeries, recentCosts } = result.data;
 
-  return (
-    <>
+  // Prepare historical data for forecast
+  const historicalData = timeSeries.map((point) => ({
+    date: point.date,
+    cost: point.cost,
+  }));
+
+  // Dashboard Tab Content
+  const dashboardContent = (
+    <div className="space-y-6">
       {/* Summary Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <CostMetricCard
@@ -95,7 +104,20 @@ async function CostDashboardContent({
 
       {/* Recent Costs Table */}
       <CostDataTable data={recentCosts} />
-    </>
+    </div>
+  );
+
+  // Forecast Tab Content
+  const forecastContent = (
+    <ForecastTabContent
+      startDate={startDate}
+      endDate={endDate}
+      historicalData={historicalData}
+    />
+  );
+
+  return (
+    <CostTabs dashboardContent={dashboardContent} forecastContent={forecastContent} />
   );
 }
 
@@ -144,7 +166,7 @@ export default async function CostDashboardPage({
         <div>
           <h1 className="text-heading-lg">Cost Management</h1>
           <p className="text-body-md text-text-secondary mt-1">
-            Track and analyze LLM API costs across providers
+            Track costs, analyze trends, and forecast future spending
           </p>
         </div>
 
