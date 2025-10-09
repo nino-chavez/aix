@@ -904,6 +904,203 @@ Type error: Cannot find module 'prism-react-renderer'
 
 ---
 
+## Phase 12: UI/UX Design Transformation
+**Status**: 🚧 In Progress
+**Timeframe**: October 8, 2025 - TBD
+
+### Strategic Goal
+Transform the application's visual design from functional baseline to industry-leading analytics experience, matching the quality and professionalism of competitors like Peec.ai and Profound.ai.
+
+### Competitive Analysis
+
+**Industry Leaders Reviewed**:
+1. **Peec.ai** - Minimalist, clean design with light mode emphasis
+2. **Profound.ai** - Dark mode-first, high-contrast dashboard style
+3. **Match-Flow** (Internal) - Component patterns and responsive breakpoints
+
+### Design System Created
+
+**DESIGN_TRANSFORMATION_GUIDE.md** (1,200+ lines):
+- Comprehensive color palette (dark mode-first recommended)
+- Typography scale (display, heading, body, metric)
+- Mobile-first responsive breakpoints (xs: 375px to 3xl: 1920px)
+- Component design patterns (cards, tables, charts)
+- Animation and micro-interaction patterns
+- Accessibility standards (WCAG 2.1 AA)
+- 5-week implementation roadmap
+
+### Key Design Decisions
+
+**Color Palette** (Option A: Dark Mode-First):
+- Background: `#0D0D0D` (deep black)
+- Card: `#1A1A1A` (secondary)
+- Brand: `#5B7CFF` (primary accent)
+- Semantic colors: Green (success), Red (error), Orange (warning)
+
+**Typography**:
+- Font family: Inter (sans), Geist (display), JetBrains Mono (code)
+- Metric-specific sizing (`metric-2xl`, `metric-xl`, `metric-lg`)
+- Display sizing for hero sections
+- Body sizing for content
+
+**Responsive Strategy**:
+- Mobile-first design (start at 375px)
+- 7 breakpoints (xs → 3xl)
+- Touch-friendly targets (min 44px)
+- Progressive enhancement for larger screens
+
+### Implementation Starter Guide Created
+
+**DESIGN_IMPLEMENTATION_STARTER.md**:
+- Step-by-step Phase 1 setup instructions
+- Complete Tailwind config transformation
+- CSS variable updates for dark mode
+- Proof-of-concept MetricsCard redesign
+- Troubleshooting guide
+- Rollback instructions
+
+### Proof-of-Concept Component
+
+**New MetricsCard Design**:
+- Framer Motion entrance animations (fade + scale)
+- Hover effects (lift, border glow, gradient background)
+- Staggered appearance (50ms delay per card)
+- Icon badges with brand colors
+- Semantic trend indicators (green/red/gray badges)
+- Improved typography hierarchy with metric-number class
+
+### Dependencies Required
+
+```bash
+npm install framer-motion recharts
+npm install -D @tailwindcss/typography
+```
+
+**Impact**:
+- `framer-motion`: ~20KB gzipped (animations)
+- `recharts`: Chart library for data visualization
+- `@tailwindcss/typography`: Enhanced text styling
+
+### Design Validation
+
+**Alignment with Industry Leaders** ✅:
+- ✅ Peec.ai patterns: Clean, minimalist, data-focused
+- ✅ Profound.ai patterns: Dark mode, high contrast, professional
+- ✅ Match-Flow patterns: Comprehensive breakpoints, brand colors
+
+**Problem-Solution Alignment** ✅:
+- ✅ Data displayed addresses AEO/GEO problem (citations, trends, competitive intel)
+- ✅ Insights are actionable (content gaps, query performance, cost analysis)
+- ✅ Analytics match user intent (track AI citation visibility)
+
+### Implementation Roadmap (5 Weeks)
+
+**Phase 1** (Week 1): Foundation
+- Update Tailwind config
+- Install dependencies
+- Update CSS variables
+- Enable dark mode
+
+**Phase 2** (Week 2): Core Components
+- Redesign MetricsCard
+- Create DataTable component
+- Update chart configurations
+- Add loading skeletons
+
+**Phase 3** (Week 3): Layout & Navigation
+- Mobile-first responsive grids
+- Mobile navigation (Sheet)
+- Responsive page layouts
+- Update dashboard structure
+
+**Phase 4** (Week 4): Animations & Polish
+- Page transitions
+- Hover effects
+- Chart entrance animations
+- Accessibility audit
+
+**Phase 5** (Week 5): Testing & Optimization
+- Mobile device testing
+- Lighthouse audit (target 90+)
+- Cross-browser testing
+- Performance optimization
+
+### Files Created
+
+1. **DESIGN_TRANSFORMATION_GUIDE.md** (1,200+ lines)
+   - Complete design system specification
+   - Component patterns with code examples
+   - Mobile-first layout patterns
+   - Accessibility standards
+   - Competitive analysis validation
+
+2. **DESIGN_IMPLEMENTATION_STARTER.md** (500+ lines)
+   - Phase 1 setup instructions
+   - Complete Tailwind config code
+   - CSS variable updates
+   - Proof-of-concept MetricsCard code
+   - Troubleshooting guide
+
+### Files Modified
+
+1. **README.md**
+   - Updated Current Phase to "Phase 12"
+   - Added Design Documentation section
+   - Links to transformation guides
+
+### Success Criteria
+
+**Design Quality**:
+- Lighthouse Score: 90+ (Performance, Accessibility)
+- Color Contrast: WCAG 2.1 AA compliance
+- Mobile Usability: 100% touch-friendly
+- Load Time: < 2s Time to Interactive
+
+**User Experience**:
+- Time to First Insight: < 3 seconds
+- Mobile Feature Parity: 100%
+- Keyboard Navigation: Full support
+- Responsive: 0 horizontal scroll (375px+)
+
+**Business Impact**:
+- Professional design increases perceived data accuracy
+- Clear data hierarchy (4+ key metrics above fold)
+- Actionable insights visible in < 10 seconds
+- Trust signals from modern, polished UI
+
+### Current Status
+
+**Completed** ✅:
+- Competitive analysis (Peec.ai, Profound.ai, Match-Flow)
+- Design system specification (1,200+ lines)
+- Implementation starter guide (500+ lines)
+- README and milestone documentation updates
+
+**Next Steps** 🚧:
+- [ ] Review design guide with stakeholders
+- [ ] Install dependencies (framer-motion, recharts)
+- [ ] Update Tailwind config with new design system
+- [ ] Implement proof-of-concept MetricsCard
+- [ ] Get approval before full transformation
+
+### Design Resources
+
+**Fonts**: Inter, Geist, JetBrains Mono
+**Icons**: Lucide React (already installed)
+**Charts**: Recharts (to install)
+**Animations**: Framer Motion (to install)
+**Colors**: Custom palette based on competitive analysis
+
+### Commits (1 total)
+
+1. **docs: add comprehensive UI/UX design transformation guide**
+   - Created DESIGN_TRANSFORMATION_GUIDE.md
+   - Created DESIGN_IMPLEMENTATION_STARTER.md
+   - Updated README with design documentation
+   - Added Phase 12 milestone
+
+---
+
 **Last Updated**: October 8, 2025
-**Current Phase**: Phase 11 (Complete) ✅
-**Next Phase**: Advanced Documentation Features or Visual Assets
+**Current Phase**: Phase 12 (In Progress) 🚧
+**Next Phase**: Full Design Implementation (5 weeks estimated)
