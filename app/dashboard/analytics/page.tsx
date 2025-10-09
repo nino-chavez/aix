@@ -28,10 +28,20 @@ import {
 // Loading skeleton components
 function MetricsCardSkeleton() {
   return (
-    <div className="rounded-lg border bg-card p-6 shadow-sm animate-pulse">
-      <div className="h-4 w-24 bg-muted rounded" />
-      <div className="mt-3 h-8 w-32 bg-muted rounded" />
-      <div className="mt-3 h-4 w-20 bg-muted rounded" />
+    <div className="rounded-xl border bg-card p-6 animate-pulse">
+      <div className="mb-4 h-10 w-10 rounded-lg bg-muted/50" />
+      <div className="h-3 w-24 bg-muted/50 rounded" />
+      <div className="mt-3 h-8 w-32 bg-muted/50 rounded" />
+      <div className="mt-2 h-3 w-20 bg-muted/50 rounded" />
+    </div>
+  );
+}
+
+function ChartSkeleton() {
+  return (
+    <div className="rounded-xl border bg-card p-6 animate-pulse">
+      <div className="h-6 w-32 bg-muted/50 rounded mb-4" />
+      <div className="h-64 bg-muted/50 rounded" />
     </div>
   );
 }
@@ -185,36 +195,15 @@ export default function AnalyticsPage() {
 
       {/* Charts Section */}
       <div className="grid gap-6 md:grid-cols-2">
-        <Suspense
-          fallback={
-            <div className="rounded-lg border bg-card p-6 animate-pulse">
-              <div className="h-6 w-32 bg-muted rounded mb-4" />
-              <div className="h-64 bg-muted rounded" />
-            </div>
-          }
-        >
+        <Suspense fallback={<ChartSkeleton />}>
           <TopDomainsSection />
         </Suspense>
 
-        <Suspense
-          fallback={
-            <div className="rounded-lg border bg-card p-6 animate-pulse">
-              <div className="h-6 w-40 bg-muted rounded mb-4" />
-              <div className="h-64 bg-muted rounded" />
-            </div>
-          }
-        >
+        <Suspense fallback={<ChartSkeleton />}>
           <ProviderComparisonSection />
         </Suspense>
 
-        <Suspense
-          fallback={
-            <div className="rounded-lg border bg-card p-6 md:col-span-2 animate-pulse">
-              <div className="h-6 w-48 bg-muted rounded mb-4" />
-              <div className="h-64 bg-muted rounded" />
-            </div>
-          }
-        >
+        <Suspense fallback={<div className="md:col-span-2"><ChartSkeleton /></div>}>
           <CitationTrendsSection />
         </Suspense>
       </div>

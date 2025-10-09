@@ -1,6 +1,7 @@
 /**
  * TopDomainsChart component
  * Horizontal bar chart showing top domains by citation count
+ * Redesigned with dark mode-first styling
  */
 
 'use client';
@@ -22,13 +23,16 @@ interface TopDomainsChartProps {
   data: DomainChartData[];
 }
 
-// Color palette for bars
+// Color palette for bars (dark mode optimized)
 const COLORS = [
-  'hsl(var(--chart-1))',
-  'hsl(var(--chart-2))',
-  'hsl(var(--chart-3))',
-  'hsl(var(--chart-4))',
-  'hsl(var(--chart-5))',
+  '#5B7CFF', // Primary brand
+  '#10B981', // Success
+  '#F59E0B', // Warning
+  '#EF4444', // Error
+  '#8B5CF6', // Purple
+  '#EC4899', // Pink
+  '#14B8A6', // Teal
+  '#F97316', // Orange
 ];
 
 export function TopDomainsChart({ data }: TopDomainsChartProps) {
@@ -47,36 +51,55 @@ export function TopDomainsChart({ data }: TopDomainsChartProps) {
         layout="vertical"
         margin={{ top: 5, right: 30, left: 100, bottom: 5 }}
       >
-        <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-        <XAxis type="number" />
+        <CartesianGrid
+          strokeDasharray="3 3"
+          stroke="rgba(255, 255, 255, 0.05)"
+          horizontal={true}
+          vertical={false}
+        />
+        <XAxis
+          type="number"
+          stroke="rgba(255, 255, 255, 0.1)"
+          tick={{ fill: '#A3A3A3', fontSize: 12 }}
+        />
         <YAxis
           dataKey="domain"
           type="category"
           width={90}
-          className="text-sm"
+          stroke="rgba(255, 255, 255, 0.1)"
+          tick={{ fill: '#A3A3A3', fontSize: 12 }}
         />
         <Tooltip
+          cursor={{ fill: 'rgba(91, 124, 255, 0.05)' }}
           content={({ active, payload }) => {
             if (active && payload && payload.length) {
               const data = payload[0].payload as DomainChartData;
               return (
-                <div className="rounded-lg border bg-background p-3 shadow-lg">
+                <div className="rounded-lg border border-border bg-card p-3 shadow-2xl">
                   <Link
                     href={`/dashboard/analytics/domain/${encodeURIComponent(data.domain)}`}
-                    className="font-semibold hover:underline"
+                    className="text-body-md font-semibold text-foreground hover:text-brand-500 transition-colors"
                   >
                     {data.domain}
                   </Link>
-                  <p className="text-sm text-muted-foreground">
-                    Citations: {data.citationCount.toLocaleString()}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    Percentage: {data.percentage.toFixed(1)}%
-                  </p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Providers: {data.providers.join(', ')}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1 italic">
+                  <div className="mt-2 space-y-1">
+                    <p className="text-body-sm text-muted-foreground">
+                      <span className="font-medium text-foreground">
+                        {data.citationCount.toLocaleString()}
+                      </span>{' '}
+                      citations
+                    </p>
+                    <p className="text-body-sm text-muted-foreground">
+                      <span className="font-medium text-foreground">
+                        {data.percentage.toFixed(1)}%
+                      </span>{' '}
+                      share
+                    </p>
+                    <p className="text-body-sm text-muted-foreground">
+                      {data.providers.join(', ')}
+                    </p>
+                  </div>
+                  <p className="text-body-xs text-muted-foreground mt-2 italic">
                     Click to view details
                   </p>
                 </div>
@@ -87,13 +110,14 @@ export function TopDomainsChart({ data }: TopDomainsChartProps) {
         />
         <Bar
           dataKey="citationCount"
-          radius={[0, 4, 4, 0]}
+          radius={[0, 8, 8, 0]}
           cursor="pointer"
         >
           {data.map((_, index) => (
             <Cell
               key={`cell-${index}`}
               fill={COLORS[index % COLORS.length]}
+              opacity={0.9}
             />
           ))}
         </Bar>

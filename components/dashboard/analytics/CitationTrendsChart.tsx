@@ -1,6 +1,7 @@
 /**
  * CitationTrendsChart component
  * Line chart showing citation trends over time for each provider
+ * Redesigned with dark mode-first styling
  */
 
 'use client';
@@ -19,10 +20,19 @@ import {
 import type { CitationTrendData } from '@/app/actions/analytics';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import { LLM_PROVIDERS } from '@/lib/constants';
+import { cn } from '@/lib/utils';
 
 interface CitationTrendsChartProps {
   data: CitationTrendData[];
 }
+
+// Provider colors (dark mode optimized)
+const PROVIDER_COLORS: Record<LLMProvider, string> = {
+  claude: '#5B7CFF',
+  gemini: '#10B981',
+  gpt4: '#F59E0B',
+  perplexity: '#8B5CF6',
+};
 
 export function CitationTrendsChart({ data }: CitationTrendsChartProps) {
   const [visibleProviders, setVisibleProviders] = useState<
@@ -57,11 +67,12 @@ export function CitationTrendsChart({ data }: CitationTrendsChartProps) {
           <button
             key={provider}
             onClick={() => toggleProvider(provider)}
-            className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
+            className={cn(
+              'px-3 py-1.5 rounded-md text-body-sm font-medium transition-all',
               visibleProviders[provider]
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-muted text-muted-foreground hover:bg-muted/80'
-            }`}
+                ? 'bg-brand-500/20 text-brand-500 border border-brand-500/50 hover:bg-brand-500/30'
+                : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'
+            )}
           >
             {provider.charAt(0).toUpperCase() + provider.slice(1)}
           </button>
@@ -74,7 +85,11 @@ export function CitationTrendsChart({ data }: CitationTrendsChartProps) {
           data={data}
           margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
         >
-          <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+          <CartesianGrid
+            strokeDasharray="3 3"
+            stroke="rgba(255, 255, 255, 0.05)"
+            vertical={false}
+          />
           <XAxis
             dataKey="date"
             tickFormatter={(value) => {
@@ -84,44 +99,58 @@ export function CitationTrendsChart({ data }: CitationTrendsChartProps) {
                 day: 'numeric',
               });
             }}
-            className="text-sm"
+            stroke="rgba(255, 255, 255, 0.1)"
+            tick={{ fill: '#A3A3A3', fontSize: 12 }}
           />
-          <YAxis className="text-sm" />
+          <YAxis
+            stroke="rgba(255, 255, 255, 0.1)"
+            tick={{ fill: '#A3A3A3', fontSize: 12 }}
+          />
           <Tooltip
             content={({ active, payload, label }) => {
               if (active && payload && payload.length && label) {
                 return (
-                  <div className="rounded-lg border bg-background p-3 shadow-lg">
-                    <p className="font-semibold mb-2">
+                  <div className="rounded-lg border border-border bg-card p-3 shadow-2xl">
+                    <p className="text-body-md font-semibold text-foreground mb-2">
                       {new Date(String(label)).toLocaleDateString('en-US', {
                         month: 'long',
                         day: 'numeric',
                         year: 'numeric',
                       })}
                     </p>
-                    {payload.map((entry, index) => (
-                      <p
-                        key={index}
-                        className="text-sm"
-                        style={{ color: entry.color }}
-                      >
-                        {entry.name}: {entry.value} citations
-                      </p>
-                    ))}
+                    <div className="space-y-1">
+                      {payload.map((entry, index) => (
+                        <p
+                          key={index}
+                          className="text-body-sm"
+                          style={{ color: entry.color }}
+                        >
+                          <span className="font-medium">{entry.name}</span>:{' '}
+                          {entry.value} citations
+                        </p>
+                      ))}
+                    </div>
                   </div>
                 );
               }
               return null;
             }}
           />
-          <Legend />
+          <Legend
+            wrapperStyle={{
+              paddingTop: '20px',
+              fontSize: '12px',
+            }}
+            iconType="line"
+          />
           {visibleProviders.claude && (
             <Line
               type="monotone"
               dataKey="claude"
-              stroke="hsl(var(--chart-1))"
+              stroke={PROVIDER_COLORS.claude}
               strokeWidth={2}
-              dot={false}
+              dot={{ r: 3, strokeWidth: 2, fill: PROVIDER_COLORS.claude }}
+              activeDot={{ r: 5, strokeWidth: 0 }}
               name="Claude"
             />
           )}
@@ -129,9 +158,10 @@ export function CitationTrendsChart({ data }: CitationTrendsChartProps) {
             <Line
               type="monotone"
               dataKey="gemini"
-              stroke="hsl(var(--chart-2))"
+              stroke={PROVIDER_COLORS.gemini}
               strokeWidth={2}
-              dot={false}
+              dot={{ r: 3, strokeWidth: 2, fill: PROVIDER_COLORS.gemini }}
+              activeDot={{ r: 5, strokeWidth: 0 }}
               name="Gemini"
             />
           )}
@@ -139,9 +169,10 @@ export function CitationTrendsChart({ data }: CitationTrendsChartProps) {
             <Line
               type="monotone"
               dataKey="gpt4"
-              stroke="hsl(var(--chart-3))"
+              stroke={PROVIDER_COLORS.gpt4}
               strokeWidth={2}
-              dot={false}
+              dot={{ r: 3, strokeWidth: 2, fill: PROVIDER_COLORS.gpt4 }}
+              activeDot={{ r: 5, strokeWidth: 0 }}
               name="GPT-4"
             />
           )}
@@ -149,9 +180,10 @@ export function CitationTrendsChart({ data }: CitationTrendsChartProps) {
             <Line
               type="monotone"
               dataKey="perplexity"
-              stroke="hsl(var(--chart-4))"
+              stroke={PROVIDER_COLORS.perplexity}
               strokeWidth={2}
-              dot={false}
+              dot={{ r: 3, strokeWidth: 2, fill: PROVIDER_COLORS.perplexity }}
+              activeDot={{ r: 5, strokeWidth: 0 }}
               name="Perplexity"
             />
           )}

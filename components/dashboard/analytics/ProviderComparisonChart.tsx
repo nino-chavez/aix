@@ -1,6 +1,7 @@
 /**
  * ProviderComparisonChart component
  * Radar chart comparing provider metrics across multiple dimensions
+ * Redesigned with dark mode-first styling
  */
 
 'use client';
@@ -20,6 +21,14 @@ import type { ProviderMetrics } from '@/app/actions/analytics';
 interface ProviderComparisonChartProps {
   data: ProviderMetrics[];
 }
+
+// Provider colors (dark mode optimized)
+const PROVIDER_COLORS = {
+  claude: '#5B7CFF',    // Primary brand
+  gemini: '#10B981',    // Success green
+  gpt4: '#F59E0B',      // Warning orange
+  perplexity: '#8B5CF6', // Purple
+};
 
 export function ProviderComparisonChart({
   data,
@@ -107,39 +116,77 @@ export function ProviderComparisonChart({
   return (
     <ResponsiveContainer width="100%" height={400}>
       <RadarChart data={radarData}>
-        <PolarGrid className="stroke-muted" />
-        <PolarAngleAxis dataKey="metric" className="text-sm" />
-        <PolarRadiusAxis angle={90} domain={[0, 100]} />
+        <PolarGrid
+          stroke="rgba(255, 255, 255, 0.05)"
+          strokeDasharray="3 3"
+        />
+        <PolarAngleAxis
+          dataKey="metric"
+          tick={{ fill: '#A3A3A3', fontSize: 12 }}
+          stroke="rgba(255, 255, 255, 0.1)"
+        />
+        <PolarRadiusAxis
+          angle={90}
+          domain={[0, 100]}
+          tick={{ fill: '#A3A3A3', fontSize: 10 }}
+          stroke="rgba(255, 255, 255, 0.1)"
+        />
         <Radar
           name="Claude"
           dataKey="claude"
-          stroke="hsl(var(--chart-1))"
-          fill="hsl(var(--chart-1))"
-          fillOpacity={0.6}
+          stroke={PROVIDER_COLORS.claude}
+          fill={PROVIDER_COLORS.claude}
+          fillOpacity={0.2}
+          strokeWidth={2}
         />
         <Radar
           name="Gemini"
           dataKey="gemini"
-          stroke="hsl(var(--chart-2))"
-          fill="hsl(var(--chart-2))"
-          fillOpacity={0.6}
+          stroke={PROVIDER_COLORS.gemini}
+          fill={PROVIDER_COLORS.gemini}
+          fillOpacity={0.2}
+          strokeWidth={2}
         />
         <Radar
           name="GPT-4"
           dataKey="gpt4"
-          stroke="hsl(var(--chart-3))"
-          fill="hsl(var(--chart-3))"
-          fillOpacity={0.6}
+          stroke={PROVIDER_COLORS.gpt4}
+          fill={PROVIDER_COLORS.gpt4}
+          fillOpacity={0.2}
+          strokeWidth={2}
         />
         <Radar
           name="Perplexity"
           dataKey="perplexity"
-          stroke="hsl(var(--chart-4))"
-          fill="hsl(var(--chart-4))"
-          fillOpacity={0.6}
+          stroke={PROVIDER_COLORS.perplexity}
+          fill={PROVIDER_COLORS.perplexity}
+          fillOpacity={0.2}
+          strokeWidth={2}
         />
-        <Legend />
-        <Tooltip />
+        <Legend
+          wrapperStyle={{
+            paddingTop: '20px',
+            fontSize: '12px',
+          }}
+          iconType="circle"
+        />
+        <Tooltip
+          contentStyle={{
+            backgroundColor: '#1A1A1A',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            borderRadius: '8px',
+            padding: '12px',
+          }}
+          labelStyle={{
+            color: '#FFFFFF',
+            fontWeight: 600,
+            marginBottom: '8px',
+          }}
+          itemStyle={{
+            color: '#A3A3A3',
+            fontSize: '12px',
+          }}
+        />
       </RadarChart>
     </ResponsiveContainer>
   );
