@@ -656,6 +656,119 @@ Your AEO GEO Analytics App is production-ready with:
 
 ---
 
+---
+
+## Documentation Site Deployment
+
+The documentation site (Docusaurus) is in the `/documentation` subdirectory and should be deployed as a **separate Vercel project**.
+
+### Why Separate Deployment? (Recommended Approach)
+
+✅ **Advantages**:
+- **Independent builds**: Documentation builds don't slow down app deployments
+- **No routing conflicts**: Docusaurus and Next.js use different routing systems
+- **Better caching**: Static docs can be cached aggressively
+- **Independent scaling**: Docs and app scale separately
+- **Faster deploys**: Only rebuild what changed
+- **Free on Hobby tier**: Two separate projects, both free
+
+❌ **Alternative: Integrated Deployment** (Not Recommended):
+- Would require prebuild documentation → commit static files → bloated repo
+- Adds 5-10 seconds to every app deployment
+- Routing conflicts between Next.js and Docusaurus
+- Larger bundle size
+- Harder to maintain
+
+**Decision**: Deploy documentation as separate Vercel project
+
+### Deploy Documentation to Vercel
+
+#### Option 1: Vercel Dashboard (Recommended)
+
+1. **Go to Vercel Dashboard**: https://vercel.com/dashboard
+
+2. **Import New Project**:
+   - Click "Add New..." → "Project"
+   - Select "Import Git Repository"
+   - Choose: `signal-x-studio/aeo-geo`
+
+3. **Configure Project Settings**:
+   ```
+   Project Name: aeo-geo-docs
+   Framework Preset: Other
+   Root Directory: documentation
+
+   Build & Development Settings:
+   ├─ Build Command: npm run build
+   ├─ Output Directory: build
+   └─ Install Command: npm install
+
+   Environment Variables: (none required)
+   ```
+
+4. **Deploy**: Click "Deploy"
+
+5. **Set Production Domain**:
+   - Default: `aeo-geo-docs.vercel.app`
+   - Or custom: `docs.yourdomain.com`
+
+#### Option 2: Vercel CLI
+
+```bash
+# Navigate to documentation directory
+cd documentation
+
+# Login to Vercel
+vercel login
+
+# Deploy to production
+vercel --prod
+
+# When prompted:
+# - Set up and deploy? Yes
+# - Which scope? (select your account/team)
+# - Link to existing project? No
+# - Project name? aeo-geo-docs
+# - Directory? ./ (already in documentation dir)
+```
+
+### Important Configuration
+
+The root `tsconfig.json` excludes the `documentation` directory to prevent Next.js from compiling Docusaurus files:
+
+```json
+{
+  "exclude": [
+    "node_modules",
+    "documentation"
+  ]
+}
+```
+
+This prevents build errors when deploying the main app.
+
+### Continuous Deployment
+
+Once configured:
+- **Main App**: Deploys on changes to root files
+- **Documentation**: Deploys on changes to `documentation/` directory
+
+Both deploy automatically when pushing to `main`.
+
+### Verify Documentation Deployment
+
+1. Visit: `https://aeo-geo-docs.vercel.app`
+2. Check all sections:
+   - Getting Started
+   - User Guide
+   - Concepts
+   - Workflows
+3. Verify all internal links work
+4. Test navigation
+
+---
+
 **Prepared by:** Claude Code (Autonomous Agent)
-**Date:** October 7, 2025
+**Date:** October 7-8, 2025
 **Phase 7 Status:** ✅ Complete - Deployment Documentation Ready
+**Documentation Status:** ✅ Complete - Ready for Separate Deployment
