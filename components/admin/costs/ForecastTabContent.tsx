@@ -209,14 +209,14 @@ export function ForecastTabContent({
             <ForecastChart
               historicalData={historicalData}
               forecastData={forecastData}
-              method={method === 'auto' && recommendation ? recommendation.method : method}
+              method={(method === 'auto' && recommendation ? recommendation.method : method) as 'linear' | 'exponential' | 'moving_average'}
             />
           </div>
 
           {/* Accuracy Metrics */}
           <AccuracyMetrics
             metrics={forecastData.metrics}
-            method={method === 'auto' && recommendation ? recommendation.method : method}
+            method={(method === 'auto' && recommendation ? recommendation.method : method) as 'linear' | 'exponential' | 'moving_average'}
           />
 
           {/* Scenario Planning */}

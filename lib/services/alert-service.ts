@@ -414,7 +414,6 @@ export class SlackAlertService implements AlertChannel {
 
 export class AlertService {
   private emailService = new EmailAlertService();
-  private slackService: SlackAlertService | null = null;
 
   async sendBudgetAlert(
     data: BudgetAlertData,

@@ -242,7 +242,7 @@ function getBudgetName(budget: {
     case 'user':
       return `User Budget`;
     case 'provider':
-      return `${budget.provider.charAt(0).toUpperCase() + budget.provider.slice(1)} Provider Budget`;
+      return `${budget.provider ? budget.provider.charAt(0).toUpperCase() + budget.provider.slice(1) : 'Unknown'} Provider Budget`;
     default:
       return 'Budget';
   }
