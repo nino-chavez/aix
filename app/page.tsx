@@ -69,7 +69,23 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="mt-12 text-center">
+          <div className="mt-12 flex flex-col items-center gap-6">
+            <div className="flex gap-4">
+              <a
+                href="/dashboard/analytics"
+                className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+              >
+                Go to Dashboard
+              </a>
+              <a
+                href="https://aeo-geo-docs.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+              >
+                View Documentation
+              </a>
+            </div>
             <p className="text-sm text-gray-500">
               Built with Intent-Driven Engineering
             </p>

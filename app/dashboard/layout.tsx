@@ -4,7 +4,7 @@
  */
 
 import Link from 'next/link';
-import { BarChart3, Play, Sparkles, Library } from 'lucide-react';
+import { BarChart3, Play, Sparkles, Library, BookOpen } from 'lucide-react';
 
 export default function DashboardLayout({
   children,
@@ -56,6 +56,15 @@ export default function DashboardLayout({
                 <Play className="h-4 w-4" />
                 Execute
               </Link>
+              <a
+                href="https://aeo-geo-docs.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-4 py-2 rounded-md hover:bg-accent transition-colors border border-border"
+              >
+                <BookOpen className="h-4 w-4" />
+                Docs
+              </a>
             </nav>
           </div>
         </div>
