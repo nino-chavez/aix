@@ -128,21 +128,40 @@ npm run build
 
 ## Project Status
 
-**Current Phase**: Initial Development
-**Version**: 0.1.0 (Alpha)
-**Last Updated**: 2025-10-07
+**Current Phase**: Phase 11 - Documentation Integration
+**Version**: 0.2.0 (Beta)
+**Last Updated**: 2025-10-08
 
-See `PROJECT_STATUS_CURRENT.md` for detailed implementation status.
+### Live Deployments
+- **Main Application**: https://aeo-geo-app.vercel.app
+- **Documentation**: https://aeo-geo-docs.vercel.app
+
+### Recent Milestones
+- ✅ Phase 10: End-User Documentation & Deployment (9,953 lines, 16 guides)
+- ✅ Phase 11: Documentation Integration (navbar links, help cards)
+
+See `DEVELOPMENT_MILESTONES.md` for complete development history.
 
 ---
 
 ## Documentation
 
+### End-User Documentation
+**📚 Complete Documentation Site**: https://aeo-geo-docs.vercel.app
+
+- **[Getting Started](https://aeo-geo-docs.vercel.app/docs/getting-started/installation)** - Installation, configuration, quick start
+- **[User Guide](https://aeo-geo-docs.vercel.app/docs/user-guide/dashboard)** - Feature-by-feature guides
+- **[Concepts](https://aeo-geo-docs.vercel.app/docs/concepts/aeo-geo)** - AEO/GEO fundamentals and strategies
+- **[Workflows](https://aeo-geo-docs.vercel.app/docs/workflows/query-discovery)** - Step-by-step workflows for common tasks
+
+### Developer Documentation
 - **Architecture**: `docs/architecture.md`
 - **API Reference**: `docs/api/`
 - **Service Layer**: `docs/services/`
 - **Development Protocol**: `.agent-os/instructions/core/development-protocol.md`
 - **Specifications**: `.agent-os/specs/` (Gherkin test specifications)
+- **Deployment Guide**: `DEPLOYMENT_GUIDE.md`
+- **Development Milestones**: `DEVELOPMENT_MILESTONES.md`
 
 ---
 
