@@ -15,6 +15,8 @@ import { LLMDatabaseService } from '@/lib/services/llm-database-service';
 import { calculateCost, PROVIDER_PRICING } from '@/lib/utils/cost-calculator';
 import { getServerSupabase } from '@/lib/supabase/server-client';
 import { requireAuth } from '@/lib/auth/server-auth';
+import { checkBudgetBeforeQuery } from './budget-management';
+import { checkAllBudgetsForAlerts } from '@/lib/services/budget-alert-trigger';
 
 interface ExecuteQueryRequest {
   queryText: string;
@@ -120,7 +122,43 @@ export async function executeQuery(
 
   try {
     // Require authentication
-    await requireAuth();
+    const user = await requireAuth();
+
+    // Estimate cost before execution (rough estimate: 1000 input tokens + 500 output tokens per provider)
+    const estimatedCostPerProvider = calculateCost({
+      provider: 'claude', // Use Claude as baseline
+      tokensInput: 1000,
+      tokensOutput: 500,
+    }).cost;
+
+    // Check budget constraints for each provider
+    for (const provider of request.providers) {
+      const budgetCheck = await checkBudgetBeforeQuery({
+        estimatedCost: estimatedCostPerProvider,
+        userId: user.id,
+        provider,
+        workspaceId: request.metadata?.workspaceId as string | undefined,
+        orgId: request.metadata?.orgId as string | undefined,
+      });
+
+      // If budget is exceeded and enforcement is hard, block the query
+      if (!budgetCheck.allowed) {
+        const exceededBudgets = budgetCheck.exceededBudgets || [];
+        const budgetDetails = exceededBudgets
+          .map((b) => `${b.scope} budget (limit: $${b.limit})`)
+          .join(', ');
+
+        return {
+          success: false,
+          error: `Budget limit exceeded for ${provider}. Exceeded budgets: ${budgetDetails}. Cannot execute query with hard enforcement.`,
+        };
+      }
+
+      // If there's a warning (soft enforcement), log it but continue
+      if (budgetCheck.warning) {
+        console.warn(`⚠️ Budget warning for ${provider}:`, budgetCheck.warning);
+      }
+    }
 
     // Initialize clients for requested providers
     const clients = new Map();
@@ -236,6 +274,11 @@ export async function executeQuery(
       });
     }
 
+    // Trigger budget alert checks (fire and forget - don't block response)
+    checkAllBudgetsForAlerts().catch((error) => {
+      console.error('Failed to check budget alerts:', error);
+    });
+
     // Calculate totals
     const totalCitations = Array.from(result.citations.values()).reduce(
       (sum, cites) => sum + cites.length,
@@ -283,7 +326,41 @@ export async function executeBatch(
 
   try {
     // Require authentication
-    await requireAuth();
+    const user = await requireAuth();
+
+    // Estimate cost for batch (rough estimate per query)
+    const estimatedCostPerQuery = calculateCost({
+      provider: 'claude', // Use Claude as baseline
+      tokensInput: 1000,
+      tokensOutput: 500,
+    }).cost;
+
+    // Check budget constraints for each provider
+    for (const provider of request.providers) {
+      const budgetCheck = await checkBudgetBeforeQuery({
+        estimatedCost: estimatedCostPerQuery * request.queries.length,
+        userId: user.id,
+        provider,
+      });
+
+      // If budget is exceeded and enforcement is hard, block the batch
+      if (!budgetCheck.allowed) {
+        const exceededBudgets = budgetCheck.exceededBudgets || [];
+        const budgetDetails = exceededBudgets
+          .map((b) => `${b.scope} budget (limit: $${b.limit})`)
+          .join(', ');
+
+        return {
+          success: false,
+          error: `Budget limit exceeded for ${provider}. Exceeded budgets: ${budgetDetails}. Cannot execute batch with hard enforcement.`,
+        };
+      }
+
+      // If there's a warning (soft enforcement), log it but continue
+      if (budgetCheck.warning) {
+        console.warn(`⚠️ Budget warning for ${provider}:`, budgetCheck.warning);
+      }
+    }
 
     // Get Supabase configuration
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -431,6 +508,11 @@ export async function executeBatch(
       totalCost,
       status: failedQueries > 0 ? 'completed' : 'completed',
       completedAt: new Date(),
+    });
+
+    // Trigger budget alert checks after batch completion (fire and forget)
+    checkAllBudgetsForAlerts().catch((error) => {
+      console.error('Failed to check budget alerts:', error);
     });
 
     return {
