@@ -36,7 +36,7 @@ export function LoginForm() {
       // Success - redirect
       router.push(redirect);
       router.refresh();
-    } catch (err) {
+    } catch {
       setError('An unexpected error occurred');
       setLoading(false);
     }
@@ -54,7 +54,7 @@ export function LoginForm() {
         setLoading(false);
       }
       // OAuth redirect happens automatically
-    } catch (err) {
+    } catch {
       setError('An unexpected error occurred');
       setLoading(false);
     }
@@ -157,7 +157,7 @@ export function LoginForm() {
       </Button>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Don't have an account?{' '}
+        Don&apos;t have an account?{' '}
         <Link
           href="/signup"
           className="text-brand-500 hover:text-brand-600 font-medium"

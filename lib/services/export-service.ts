@@ -322,9 +322,11 @@ export class ExportService {
    * Export to Excel format (XLSX)
    * Note: Requires external library like xlsx or exceljs
    */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
   private exportToExcel(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _data: any[],
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _options: ExportOptions
   ): { success: boolean; error: string } {
     // TODO: Implement Excel export using xlsx library
@@ -339,9 +341,11 @@ export class ExportService {
    * Export to PDF format
    * Note: Requires external library like pdfkit or jspdf
    */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
   private exportToPDF(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _data: any[],
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _options: ExportOptions
   ): { success: boolean; error: string } {
     // TODO: Implement PDF export using pdfkit or jspdf

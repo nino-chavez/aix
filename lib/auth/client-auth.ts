@@ -3,7 +3,7 @@
  * For use in Client Components
  */
 
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
+import { createBrowserClient } from '@supabase/ssr';
 import type { User, Session } from '@supabase/supabase-js';
 
 export interface AuthUser {
@@ -30,7 +30,10 @@ export interface SignInData {
  * Get Supabase client for client-side auth
  */
 export function getSupabaseClient() {
-  return createClientComponentClient();
+  return createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
 }
 
 /**

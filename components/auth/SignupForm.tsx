@@ -51,7 +51,7 @@ export function SignupForm() {
         router.push('/onboarding');
         router.refresh();
       }, 2000);
-    } catch (err) {
+    } catch {
       setError('An unexpected error occurred');
       setLoading(false);
     }
@@ -69,7 +69,7 @@ export function SignupForm() {
         setLoading(false);
       }
       // OAuth redirect happens automatically
-    } catch (err) {
+    } catch {
       setError('An unexpected error occurred');
       setLoading(false);
     }

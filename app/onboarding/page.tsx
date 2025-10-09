@@ -69,7 +69,7 @@ export default function OnboardingPage() {
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold mb-2">Welcome to AEO/GEO Analytics!</h1>
             <p className="text-muted-foreground">
-              Let's set up your organization to get started
+              Let&apos;s set up your organization to get started
             </p>
           </div>
 
@@ -108,15 +108,15 @@ export default function OnboardingPage() {
                 disabled={loading}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Your company's primary domain for citation tracking
+                Your company&apos;s primary domain for citation tracking
               </p>
             </div>
 
             <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
               <h3 className="font-medium mb-2 text-sm">What happens next?</h3>
               <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
-                <li>We'll create your organization workspace</li>
-                <li>You'll be set as the admin</li>
+                <li>We&apos;ll create your organization workspace</li>
+                <li>You&apos;ll be set as the admin</li>
                 <li>You can invite team members later</li>
                 <li>You can configure API keys in settings</li>
               </ul>
