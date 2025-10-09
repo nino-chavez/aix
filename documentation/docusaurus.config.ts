@@ -56,7 +56,9 @@ const config: Config = {
     // Replace with your project's social card
     image: 'img/docusaurus-social-card.jpg',
     colorMode: {
-      respectPrefersColorScheme: true,
+      defaultMode: 'dark', // Dark mode-first to match main app
+      disableSwitch: false, // Keep light/dark toggle
+      respectPrefersColorScheme: false, // Override with dark default
     },
     navbar: {
       title: 'AEO/GEO Analytics',

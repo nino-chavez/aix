@@ -1,30 +1,121 @@
 /**
- * Any CSS included here will be global. The classic template
- * bundles Infima by default. Infima is a CSS framework designed to
- * work well for content-centric websites.
+ * AEO/GEO Analytics - Custom Styles
+ * Dark mode-first design matching main application
+ * Brand color: #5B7CFF
  */
 
-/* You can override the default Infima variables here. */
+/* Light mode (optional, for users who prefer it) */
 :root {
-  --ifm-color-primary: #2e8555;
-  --ifm-color-primary-dark: #29784c;
-  --ifm-color-primary-darker: #277148;
-  --ifm-color-primary-darkest: #205d3b;
-  --ifm-color-primary-light: #33925d;
-  --ifm-color-primary-lighter: #359962;
-  --ifm-color-primary-lightest: #3cad6e;
+  --ifm-color-primary: #4B65D6;
+  --ifm-color-primary-dark: #3F56C0;
+  --ifm-color-primary-darker: #3A50B5;
+  --ifm-color-primary-darkest: #2E4095;
+  --ifm-color-primary-light: #5B74EC;
+  --ifm-color-primary-lighter: #6680F7;
+  --ifm-color-primary-lightest: #8199FF;
   --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --docusaurus-highlighted-code-line-bg: rgba(91, 124, 255, 0.1);
 }
 
-/* For readability concerns, you should choose a lighter palette in dark mode. */
+/* Dark mode - Primary theme matching main app */
 [data-theme='dark'] {
-  --ifm-color-primary: #25c2a0;
-  --ifm-color-primary-dark: #21af90;
-  --ifm-color-primary-darker: #1fa588;
-  --ifm-color-primary-darkest: #1a8870;
-  --ifm-color-primary-light: #29d5b0;
-  --ifm-color-primary-lighter: #32d8b4;
-  --ifm-color-primary-lightest: #4fddbf;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  /* Brand colors - matching main app (#5B7CFF) */
+  --ifm-color-primary: #5B7CFF;
+  --ifm-color-primary-dark: #4B6BE6;
+  --ifm-color-primary-darker: #4564E0;
+  --ifm-color-primary-darkest: #3451C7;
+  --ifm-color-primary-light: #6B88FF;
+  --ifm-color-primary-lighter: #7590FF;
+  --ifm-color-primary-lightest: #92A7FF;
+
+  /* Background colors - matching main app */
+  --ifm-background-color: #0D0D0D; /* Deep black */
+  --ifm-background-surface-color: #1A1A1A; /* Card background */
+
+  /* Navbar */
+  --ifm-navbar-background-color: #1A1A1A;
+  --ifm-navbar-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+
+  /* Sidebar */
+  --ifm-menu-color-background-active: rgba(91, 124, 255, 0.1);
+  --ifm-menu-color-background-hover: rgba(91, 124, 255, 0.05);
+
+  /* Code blocks */
+  --ifm-code-background: #1A1A1A;
+  --docusaurus-highlighted-code-line-bg: rgba(91, 124, 255, 0.15);
+
+  /* Cards and containers */
+  --ifm-card-background-color: #1A1A1A;
+  --ifm-table-stripe-background: rgba(255, 255, 255, 0.02);
+
+  /* Borders */
+  --ifm-color-emphasis-300: rgba(255, 255, 255, 0.1);
+  --ifm-toc-border-color: rgba(255, 255, 255, 0.1);
+
+  /* Text colors */
+  --ifm-color-content: #FFFFFF;
+  --ifm-color-content-secondary: #A3A3A3;
+
+  /* Link colors */
+  --ifm-link-color: #5B7CFF;
+  --ifm-link-hover-color: #6B88FF;
+
+  /* Footer */
+  --ifm-footer-background-color: #0D0D0D;
+  --ifm-footer-link-color: #A3A3A3;
+  --ifm-footer-link-hover-color: #5B7CFF;
+}
+
+/* Custom utility classes matching main app */
+.hero--primary {
+  background: linear-gradient(135deg, #0D0D0D 0%, #1A1A1A 100%);
+}
+
+/* Brand gradient text */
+.brand-gradient {
+  background: linear-gradient(90deg, #5B7CFF 0%, #6B88FF 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Enhance code blocks */
+[data-theme='dark'] pre {
+  background-color: #1A1A1A;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Enhance tables */
+[data-theme='dark'] table {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme='dark'] th {
+  background-color: rgba(91, 124, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Enhance admonitions */
+[data-theme='dark'] .admonition {
+  background-color: #1A1A1A;
+  border-left-color: #5B7CFF;
+}
+
+/* Scrollbar styling for dark mode */
+[data-theme='dark'] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-track {
+  background: #0D0D0D;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: #2D2D2D;
+  border-radius: 4px;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+  background: #3D3D3D;
 }
