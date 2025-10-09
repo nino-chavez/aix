@@ -2,7 +2,8 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { getServerSupabase } from '@/lib/supabase/server-client';
+import { getEnhancedServiceRoleClient } from '@/lib/supabase/enhanced-service-client';
+import type { User } from '@supabase/supabase-js';
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
@@ -41,35 +42,47 @@ export async function GET(request: NextRequest) {
 
 /**
  * Ensure user profile exists for authenticated user
- * Uses service role to bypass RLS for initial profile creation
+ * Uses enhanced service role client with retry logic and proper error handling
  */
-async function ensureUserProfile(user: { id: string; user_metadata: Record<string, any> }) {
+async function ensureUserProfile(user: User) {
   try {
-    // Use service role client to bypass RLS
-    const adminClient = getServerSupabase();
+    // Use enhanced service role client with retry logic
+    const serviceClient = getEnhancedServiceRoleClient();
 
-    // Check if profile already exists
-    const { data: existingProfile } = await adminClient
-      .from('user_profiles')
-      .select('id')
-      .eq('id', user.id)
-      .maybeSingle();
+    // Execute profile creation with elevated privileges
+    const result = await serviceClient.executeWithElevatedPrivileges(
+      async (client) => {
+        // Check if profile already exists
+        const { data: existingProfile } = await client
+          .from('user_profiles')
+          .select('id')
+          .eq('id', user.id)
+          .maybeSingle();
 
-    // Create profile if it doesn't exist
-    if (!existingProfile) {
-      const { error } = await adminClient
-        .from('user_profiles')
-        .insert({
+        if (existingProfile) {
+          return { existed: true };
+        }
+
+        // Create profile
+        const { error } = await client.from('user_profiles').insert({
           id: user.id,
-          full_name: user.user_metadata.full_name || null,
-          avatar_url: user.user_metadata.avatar_url || null,
+          full_name: user.user_metadata?.full_name || null,
+          avatar_url: user.user_metadata?.avatar_url || null,
         });
 
-      if (error) {
-        console.error('Failed to create user profile:', error);
-        // Don't throw - allow auth to proceed even if profile creation fails
-        // We can retry later or handle via separate process
-      }
+        if (error) {
+          throw new Error(`Failed to create user profile: ${error.message}`);
+        }
+
+        return { existed: false };
+      },
+      'ensure_user_profile_oauth'
+    );
+
+    if (!result.success) {
+      console.error('Failed to create user profile:', result.error);
+      // Don't throw - allow auth to proceed even if profile creation fails
+      // We can retry later or handle via separate process
     }
   } catch (error) {
     console.error('Error in ensureUserProfile:', error);

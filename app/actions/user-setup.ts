@@ -5,53 +5,55 @@
 
 'use server';
 
-import { getServerSupabase } from '@/lib/supabase/server-client';
+import { getEnhancedServiceRoleClient } from '@/lib/supabase/enhanced-service-client';
 import { requireAuth } from '@/lib/auth/server-auth';
+import type { ServiceResult } from '@/lib/types/service-result';
+
+interface UserProfileResult {
+  existed: boolean;
+}
 
 /**
  * Ensure user profile exists for the current authenticated user
  * This is called after signup to create the initial user profile
- * Uses service role to bypass RLS for initial creation
+ * Uses enhanced service role client with retry logic and proper error handling
  */
-export async function ensureUserProfile() {
-  try {
-    // Get current user
-    const user = await requireAuth();
+export async function ensureUserProfile(): Promise<
+  ServiceResult<UserProfileResult>
+> {
+  // Get current user
+  const user = await requireAuth();
 
-    // Use service role client to bypass RLS for profile creation
-    const adminClient = getServerSupabase();
+  // Use enhanced service role client with retry logic
+  const serviceClient = getEnhancedServiceRoleClient();
 
-    // Check if profile already exists
-    const { data: existingProfile } = await adminClient
-      .from('user_profiles')
-      .select('id')
-      .eq('id', user.id)
-      .maybeSingle();
+  // Execute profile creation with elevated privileges
+  return await serviceClient.executeWithElevatedPrivileges(
+    async (client) => {
+      // Check if profile already exists
+      const { data: existingProfile } = await client
+        .from('user_profiles')
+        .select('id')
+        .eq('id', user.id)
+        .maybeSingle();
 
-    if (existingProfile) {
-      return { success: true, existed: true };
-    }
+      if (existingProfile) {
+        return { existed: true };
+      }
 
-    // Create profile
-    const { error } = await adminClient
-      .from('user_profiles')
-      .insert({
+      // Create profile
+      const { error } = await client.from('user_profiles').insert({
         id: user.id,
         full_name: user.user_metadata?.full_name || null,
-        avatar_url: user.user_metadata?.avatar_url || user.user_metadata?.avatar_url || null,
+        avatar_url: user.user_metadata?.avatar_url || null,
       });
 
-    if (error) {
-      console.error('Failed to create user profile:', error);
-      return { success: false, error: error.message };
-    }
+      if (error) {
+        throw new Error(`Failed to create user profile: ${error.message}`);
+      }
 
-    return { success: true, existed: false };
-  } catch (error) {
-    console.error('Error in ensureUserProfile:', error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Unknown error',
-    };
-  }
+      return { existed: false };
+    },
+    'ensure_user_profile'
+  );
 }

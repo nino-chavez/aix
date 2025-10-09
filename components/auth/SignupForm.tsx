@@ -49,7 +49,15 @@ export function SignupForm() {
       setSuccess(true);
 
       // Ensure user profile is created (application logic, not database trigger)
-      await ensureUserProfile();
+      const profileResult = await ensureUserProfile();
+
+      if (!profileResult.success) {
+        console.error('Failed to create user profile:', profileResult.error);
+        setError('Account created but profile setup failed. Please contact support.');
+        setSuccess(false);
+        setLoading(false);
+        return;
+      }
 
       // Redirect to onboarding after a moment
       setTimeout(() => {
