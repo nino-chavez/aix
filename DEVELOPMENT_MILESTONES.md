@@ -724,6 +724,186 @@ Type error: Cannot find module 'prism-react-renderer'
 
 ---
 
+## Phase 11: Documentation Integration
+**Status**: ✅ Completed
+**Timeframe**: October 8, 2025
+**Session**: Context continuation from Phase 10
+
+### Objectives
+- Integrate documentation into main application
+- Provide easy access to documentation from all key pages
+- Update README with documentation links
+- Complete user experience loop (app ↔ docs)
+
+### Implementation
+
+#### 1. Navigation Integration
+**Dashboard Layout** (`app/dashboard/layout.tsx`):
+- Added "Docs" button to main navigation bar
+- BookOpen icon for visual consistency
+- Opens documentation in new tab
+- Border styling to distinguish from app navigation
+
+#### 2. Landing Page Integration
+**Home Page** (`app/page.tsx`):
+- Added "View Documentation" CTA button
+- Paired with "Go to Dashboard" button
+- Clear dual path for new users
+- Professional button styling
+
+#### 3. Contextual Help Cards
+**Analytics Dashboard** (`app/dashboard/analytics/page.tsx`):
+- Added help card at bottom of analytics page
+- Book icon and friendly messaging
+- Direct links to relevant documentation:
+  - Analytics Guide (user-guide/analytics)
+  - Competitive Analysis Workflow
+- Blue theme for visibility
+- Non-intrusive placement
+
+#### 4. README Update
+**Project README** (`README.md`):
+- Added "End-User Documentation" section
+- Direct links to documentation site
+- Links to all major doc sections
+- Updated project status to Phase 11
+- Added live deployment URLs
+- Listed recent milestones
+- Separated user docs from developer docs
+
+### Key Deliverables
+
+**Navigation Points Added**:
+1. Dashboard navbar → Documentation site
+2. Landing page CTA → Documentation site
+3. Analytics dashboard → Specific docs pages
+4. README → All documentation sections
+
+**User Experience Improvements**:
+- ✅ Users can access docs from anywhere in app
+- ✅ Contextual help links relevant documentation
+- ✅ Clear separation between app and documentation
+- ✅ New users have clear documentation path
+- ✅ README provides comprehensive doc overview
+
+### Documentation Link Strategy
+
+**General Navigation**:
+- Main navbar: Link to documentation home
+- Opens in new tab (preserves app state)
+
+**Contextual Links**:
+- Analytics page: Links to analytics-specific docs
+- Targets exact pages user needs
+- Reduces friction in learning
+
+**README Links**:
+- Overview link (documentation home)
+- Section links (Getting Started, User Guide, etc.)
+- Makes docs discoverable from GitHub
+
+### Files Modified
+
+1. `app/dashboard/layout.tsx`
+   - Added BookOpen icon import
+   - Added Docs button with external link
+   - Styled to match navigation
+
+2. `app/page.tsx`
+   - Added button pair (Dashboard + Docs)
+   - Improved CTA section
+   - Better user onboarding
+
+3. `app/dashboard/analytics/page.tsx`
+   - Added documentation help card
+   - Contextual links to guides
+   - Visual separator from data
+
+4. `README.md`
+   - Added End-User Documentation section
+   - Updated project status
+   - Added deployment URLs
+   - Organized documentation hierarchy
+
+### Success Metrics
+
+✅ **Accessibility**: Documentation accessible from 4 key locations
+✅ **Contextual Help**: Analytics page links to relevant guides
+✅ **User Onboarding**: Clear path for new users (landing page)
+✅ **Developer Experience**: README provides complete doc overview
+✅ **Build Quality**: All builds pass, no errors
+
+### User Journey Enhancement
+
+**Before Phase 11**:
+1. User lands on app
+2. Explores features
+3. Needs help → ❌ No clear path to docs
+
+**After Phase 11**:
+1. User lands on app
+2. Sees "View Documentation" CTA
+3. Explores features
+4. Needs help → ✅ Docs button in navbar
+5. Viewing analytics → ✅ Help card with specific guides
+
+### Integration Benefits
+
+**For End Users**:
+- Easy discovery of documentation
+- Contextual help when needed
+- Professional user experience
+- Reduced support burden
+
+**For Developers**:
+- Clear documentation structure in README
+- Easy to find deployment guides
+- Development milestones documented
+- Maintains separation of concerns
+
+### Technical Notes
+
+**External Links**:
+- Used `<a>` tags (not Next.js `<Link>`) for external URLs
+- `target="_blank"` opens in new tab
+- `rel="noopener noreferrer"` for security
+
+**Build Verification**:
+- All TypeScript compilation passes
+- No React hydration warnings
+- Build output unchanged (no bundle size impact)
+
+### Commits (4 total)
+
+1. **feat: add documentation links to main app**
+   - Dashboard navbar docs button
+   - Landing page CTA buttons
+
+2. **feat: add documentation help card to analytics dashboard**
+   - Contextual help card
+   - Links to analytics and workflow guides
+
+3. **docs: update README with documentation links and project status**
+   - Comprehensive documentation section
+   - Updated project status and URLs
+
+4. **docs: add Phase 11 milestone summary** (this commit)
+
+### Next Phase Recommendations
+
+**Immediate**:
+- Add similar help cards to other pages (Generate, Execute, Library)
+- Create quick tips/tooltips in UI
+- Add documentation search from app
+
+**Future**:
+- Embed documentation iframe in app (optional)
+- Add in-app chat with doc search
+- Create interactive tutorials
+- Build onboarding wizard linking to docs
+
+---
+
 **Last Updated**: October 8, 2025
-**Current Phase**: Phase 10 (Complete) ✅
-**Next Phase**: Visual Documentation Enhancement
+**Current Phase**: Phase 11 (Complete) ✅
+**Next Phase**: Advanced Documentation Features or Visual Assets
