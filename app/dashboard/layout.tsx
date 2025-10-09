@@ -7,7 +7,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, Play, Sparkles, Library, BookOpen, Menu, DollarSign } from 'lucide-react';
+import { BarChart3, Play, Sparkles, Library, BookOpen, Menu, DollarSign, Building2 } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -23,6 +23,7 @@ const navItems = [
   { href: '/dashboard/generate', label: 'Generate', icon: Sparkles },
   { href: '/dashboard/library', label: 'Library', icon: Library },
   { href: '/dashboard/execute', label: 'Execute', icon: Play },
+  { href: '/dashboard/brands', label: 'Brands', icon: Building2 },
   { href: '/dashboard/admin/costs', label: 'Costs', icon: DollarSign },
 ];
 
@@ -39,6 +40,9 @@ export default function DashboardLayout({
     }
     if (href === '/dashboard/library') {
       return pathname === href || pathname.startsWith('/dashboard/library/');
+    }
+    if (href === '/dashboard/brands') {
+      return pathname === href || pathname.startsWith('/dashboard/brands/');
     }
     if (href === '/dashboard/admin/costs') {
       return pathname === href || pathname.startsWith('/dashboard/admin/costs');

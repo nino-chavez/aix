@@ -12,8 +12,10 @@ import { LLMDatabaseService } from '@/lib/services/llm-database-service';
 import { calculateCost, PROVIDER_PRICING } from '@/lib/utils/cost-calculator';
 import { getServerSupabase } from '@/lib/supabase/server-client';
 import { requireAuth } from '@/lib/auth/server-auth';
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import { checkBudgetBeforeQuery } from './budget-management';
 import { checkAllBudgetsForAlerts } from '@/lib/services/budget-alert-trigger';
+import { getBrandMentionService } from '@/lib/services/brand-mention-service';
 
 interface ExecuteQueryRequest {
   queryText: string;
@@ -200,7 +202,27 @@ export async function executeQuery(
 
     // Save to database
     const dbService = new LLMDatabaseService(supabaseUrl, serviceRoleKey);
-    const { queryId } = await dbService.saveBatchResult(result);
+    const { queryId, responseIds } = await dbService.saveBatchResult(result);
+
+    // Get org context for brand mention extraction
+    const { orgId } = await getUserOrgContext();
+
+    // Extract brand mentions from responses (fire and forget - don't block response)
+    const brandService = getBrandMentionService();
+    Promise.all(
+      Array.from(result.responses.entries()).map(async ([provider, response]) => {
+        try {
+          const responseId = responseIds.get(provider);
+          if (responseId) {
+            await brandService.extractMentions(responseId, response.text, orgId);
+          }
+        } catch (error) {
+          console.error(`Failed to extract brand mentions for ${provider}:`, error);
+        }
+      })
+    ).catch((error) => {
+      console.error('Brand mention extraction failed:', error);
+    });
 
     // Track costs for each provider response
     const supabase = getServerSupabase();

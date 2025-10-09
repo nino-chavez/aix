@@ -1,0 +1,452 @@
+'use server';
+
+/**
+ * Brand Management Actions
+ *
+ * Server actions for managing brand definitions and analyzing brand mentions.
+ */
+
+import { revalidatePath } from 'next/cache';
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
+import { createClient } from '@/lib/supabase/server';
+import { getBrandMentionService } from '@/lib/services/brand-mention-service';
+
+// =====================================================
+// Types
+// =====================================================
+
+export interface CreateBrandInput {
+  brand_name: string;
+  aliases?: string[];
+  is_your_brand?: boolean;
+  is_competitor?: boolean;
+  category?: string;
+  domain?: string;
+  description?: string;
+}
+
+export interface UpdateBrandInput {
+  brand_name?: string;
+  aliases?: string[];
+  is_your_brand?: boolean;
+  is_competitor?: boolean;
+  category?: string;
+  domain?: string;
+  description?: string;
+}
+
+// =====================================================
+// Brand CRUD Actions
+// =====================================================
+
+/**
+ * Get all brands for the organization
+ */
+export async function getBrands() {
+  try {
+    const { orgId } = await getUserOrgContext();
+    const supabase = createClient();
+
+    const { data, error } = await supabase
+      .from('brand_definitions')
+      .select('*')
+      .eq('org_id', orgId)
+      .order('brand_name', { ascending: true });
+
+    if (error) throw error;
+
+    return { success: true, data };
+  } catch (error) {
+    console.error('Error fetching brands:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch brands',
+    };
+  }
+}
+
+/**
+ * Get a single brand by ID
+ */
+export async function getBrandById(brandId: string) {
+  try {
+    const { orgId } = await getUserOrgContext();
+    const supabase = createClient();
+
+    const { data, error } = await supabase
+      .from('brand_definitions')
+      .select('*')
+      .eq('id', brandId)
+      .eq('org_id', orgId)
+      .single();
+
+    if (error) throw error;
+
+    return { success: true, data };
+  } catch (error) {
+    console.error('Error fetching brand:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch brand',
+    };
+  }
+}
+
+/**
+ * Create a new brand
+ * Requires: admin or editor role
+ */
+export async function createBrand(input: CreateBrandInput) {
+  try {
+    const { userId, orgId, role } = await getUserOrgContext();
+
+    // Check permissions
+    if (role !== 'admin' && role !== 'editor') {
+      return {
+        success: false,
+        error: 'Only admins and editors can create brands',
+      };
+    }
+
+    const supabase = createClient();
+
+    const { data, error } = await supabase
+      .from('brand_definitions')
+      .insert({
+        org_id: orgId,
+        brand_name: input.brand_name,
+        aliases: input.aliases || [],
+        is_your_brand: input.is_your_brand || false,
+        is_competitor: input.is_competitor || false,
+        category: input.category,
+        domain: input.domain,
+        description: input.description,
+        created_by: userId,
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    revalidatePath('/dashboard/brands');
+
+    return { success: true, data };
+  } catch (error) {
+    console.error('Error creating brand:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to create brand',
+    };
+  }
+}
+
+/**
+ * Update a brand
+ * Requires: admin or editor role
+ */
+export async function updateBrand(brandId: string, input: UpdateBrandInput) {
+  try {
+    const { orgId, role } = await getUserOrgContext();
+
+    // Check permissions
+    if (role !== 'admin' && role !== 'editor') {
+      return {
+        success: false,
+        error: 'Only admins and editors can update brands',
+      };
+    }
+
+    const supabase = createClient();
+
+    const { data, error } = await supabase
+      .from('brand_definitions')
+      .update({
+        ...input,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', brandId)
+      .eq('org_id', orgId)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    revalidatePath('/dashboard/brands');
+
+    return { success: true, data };
+  } catch (error) {
+    console.error('Error updating brand:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to update brand',
+    };
+  }
+}
+
+/**
+ * Delete a brand
+ * Requires: admin role
+ */
+export async function deleteBrand(brandId: string) {
+  try {
+    const { orgId, role } = await getUserOrgContext();
+
+    // Check permissions
+    if (role !== 'admin') {
+      return {
+        success: false,
+        error: 'Only admins can delete brands',
+      };
+    }
+
+    const supabase = createClient();
+
+    const { error } = await supabase
+      .from('brand_definitions')
+      .delete()
+      .eq('id', brandId)
+      .eq('org_id', orgId);
+
+    if (error) throw error;
+
+    revalidatePath('/dashboard/brands');
+
+    return { success: true };
+  } catch (error) {
+    console.error('Error deleting brand:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to delete brand',
+    };
+  }
+}
+
+// =====================================================
+// Brand Analysis Actions
+// =====================================================
+
+/**
+ * Get brand visibility score
+ */
+export async function getBrandVisibilityScore(
+  brandId: string,
+  startDate?: Date,
+  endDate?: Date
+) {
+  try {
+    const { orgId } = await getUserOrgContext();
+    const service = getBrandMentionService();
+
+    const score = await service.getBrandVisibilityScore(
+      brandId,
+      orgId,
+      startDate,
+      endDate
+    );
+
+    return { success: true, data: score };
+  } catch (error) {
+    console.error('Error getting visibility score:', error);
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : 'Failed to get visibility score',
+    };
+  }
+}
+
+/**
+ * Get brand mention trends
+ */
+export async function getBrandMentionTrends(
+  brandId: string,
+  interval: 'day' | 'week' | 'month' = 'day',
+  startDate?: Date,
+  endDate?: Date
+) {
+  try {
+    const { orgId } = await getUserOrgContext();
+    const service = getBrandMentionService();
+
+    const trends = await service.getMentionTrends(
+      brandId,
+      orgId,
+      interval,
+      startDate,
+      endDate
+    );
+
+    return { success: true, data: trends };
+  } catch (error) {
+    console.error('Error getting mention trends:', error);
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : 'Failed to get mention trends',
+    };
+  }
+}
+
+/**
+ * Get top brands by visibility
+ */
+export async function getTopBrands(
+  limit = 10,
+  startDate?: Date,
+  endDate?: Date
+) {
+  try {
+    const { orgId } = await getUserOrgContext();
+    const service = getBrandMentionService();
+
+    const brands = await service.getTopBrands(orgId, limit, startDate, endDate);
+
+    return { success: true, data: brands };
+  } catch (error) {
+    console.error('Error getting top brands:', error);
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : 'Failed to get top brands',
+    };
+  }
+}
+
+/**
+ * Get brand mentions for a specific brand
+ */
+export async function getBrandMentions(
+  brandId: string,
+  limit = 50,
+  offset = 0
+) {
+  try {
+    const { orgId } = await getUserOrgContext();
+    const supabase = createClient();
+
+    const { data, error, count } = await supabase
+      .from('brand_mentions')
+      .select('*, llm_responses(query_text, provider)', { count: 'exact' })
+      .eq('org_id', orgId)
+      .eq('brand_id', brandId)
+      .order('extracted_at', { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (error) throw error;
+
+    return { success: true, data, count: count || 0 };
+  } catch (error) {
+    console.error('Error fetching brand mentions:', error);
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : 'Failed to fetch mentions',
+    };
+  }
+}
+
+/**
+ * Backfill brand mentions for existing responses
+ * Requires: admin or editor role
+ */
+export async function backfillBrandMentions(limit = 100) {
+  try {
+    const { orgId, role } = await getUserOrgContext();
+
+    // Check permissions
+    if (role !== 'admin' && role !== 'editor') {
+      return {
+        success: false,
+        error: 'Only admins and editors can backfill mentions',
+      };
+    }
+
+    const service = getBrandMentionService();
+    const processedCount = await service.backfillMentions(orgId, limit);
+
+    revalidatePath('/dashboard/brands');
+
+    return {
+      success: true,
+      data: { processed: processedCount },
+    };
+  } catch (error) {
+    console.error('Error backfilling mentions:', error);
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : 'Failed to backfill mentions',
+    };
+  }
+}
+
+/**
+ * Get brand statistics
+ */
+export async function getBrandStats() {
+  try {
+    const { orgId } = await getUserOrgContext();
+    const supabase = createClient();
+
+    // Get counts
+    const [brandsResult, mentionsResult, yourBrandResult, competitorResult] =
+      await Promise.all([
+        supabase
+          .from('brand_definitions')
+          .select('id', { count: 'exact', head: true })
+          .eq('org_id', orgId),
+        supabase
+          .from('brand_mentions')
+          .select('id', { count: 'exact', head: true })
+          .eq('org_id', orgId),
+        supabase
+          .from('brand_definitions')
+          .select('id', { count: 'exact', head: true })
+          .eq('org_id', orgId)
+          .eq('is_your_brand', true),
+        supabase
+          .from('brand_definitions')
+          .select('id', { count: 'exact', head: true })
+          .eq('org_id', orgId)
+          .eq('is_competitor', true),
+      ]);
+
+    // Get sentiment breakdown
+    const { data: sentimentData } = await supabase
+      .from('brand_mentions')
+      .select('sentiment')
+      .eq('org_id', orgId);
+
+    const sentimentCounts = {
+      positive: 0,
+      neutral: 0,
+      negative: 0,
+      mixed: 0,
+    };
+
+    sentimentData?.forEach((item) => {
+      if (item.sentiment in sentimentCounts) {
+        sentimentCounts[item.sentiment as keyof typeof sentimentCounts]++;
+      }
+    });
+
+    return {
+      success: true,
+      data: {
+        total_brands: brandsResult.count || 0,
+        total_mentions: mentionsResult.count || 0,
+        your_brands: yourBrandResult.count || 0,
+        competitors: competitorResult.count || 0,
+        sentiment_breakdown: sentimentCounts,
+      },
+    };
+  } catch (error) {
+    console.error('Error fetching brand stats:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch stats',
+    };
+  }
+}
