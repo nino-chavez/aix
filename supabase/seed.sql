@@ -5,22 +5,23 @@
 TRUNCATE llm_queries, llm_responses, citations, batch_executions, batch_execution_queries CASCADE;
 
 -- Insert test queries (15 queries across different personas and stages)
-INSERT INTO llm_queries (id, query_text, persona_id, journey_stage, problem_focused, created_at) VALUES
-  ('00000000-0000-0000-0000-000000000001', 'What are the best practices for implementing data governance in enterprise organizations?', 'architect', 'awareness', true, NOW() - INTERVAL '30 days'),
-  ('00000000-0000-0000-0000-000000000002', 'How do I choose between Snowflake and Databricks for my data warehouse?', 'analyst', 'consideration', true, NOW() - INTERVAL '28 days'),
-  ('00000000-0000-0000-0000-000000000003', 'What are the key features of modern data catalogs?', 'engineer', 'awareness', false, NOW() - INTERVAL '25 days'),
-  ('00000000-0000-0000-0000-000000000004', 'Compare dbt vs Dataform for data transformation', 'engineer', 'consideration', true, NOW() - INTERVAL '22 days'),
-  ('00000000-0000-0000-0000-000000000005', 'How to implement zero-trust security architecture?', 'architect', 'decision', true, NOW() - INTERVAL '20 days'),
-  ('00000000-0000-0000-0000-000000000006', 'What metrics should I track for API performance monitoring?', 'engineer', 'awareness', false, NOW() - INTERVAL '18 days'),
-  ('00000000-0000-0000-0000-000000000007', 'Best practices for Kubernetes cluster management at scale', 'devops', 'consideration', true, NOW() - INTERVAL '15 days'),
-  ('00000000-0000-0000-0000-000000000008', 'How to design a microservices architecture for e-commerce?', 'architect', 'awareness', true, NOW() - INTERVAL '12 days'),
-  ('00000000-0000-0000-0000-000000000009', 'Compare AWS Lambda vs Google Cloud Functions vs Azure Functions', 'devops', 'consideration', true, NOW() - INTERVAL '10 days'),
-  ('00000000-0000-0000-0000-000000000010', 'What are the benefits of event-driven architecture?', 'architect', 'awareness', false, NOW() - INTERVAL '8 days'),
-  ('00000000-0000-0000-0000-000000000011', 'How to implement continuous integration and deployment pipelines?', 'devops', 'consideration', true, NOW() - INTERVAL '6 days'),
-  ('00000000-0000-0000-0000-000000000012', 'What are the best tools for infrastructure as code?', 'devops', 'awareness', false, NOW() - INTERVAL '4 days'),
-  ('00000000-0000-0000-0000-000000000013', 'How to optimize PostgreSQL query performance?', 'engineer', 'decision', true, NOW() - INTERVAL '2 days'),
-  ('00000000-0000-0000-0000-000000000014', 'Compare Redis vs Memcached for caching layer', 'engineer', 'consideration', true, NOW() - INTERVAL '1 day'),
-  ('00000000-0000-0000-0000-000000000015', 'What are the principles of domain-driven design?', 'architect', 'awareness', false, NOW());
+-- Using default organization ID: 00000000-0000-0000-0000-000000000001
+INSERT INTO llm_queries (id, org_id, query_text, persona_id, journey_stage, problem_focused, created_at) VALUES
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'What are the best practices for implementing data governance in enterprise organizations?', 'architect', 'awareness', true, NOW() - INTERVAL '30 days'),
+  ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'How do I choose between Snowflake and Databricks for my data warehouse?', 'analyst', 'consideration', true, NOW() - INTERVAL '28 days'),
+  ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001', 'What are the key features of modern data catalogs?', 'engineer', 'awareness', false, NOW() - INTERVAL '25 days'),
+  ('00000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000001', 'Compare dbt vs Dataform for data transformation', 'engineer', 'consideration', true, NOW() - INTERVAL '22 days'),
+  ('00000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000001', 'How to implement zero-trust security architecture?', 'architect', 'decision', true, NOW() - INTERVAL '20 days'),
+  ('00000000-0000-0000-0000-000000000006', '00000000-0000-0000-0000-000000000001', 'What metrics should I track for API performance monitoring?', 'engineer', 'awareness', false, NOW() - INTERVAL '18 days'),
+  ('00000000-0000-0000-0000-000000000007', '00000000-0000-0000-0000-000000000001', 'Best practices for Kubernetes cluster management at scale', 'devops', 'consideration', true, NOW() - INTERVAL '15 days'),
+  ('00000000-0000-0000-0000-000000000008', '00000000-0000-0000-0000-000000000001', 'How to design a microservices architecture for e-commerce?', 'architect', 'awareness', true, NOW() - INTERVAL '12 days'),
+  ('00000000-0000-0000-0000-000000000009', '00000000-0000-0000-0000-000000000001', 'Compare AWS Lambda vs Google Cloud Functions vs Azure Functions', 'devops', 'consideration', true, NOW() - INTERVAL '10 days'),
+  ('00000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000001', 'What are the benefits of event-driven architecture?', 'architect', 'awareness', false, NOW() - INTERVAL '8 days'),
+  ('00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000001', 'How to implement continuous integration and deployment pipelines?', 'devops', 'consideration', true, NOW() - INTERVAL '6 days'),
+  ('00000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-000000000001', 'What are the best tools for infrastructure as code?', 'devops', 'awareness', false, NOW() - INTERVAL '4 days'),
+  ('00000000-0000-0000-0000-000000000013', '00000000-0000-0000-0000-000000000001', 'How to optimize PostgreSQL query performance?', 'engineer', 'decision', true, NOW() - INTERVAL '2 days'),
+  ('00000000-0000-0000-0000-000000000014', '00000000-0000-0000-0000-000000000001', 'Compare Redis vs Memcached for caching layer', 'engineer', 'consideration', true, NOW() - INTERVAL '1 day'),
+  ('00000000-0000-0000-0000-000000000015', '00000000-0000-0000-0000-000000000001', 'What are the principles of domain-driven design?', 'architect', 'awareness', false, NOW());
 
 -- Insert responses from all 4 providers for each query (60 responses total)
 -- Claude responses (high quality, moderate cost, slower)
