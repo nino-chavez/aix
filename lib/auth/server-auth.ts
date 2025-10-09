@@ -1,36 +1,35 @@
 /**
  * Server-side Authentication Utilities
- * For use in server actions to verify user authentication
+ * For use in server actions and server components to verify user authentication
  */
 
 import { cookies } from 'next/headers';
-import { createClient } from '@supabase/supabase-js';
+import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
+import { cache } from 'react';
+import type { User } from '@supabase/supabase-js';
 
 /**
- * Get current authenticated user from server action
- * Returns user if authenticated, null otherwise
+ * Get Supabase server client with cookie access
+ * Cached per request
  */
-export async function getAuthenticatedUser() {
+const getSupabaseServer = cache(async () => {
+  const cookieStore = await cookies();
+  return createServerComponentClient({ cookies: () => cookieStore });
+});
+
+/**
+ * Get current authenticated user from server
+ * Returns user if authenticated, null otherwise
+ * Cached per request
+ */
+export const getAuthenticatedUser = cache(async (): Promise<User | null> => {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const supabase = await getSupabaseServer();
 
-    if (!supabaseUrl || !supabaseKey) {
-      throw new Error('Supabase configuration missing');
-    }
-
-    // Create client with cookies for session management
-    const cookieStore = await cookies();
-    const authToken = cookieStore.get('sb-access-token')?.value;
-
-    if (!authToken) {
-      return null;
-    }
-
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    // Get user from session
-    const { data: { user }, error } = await supabase.auth.getUser(authToken);
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
 
     if (error || !user) {
       return null;
@@ -41,7 +40,7 @@ export async function getAuthenticatedUser() {
     console.error('Get authenticated user error:', error);
     return null;
   }
-}
+});
 
 /**
  * Require authentication in server action
@@ -58,25 +57,100 @@ export async function requireAuth() {
 }
 
 /**
- * Check if user has admin role
- * For future use when role-based access control is implemented
+ * Get user's organization ID and role
+ * Returns null if user not authenticated or not member of any org
  */
-export async function isAdmin(): Promise<boolean> {
-  const user = await getAuthenticatedUser();
+export async function getUserOrg(userId: string): Promise<{
+  orgId: string;
+  role: string;
+} | null> {
+  try {
+    const supabase = await getSupabaseServer();
 
-  if (!user) {
+    const { data, error } = await supabase
+      .from('organization_members')
+      .select('org_id, role')
+      .eq('user_id', userId)
+      .order('joined_at', { ascending: true })
+      .limit(1)
+      .single();
+
+    if (error || !data) {
+      return null;
+    }
+
+    return {
+      orgId: data.org_id,
+      role: data.role,
+    };
+  } catch (error) {
+    console.error('Get user org error:', error);
+    return null;
+  }
+}
+
+/**
+ * Check if user has specific role in organization
+ */
+export async function hasRole(
+  userId: string,
+  orgId: string,
+  requiredRole: 'admin' | 'editor' | 'analyst' | 'viewer'
+): Promise<boolean> {
+  try {
+    const supabase = await getSupabaseServer();
+
+    const { data, error } = await supabase
+      .from('organization_members')
+      .select('role')
+      .eq('user_id', userId)
+      .eq('org_id', orgId)
+      .single();
+
+    if (error || !data) {
+      return false;
+    }
+
+    // Role hierarchy: admin > editor > analyst > viewer
+    const roleHierarchy: Record<string, number> = {
+      viewer: 0,
+      analyst: 1,
+      editor: 2,
+      admin: 3,
+    };
+
+    const userRoleLevel = roleHierarchy[data.role] || 0;
+    const requiredRoleLevel = roleHierarchy[requiredRole] || 0;
+
+    return userRoleLevel >= requiredRoleLevel;
+  } catch (error) {
+    console.error('Has role check error:', error);
     return false;
   }
+}
 
-  // TODO: Implement role checking when user roles are added
-  // For now, check user metadata or a separate admin_users table
-  // const { data } = await supabase
-  //   .from('admin_users')
-  //   .select('id')
-  //   .eq('user_id', user.id)
-  //   .single();
+/**
+ * Check if user is admin in their organization
+ */
+export async function isAdmin(userId: string): Promise<boolean> {
+  const orgData = await getUserOrg(userId);
+  if (!orgData) return false;
 
-  // return !!data;
+  return orgData.role === 'admin';
+}
 
-  return false;
+/**
+ * Require specific role for operation
+ * Throws error if user doesn't have required role
+ */
+export async function requireRole(
+  userId: string,
+  orgId: string,
+  requiredRole: 'admin' | 'editor' | 'analyst' | 'viewer'
+): Promise<void> {
+  const hasRequiredRole = await hasRole(userId, orgId, requiredRole);
+
+  if (!hasRequiredRole) {
+    throw new Error(`Insufficient permissions. Required role: ${requiredRole}`);
+  }
 }

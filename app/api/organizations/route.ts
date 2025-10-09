@@ -1,0 +1,176 @@
+import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs';
+import { cookies } from 'next/headers';
+import { NextResponse } from 'next/server';
+
+/**
+ * POST /api/organizations
+ * Create new organization and add creator as admin
+ */
+export async function POST(request: Request) {
+  try {
+    const cookieStore = await cookies();
+    const supabase = createRouteHandlerClient({ cookies: () => cookieStore });
+
+    // Check authentication
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    // Parse request body
+    const body = await request.json();
+    const { name, slug, your_domain } = body;
+
+    // Validate required fields
+    if (!name || !slug) {
+      return NextResponse.json(
+        { error: 'Name and slug are required' },
+        { status: 400 }
+      );
+    }
+
+    // Validate slug format (alphanumeric and hyphens only)
+    if (!/^[a-z0-9-]+$/.test(slug)) {
+      return NextResponse.json(
+        { error: 'Slug must contain only lowercase letters, numbers, and hyphens' },
+        { status: 400 }
+      );
+    }
+
+    // Create organization
+    const { data: org, error: orgError } = await supabase
+      .from('organizations')
+      .insert({
+        name,
+        slug,
+        your_domain: your_domain || null,
+      })
+      .select()
+      .single();
+
+    if (orgError) {
+      // Check for duplicate slug
+      if (orgError.code === '23505') {
+        return NextResponse.json(
+          { error: 'An organization with this name already exists' },
+          { status: 409 }
+        );
+      }
+
+      console.error('Create organization error:', orgError);
+      return NextResponse.json(
+        { error: 'Failed to create organization' },
+        { status: 500 }
+      );
+    }
+
+    // Add creator as admin
+    const { error: memberError } = await supabase
+      .from('organization_members')
+      .insert({
+        org_id: org.id,
+        user_id: user.id,
+        role: 'admin',
+        invited_by: null, // Creator doesn't have inviter
+      });
+
+    if (memberError) {
+      console.error('Add member error:', memberError);
+
+      // Rollback organization creation
+      await supabase.from('organizations').delete().eq('id', org.id);
+
+      return NextResponse.json(
+        { error: 'Failed to add user to organization' },
+        { status: 500 }
+      );
+    }
+
+    // Update user profile with default org
+    await supabase
+      .from('user_profiles')
+      .update({ default_org_id: org.id })
+      .eq('id', user.id);
+
+    return NextResponse.json(
+      {
+        success: true,
+        organization: org,
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    console.error('API error:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * GET /api/organizations
+ * Get user's organizations
+ */
+export async function GET() {
+  try {
+    const cookieStore = await cookies();
+    const supabase = createRouteHandlerClient({ cookies: () => cookieStore });
+
+    // Check authentication
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    // Get user's organizations
+    const { data, error } = await supabase
+      .from('organization_members')
+      .select(
+        `
+        org_id,
+        role,
+        joined_at,
+        organizations (
+          id,
+          name,
+          slug,
+          your_domain,
+          created_at
+        )
+      `
+      )
+      .eq('user_id', user.id)
+      .order('joined_at', { ascending: true });
+
+    if (error) {
+      console.error('Get organizations error:', error);
+      return NextResponse.json(
+        { error: 'Failed to fetch organizations' },
+        { status: 500 }
+      );
+    }
+
+    const organizations = data.map((membership) => ({
+      ...(membership.organizations as any),
+      role: membership.role,
+      joined_at: membership.joined_at,
+    }));
+
+    return NextResponse.json({ organizations });
+  } catch (error) {
+    console.error('API error:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}
