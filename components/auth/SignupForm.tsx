@@ -1,17 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { signUp, signInWithGoogle } from '@/lib/auth/client-auth';
-import { ensureUserProfile } from '@/app/actions/user-setup';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export function SignupForm() {
-  const router = useRouter();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -97,14 +94,14 @@ export function SignupForm() {
         </div>
         <h2 className="text-2xl font-bold mb-2">Check Your Email!</h2>
         <p className="text-muted-foreground mb-4">
-          We've sent a confirmation link to <strong>{email}</strong>
+          We&apos;ve sent a confirmation link to <strong>{email}</strong>
         </p>
         <p className="text-sm text-muted-foreground mb-6">
           Click the link in your email to verify your account and complete signup.
         </p>
         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
           <p className="text-sm text-blue-800 dark:text-blue-200">
-            <strong>Note:</strong> Didn't receive an email? Check your spam folder or{' '}
+            <strong>Note:</strong> Didn&apos;t receive an email? Check your spam folder or{' '}
             <button
               onClick={() => {
                 setSuccess(false);
