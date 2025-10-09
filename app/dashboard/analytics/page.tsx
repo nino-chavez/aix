@@ -61,7 +61,7 @@ async function MetricsCards() {
   const { data } = result;
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
       <MetricsCard
         index={0}
         label="Total Citations"
@@ -175,14 +175,14 @@ async function CitationTrendsSection() {
 
 export default function AnalyticsPage() {
   return (
-    <div className="container mx-auto py-8 space-y-8">
+    <div className="py-6 sm:py-8 space-y-6 sm:space-y-8">
       {/* Page Header */}
       <AnalyticsHeader />
 
       {/* Metrics Cards */}
       <Suspense
         fallback={
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             <MetricsCardSkeleton />
             <MetricsCardSkeleton />
             <MetricsCardSkeleton />
@@ -194,7 +194,7 @@ export default function AnalyticsPage() {
       </Suspense>
 
       {/* Charts Section */}
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
         <Suspense fallback={<ChartSkeleton />}>
           <TopDomainsSection />
         </Suspense>
@@ -203,7 +203,7 @@ export default function AnalyticsPage() {
           <ProviderComparisonSection />
         </Suspense>
 
-        <Suspense fallback={<div className="md:col-span-2"><ChartSkeleton /></div>}>
+        <Suspense fallback={<div className="lg:col-span-2"><ChartSkeleton /></div>}>
           <CitationTrendsSection />
         </Suspense>
       </div>
