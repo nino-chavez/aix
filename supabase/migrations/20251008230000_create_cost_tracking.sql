@@ -71,10 +71,8 @@ CREATE INDEX idx_cost_tracking_query
   ON cost_tracking(query_id)
   WHERE query_id IS NOT NULL;
 
--- Optimized for aggregations (date + provider)
-CREATE INDEX idx_cost_tracking_date_provider
-  ON cost_tracking(DATE(created_at), provider)
-  INCLUDE (cost_usd, tokens_input, tokens_output);
+-- Note: Aggregation queries will use idx_cost_tracking_created_at
+-- DATE() function cannot be used in index expressions (not IMMUTABLE)
 
 -- Composite index for common dashboard queries
 CREATE INDEX idx_cost_tracking_user_provider_date
@@ -156,8 +154,9 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 AS $$
 BEGIN
-  -- Refresh concurrently (doesn't lock the view)
-  REFRESH MATERIALIZED VIEW CONCURRENTLY daily_cost_summary;
+  -- Note: CONCURRENTLY requires a unique index on the view
+  -- For now, we refresh without CONCURRENTLY (locks briefly but acceptable for low traffic)
+  REFRESH MATERIALIZED VIEW daily_cost_summary;
 END;
 $$;
 
@@ -195,20 +194,28 @@ BEGIN
     WHERE created_at >= start_date
       AND created_at <= end_date
   ),
-  provider_breakdown AS (
+  provider_stats AS (
     SELECT
-      jsonb_object_agg(
-        provider,
-        jsonb_build_object(
-          'cost', SUM(cost_usd),
-          'queries', COUNT(*),
-          'tokens', SUM(tokens_total)
-        )
-      ) as breakdown
+      provider,
+      SUM(cost_usd) as total_cost,
+      COUNT(*) as total_queries,
+      SUM(tokens_total) as total_tokens
     FROM cost_tracking
     WHERE created_at >= start_date
       AND created_at <= end_date
     GROUP BY provider
+  ),
+  provider_breakdown AS (
+    SELECT
+      jsonb_object_agg(
+        ps.provider,
+        jsonb_build_object(
+          'cost', ps.total_cost,
+          'queries', ps.total_queries,
+          'tokens', ps.total_tokens
+        )
+      ) as breakdown
+    FROM provider_stats ps
   )
   SELECT
     COALESCE(s.sum_cost, 0)::DECIMAL(10, 2),
