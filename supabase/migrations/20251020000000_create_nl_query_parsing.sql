@@ -133,7 +133,7 @@ CREATE POLICY "Users can view templates in their organization"
   ON nl_query_templates FOR SELECT
   USING (
     organization_id IN (
-      SELECT organization_id FROM user_organizations
+      SELECT org_id FROM organization_members
       WHERE user_id = auth.uid()
     )
     OR is_system_template = true
@@ -143,7 +143,7 @@ CREATE POLICY "Users can create templates in their organization"
   ON nl_query_templates FOR INSERT
   WITH CHECK (
     organization_id IN (
-      SELECT organization_id FROM user_organizations
+      SELECT org_id FROM organization_members
       WHERE user_id = auth.uid()
     )
     AND created_by = auth.uid()
@@ -153,7 +153,7 @@ CREATE POLICY "Users can update their own templates"
   ON nl_query_templates FOR UPDATE
   USING (
     organization_id IN (
-      SELECT organization_id FROM user_organizations
+      SELECT org_id FROM organization_members
       WHERE user_id = auth.uid()
     )
     AND created_by = auth.uid()
@@ -164,7 +164,7 @@ CREATE POLICY "Users can delete their own templates"
   ON nl_query_templates FOR DELETE
   USING (
     organization_id IN (
-      SELECT organization_id FROM user_organizations
+      SELECT org_id FROM organization_members
       WHERE user_id = auth.uid()
     )
     AND created_by = auth.uid()
@@ -177,7 +177,7 @@ CREATE POLICY "Users can view their own query history"
   USING (
     user_id = auth.uid()
     AND organization_id IN (
-      SELECT organization_id FROM user_organizations
+      SELECT org_id FROM organization_members
       WHERE user_id = auth.uid()
     )
   );
@@ -187,7 +187,7 @@ CREATE POLICY "Users can insert their own query history"
   WITH CHECK (
     user_id = auth.uid()
     AND organization_id IN (
-      SELECT organization_id FROM user_organizations
+      SELECT org_id FROM organization_members
       WHERE user_id = auth.uid()
     )
   );
@@ -197,7 +197,7 @@ CREATE POLICY "Users can update their own query history"
   USING (
     user_id = auth.uid()
     AND organization_id IN (
-      SELECT organization_id FROM user_organizations
+      SELECT org_id FROM organization_members
       WHERE user_id = auth.uid()
     )
   );
@@ -207,7 +207,7 @@ CREATE POLICY "Users can view suggestions in their organization"
   ON nl_query_suggestions FOR SELECT
   USING (
     organization_id IN (
-      SELECT organization_id FROM user_organizations
+      SELECT org_id FROM organization_members
       WHERE user_id = auth.uid()
     )
     AND is_active = true
@@ -420,7 +420,7 @@ INSERT INTO nl_query_templates (
 ) VALUES
   -- Brand templates
   (
-    '00000000-0000-0000-0000-000000000000'::UUID,
+    '00000000-0000-0000-0000-000000000001'::UUID,
     'Brand Mentions',
     'brand',
     'Find all mentions of a specific brand',
@@ -429,7 +429,7 @@ INSERT INTO nl_query_templates (
     true
   ),
   (
-    '00000000-0000-0000-0000-000000000000'::UUID,
+    '00000000-0000-0000-0000-000000000001'::UUID,
     'Brand Sentiment',
     'sentiment',
     'Analyze sentiment for a specific brand',
@@ -440,7 +440,7 @@ INSERT INTO nl_query_templates (
 
   -- Performance templates
   (
-    '00000000-0000-0000-0000-000000000000'::UUID,
+    '00000000-0000-0000-0000-000000000001'::UUID,
     'High Visibility Queries',
     'performance',
     'Find queries with high brand visibility',
@@ -449,7 +449,7 @@ INSERT INTO nl_query_templates (
     true
   ),
   (
-    '00000000-0000-0000-0000-000000000000'::UUID,
+    '00000000-0000-0000-0000-000000000001'::UUID,
     'Recent Activity',
     'trend',
     'Show recent query activity',
@@ -460,7 +460,7 @@ INSERT INTO nl_query_templates (
 
   -- Comparison templates
   (
-    '00000000-0000-0000-0000-000000000000'::UUID,
+    '00000000-0000-0000-0000-000000000001'::UUID,
     'Brand Comparison',
     'comparison',
     'Compare multiple brands',
@@ -471,7 +471,7 @@ INSERT INTO nl_query_templates (
 
   -- Trend templates
   (
-    '00000000-0000-0000-0000-000000000000'::UUID,
+    '00000000-0000-0000-0000-000000000001'::UUID,
     'Trending Narratives',
     'trend',
     'Identify trending brand narratives',
