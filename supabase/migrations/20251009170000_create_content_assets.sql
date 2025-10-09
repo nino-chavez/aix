@@ -8,7 +8,6 @@
 -- Enable Extensions
 -- ============================================================================
 
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- ============================================================================
 -- Main Tables
@@ -16,7 +15,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- Content assets (blog posts, guides, product pages, etc.)
 CREATE TABLE IF NOT EXISTS content_assets (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   org_id UUID NOT NULL,
 
   -- Content details
@@ -82,7 +81,7 @@ CREATE TRIGGER content_assets_updated_at
 
 -- Track content performance over time (weekly/monthly snapshots)
 CREATE TABLE IF NOT EXISTS content_performance_snapshots (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   content_id UUID REFERENCES content_assets(id) ON DELETE CASCADE,
 
   -- Performance metrics
@@ -123,7 +122,7 @@ CREATE INDEX idx_performance_snapshots_trend ON content_performance_snapshots(co
 
 -- Suggest when content needs updating
 CREATE TABLE IF NOT EXISTS content_refresh_recommendations (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   content_id UUID REFERENCES content_assets(id) ON DELETE CASCADE,
 
   -- Recommendation details

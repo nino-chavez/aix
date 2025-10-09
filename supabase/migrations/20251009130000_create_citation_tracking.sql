@@ -7,7 +7,7 @@
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS citation_snapshots (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Query reference
   query_id UUID REFERENCES llm_queries(id) ON DELETE CASCADE,
@@ -55,7 +55,7 @@ CREATE INDEX idx_citation_snapshots_latest
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS citation_changes (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Query reference
   query_id UUID REFERENCES llm_queries(id) ON DELETE CASCADE,
@@ -128,7 +128,7 @@ CREATE INDEX idx_citation_changes_query_date
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS citation_volatility (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Query reference
   query_id UUID REFERENCES llm_queries(id) ON DELETE CASCADE,

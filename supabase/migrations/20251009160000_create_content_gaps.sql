@@ -9,7 +9,6 @@
 -- ============================================================================
 
 -- Required for UUID generation
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- ============================================================================
 -- Main Tables
@@ -17,7 +16,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- Track competitive citation gaps for content opportunities
 CREATE TABLE IF NOT EXISTS citation_gaps (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   org_id UUID NOT NULL,
   query_text TEXT NOT NULL,
   query_id UUID REFERENCES llm_queries(id) ON DELETE CASCADE,
@@ -92,7 +91,7 @@ CREATE TRIGGER citation_gaps_updated_at
 
 -- Track each gap analysis run for historical purposes
 CREATE TABLE IF NOT EXISTS gap_analysis_runs (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   org_id UUID NOT NULL,
 
   -- Analysis scope
@@ -125,7 +124,7 @@ CREATE INDEX idx_gap_runs_status ON gap_analysis_runs(org_id, status);
 
 -- Store actionable content recommendations based on gaps
 CREATE TABLE IF NOT EXISTS content_recommendations (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   org_id UUID NOT NULL,
   gap_id UUID REFERENCES citation_gaps(id) ON DELETE CASCADE,
 

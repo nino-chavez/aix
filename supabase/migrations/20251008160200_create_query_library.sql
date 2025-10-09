@@ -4,7 +4,7 @@
 -- Table: query_sets
 -- Stores collections of queries (e.g., "Home DIY Queries", "SaaS Comparison Queries")
 CREATE TABLE query_sets (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   description TEXT,
   industry TEXT NOT NULL,
@@ -18,7 +18,7 @@ CREATE TABLE query_sets (
 -- Table: saved_queries
 -- Individual queries within query sets
 CREATE TABLE saved_queries (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   query_set_id UUID REFERENCES query_sets(id) ON DELETE CASCADE,
   query_text TEXT NOT NULL,
   persona TEXT,
@@ -35,7 +35,7 @@ CREATE TABLE saved_queries (
 -- Table: query_set_tags
 -- Tags for categorizing query sets
 CREATE TABLE query_set_tags (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   query_set_id UUID NOT NULL REFERENCES query_sets(id) ON DELETE CASCADE,
   tag TEXT NOT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),

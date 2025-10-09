@@ -2,13 +2,10 @@
 -- Date: 2025-10-07
 -- Purpose: Store queries, responses, and citations for multi-LLM testing
 
--- Enable UUID extension
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
 -- Table: llm_queries
 -- Stores all queries executed across LLMs
 CREATE TABLE llm_queries (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   query_text TEXT NOT NULL,
   persona_id TEXT,
   journey_stage TEXT CHECK (journey_stage IN ('awareness', 'consideration', 'decision')),
@@ -21,7 +18,7 @@ CREATE TABLE llm_queries (
 -- Table: llm_responses
 -- Stores responses from each LLM provider
 CREATE TABLE llm_responses (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   query_id UUID NOT NULL REFERENCES llm_queries(id) ON DELETE CASCADE,
   provider TEXT NOT NULL CHECK (provider IN ('claude', 'gemini', 'gpt4', 'perplexity')),
   model TEXT NOT NULL,
@@ -42,7 +39,7 @@ CREATE TABLE llm_responses (
 -- Table: citations
 -- Stores citations extracted from responses
 CREATE TABLE citations (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   response_id UUID NOT NULL REFERENCES llm_responses(id) ON DELETE CASCADE,
   url TEXT NOT NULL,
   domain TEXT NOT NULL,
@@ -59,7 +56,7 @@ CREATE TABLE citations (
 -- Table: batch_executions
 -- Tracks batch execution runs
 CREATE TABLE batch_executions (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT,
   description TEXT,
   total_queries INTEGER NOT NULL DEFAULT 0,

@@ -7,7 +7,7 @@
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS domain_citations (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Domain and query reference
   domain TEXT NOT NULL,
@@ -53,7 +53,7 @@ CREATE INDEX idx_domain_performance
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS competitor_relationships (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Domain relationship
   primary_domain TEXT NOT NULL,
@@ -102,7 +102,7 @@ CREATE INDEX idx_competitor_score
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS market_share_snapshots (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Query reference
   query_id UUID REFERENCES llm_queries(id) ON DELETE CASCADE,
@@ -152,7 +152,7 @@ CREATE INDEX idx_market_share_hhi
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS citation_overlaps (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Domain pair
   domain_a TEXT NOT NULL,

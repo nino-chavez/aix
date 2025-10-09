@@ -8,7 +8,6 @@
 -- Enable Extensions
 -- ============================================================================
 
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- Note: pgvector extension for vector similarity search
 -- CREATE EXTENSION IF NOT EXISTS vector;
@@ -20,7 +19,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- Topics (semantic clusters of queries)
 CREATE TABLE IF NOT EXISTS query_topics (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   org_id UUID NOT NULL,
 
   -- Topic details
@@ -73,7 +72,7 @@ CREATE TRIGGER query_topics_updated_at
 
 -- Map queries to topics (many-to-many relationship)
 CREATE TABLE IF NOT EXISTS query_topic_assignments (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   query_id UUID REFERENCES llm_queries(id) ON DELETE CASCADE,
   topic_id UUID REFERENCES query_topics(id) ON DELETE CASCADE,
 
@@ -99,7 +98,7 @@ CREATE INDEX idx_topic_assignments_manual ON query_topic_assignments(topic_id, i
 
 -- Store query embeddings for similarity search
 CREATE TABLE IF NOT EXISTS query_embeddings (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   query_id UUID REFERENCES llm_queries(id) ON DELETE CASCADE,
   query_text TEXT NOT NULL, -- Denormalized for faster lookup
 
@@ -130,7 +129,7 @@ CREATE INDEX idx_query_embeddings_model ON query_embeddings(embedding_model);
 
 -- Track topic performance over time
 CREATE TABLE IF NOT EXISTS topic_performance_snapshots (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   topic_id UUID REFERENCES query_topics(id) ON DELETE CASCADE,
 
   -- Performance metrics

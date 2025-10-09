@@ -8,7 +8,7 @@
 -- Stores budget configurations for different scopes (org, workspace, user, provider)
 
 CREATE TABLE IF NOT EXISTS budgets (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Scope configuration
   scope TEXT NOT NULL CHECK (scope IN ('organization', 'workspace', 'user', 'provider')),
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS budgets (
 -- Stores alert history when budget thresholds are crossed
 
 CREATE TABLE IF NOT EXISTS budget_alerts (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Budget reference
   budget_id UUID NOT NULL REFERENCES budgets(id) ON DELETE CASCADE,
