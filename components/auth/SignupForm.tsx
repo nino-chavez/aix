@@ -45,25 +45,14 @@ export function SignupForm() {
         return;
       }
 
-      // Success - create user profile
+      // Success - show email confirmation message
       setSuccess(true);
+      setLoading(false);
 
-      // Ensure user profile is created (application logic, not database trigger)
-      const profileResult = await ensureUserProfile();
-
-      if (!profileResult.success) {
-        console.error('Failed to create user profile:', profileResult.error);
-        setError('Account created but profile setup failed. Please contact support.');
-        setSuccess(false);
-        setLoading(false);
-        return;
-      }
-
-      // Redirect to onboarding after a moment
-      setTimeout(() => {
-        router.push('/onboarding');
-        router.refresh();
-      }, 2000);
+      // Note: User profile will be created automatically when they:
+      // 1. Click the email confirmation link
+      // 2. Get redirected to /auth/callback
+      // 3. The callback handler will create the profile
     } catch {
       setError('An unexpected error occurred');
       setLoading(false);
@@ -106,13 +95,30 @@ export function SignupForm() {
             />
           </svg>
         </div>
-        <h2 className="text-2xl font-bold mb-2">Account Created!</h2>
+        <h2 className="text-2xl font-bold mb-2">Check Your Email!</h2>
         <p className="text-muted-foreground mb-4">
-          Check your email for a verification link.
+          We've sent a confirmation link to <strong>{email}</strong>
         </p>
-        <p className="text-sm text-muted-foreground">
-          Redirecting to onboarding...
+        <p className="text-sm text-muted-foreground mb-6">
+          Click the link in your email to verify your account and complete signup.
         </p>
+        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+          <p className="text-sm text-blue-800 dark:text-blue-200">
+            <strong>Note:</strong> Didn't receive an email? Check your spam folder or{' '}
+            <button
+              onClick={() => {
+                setSuccess(false);
+                setEmail('');
+                setPassword('');
+                setFullName('');
+              }}
+              className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
+            >
+              try again
+            </button>
+            .
+          </p>
+        </div>
       </div>
     );
   }
