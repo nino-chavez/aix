@@ -96,11 +96,15 @@ export function ForecastTabContent({
     setIsScenarioLoading(true);
 
     try {
+      // Determine actual method to use (resolve 'auto' to recommended method)
+      const actualMethod: 'linear' | 'exponential' | 'moving_average' =
+        method === 'auto' && recommendation ? recommendation.method : (method as 'linear' | 'exponential' | 'moving_average');
+
       const result = await getScenario({
         baseline: { startDate, endDate },
         scenario: params,
         horizon,
-        method: method === 'auto' && recommendation ? recommendation.method : method,
+        method: actualMethod,
       });
 
       if (result.success && result.data) {
