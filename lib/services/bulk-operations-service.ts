@@ -457,7 +457,7 @@ export class BulkOperationsService {
       p_operation_id: operationId,
       p_level: level,
       p_message: message,
-      p_details: details as any,
+      p_details: details as unknown,
     });
 
     if (error) {

@@ -24,7 +24,7 @@ export type ServiceResult<T> =
       error: {
         code: string;
         message: string;
-        details?: any;
+        details?: unknown;
       };
     };
 
@@ -81,7 +81,7 @@ export const ServiceResult = {
   error: <T>(
     code: ServiceErrorCode,
     message: string,
-    details?: any
+    details?: unknown
   ): ServiceResult<T> => ({
     success: false,
     error: {

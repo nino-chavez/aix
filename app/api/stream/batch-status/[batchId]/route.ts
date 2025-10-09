@@ -5,7 +5,7 @@
  * Provides overall batch progress and individual query statuses.
  */
 
-import { NextRequest } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { QueryStatus, type QueryStatusEvent } from '@/lib/hooks/useQueryStatus';
 
