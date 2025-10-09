@@ -49,39 +49,35 @@ export async function GET(
   const { batchId } = await params;
 
   const encoder = new TextEncoder();
-  let intervalId: NodeJS.Timeout | null = null;
 
   const stream = new ReadableStream({
     async start(controller) {
-      // Function to fetch and send batch status
-      const sendBatchStatus = async () => {
+      const supabase = await createClient();
+
+      // Parse query IDs from batchId
+      const queryIds = batchId.split(',').filter((id) => id.trim());
+
+      if (queryIds.length === 0) {
+        const errorEvent: BatchSummaryEvent = {
+          type: 'batch_summary',
+          batchId,
+          total: 0,
+          completed: 0,
+          failed: 0,
+          inProgress: 0,
+          queued: 0,
+          progress: 0,
+        };
+        const data = `data: ${JSON.stringify(errorEvent)}\n\n`;
+        controller.enqueue(encoder.encode(data));
+        controller.close();
+        return;
+      }
+
+      // Helper to fetch and send batch status
+      const sendBatchUpdate = async () => {
         try {
-          const supabase = await createClient();
-
           // Fetch all queries in batch
-          // Note: This assumes queries have a batch_id field or similar grouping
-          // For now, we'll use a simple approach based on query IDs
-          const queryIds = batchId.split(',').filter((id) => id.trim());
-
-          if (queryIds.length === 0) {
-            const errorEvent: BatchSummaryEvent = {
-              type: 'batch_summary',
-              batchId,
-              total: 0,
-              completed: 0,
-              failed: 0,
-              inProgress: 0,
-              queued: 0,
-              progress: 0,
-            };
-            const data = `data: ${JSON.stringify(errorEvent)}\n\n`;
-            controller.enqueue(encoder.encode(data));
-            controller.close();
-            if (intervalId) clearInterval(intervalId);
-            return;
-          }
-
-          // Fetch queries
           const { data: queries, error } = await supabase
             .from('llm_queries')
             .select(`
@@ -100,26 +96,10 @@ export async function GET(
 
           if (error) {
             console.error('Error fetching batch queries:', error);
-            controller.close();
-            if (intervalId) clearInterval(intervalId);
             return;
           }
 
           if (!queries || queries.length === 0) {
-            const errorEvent: BatchSummaryEvent = {
-              type: 'batch_summary',
-              batchId,
-              total: queryIds.length,
-              completed: 0,
-              failed: 0,
-              inProgress: 0,
-              queued: queryIds.length,
-              progress: 0,
-            };
-            const data = `data: ${JSON.stringify(errorEvent)}\n\n`;
-            controller.enqueue(encoder.encode(data));
-            controller.close();
-            if (intervalId) clearInterval(intervalId);
             return;
           }
 
@@ -193,25 +173,65 @@ export async function GET(
             };
             const data = `data: ${JSON.stringify(completeEvent)}\n\n`;
             controller.enqueue(encoder.encode(data));
+
+            // Unsubscribe all channels and close
+            channels.forEach((ch) => ch.unsubscribe());
             controller.close();
-            if (intervalId) clearInterval(intervalId);
           }
         } catch (err) {
-          console.error('Error fetching batch status:', err);
-          controller.close();
-          if (intervalId) clearInterval(intervalId);
+          console.error('Error sending batch update:', err);
         }
       };
 
-      // Send initial status immediately
-      await sendBatchStatus();
+      // Send initial status
+      await sendBatchUpdate();
 
-      // Poll every 2 seconds for updates
-      intervalId = setInterval(sendBatchStatus, 2000);
+      // Subscribe to each query in the batch
+      const channels: any[] = [];
+
+      queryIds.forEach((id) => {
+        // Subscribe to query updates
+        const queryChannel = supabase
+          .channel(`batch-${batchId}-query-${id}`)
+          .on(
+            'postgres_changes',
+            {
+              event: '*',
+              schema: 'public',
+              table: 'llm_queries',
+              filter: `id=eq.${id}`,
+            },
+            async () => {
+              await sendBatchUpdate();
+            }
+          )
+          .subscribe();
+
+        channels.push(queryChannel);
+
+        // Subscribe to response updates for this query
+        const responseChannel = supabase
+          .channel(`batch-${batchId}-responses-${id}`)
+          .on(
+            'postgres_changes',
+            {
+              event: '*',
+              schema: 'public',
+              table: 'llm_responses',
+              filter: `query_id=eq.${id}`,
+            },
+            async () => {
+              await sendBatchUpdate();
+            }
+          )
+          .subscribe();
+
+        channels.push(responseChannel);
+      });
 
       // Cleanup on client disconnect
       request.signal.addEventListener('abort', () => {
-        if (intervalId) clearInterval(intervalId);
+        channels.forEach((ch) => ch.unsubscribe());
         try {
           controller.close();
         } catch {

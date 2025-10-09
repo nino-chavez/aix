@@ -44,85 +44,155 @@ export async function GET(
   }
 
   const encoder = new TextEncoder();
-  let intervalId: NodeJS.Timeout | null = null;
 
   const stream = new ReadableStream({
     async start(controller) {
-      // Function to fetch and send query status
-      const sendStatus = async () => {
-        try {
-          const supabase = await createClient();
+      const supabase = await createClient();
 
-          // Fetch query with responses
-          const { data: query, error } = await supabase
-            .from('llm_queries')
-            .select(`
+      // Helper to send query status
+      const sendStatusUpdate = async (queryData: QueryRecord) => {
+        const statusEvent = buildStatusEvent(queryData);
+        const data = `data: ${JSON.stringify(statusEvent)}\n\n`;
+        controller.enqueue(encoder.encode(data));
+
+        // Close stream if query is in terminal state
+        if (
+          statusEvent.status === QueryStatus.COMPLETED ||
+          statusEvent.status === QueryStatus.FAILED ||
+          statusEvent.status === QueryStatus.CANCELLED
+        ) {
+          queryChannel?.unsubscribe();
+          responseChannel?.unsubscribe();
+          controller.close();
+        }
+      };
+
+      // Fetch initial query status
+      try {
+        const { data: query, error } = await supabase
+          .from('llm_queries')
+          .select(`
+            id,
+            query_text,
+            status,
+            created_at,
+            llm_responses (
               id,
-              query_text,
+              provider,
               status,
-              created_at,
-              llm_responses (
-                id,
-                provider,
-                status,
-                tokens_used
-              )
-            `)
-            .eq('id', queryId)
-            .single();
+              tokens_used
+            )
+          `)
+          .eq('id', queryId)
+          .single();
 
-          if (error || !query) {
-            const errorEvent: QueryStatusEvent = {
-              queryId,
-              status: QueryStatus.FAILED,
-              message: 'Query not found',
-              error: error?.message || 'Query not found',
-            };
-            const data = `data: ${JSON.stringify(errorEvent)}\n\n`;
-            controller.enqueue(encoder.encode(data));
-            controller.close();
-            if (intervalId) clearInterval(intervalId);
-            return;
-          }
-
-          // Build status event
-          const statusEvent = buildStatusEvent(query as unknown as QueryRecord);
-          const data = `data: ${JSON.stringify(statusEvent)}\n\n`;
-          controller.enqueue(encoder.encode(data));
-
-          // Close stream if query is in terminal state
-          if (
-            statusEvent.status === QueryStatus.COMPLETED ||
-            statusEvent.status === QueryStatus.FAILED ||
-            statusEvent.status === QueryStatus.CANCELLED
-          ) {
-            controller.close();
-            if (intervalId) clearInterval(intervalId);
-          }
-        } catch (err) {
-          console.error('Error fetching query status:', err);
+        if (error || !query) {
           const errorEvent: QueryStatusEvent = {
             queryId,
             status: QueryStatus.FAILED,
-            message: 'Failed to fetch query status',
-            error: err instanceof Error ? err.message : 'Unknown error',
+            message: 'Query not found',
+            error: error?.message || 'Query not found',
           };
           const data = `data: ${JSON.stringify(errorEvent)}\n\n`;
           controller.enqueue(encoder.encode(data));
           controller.close();
-          if (intervalId) clearInterval(intervalId);
+          return;
         }
-      };
 
-      // Send initial status immediately
-      await sendStatus();
+        // Send initial status
+        await sendStatusUpdate(query as unknown as QueryRecord);
+      } catch (err) {
+        console.error('Error fetching initial query status:', err);
+        const errorEvent: QueryStatusEvent = {
+          queryId,
+          status: QueryStatus.FAILED,
+          message: 'Failed to fetch query status',
+          error: err instanceof Error ? err.message : 'Unknown error',
+        };
+        const data = `data: ${JSON.stringify(errorEvent)}\n\n`;
+        controller.enqueue(encoder.encode(data));
+        controller.close();
+        return;
+      }
 
-      // Poll every second for updates
-      intervalId = setInterval(sendStatus, 1000);
+      // Subscribe to query table changes (status updates)
+      const queryChannel = supabase
+        .channel(`query-status-${queryId}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'llm_queries',
+            filter: `id=eq.${queryId}`,
+          },
+          async () => {
+            // Fetch full query with responses on update
+            const { data: query } = await supabase
+              .from('llm_queries')
+              .select(`
+                id,
+                query_text,
+                status,
+                created_at,
+                llm_responses (
+                  id,
+                  provider,
+                  status,
+                  tokens_used
+                )
+              `)
+              .eq('id', queryId)
+              .single();
+
+            if (query) {
+              await sendStatusUpdate(query as unknown as QueryRecord);
+            }
+          }
+        )
+        .subscribe();
+
+      // Subscribe to response table changes (provider completion)
+      const responseChannel = supabase
+        .channel(`query-responses-${queryId}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'llm_responses',
+            filter: `query_id=eq.${queryId}`,
+          },
+          async () => {
+            // Fetch full query with responses on response update
+            const { data: query } = await supabase
+              .from('llm_queries')
+              .select(`
+                id,
+                query_text,
+                status,
+                created_at,
+                llm_responses (
+                  id,
+                  provider,
+                  status,
+                  tokens_used
+                )
+              `)
+              .eq('id', queryId)
+              .single();
+
+            if (query) {
+              await sendStatusUpdate(query as unknown as QueryRecord);
+            }
+          }
+        )
+        .subscribe();
 
       // Cleanup on client disconnect
       request.signal.addEventListener('abort', () => {
-        if (intervalId) clearInterval(intervalId);
+        queryChannel?.unsubscribe();
+        responseChannel?.unsubscribe();
         try {
           controller.close();
         } catch {

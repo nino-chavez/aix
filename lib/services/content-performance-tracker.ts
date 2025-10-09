@@ -293,8 +293,7 @@ export class ContentPerformanceTracker {
    * Calculate content performance metrics
    */
   private async calculateContentMetrics(
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    contentId: string,
+    _contentId: string,
     contentUrl: string,
     targetQueries: string[],
     periodStart?: Date,
@@ -375,7 +374,7 @@ export class ContentPerformanceTracker {
     });
 
     // Last cited info
-    const lastCitation = citations[0]; // Already ordered by created_at desc
+    const lastCitation = citations[0] as any; // Already ordered by created_at desc
     const last_cited_query = lastCitation?.llm_responses?.llm_queries?.query_text;
     const last_cited_at = lastCitation?.created_at;
     const last_cited_provider = lastCitation?.llm_responses?.provider;

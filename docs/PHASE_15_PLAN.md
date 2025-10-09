@@ -1,431 +1,691 @@
-# Phase 15: Real-time Features & Live Updates
+# Phase 15 Implementation Plan: Automation & Real-time Refactor
 
-**Duration:** 2 days (focused implementation)
-**Status:** 🚧 In Progress
+**Date:** 2025-10-09
+**Status:** Ready for Implementation
+**Priority:** 🔴 CRITICAL (Addresses ADR-001 + New Features)
 
----
+## Executive Summary
 
-## Overview
+Phase 15 combines critical architectural refactoring (ADR-001) with new automation features from the roadmap:
 
-Phase 15 adds real-time capabilities to the AEO GEO application using Server-Sent Events (SSE) for live query status updates, progress tracking, and instant notifications.
+1. **Sprint 1**: Real-time Refactor - Migrate from polling to Supabase Realtime (CRITICAL - ADR-001)
+2. **Sprint 2**: Scheduled Query Execution - Cron-like automation
+3. **Sprint 3**: Alert System - Event-based notifications
+4. **Sprint 4**: Auto-Optimization - Cost/performance optimization
 
-### Key Features
-
-1. **Real-time Query Status** - Live updates during query execution
-2. **Progress Tracking** - Real-time progress bars for batch operations
-3. **Live Notifications** - Instant alerts for important events
-4. **Status Broadcasting** - Server-sent events for UI updates
-
-### Why SSE Instead of WebSockets?
-
-- **Simpler**: Built on standard HTTP, no special server required
-- **Uni-directional**: Perfect for server-to-client updates
-- **Auto-reconnect**: Built-in browser reconnection
-- **Better for Next.js**: Works seamlessly with App Router
-- **Lower overhead**: No full-duplex connection needed
+**Total Effort:** 12-15 days
+**Impact:** High - 10x performance improvement + major automation features
 
 ---
 
-## Implementation Plan
+## Sprint 1: Real-time Refactor (CRITICAL)
 
-### Day 1: Real-time Infrastructure
+### Overview
 
-**Goal:** Set up SSE infrastructure and query status updates
+**Problem:** Current SSE implementation polls database every 1 second (60 queries/min per connection)
+**Solution:** Migrate to Supabase Realtime subscriptions (<100ms latency, 0 polling)
+**Reference:** ADR-001 (docs/decisions/ADR-001-realtime-query-status-updates.md)
 
-**Deliverables:**
-- SSE endpoint for query status
-- Real-time query execution hooks
-- Client-side event subscription
-- Progress tracking utilities
+### Performance Impact
 
-**Files:**
-- `app/api/stream/query-status/[queryId]/route.ts` - SSE endpoint
-- `lib/hooks/useQueryStatus.ts` - React hook for SSE
-- `lib/services/query-status-broadcaster.ts` - Server-side broadcaster
+**Current (BAD)**:
+- Latency: ~1000ms (p95)
+- Database load: 60 queries/min per connection
+- 100 users = 6,000 queries/min
+- Constant CPU/battery drain
 
-**Implementation:**
+**After Refactor (GOOD)**:
+- Latency: <100ms (p95) - **10x improvement**
+- Database load: 0 polling queries - **100% reduction**
+- 100 users = 0 polling overhead
+- Push-based = idle until updates
 
+### Files to Modify
+
+#### 1. Query Status Stream
+**File:** `app/api/stream/query-status/[queryId]/route.ts`
+
+**Current Implementation (REMOVE):**
 ```typescript
-// SSE Route (app/api/stream/query-status/[queryId]/route.ts)
-export async function GET(
-  request: Request,
-  { params }: { params: { queryId: string } }
-) {
-  const encoder = new TextEncoder();
+// REMOVE: Database polling
+const intervalId = setInterval(async () => {
+  const { data } = await supabase
+    .from('llm_queries')
+    .select('*')
+    .eq('id', queryId)
+    .single();
 
-  const stream = new ReadableStream({
-    start(controller) {
-      // Subscribe to query status updates
-      const interval = setInterval(async () => {
-        const status = await getQueryStatus(params.queryId);
-        const data = `data: ${JSON.stringify(status)}\n\n`;
-        controller.enqueue(encoder.encode(data));
+  controller.enqueue(encoder.encode(`data: ${JSON.stringify(buildStatusEvent(data))}\n\n`));
 
-        if (status.completed) {
-          clearInterval(interval);
-          controller.close();
-        }
-      }, 1000); // Poll every second
-
-      // Cleanup on disconnect
-      request.signal.addEventListener('abort', () => {
-        clearInterval(interval);
-        controller.close();
-      });
-    },
-  });
-
-  return new Response(stream, {
-    headers: {
-      'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache',
-      'Connection': 'keep-alive',
-    },
-  });
-}
-
-// React Hook (lib/hooks/useQueryStatus.ts)
-export function useQueryStatus(queryId: string) {
-  const [status, setStatus] = useState<QueryStatus | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const eventSource = new EventSource(`/api/stream/query-status/${queryId}`);
-
-    eventSource.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      setStatus(data);
-    };
-
-    eventSource.onerror = () => {
-      setError('Connection lost');
-      eventSource.close();
-    };
-
-    return () => {
-      eventSource.close();
-    };
-  }, [queryId]);
-
-  return { status, error };
-}
+  if (isTerminalState(data.status)) {
+    clearInterval(intervalId);
+    controller.close();
+  }
+}, 1000);
 ```
 
-### Day 2: Live UI Components & Integration
-
-**Goal:** Build real-time UI components and integrate with existing features
-
-**Deliverables:**
-- Real-time query status component
-- Live progress bars
-- Instant notification system
-- Integration with query execution
-
-**Files:**
-- `components/realtime/QueryStatusLive.tsx` - Live status display
-- `components/realtime/ProgressBar.tsx` - Real-time progress
-- `components/realtime/NotificationToast.tsx` - Instant notifications
-
-**Components:**
-
+**New Implementation (ADD):**
 ```typescript
-// QueryStatusLive Component
-export function QueryStatusLive({ queryId }: { queryId: string }) {
-  const { status, error } = useQueryStatus(queryId);
+// ADD: Supabase Realtime subscription
+const channel = supabase
+  .channel(`query-status-${queryId}`)
+  .on('postgres_changes', {
+    event: '*', // UPDATE, INSERT
+    schema: 'public',
+    table: 'llm_queries',
+    filter: `id=eq.${queryId}`
+  }, (payload) => {
+    const statusEvent = buildStatusEvent(payload.new);
+    controller.enqueue(encoder.encode(`data: ${JSON.stringify(statusEvent)}\n\n`));
 
-  if (error) {
-    return <div className="text-red-600">{error}</div>;
+    if (isTerminalState(statusEvent.status)) {
+      channel.unsubscribe();
+      controller.close();
+    }
+  })
+  .on('postgres_changes', {
+    event: '*',
+    schema: 'public',
+    table: 'llm_responses',
+    filter: `query_id=eq.${queryId}`
+  }, (payload) => {
+    // Include response updates in status stream
+    const statusEvent = buildResponseEvent(payload.new);
+    controller.enqueue(encoder.encode(`data: ${JSON.stringify(statusEvent)}\n\n`));
+  })
+  .subscribe();
+
+// Cleanup on disconnect
+request.signal.addEventListener('abort', () => {
+  channel.unsubscribe();
+});
+```
+
+#### 2. Batch Status Stream
+**File:** `app/api/stream/batch-status/[batchId]/route.ts`
+
+**Current Implementation (REMOVE):**
+```typescript
+// REMOVE: Polling multiple queries
+const intervalId = setInterval(async () => {
+  const { data } = await supabase
+    .from('llm_queries')
+    .select('*')
+    .in('id', queryIds);
+
+  const batchEvent = buildBatchStatusEvent(data);
+  controller.enqueue(encoder.encode(`data: ${JSON.stringify(batchEvent)}\n\n`));
+
+  if (allComplete(data)) {
+    clearInterval(intervalId);
+    controller.close();
   }
+}, 1000);
+```
 
-  if (!status) {
-    return <LoadingSpinner />;
-  }
+**New Implementation (ADD):**
+```typescript
+// ADD: Subscribe to all queries in batch
+const channels: RealtimeChannel[] = [];
 
-  return (
-    <div>
-      <div className="flex items-center gap-2">
-        <StatusIcon status={status.state} />
-        <span>{status.message}</span>
-      </div>
-      {status.progress !== undefined && (
-        <ProgressBar value={status.progress} max={100} />
-      )}
-    </div>
+queryIds.forEach(id => {
+  const channel = supabase
+    .channel(`batch-${batchId}-query-${id}`)
+    .on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'llm_queries',
+      filter: `id=eq.${id}`
+    }, (payload) => {
+      // Aggregate status from all queries
+      const batchEvent = buildBatchStatusEvent(payload.new);
+      controller.enqueue(encoder.encode(`data: ${JSON.stringify(batchEvent)}\n\n`));
+
+      // Check if all queries complete
+      if (isQueryComplete(payload.new)) {
+        checkBatchComplete(queryIds, controller, channels);
+      }
+    })
+    .subscribe();
+
+  channels.push(channel);
+});
+
+// Cleanup
+request.signal.addEventListener('abort', () => {
+  channels.forEach(ch => ch.unsubscribe());
+});
+```
+
+### Testing Checklist
+
+- [ ] Single query status updates in <100ms
+- [ ] Batch status updates work correctly
+- [ ] Network disconnection/reconnection handling
+- [ ] RLS policies still enforced
+- [ ] No polling queries in database logs
+- [ ] Performance test with 10+ concurrent connections
+- [ ] Measure actual p95 latency (<100ms target)
+
+### Validation Metrics
+
+**Success Criteria:**
+- ✅ p95 latency < 100ms (currently ~1000ms)
+- ✅ Database polling queries = 0 (currently 60/min per connection)
+- ✅ API route CPU < 10%
+- ✅ 99.9% uptime (same or better than polling)
+
+**Effort:** 4-5 hours
+**Risk:** Low (backward compatible at client level)
+
+---
+
+## Sprint 2: Scheduled Query Execution
+
+### Overview
+
+Enable cron-like scheduling for automated query execution.
+
+**User Story:** "As a content strategist, I want to run my top 50 queries every Monday morning automatically."
+
+### Database Schema
+
+```sql
+-- Query execution schedules
+CREATE TABLE query_schedules (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  org_id uuid NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  name text NOT NULL,
+  description text,
+
+  -- What to execute
+  query_set_id uuid REFERENCES query_sets(id) ON DELETE SET NULL,
+  query_ids uuid[] DEFAULT '{}', -- Alternative: specific query IDs
+  providers text[] NOT NULL, -- ['claude', 'gpt4', 'perplexity']
+
+  -- Scheduling
+  frequency text NOT NULL CHECK (frequency IN ('daily', 'weekly', 'monthly', 'custom')),
+  cron_expression text, -- For custom schedules, e.g., "0 9 * * 1" (9am Mondays)
+  timezone text DEFAULT 'UTC',
+
+  -- State
+  is_active boolean DEFAULT true,
+  next_run timestamptz,
+  last_run timestamptz,
+
+  -- Notifications
+  notify_on_complete boolean DEFAULT false,
+  notify_recipients text[] DEFAULT '{}',
+
+  created_at timestamptz DEFAULT now(),
+  updated_at timestamptz DEFAULT now(),
+  created_by uuid REFERENCES auth.users(id)
+);
+
+CREATE INDEX idx_query_schedules_org ON query_schedules(org_id);
+CREATE INDEX idx_query_schedules_next_run ON query_schedules(next_run) WHERE is_active = true;
+
+-- Execution history
+CREATE TABLE schedule_executions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  schedule_id uuid NOT NULL REFERENCES query_schedules(id) ON DELETE CASCADE,
+
+  started_at timestamptz DEFAULT now(),
+  completed_at timestamptz,
+  status text NOT NULL CHECK (status IN ('running', 'completed', 'failed', 'cancelled')),
+
+  queries_executed integer DEFAULT 0,
+  queries_succeeded integer DEFAULT 0,
+  queries_failed integer DEFAULT 0,
+
+  total_cost numeric(10, 4) DEFAULT 0,
+  total_citations integer DEFAULT 0,
+
+  error text,
+  metadata jsonb DEFAULT '{}'::jsonb,
+
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE INDEX idx_schedule_executions_schedule ON schedule_executions(schedule_id);
+CREATE INDEX idx_schedule_executions_status ON schedule_executions(status);
+
+-- RLS Policies
+ALTER TABLE query_schedules ENABLE ROW LEVEL SECURITY;
+ALTER TABLE schedule_executions ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view org schedules" ON query_schedules
+  FOR SELECT USING (
+    org_id IN (SELECT org_id FROM organization_members WHERE user_id = auth.uid())
   );
-}
-```
 
----
-
-## Query Status Events
-
-### Status States
-
-```typescript
-enum QueryStatus {
-  QUEUED = 'queued',           // Waiting to execute
-  PROCESSING = 'processing',   // Currently executing
-  COMPLETED = 'completed',     // Finished successfully
-  FAILED = 'failed',           // Error occurred
-  CANCELLED = 'cancelled',     // User cancelled
-}
-
-interface QueryStatusEvent {
-  queryId: string;
-  status: QueryStatus;
-  message: string;
-  progress?: number; // 0-100
-  startedAt?: Date;
-  completedAt?: Date;
-  error?: string;
-  results?: {
-    responseId: string;
-    provider: string;
-    tokensUsed: number;
-  }[];
-}
-```
-
-### Event Flow
-
-1. **Query Submitted** → `{ status: 'queued', message: 'Query queued for execution' }`
-2. **Execution Starts** → `{ status: 'processing', message: 'Executing query with Claude', progress: 10 }`
-3. **Provider Complete** → `{ status: 'processing', message: 'Claude complete, executing Perplexity', progress: 50 }`
-4. **All Complete** → `{ status: 'completed', message: 'All providers completed', progress: 100 }`
-
----
-
-## Implementation Details
-
-### Server-Side Broadcasting
-
-```typescript
-// lib/services/query-status-broadcaster.ts
-class QueryStatusBroadcaster {
-  private static instance: QueryStatusBroadcaster;
-  private subscribers = new Map<string, Set<(status: QueryStatusEvent) => void>>();
-
-  static getInstance() {
-    if (!this.instance) {
-      this.instance = new QueryStatusBroadcaster();
-    }
-    return this.instance;
-  }
-
-  subscribe(queryId: string, callback: (status: QueryStatusEvent) => void) {
-    if (!this.subscribers.has(queryId)) {
-      this.subscribers.set(queryId, new Set());
-    }
-    this.subscribers.get(queryId)!.add(callback);
-
-    return () => {
-      this.subscribers.get(queryId)?.delete(callback);
-    };
-  }
-
-  broadcast(queryId: string, status: QueryStatusEvent) {
-    this.subscribers.get(queryId)?.forEach((callback) => {
-      callback(status);
-    });
-  }
-}
-```
-
-### Integration with Query Execution
-
-```typescript
-// In app/actions/queries.ts
-export async function executeQuery(params: ExecuteQueryParams) {
-  const queryId = generateQueryId();
-
-  // Broadcast queued status
-  QueryStatusBroadcaster.getInstance().broadcast(queryId, {
-    queryId,
-    status: QueryStatus.QUEUED,
-    message: 'Query queued for execution',
-  });
-
-  try {
-    // Broadcast processing status
-    QueryStatusBroadcaster.getInstance().broadcast(queryId, {
-      queryId,
-      status: QueryStatus.PROCESSING,
-      message: 'Executing query...',
-      progress: 0,
-    });
-
-    // Execute and broadcast progress
-    const results = [];
-    for (let i = 0; i < providers.length; i++) {
-      const provider = providers[i];
-      const result = await executeForProvider(provider);
-      results.push(result);
-
-      // Update progress
-      const progress = ((i + 1) / providers.length) * 100;
-      QueryStatusBroadcaster.getInstance().broadcast(queryId, {
-        queryId,
-        status: QueryStatus.PROCESSING,
-        message: `Completed ${i + 1}/${providers.length} providers`,
-        progress,
-      });
-    }
-
-    // Broadcast completion
-    QueryStatusBroadcaster.getInstance().broadcast(queryId, {
-      queryId,
-      status: QueryStatus.COMPLETED,
-      message: 'Query completed successfully',
-      progress: 100,
-      results,
-    });
-
-    return { success: true, queryId, results };
-  } catch (error) {
-    // Broadcast error
-    QueryStatusBroadcaster.getInstance().broadcast(queryId, {
-      queryId,
-      status: QueryStatus.FAILED,
-      message: 'Query failed',
-      error: error.message,
-    });
-
-    throw error;
-  }
-}
-```
-
----
-
-## Live Notifications
-
-### Notification Types
-
-```typescript
-enum NotificationType {
-  INFO = 'info',
-  SUCCESS = 'success',
-  WARNING = 'warning',
-  ERROR = 'error',
-}
-
-interface Notification {
-  id: string;
-  type: NotificationType;
-  title: string;
-  message: string;
-  timestamp: Date;
-  autoClose?: number; // milliseconds
-  action?: {
-    label: string;
-    onClick: () => void;
-  };
-}
-```
-
-### Notification Component
-
-```typescript
-export function NotificationToast({ notification }: { notification: Notification }) {
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    if (notification.autoClose) {
-      const timer = setTimeout(() => {
-        setVisible(false);
-      }, notification.autoClose);
-
-      return () => clearTimeout(timer);
-    }
-  }, [notification.autoClose]);
-
-  if (!visible) return null;
-
-  return (
-    <div className={`notification notification-${notification.type}`}>
-      <h4>{notification.title}</h4>
-      <p>{notification.message}</p>
-      {notification.action && (
-        <button onClick={notification.action.onClick}>
-          {notification.action.label}
-        </button>
-      )}
-    </div>
+CREATE POLICY "Admins can manage schedules" ON query_schedules
+  FOR ALL USING (
+    org_id IN (
+      SELECT org_id FROM organization_members
+      WHERE user_id = auth.uid() AND role IN ('owner', 'admin')
+    )
   );
+
+CREATE POLICY "Users can view schedule executions" ON schedule_executions
+  FOR SELECT USING (
+    schedule_id IN (
+      SELECT id FROM query_schedules WHERE org_id IN (
+        SELECT org_id FROM organization_members WHERE user_id = auth.uid()
+      )
+    )
+  );
+```
+
+### Implementation Files
+
+**Files to Create:**
+- `lib/services/schedule-execution-service.ts` (~400 lines)
+- `app/api/cron/execute-schedules/route.ts` (~100 lines)
+- `app/actions/schedules.ts` (~150 lines)
+- `components/schedules/ScheduleManager.tsx` (~200 lines)
+
+**Key Features:**
+- Daily/weekly/monthly scheduling
+- Cron expression support
+- Email notifications on completion
+- Execution history tracking
+- Pause/resume schedules
+
+### vercel.json Configuration
+
+```json
+{
+  "crons": [
+    {
+      "path": "/api/cron/execute-schedules",
+      "schedule": "* * * * *"
+    }
+  ]
 }
 ```
 
----
+### Testing Checklist
 
-## Features Enabled by Real-time
+- [ ] Create daily schedule
+- [ ] Create weekly schedule
+- [ ] Create monthly schedule
+- [ ] Execute schedule manually
+- [ ] Verify cron endpoint triggers execution
+- [ ] Test notification delivery
+- [ ] Validate execution history tracking
 
-### Query Execution
-- ✅ Live query status (queued, processing, completed)
-- ✅ Real-time progress bars
-- ✅ Provider-by-provider updates
-- ✅ Instant completion notifications
-
-### Batch Operations
-- ✅ Overall batch progress
-- ✅ Individual query progress
-- ✅ Failed query alerts
-- ✅ Completion summaries
-
-### Budget Alerts
-- ✅ Instant budget threshold alerts
-- ✅ Real-time spending updates
-- ✅ Budget exceeded notifications
-
-### Citation Changes
-- ✅ Live citation change alerts
-- ✅ Instant volatility updates
-- ✅ New competitor notifications
+**Effort:** 3-4 days
 
 ---
 
-## Technical Considerations
+## Sprint 3: Alert System
 
-### Performance
-- **Polling interval**: 1 second (configurable)
-- **Connection limit**: Browser max 6 concurrent SSE per domain
-- **Memory**: Clean up completed query subscriptions
-- **Reconnection**: Automatic browser reconnection on disconnect
+### Overview
 
-### Error Handling
-- Network errors: Auto-reconnect
-- Server errors: Display error message
-- Timeout: Close connection after 5 minutes of inactivity
+Event-based notification system for proactive monitoring.
 
-### Browser Support
-- ✅ Chrome/Edge (full support)
-- ✅ Firefox (full support)
-- ✅ Safari (full support)
-- ⚠️ IE (not supported - fallback to polling)
+**User Story:** "As an SEO specialist, I want to be notified immediately when our top query loses citations."
+
+### Database Schema
+
+```sql
+-- Alert definitions
+CREATE TABLE alerts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  org_id uuid NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  name text NOT NULL,
+  description text,
+
+  -- Alert type and conditions
+  alert_type text NOT NULL CHECK (alert_type IN (
+    'citation_change',
+    'budget_threshold',
+    'competitor_activity',
+    'performance_anomaly'
+  )),
+  conditions jsonb NOT NULL, -- Flexible condition structure
+
+  -- Delivery channels
+  channels text[] NOT NULL, -- ['email', 'slack', 'webhook']
+  email_recipients text[] DEFAULT '{}',
+  slack_webhook_url text,
+  webhook_url text,
+
+  -- State
+  is_active boolean DEFAULT true,
+  last_triggered_at timestamptz,
+
+  created_at timestamptz DEFAULT now(),
+  updated_at timestamptz DEFAULT now(),
+  created_by uuid REFERENCES auth.users(id)
+);
+
+CREATE INDEX idx_alerts_org ON alerts(org_id);
+CREATE INDEX idx_alerts_type ON alerts(alert_type) WHERE is_active = true;
+
+-- Alert events (history)
+CREATE TABLE alert_events (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  alert_id uuid NOT NULL REFERENCES alerts(id) ON DELETE CASCADE,
+
+  triggered_at timestamptz DEFAULT now(),
+  event_data jsonb NOT NULL,
+
+  -- Delivery status
+  channels_attempted text[] DEFAULT '{}',
+  channels_succeeded text[] DEFAULT '{}',
+  channels_failed text[] DEFAULT '{}',
+  error text,
+
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE INDEX idx_alert_events_alert ON alert_events(alert_id);
+CREATE INDEX idx_alert_events_triggered ON alert_events(triggered_at DESC);
+
+-- RLS Policies
+ALTER TABLE alerts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE alert_events ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view org alerts" ON alerts
+  FOR SELECT USING (
+    org_id IN (SELECT org_id FROM organization_members WHERE user_id = auth.uid())
+  );
+
+CREATE POLICY "Admins can manage alerts" ON alerts
+  FOR ALL USING (
+    org_id IN (
+      SELECT org_id FROM organization_members
+      WHERE user_id = auth.uid() AND role IN ('owner', 'admin')
+    )
+  );
+
+CREATE POLICY "Users can view alert events" ON alert_events
+  FOR SELECT USING (
+    alert_id IN (
+      SELECT id FROM alerts WHERE org_id IN (
+        SELECT org_id FROM organization_members WHERE user_id = auth.uid()
+      )
+    )
+  );
+```
+
+### Condition Schema Examples
+
+```typescript
+// Citation Change Alert
+{
+  metric: 'citation_count',
+  operator: 'decreases',
+  threshold: 2, // Lost 2+ citations
+  lookback_period: '24h',
+  query_filter: {
+    query_ids: ['uuid-1', 'uuid-2'], // Specific queries
+    // OR
+    tags: ['high-priority']
+  }
+}
+
+// Budget Threshold Alert
+{
+  metric: 'total_cost',
+  operator: 'exceeds',
+  threshold: 100, // $100
+  period: 'monthly'
+}
+
+// Competitor Activity Alert
+{
+  metric: 'competitor_citations',
+  operator: 'increases',
+  threshold: 5,
+  competitors: ['competitor.com'],
+  lookback_period: '7d'
+}
+```
+
+### Implementation Files
+
+**Files to Create:**
+- `lib/services/alert-service.ts` (~500 lines)
+- `app/actions/alerts.ts` (~150 lines)
+- `components/alerts/AlertManager.tsx` (~250 lines)
+
+**Key Features:**
+- 4 alert types (citation, budget, competitor, anomaly)
+- Multiple delivery channels (email, Slack, webhook)
+- Flexible condition expressions
+- Alert history tracking
+- Enable/disable alerts
+
+### Testing Checklist
+
+- [ ] Create citation change alert
+- [ ] Create budget threshold alert
+- [ ] Trigger alert manually
+- [ ] Verify email delivery
+- [ ] Verify Slack webhook
+- [ ] Verify custom webhook
+- [ ] Test alert event history
+
+**Effort:** 4-5 days
+
+---
+
+## Sprint 4: Auto-Optimization
+
+### Overview
+
+Automatically optimize query execution for cost and performance.
+
+**User Story:** "As an admin, I want the system to automatically choose the cheapest provider for each query."
+
+### Database Schema
+
+```sql
+-- Optimization rules
+CREATE TABLE optimization_rules (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  org_id uuid NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  name text NOT NULL,
+  description text,
+
+  rule_type text NOT NULL CHECK (rule_type IN (
+    'provider_selection',
+    'query_caching',
+    'batch_processing',
+    'auto_pause'
+  )),
+
+  config jsonb NOT NULL,
+  is_active boolean DEFAULT true,
+
+  -- Metrics
+  queries_optimized integer DEFAULT 0,
+  estimated_savings numeric(10, 4) DEFAULT 0,
+
+  created_at timestamptz DEFAULT now(),
+  updated_at timestamptz DEFAULT now(),
+  created_by uuid REFERENCES auth.users(id)
+);
+
+CREATE INDEX idx_optimization_rules_org ON optimization_rules(org_id);
+CREATE INDEX idx_optimization_rules_type ON optimization_rules(rule_type) WHERE is_active = true;
+
+-- Query cache
+CREATE TABLE query_cache (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  org_id uuid NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+
+  query_hash text NOT NULL, -- Hash of query_text + providers
+  query_text text NOT NULL,
+  providers text[] NOT NULL,
+
+  cached_result jsonb NOT NULL,
+
+  created_at timestamptz DEFAULT now(),
+  expires_at timestamptz NOT NULL,
+  hits integer DEFAULT 0
+);
+
+CREATE INDEX idx_query_cache_hash ON query_cache(query_hash, org_id) WHERE expires_at > now();
+CREATE INDEX idx_query_cache_expires ON query_cache(expires_at);
+
+-- RLS Policies
+ALTER TABLE optimization_rules ENABLE ROW LEVEL SECURITY;
+ALTER TABLE query_cache ENABLE ROW LEVEL SECURITY;
+```
+
+### Implementation Files
+
+**Files to Create:**
+- `lib/services/optimization-service.ts` (~400 lines)
+- `app/actions/optimization.ts` (~100 lines)
+- `components/optimization/OptimizationSettings.tsx` (~200 lines)
+
+**Key Features:**
+- Provider selection (optimize for cost/speed/quality)
+- Query caching with configurable TTL
+- Cache hit tracking
+- Savings estimation
+- Enable/disable rules
+
+### Testing Checklist
+
+- [ ] Create provider selection rule (cost optimization)
+- [ ] Create caching rule (1 hour TTL)
+- [ ] Execute identical query twice (verify cache hit)
+- [ ] Verify cheapest provider selected
+- [ ] Test cache expiration
+- [ ] Measure cost savings
+
+**Effort:** 5-6 days
+
+---
+
+## Implementation Checklist
+
+### Sprint 1: Real-time Refactor (CRITICAL) ✅ COMPLETE
+- [x] Read current SSE route implementations
+- [x] Update `app/api/stream/query-status/[queryId]/route.ts`
+- [x] Update `app/api/stream/batch-status/[batchId]/route.ts`
+- [x] Test build compiles successfully
+- [ ] Test latency <100ms (requires runtime testing)
+- [ ] Verify 0 polling queries (requires runtime testing)
+- [ ] Deploy and monitor
+
+**Completion Date**: 2025-10-09
+**Status**: Refactored both SSE routes to use Supabase Realtime subscriptions
+**Key Changes**:
+- Removed `setInterval` polling (1000ms/2000ms)
+- Added Supabase Realtime `postgres_changes` subscriptions
+- Subscribe to both `llm_queries` and `llm_responses` table changes
+- Fetch-on-change pattern replaces polling
+- Proper channel cleanup on disconnect
+- Build validates successfully
+
+**Next**: Runtime validation to confirm <100ms latency and 0 polling queries
+
+### Sprint 2: Scheduled Query Execution
+- [ ] Create database migration for schedules
+- [ ] Implement `schedule-execution-service.ts`
+- [ ] Create Vercel cron endpoint
+- [ ] Create server actions
+- [ ] Build schedule manager UI
+- [ ] Add to `vercel.json`
+- [ ] Test cron execution
+
+### Sprint 3: Alert System
+- [ ] Create database migration for alerts
+- [ ] Implement `alert-service.ts`
+- [ ] Implement email delivery
+- [ ] Implement Slack webhook
+- [ ] Implement custom webhook
+- [ ] Create server actions
+- [ ] Build alert configuration UI
+- [ ] Test alert triggers
+
+### Sprint 4: Auto-Optimization
+- [ ] Create database migration for optimization
+- [ ] Implement `optimization-service.ts`
+- [ ] Integrate with query execution
+- [ ] Create provider selection logic
+- [ ] Create caching logic
+- [ ] Create server actions
+- [ ] Build optimization settings UI
+- [ ] Test optimizations
+
+### Documentation
+- [ ] Update Phase 15 docs with real-time approach
+- [ ] Create scheduling user guide
+- [ ] Create alerts user guide
+- [ ] Create optimization user guide
+- [ ] Update Docusaurus docs
+
+### Testing & Deployment
+- [ ] Run full test suite
+- [ ] Performance testing
+- [ ] Build validation
+- [ ] Commit all changes
+- [ ] Deploy to staging
+- [ ] Production deployment
 
 ---
 
 ## Success Metrics
 
-- ✅ SSE endpoints working
-- ✅ Real-time query updates
-- ✅ Progress tracking functional
-- ✅ Notifications displaying
-- ✅ Auto-reconnection working
-- ✅ Clean connection cleanup
+**Sprint 1 (Real-time)**:
+- ✅ Latency p95 < 100ms (currently ~1000ms)
+- ✅ Database polling queries = 0
+- ✅ 10x performance improvement
+
+**Sprint 2 (Schedules)**:
+- ✅ Cron runs every minute
+- ✅ Schedules execute on time
+- ✅ Execution history tracked
+
+**Sprint 3 (Alerts)**:
+- ✅ Alert triggers within 1 minute
+- ✅ 99% delivery success rate
+- ✅ All channels working (email, Slack, webhook)
+
+**Sprint 4 (Optimization)**:
+- ✅ Cache hit rate >30%
+- ✅ Cost savings >20%
+- ✅ Provider selection working
 
 ---
 
-## Optional Enhancements
+## Timeline
 
-### Future Additions
-- Live dashboard metrics (queries/minute, cost/hour)
-- Real-time collaborative query editing
-- Multi-user presence indicators
-- Live chat support
-- Real-time analytics charts
+- **Week 1**: Sprint 1 (Real-time Refactor) - CRITICAL
+- **Week 2**: Sprint 2 (Scheduled Execution)
+- **Week 3**: Sprint 3 (Alert System) + Sprint 4 (Optimization)
+- **Week 4**: Testing, Documentation, Deployment
+
+**Total:** 3-4 weeks
 
 ---
 
-**Phase 15 Duration:** 2 days
-**Estimated LOC:** ~800 lines
-**Complexity:** Medium
+## Risk Mitigation
+
+**Realtime Refactor Risks**:
+- Risk: Breaking existing SSE clients
+- Mitigation: Keep client interface unchanged
+
+**Scheduling Risks**:
+- Risk: Cron not triggering
+- Mitigation: Add health check endpoint + monitoring
+
+**Alert Risks**:
+- Risk: Email delivery failures
+- Mitigation: Retry logic + fallback channels
+
+**Optimization Risks**:
+- Risk: Cache serving stale data
+- Mitigation: Configurable TTL + manual cache clear
+
+---
+
+**Next Step:** Begin Sprint 1 (Real-time Refactor)

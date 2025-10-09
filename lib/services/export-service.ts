@@ -91,7 +91,7 @@ export class ExportService {
           (sum: number, r: any) => sum + (r.citations?.length || 0),
           0
         );
-        const providers = [...new Set(responses.map((r: any) => r.provider))];
+        const providers: string[] = [...new Set(responses.map((r: any) => r.provider as string))];
 
         return {
           query_text: q.query_text,
