@@ -16,6 +16,8 @@ import {
 } from '@/app/actions/analytics';
 import { MetricsCard } from '@/components/dashboard/analytics/MetricsCard';
 import { AnalyticsHeader } from '@/components/dashboard/analytics/AnalyticsHeader';
+import { TrendingQueries } from '@/components/queries/TrendingQueries';
+import { TopQueriesByVolume } from '@/components/queries/TopQueriesByVolume';
 import {
   BarChart3Icon,
   TrendingUpIcon,
@@ -217,6 +219,17 @@ export default function AnalyticsPage() {
 
         <Suspense fallback={<div className="lg:col-span-2"><ChartSkeleton /></div>}>
           <CitationTrendsSection />
+        </Suspense>
+      </div>
+
+      {/* Query Volume Insights Section */}
+      <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
+        <Suspense fallback={<ChartSkeleton />}>
+          <TrendingQueries limit={10} />
+        </Suspense>
+
+        <Suspense fallback={<ChartSkeleton />}>
+          <TopQueriesByVolume limit={15} />
         </Suspense>
       </div>
 

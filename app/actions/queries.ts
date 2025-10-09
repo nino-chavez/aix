@@ -16,6 +16,7 @@ import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import { checkBudgetBeforeQuery } from './budget-management';
 import { checkAllBudgetsForAlerts } from '@/lib/services/budget-alert-trigger';
 import { getBrandMentionService } from '@/lib/services/brand-mention-service';
+import { getQueryVolumeService } from '@/lib/services/query-volume-service';
 
 interface ExecuteQueryRequest {
   queryText: string;
@@ -206,6 +207,12 @@ export async function executeQuery(
 
     // Get org context for brand mention extraction
     const { orgId } = await getUserOrgContext();
+
+    // Track query volume (fire and forget - don't block response)
+    const volumeService = getQueryVolumeService();
+    volumeService.trackQuery(request.queryText, orgId).catch((error) => {
+      console.error('Query volume tracking failed:', error);
+    });
 
     // Extract brand mentions from responses (fire and forget - don't block response)
     const brandService = getBrandMentionService();
