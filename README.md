@@ -278,21 +278,30 @@ npm run build
 
 ### For Developers
 
-- **[Developer Guide](./DEVELOPER_GUIDE.md)** - Setup, architecture, conventions
-- **[Architecture](./ARCHITECTURE.md)** - System design, data models, services
-- **[Product Roadmap](./PRODUCT_ROADMAP.md)** - Feature planning and prioritization
-- **[Development Milestones](./DEVELOPMENT_MILESTONES.md)** - Complete development history
-- **[Deployment Guide](./DEPLOYMENT_GUIDE.md)** - Production deployment instructions
-- **[Supabase Setup](./SUPABASE_SETUP.md)** - Database configuration
+**📂 Documentation Directory**: `docs/`
 
-### Technical Decisions
+**Architecture & Design**:
+- **[Architecture Overview](./docs/architecture/ARCHITECTURE.md)** - System design and data models
+- **[Architecture Enhancements](./docs/architecture/ARCHITECTURE_ENHANCEMENT.md)** - Recent improvements
 
-- **[ADR-001: Real-time Query Status Updates](./docs/decisions/ADR-001-realtime-query-status-updates.md)** - Migration from polling to Supabase Realtime
+**Development Guides**:
+- **[Developer Guide](./docs/development/DEVELOPER_GUIDE.md)** - Setup, workflows, and conventions
+- **[Contributing](./CONTRIBUTING.md)** - How to contribute to the project
+- **[Code Review Checklist](./docs/development/CODE_REVIEW_CHECKLIST.md)** - Quality standards
 
-### Phase Documentation
+**Deployment**:
+- **[Deployment Guide](./docs/deployment/DEPLOYMENT_GUIDE.md)** - Production deployment
+- **[Deployment Checklist](./docs/deployment/DEPLOYMENT_CHECKLIST.md)** - Pre-deployment verification
+- **[Monitoring Setup](./docs/deployment/MONITORING_SETUP.md)** - Observability and alerts
 
-- **docs/**: Implementation plans and completion reports for each phase
-- **docs/decisions/**: Architectural Decision Records (ADRs)
+**Features**:
+- **[Scheduled Reports](./docs/features/SCHEDULED_REPORTS.md)** - Automated reporting system
+- **[Phase 18 Summary](./docs/features/PHASE_18_SUMMARY.md)** - Latest feature details
+- **[Admin Features](./docs/features/ADMIN_FEATURES_SPEC.md)** - Administrative capabilities
+
+**Project Management**:
+- **[Current Status](./docs/project-management/CURRENT_STATUS.md)** - Project health and metrics
+- **[Development Milestones](./docs/project-management/DEVELOPMENT_MILESTONES.md)** - Complete history
 
 ---
 
@@ -311,7 +320,12 @@ See `.claude/README.md` for development guidelines and decision frameworks.
 
 ## Contributing
 
-This is currently a proprietary internal development project. For questions or access requests, please contact the development team.
+We welcome contributions! Please see [CONTRIBUTING.md](./CONTRIBUTING.md) for:
+- Development workflow
+- Code standards
+- Testing requirements
+- Pull request process
+- Documentation guidelines
 
 ---
 
