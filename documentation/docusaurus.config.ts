@@ -5,15 +5,15 @@ import type * as Preset from '@docusaurus/preset-classic';
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
 // Environment-based configuration for dual deployment modes:
-// - Production (via gateway): clear-cite.signalx.studio/docs/
-// - Preview (direct Vercel): clear-cite-docs.vercel.app/
+// - Production (via gateway): aiq.signalx.studio/docs/
+// - Preview (direct Vercel): aiq-docs.vercel.app/
 const isProduction = process.env.VERCEL_ENV === 'production';
 const baseUrl = isProduction ? '/docs/' : '/';
-const url = isProduction ? 'https://clear-cite.signalx.studio' : 'https://clear-cite-docs.vercel.app';
+const url = isProduction ? 'https://aiq.signalx.studio' : 'https://aiq-docs.vercel.app';
 
 const config: Config = {
-  title: 'Clear Cite',
-  tagline: 'Citation Analysis and Query Discovery for Answer Engine Optimization',
+  title: 'AIQ',
+  tagline: 'Answer Intelligence Quotient - Measure Your AI Visibility',
   favicon: 'img/favicon.ico',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
@@ -28,7 +28,7 @@ const config: Config = {
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
   organizationName: 'signal-x-studio', // Usually your GitHub org/user name.
-  projectName: 'clear-cite', // Usually your repo name.
+  projectName: 'aiq', // Usually your repo name.
 
   onBrokenLinks: 'warn', // Allow broken links during initial documentation phase
 
@@ -47,7 +47,7 @@ const config: Config = {
         docs: {
           sidebarPath: './sidebars.ts',
           editUrl:
-            'https://github.com/signal-x-studio/clear-cite/tree/main/documentation/',
+            'https://github.com/signal-x-studio/aiq/tree/main/documentation/',
         },
         blog: false, // Disable blog
         theme: {
@@ -66,9 +66,9 @@ const config: Config = {
       respectPrefersColorScheme: false, // Override with dark default
     },
     navbar: {
-      title: 'Clear Cite',
+      title: 'AIQ',
       logo: {
-        alt: 'Clear Cite Logo',
+        alt: 'AIQ Logo',
         src: 'img/logo.svg',
       },
       items: [
@@ -79,12 +79,12 @@ const config: Config = {
           label: 'Documentation',
         },
         {
-          href: isProduction ? 'https://clear-cite.signalx.studio' : 'https://clear-cite.vercel.app',
+          href: isProduction ? 'https://aiq.signalx.studio' : 'https://aiq.vercel.app',
           label: 'App',
           position: 'left',
         },
         {
-          href: 'https://github.com/signal-x-studio/clear-cite',
+          href: 'https://github.com/signal-x-studio/aiq',
           label: 'GitHub',
           position: 'right',
         },
@@ -107,20 +107,20 @@ const config: Config = {
           items: [
             {
               label: 'Main App',
-              href: isProduction ? 'https://clear-cite.signalx.studio' : 'https://clear-cite.vercel.app',
+              href: isProduction ? 'https://aiq.signalx.studio' : 'https://aiq.vercel.app',
             },
             {
               label: 'GitHub',
-              href: 'https://github.com/signal-x-studio/clear-cite',
+              href: 'https://github.com/signal-x-studio/aiq',
             },
             {
               label: 'Issues',
-              href: 'https://github.com/signal-x-studio/clear-cite/issues',
+              href: 'https://github.com/signal-x-studio/aiq/issues',
             },
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Clear Cite. Built with Docusaurus.`,
+      copyright: `Copyright © ${new Date().getFullYear()} AIQ (Answer Intelligence Quotient). Built with Docusaurus.`,
     },
     prism: {
       theme: prismThemes.github,

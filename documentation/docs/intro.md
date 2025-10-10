@@ -4,11 +4,13 @@ sidebar_position: 1
 
 # Introduction
 
-Welcome to **Clear Cite** – the comprehensive platform for citation analysis and query discovery, designed to help you optimize your content for Answer Engines and Generative AI.
+Welcome to **AIQ (Answer Intelligence Quotient)** – the AI answer intelligence platform that helps you measure and improve your brand's visibility in AI-generated answers.
 
-## What is Clear Cite?
+*Formerly known as Clear Cite*
 
-Clear Cite is a powerful tool that helps you:
+## What is AIQ?
+
+AIQ is a powerful platform that helps you:
 
 - **Discover** what questions consumers are asking AI assistants
 - **Execute** queries across multiple LLM providers (Claude, GPT-4, Gemini, Perplexity)
@@ -24,7 +26,7 @@ As AI assistants become the primary way people search for information, tradition
 
 **The Problem**: Before AI assistants mention your brand, consumers search for solutions to their problems. If your domain isn't cited during this "pre-brand awareness" phase, you miss critical opportunities.
 
-**The Solution**: Clear Cite helps you identify these queries, track citation patterns, and optimize your content to become the trusted source AI models cite.
+**The Solution**: AIQ helps you measure your Answer Intelligence Quotient – a quantifiable score of your brand's visibility in AI answers. Track citations, benchmark competitors, and optimize your AI presence.
 
 ## Key Features
 
@@ -78,7 +80,7 @@ Track which domains get cited:
 
 ## How It Works
 
-Clear Cite combines:
+AIQ combines:
 1. **AI Query Generation**: Claude generates queries based on your industry and focus
 2. **Multi-LLM Execution**: Queries run across multiple AI providers in parallel
 3. **Citation Extraction**: Automatically extracts and tracks cited URLs
@@ -95,9 +97,9 @@ Ready to start optimizing for Answer Engines? Follow these guides:
 
 ## Need Help?
 
-- **GitHub Issues**: [Report bugs or request features](https://github.com/signal-x-studio/clear-cite/issues)
+- **GitHub Issues**: [Report bugs or request features](https://github.com/signal-x-studio/aiq/issues)
 - **Documentation**: Browse the guides in the sidebar
-- **Main App**: [Launch Clear Cite](https://clear-cite.vercel.app)
+- **Main App**: [Launch AIQ](https://aiq.signalx.studio)
 
 ---
 

@@ -1,8 +1,11 @@
-# Clear Cite Documentation
+# AIQ Documentation
+
+**Answer Intelligence Quotient - Measure Your AI Visibility**
 
 This documentation site is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
 
-**Live Site**: https://clear-cite-docs.vercel.app
+**Live Site**: https://aiq-docs.vercel.app
+**Main App**: https://aiq.signalx.studio
 
 ## Installation
 
