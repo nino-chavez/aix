@@ -1,6 +1,8 @@
-# Clear Cite - Citation Discovery & Analysis Platform
+# AIQ (Answer Intelligence Quotient)
 
-**Strategic Framework for Generative Engine Optimization**
+**Measure Your AI Visibility - AI Answer Intelligence Platform**
+
+*Formerly Clear Cite*
 
 ## Project Goal
 
@@ -19,7 +21,7 @@ Traditional SEO focuses on driving traffic through search engine rankings. In th
 
 ### The Solution
 
-This application provides a systematic approach to **Answer Engine Optimization (AEO)** and **Generative Engine Optimization (GEO)**:
+AIQ provides a systematic approach to measuring and improving your **Answer Intelligence Quotient** - your brand's visibility score in AI-generated answers:
 
 1. **Query Discovery Engine**: Generate unbranded, problem-focused queries that potential clients would ask before brand awareness
 2. **Multi-LLM Testing Pipeline**: Execute queries across major LLMs (Claude, Gemini, GPT-4, Perplexity) to capture responses and citations

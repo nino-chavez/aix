@@ -4,11 +4,10 @@ export default function Home() {
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-display-lg sm:text-display-xl font-display mb-6 bg-gradient-to-r from-brand-500 to-brand-600 bg-clip-text text-transparent">
-            Clear Cite
+            AIQ
           </h1>
           <p className="text-body-lg sm:text-heading-sm text-muted-foreground mb-8 sm:mb-12">
-            Uncover how potential clients search for solutions before they know
-            your brand exists.
+            Measure and improve your brand's visibility in AI-generated answers.
           </p>
 
           <div className="rounded-xl border border-border bg-card p-6 sm:p-8 mb-8 sm:mb-12">
@@ -78,7 +77,7 @@ export default function Home() {
                 Go to Dashboard
               </a>
               <a
-                href="https://clear-cite.signalx.studio/docs"
+                href="https://aiq.signalx.studio/docs"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-3 border border-border rounded-lg hover:bg-accent transition-all font-medium text-center"

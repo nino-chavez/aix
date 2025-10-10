@@ -44,11 +44,16 @@ export async function middleware(request: NextRequest) {
     return supabaseResponse;
   }
 
+  // Skip middleware for /docs routes - handled by Vercel rewrites to Docusaurus
+  if (pathname.startsWith('/docs')) {
+    return supabaseResponse;
+  }
+
   // Public routes that don't require authentication
   const publicRoutes = ['/', '/login', '/signup', '/auth/callback', '/auth/reset-password'];
 
   // Check if current path is public
-  const isPublicRoute = publicRoutes.some((route) => pathname === route || pathname.startsWith('/auth/'));
+  const isPublicRoute = publicRoutes.some((route) => pathname === route || pathname.startsWith('/auth/') || pathname.startsWith('/docs'));
 
   // If not authenticated and trying to access protected route
   if (!user && !isPublicRoute) {
@@ -88,7 +93,8 @@ export const config = {
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      * - public folder
+     * - docs (handled by Next.js rewrites to Docusaurus)
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|docs|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };

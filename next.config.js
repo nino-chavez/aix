@@ -28,6 +28,10 @@ const nextConfig = {
   async rewrites() {
     return [
       {
+        source: '/docs',
+        destination: 'https://clear-cite-docs.vercel.app/docs',
+      },
+      {
         source: '/docs/:path*',
         destination: 'https://clear-cite-docs.vercel.app/docs/:path*',
       },

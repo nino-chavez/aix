@@ -4,9 +4,9 @@ import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Clear Cite',
+  title: 'AIQ - Answer Intelligence Quotient',
   description:
-    'Uncover pre-brand-awareness search patterns and optimize for AI-generated answers',
+    'Measure and improve your brand\'s visibility in AI-generated answers. Track citations, benchmark competitors, and optimize your AI presence.',
 };
 
 export default function RootLayout({
