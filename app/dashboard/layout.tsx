@@ -21,8 +21,10 @@ import {
   Users,
   Key,
   TrendingUp,
-  Activity
+  Activity,
+  LogOut
 } from 'lucide-react';
+import { SignOutButton } from '@/components/auth/SignOutButton';
 import {
   Sheet,
   SheetContent,
@@ -183,6 +185,12 @@ export default function DashboardLayout({
                       Documentation
                     </a>
                   </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-white/10" />
+                  <DropdownMenuItem asChild>
+                    <SignOutButton className="flex items-center gap-2 text-red-400 hover:text-red-300 cursor-pointer w-full">
+                      Sign Out
+                    </SignOutButton>
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </nav>
@@ -293,6 +301,13 @@ export default function DashboardLayout({
                     <BookOpen className="h-5 w-5" />
                     Documentation
                   </a>
+
+                  <div className="my-2 border-t border-white/10" />
+
+                  {/* Sign Out */}
+                  <SignOutButton className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 hover:text-red-300 w-full text-left">
+                    Sign Out
+                  </SignOutButton>
                 </nav>
               </SheetContent>
             </Sheet>
