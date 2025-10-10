@@ -12,7 +12,7 @@ import { validateApiKeys } from '@/app/actions/queries';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export const metadata = {
-  title: 'Execute Query | Clear Cite',
+  title: 'Execute Query | AIQ',
   description: 'Run queries across multiple LLM providers and analyze citations',
 };
 
@@ -30,8 +30,8 @@ export default async function ExecuteQueryPage({ searchParams }: PageProps) {
     <div className="space-y-6 p-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Execute Query</h1>
-        <p className="text-muted-foreground mt-2">
+        <h1 className="text-3xl font-bold tracking-tight text-white">Execute Query</h1>
+        <p className="text-white/70 mt-2">
           Run queries across multiple LLM providers to analyze citation patterns and competitive intelligence
         </p>
       </div>
@@ -46,70 +46,55 @@ export default async function ExecuteQueryPage({ searchParams }: PageProps) {
           querySetId={setId}
         />
       ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle>No API Keys Configured</CardTitle>
-            <CardDescription>
-              You need to configure at least one LLM provider API key to execute queries.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                Add API keys to your environment variables:
-              </p>
-              <pre className="bg-muted p-4 rounded-md text-xs overflow-x-auto">
-                {`# .env.local
+        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-8 backdrop-blur-sm">
+          <h2 className="text-xl font-semibold text-white mb-2">No API Keys Configured</h2>
+          <p className="text-sm text-white/60 mb-6">
+            You need to configure at least one LLM provider API key to execute queries.
+          </p>
+
+          <div className="space-y-4">
+            <p className="text-sm text-white/70">
+              Add API keys to your environment variables:
+            </p>
+            <pre className="bg-black/40 border border-white/10 p-4 rounded-md text-xs overflow-x-auto text-white/80">
+              {`# .env.local
 ANTHROPIC_API_KEY=sk-ant-...
 OPENAI_API_KEY=sk-...
 GOOGLE_AI_API_KEY=...
 PERPLEXITY_API_KEY=pplx-...`}
-              </pre>
-              <p className="text-sm text-muted-foreground">
-                After adding keys, restart your development server.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+            </pre>
+            <p className="text-sm text-white/60">
+              After adding keys, restart your development server.
+            </p>
+          </div>
+        </div>
       )}
 
       {/* Info Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">Query Types</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">
-              Problem-focused queries work best for citation analysis. Focus on user problems,
-              solutions, and decision-making queries.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6 backdrop-blur-sm">
+          <h3 className="text-sm font-semibold text-white mb-3">Query Types</h3>
+          <p className="text-xs text-white/60">
+            Problem-focused queries work best for citation analysis. Focus on user problems,
+            solutions, and decision-making queries.
+          </p>
+        </div>
 
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">Batch Execution</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">
-              Run multiple queries at once to build comprehensive datasets. Results are
-              automatically saved to the database.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6 backdrop-blur-sm">
+          <h3 className="text-sm font-semibold text-white mb-3">Batch Execution</h3>
+          <p className="text-xs text-white/60">
+            Run multiple queries at once to build comprehensive datasets. Results are
+            automatically saved to the database.
+          </p>
+        </div>
 
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">Cost Estimation</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">
-              Typical cost per query: $0.01-0.05 depending on provider and response length. Batch
-              queries are executed in parallel for speed.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6 backdrop-blur-sm">
+          <h3 className="text-sm font-semibold text-white mb-3">Cost Estimation</h3>
+          <p className="text-xs text-white/60">
+            Typical cost per query: $0.01-0.05 depending on provider and response length. Batch
+            queries are executed in parallel for speed.
+          </p>
+        </div>
       </div>
     </div>
   );

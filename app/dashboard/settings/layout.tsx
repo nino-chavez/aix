@@ -1,7 +1,7 @@
 import { SettingsNav } from '@/components/settings/SettingsNav';
 
 export const metadata = {
-  title: 'Settings | Clear Cite',
+  title: 'Settings | AIQ',
   description: 'Manage your organization settings and preferences',
 };
 

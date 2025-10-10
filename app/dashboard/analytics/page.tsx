@@ -234,11 +234,11 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Documentation Help Card */}
-      <div className="rounded-lg border bg-blue-50 border-blue-200 p-6">
+      <div className="rounded-lg border bg-blue-500/10 border-blue-500/20 p-6">
         <div className="flex items-start gap-4">
           <div className="flex-shrink-0">
             <svg
-              className="h-6 w-6 text-blue-600"
+              className="h-6 w-6 text-blue-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -252,15 +252,15 @@ export default function AnalyticsPage() {
             </svg>
           </div>
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-blue-900 mb-2">
+            <h3 className="text-lg font-semibold text-white mb-2">
               Need Help Understanding Your Analytics?
             </h3>
-            <p className="text-blue-800 mb-4">
+            <p className="text-white/80 mb-4">
               Learn how to interpret citation data, identify opportunities, and develop winning content strategies.
             </p>
             <div className="flex gap-3">
               <a
-                href="https://clear-cite.signalx.studio/docs/user-guide/analytics"
+                href="https://aiq.signalx.studio/docs/user-guide/analytics"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm font-medium"
@@ -271,7 +271,7 @@ export default function AnalyticsPage() {
                 </svg>
               </a>
               <a
-                href="https://clear-cite.signalx.studio/docs/workflows/competitive-analysis"
+                href="https://aiq.signalx.studio/docs/workflows/competitive-analysis"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 border border-blue-600 text-blue-700 rounded-md hover:bg-blue-100 transition-colors text-sm font-medium"

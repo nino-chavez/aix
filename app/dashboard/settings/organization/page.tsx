@@ -3,7 +3,7 @@ import { OrganizationForm } from '@/components/settings/OrganizationForm';
 import { Card } from '@/components/ui/card';
 
 export const metadata = {
-  title: 'Organization Settings | Clear Cite',
+  title: 'Organization Settings | AIQ',
   description: 'Manage your organization profile and preferences',
 };
 

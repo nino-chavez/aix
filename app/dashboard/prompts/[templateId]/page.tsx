@@ -35,7 +35,7 @@ import {
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Template Details | Clear Cite',
+  title: 'Template Details | AIQ',
   description: 'View and manage prompt template',
 };
 

@@ -112,12 +112,12 @@ async function StatsOverview() {
 
 export default function RecommendationsPage() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 p-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Query Recommendations</h1>
-          <p className="text-muted-foreground">
+          <h1 className="text-3xl font-bold tracking-tight text-white">Query Recommendations</h1>
+          <p className="text-white/70">
             AI-powered query suggestions to maximize your citation opportunities
           </p>
         </div>

@@ -22,7 +22,7 @@ import { Plus, Star, Clock, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Prompt Library | Clear Cite',
+  title: 'Prompt Library | AIQ',
   description: 'Manage reusable prompt templates with versioning',
 };
 
@@ -215,11 +215,11 @@ async function PopularTemplates() {
 
 export default function PromptsPage() {
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 p-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Prompt Library</h1>
-        <p className="mt-2 text-muted-foreground">
+        <h1 className="text-3xl font-bold tracking-tight text-white">Prompt Library</h1>
+        <p className="mt-2 text-white/70">
           Create, version, and reuse prompt templates for systematic prompt engineering
         </p>
       </div>

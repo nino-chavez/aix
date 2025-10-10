@@ -14,7 +14,7 @@ import { BrandQueryInsights } from '@/components/brands/BrandQueryInsights';
 import { NarrativeQueryCorrelation } from '@/components/brands/NarrativeQueryCorrelation';
 
 export const metadata: Metadata = {
-  title: 'Brand Intelligence | Clear Cite',
+  title: 'Brand Intelligence | AIQ',
   description:
     'Track brand mentions, sentiment, and visibility in LLM responses',
 };
@@ -23,13 +23,13 @@ export const dynamic = 'force-dynamic';
 
 export default async function BrandsPage() {
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 p-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className="text-3xl font-bold tracking-tight text-white">
           Brand Intelligence
         </h1>
-        <p className="mt-2 text-muted-foreground">
+        <p className="mt-2 text-white/70">
           Track how your brand and competitors appear in AI-generated responses.
         </p>
       </div>

@@ -6,13 +6,16 @@
 // Force dynamic rendering (required for Supabase cookies)
 export const dynamic = 'force-dynamic';
 
+export const metadata = {
+  title: 'AIQ - Query Explorer',
+};
+
 import { Suspense } from 'react';
 import { ArrowLeft, Search } from 'lucide-react';
 import Link from 'next/link';
 import { getQueries } from '@/app/actions/analytics';
 import { QueryExplorerTable } from '@/components/dashboard/analytics/QueryExplorerTable';
 import { QuerySearchBar } from '@/components/dashboard/analytics/QuerySearchBar';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface PageProps {
   searchParams: Promise<{
@@ -36,7 +39,7 @@ export default async function QueryExplorerPage({ searchParams }: PageProps) {
       {/* Back Navigation */}
       <Link
         href="/dashboard/analytics"
-        className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center text-sm text-white/70 hover:text-white"
       >
         <ArrowLeft className="mr-2 h-4 w-4" />
         Back to Dashboard
@@ -44,10 +47,10 @@ export default async function QueryExplorerPage({ searchParams }: PageProps) {
 
       {/* Page Header */}
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className="text-3xl font-bold tracking-tight text-white">
           Query Explorer
         </h1>
-        <p className="text-muted-foreground mt-1">
+        <p className="text-white/70 mt-1">
           Search and analyze all queries with provider responses and citation statistics
         </p>
       </div>
@@ -56,21 +59,21 @@ export default async function QueryExplorerPage({ searchParams }: PageProps) {
       <QuerySearchBar initialSearch={search} />
 
       {/* Query Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <div className="bg-white/[0.03] border border-white/10 rounded-xl backdrop-blur-sm">
+        <div className="p-6 border-b border-white/10">
+          <h2 className="text-xl font-semibold text-white flex items-center gap-2">
             <Search className="h-5 w-5" />
             Query Results
-          </CardTitle>
-          <CardDescription>
+          </h2>
+          <p className="text-white/60 text-sm mt-1">
             {queriesResult.total
               ? `Found ${queriesResult.total.toLocaleString()} quer${
                   queriesResult.total === 1 ? 'y' : 'ies'
                 }`
               : 'No queries found'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </p>
+        </div>
+        <div className="p-6">
           <Suspense fallback={<TableSkeleton />}>
             {queriesResult.success && queriesResult.data ? (
               <QueryExplorerTable
@@ -79,13 +82,13 @@ export default async function QueryExplorerPage({ searchParams }: PageProps) {
                 currentPage={currentPage}
               />
             ) : (
-              <div className="flex items-center justify-center h-64 text-muted-foreground">
+              <div className="flex items-center justify-center h-64 text-white/70">
                 {queriesResult.error || 'Failed to load queries'}
               </div>
             )}
           </Suspense>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
@@ -94,7 +97,7 @@ function TableSkeleton() {
   return (
     <div className="space-y-3">
       {[1, 2, 3, 4, 5].map((i) => (
-        <div key={i} className="h-20 bg-muted rounded animate-pulse" />
+        <div key={i} className="h-20 bg-white/5 rounded animate-pulse" />
       ))}
     </div>
   );

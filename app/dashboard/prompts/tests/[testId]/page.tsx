@@ -37,7 +37,7 @@ import {
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Test Details | Clear Cite',
+  title: 'Test Details | AIQ',
   description: 'View A/B test results and analysis',
 };
 
