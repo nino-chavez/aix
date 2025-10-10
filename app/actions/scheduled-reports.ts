@@ -10,12 +10,22 @@ import {
   type ScheduledReport,
   type ReportExecution,
   type ReportFrequency,
+  type ReportTemplateType,
+  type ReportDateRangeType,
   type ReportFormat,
   type ReportStatus,
 } from '@/lib/services/scheduled-reports';
 
 // Re-export types
-export type { ScheduledReport, ReportExecution, ReportFrequency, ReportFormat, ReportStatus };
+export type {
+  ScheduledReport,
+  ReportExecution,
+  ReportFrequency,
+  ReportTemplateType,
+  ReportDateRangeType,
+  ReportFormat,
+  ReportStatus,
+};
 
 // ============================================================================
 // Scheduled Report Management
@@ -23,30 +33,42 @@ export type { ScheduledReport, ReportExecution, ReportFrequency, ReportFormat, R
 
 export async function createScheduledReport(params: {
   orgId: string;
+  createdBy: string;
   name: string;
   description?: string;
-  reportType: string;
+  templateId?: string;
+  templateType: ReportTemplateType;
+  dateRangeType: ReportDateRangeType;
   frequency: ReportFrequency;
-  scheduleConfig: ScheduledReport['schedule_config'];
+  dayOfWeek?: number;
+  dayOfMonth?: number;
+  timeOfDay?: string;
+  timezone?: string;
   format: ReportFormat;
   recipients: string[];
-  filters?: Record<string, any>;
-  template?: string;
-  createdBy: string;
+  ccRecipients?: string[];
+  includeCsv?: boolean;
+  config?: Record<string, unknown>;
 }): Promise<{ success: boolean; report?: ScheduledReport; error?: string }> {
   await getUserOrgContext();
   return await scheduledReportsService.createScheduledReport({
     org_id: params.orgId,
+    created_by: params.createdBy,
     name: params.name,
     description: params.description,
-    report_type: params.reportType,
+    template_id: params.templateId,
+    template_type: params.templateType,
+    date_range_type: params.dateRangeType,
     frequency: params.frequency,
-    schedule_config: params.scheduleConfig,
+    day_of_week: params.dayOfWeek,
+    day_of_month: params.dayOfMonth,
+    time_of_day: params.timeOfDay,
+    timezone: params.timezone,
     format: params.format,
     recipients: params.recipients,
-    filters: params.filters,
-    template: params.template,
-    created_by: params.createdBy,
+    cc_recipients: params.ccRecipients,
+    include_csv: params.includeCsv,
+    config: params.config,
   });
 }
 
@@ -94,4 +116,17 @@ export async function executeReportNow(
 ): Promise<{ success: boolean; execution?: ReportExecution; error?: string }> {
   await getUserOrgContext();
   return await scheduledReportsService.executeReportNow(reportId);
+}
+
+// ============================================================================
+// Report Templates
+// ============================================================================
+
+export async function getReportTemplates(): Promise<{
+  success: boolean;
+  templates?: any[];
+  error?: string;
+}> {
+  await getUserOrgContext();
+  return await scheduledReportsService.getReportTemplates();
 }

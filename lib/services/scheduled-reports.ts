@@ -2,52 +2,37 @@
  * Scheduled Reports Service
  *
  * Auto-generate and email reports on a schedule.
+ * Aligned with migration 20251030000000_create_scheduled_reports.sql
  */
 
 import { createClient } from '@/lib/supabase/server';
+import type {
+  ReportFrequency,
+  ReportTemplateType,
+  ReportDateRangeType,
+  ReportFormat,
+  ReportExecutionStatus,
+  ScheduledReport as DBScheduledReport,
+  ReportExecution as DBReportExecution,
+} from '@/lib/types/scheduled-reports';
 
-// ============================================================================
-// Types
-// ============================================================================
+// Re-export types from the schema
+export type {
+  ReportFrequency,
+  ReportTemplateType,
+  ReportDateRangeType,
+  ReportFormat,
+  ReportExecutionStatus,
+}
 
-export type ReportFrequency = 'daily' | 'weekly' | 'monthly';
-export type ReportFormat = 'pdf' | 'csv' | 'json';
-export type ReportStatus = 'active' | 'paused' | 'failed';
+// Simplified types for service layer
+export type ReportStatus = 'active' | 'paused';
 
-export interface ScheduledReport {
-  id: string;
-  org_id: string;
-  name: string;
-  description?: string;
-  report_type: string;
-  frequency: ReportFrequency;
-  schedule_config: {
-    day_of_week?: number; // 0-6 for weekly
-    day_of_month?: number; // 1-31 for monthly
-    hour?: number; // 0-23
-    timezone?: string;
-  };
-  format: ReportFormat;
-  recipients: string[];
-  filters?: Record<string, any>;
-  template?: string;
+export interface ScheduledReport extends Omit<DBScheduledReport, 'is_active'> {
   status: ReportStatus;
-  last_run_at?: string;
-  next_run_at?: string;
-  created_by: string;
-  created_at: string;
-  updated_at: string;
 }
 
-export interface ReportExecution {
-  id: string;
-  report_id: string;
-  executed_at: string;
-  status: 'success' | 'failed';
-  output_url?: string;
-  error_message?: string;
-  execution_time_ms: number;
-}
+export interface ReportExecution extends DBReportExecution {}
 
 // ============================================================================
 // Scheduled Reports Class
@@ -59,42 +44,47 @@ export class ScheduledReportsService {
    */
   async createScheduledReport(params: {
     org_id: string;
+    created_by: string;
     name: string;
     description?: string;
-    report_type: string;
+    template_id?: string;
+    template_type: ReportTemplateType;
+    date_range_type: ReportDateRangeType;
     frequency: ReportFrequency;
-    schedule_config: ScheduledReport['schedule_config'];
+    day_of_week?: number;
+    day_of_month?: number;
+    time_of_day?: string;
+    timezone?: string;
     format: ReportFormat;
     recipients: string[];
-    filters?: Record<string, any>;
-    template?: string;
-    created_by: string;
+    cc_recipients?: string[];
+    include_csv?: boolean;
+    config?: Record<string, unknown>;
   }): Promise<{ success: boolean; report?: ScheduledReport; error?: string }> {
     try {
       const supabase = await createClient();
-
-      // Calculate next run time
-      const next_run_at = this.calculateNextRun(
-        params.frequency,
-        params.schedule_config
-      );
 
       const { data, error } = await supabase
         .from('scheduled_reports')
         .insert({
           org_id: params.org_id,
+          created_by: params.created_by,
           name: params.name,
-          description: params.description,
-          report_type: params.report_type,
+          description: params.description || null,
+          template_id: params.template_id || null,
+          template_type: params.template_type,
+          date_range_type: params.date_range_type,
           frequency: params.frequency,
-          schedule_config: params.schedule_config,
+          day_of_week: params.day_of_week || null,
+          day_of_month: params.day_of_month || null,
+          time_of_day: params.time_of_day || '09:00:00',
+          timezone: params.timezone || 'UTC',
           format: params.format,
           recipients: params.recipients,
-          filters: params.filters,
-          template: params.template,
-          status: 'active',
-          next_run_at: next_run_at.toISOString(),
-          created_by: params.created_by,
+          cc_recipients: params.cc_recipients || [],
+          include_csv: params.include_csv || false,
+          config: params.config || {},
+          is_active: true,
         })
         .select()
         .single();
@@ -104,7 +94,9 @@ export class ScheduledReportsService {
         return { success: false, error: error.message };
       }
 
-      return { success: true, report: data };
+      // Map is_active to status for the response
+      const report = { ...data, status: data.is_active ? 'active' as const : 'paused' as const };
+      return { success: true, report };
     } catch (err) {
       console.error('Error creating scheduled report:', err);
       return {
@@ -119,26 +111,10 @@ export class ScheduledReportsService {
    */
   async updateScheduledReport(
     reportId: string,
-    updates: Partial<Omit<ScheduledReport, 'id' | 'org_id' | 'created_at' | 'updated_at'>>
+    updates: Partial<Omit<DBScheduledReport, 'id' | 'org_id' | 'created_at' | 'updated_at' | 'created_by'>>
   ): Promise<{ success: boolean; report?: ScheduledReport; error?: string }> {
     try {
       const supabase = await createClient();
-
-      // Recalculate next run if frequency or schedule changed
-      if (updates.frequency || updates.schedule_config) {
-        const { data: current } = await supabase
-          .from('scheduled_reports')
-          .select('frequency, schedule_config')
-          .eq('id', reportId)
-          .single();
-
-        if (current) {
-          const frequency = updates.frequency || current.frequency;
-          const schedule_config = updates.schedule_config || current.schedule_config;
-          const next_run_at = this.calculateNextRun(frequency, schedule_config);
-          (updates as any).next_run_at = next_run_at.toISOString();
-        }
-      }
 
       const { data, error } = await supabase
         .from('scheduled_reports')
@@ -152,7 +128,9 @@ export class ScheduledReportsService {
         return { success: false, error: error.message };
       }
 
-      return { success: true, report: data };
+      // Map is_active to status for the response
+      const report = { ...data, status: data.is_active ? 'active' as const : 'paused' as const };
+      return { success: true, report };
     } catch (err) {
       console.error('Error updating scheduled report:', err);
       return {
@@ -179,7 +157,8 @@ export class ScheduledReportsService {
         .order('created_at', { ascending: false });
 
       if (status) {
-        query = query.eq('status', status);
+        const isActive = status === 'active';
+        query = query.eq('is_active', isActive);
       }
 
       const { data, error } = await query;
@@ -189,7 +168,13 @@ export class ScheduledReportsService {
         return { success: false, error: error.message };
       }
 
-      return { success: true, reports: data || [] };
+      // Map is_active to status for each report
+      const reports = (data || []).map(report => ({
+        ...report,
+        status: report.is_active ? 'active' as const : 'paused' as const
+      }));
+
+      return { success: true, reports };
     } catch (err) {
       console.error('Error getting scheduled reports:', err);
       return {
@@ -238,9 +223,11 @@ export class ScheduledReportsService {
     try {
       const supabase = await createClient();
 
+      const isActive = status === 'active';
+
       const { error } = await supabase
         .from('scheduled_reports')
-        .update({ status })
+        .update({ is_active: isActive })
         .eq('id', reportId);
 
       if (error) {
@@ -311,19 +298,45 @@ export class ScheduledReportsService {
       }
 
       const startTime = Date.now();
+      let executionStatus: ReportExecutionStatus = 'generating';
+      let errorMessage: string | null = null;
+      let htmlContent: string | null = null;
+      let reportData: Record<string, unknown> | null = null;
 
-      // TODO: Generate actual report based on report_type
-      // For now, just record the execution
-      const execution: Omit<ReportExecution, 'id'> = {
-        report_id: reportId,
-        executed_at: new Date().toISOString(),
-        status: 'success',
-        execution_time_ms: Date.now() - startTime,
-      };
+      try {
+        // Import and use ReportGenerator
+        const { ReportGenerator } = await import('./report-generator');
+        const generator = new ReportGenerator(report.org_id);
 
+        const result = await generator.generateReport(
+          report.template_type,
+          report.date_range_type
+        );
+
+        htmlContent = result.html;
+        reportData = result.data as unknown as Record<string, unknown>;
+        executionStatus = 'success';
+      } catch (genError) {
+        console.error('Error generating report:', genError);
+        executionStatus = 'failed';
+        errorMessage = genError instanceof Error ? genError.message : 'Unknown generation error';
+      }
+
+      const generationTimeMs = Date.now() - startTime;
+
+      // Record execution
       const { data, error } = await supabase
         .from('report_executions')
-        .insert(execution)
+        .insert({
+          report_id: reportId,
+          executed_at: new Date().toISOString(),
+          status: executionStatus,
+          report_data: reportData,
+          html_content: htmlContent,
+          error_message: errorMessage,
+          generation_time_ms: generationTimeMs,
+          total_time_ms: generationTimeMs,
+        })
         .select()
         .single();
 
@@ -332,10 +345,10 @@ export class ScheduledReportsService {
         return { success: false, error: error.message };
       }
 
-      // Update last_run_at
+      // Update last_sent_at
       await supabase
         .from('scheduled_reports')
-        .update({ last_run_at: new Date().toISOString() })
+        .update({ last_sent_at: new Date().toISOString() })
         .eq('id', reportId);
 
       return { success: true, execution: data };
@@ -349,47 +362,39 @@ export class ScheduledReportsService {
   }
 
   // ============================================================================
-  // Helper Methods
+  // Template Management
   // ============================================================================
 
   /**
-   * Calculate next run time based on frequency and schedule config
+   * Get available report templates
    */
-  private calculateNextRun(
-    frequency: ReportFrequency,
-    config: ScheduledReport['schedule_config']
-  ): Date {
-    const now = new Date();
-    const next = new Date(now);
+  async getReportTemplates(): Promise<{
+    success: boolean;
+    templates?: any[];
+    error?: string;
+  }> {
+    try {
+      const supabase = await createClient();
 
-    const hour = config.hour || 9; // Default to 9 AM
+      const { data, error } = await supabase
+        .from('report_templates')
+        .select('*')
+        .eq('is_public', true)
+        .order('category', { ascending: true });
 
-    switch (frequency) {
-      case 'daily':
-        next.setHours(hour, 0, 0, 0);
-        if (next <= now) {
-          next.setDate(next.getDate() + 1);
-        }
-        break;
+      if (error) {
+        console.error('Error getting report templates:', error);
+        return { success: false, error: error.message };
+      }
 
-      case 'weekly':
-        const targetDay = config.day_of_week || 1; // Default to Monday
-        next.setHours(hour, 0, 0, 0);
-        const daysUntilTarget = (targetDay + 7 - next.getDay()) % 7;
-        next.setDate(next.getDate() + (daysUntilTarget || 7));
-        break;
-
-      case 'monthly':
-        const targetDate = config.day_of_month || 1; // Default to 1st of month
-        next.setHours(hour, 0, 0, 0);
-        next.setDate(targetDate);
-        if (next <= now) {
-          next.setMonth(next.getMonth() + 1);
-        }
-        break;
+      return { success: true, templates: data || [] };
+    } catch (err) {
+      console.error('Error getting report templates:', err);
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : 'Unknown error'
+      };
     }
-
-    return next;
   }
 }
 
