@@ -6,7 +6,7 @@
 'use server';
 
 import type { LLMProvider } from '@/lib/api/llm-client-base';
-import { getServerSupabase } from '@/lib/supabase/server-client';
+import { getEnhancedServiceRoleClient } from '@/lib/supabase/enhanced-service-client';
 import { requireAuth } from '@/lib/auth/server-auth';
 
 interface CostDashboardParams {
@@ -70,34 +70,47 @@ export async function getCostDashboard(
     // Require authentication
     await requireAuth();
 
-    const supabase = getServerSupabase();
+    const serviceClient = getEnhancedServiceRoleClient();
     const { startDate, endDate, userId, workspaceId, provider } = params;
 
-    // Build query with filters
-    let query = supabase
-      .from('cost_tracking')
-      .select('*')
-      .gte('created_at', startDate.toISOString())
-      .lte('created_at', endDate.toISOString())
-      .order('created_at', { ascending: false });
+    const result = await serviceClient.executeWithElevatedPrivileges(
+      async (supabase) => {
+        // Build query with filters
+        let query = supabase
+          .from('cost_tracking')
+          .select('*')
+          .gte('created_at', startDate.toISOString())
+          .lte('created_at', endDate.toISOString())
+          .order('created_at', { ascending: false });
 
-    if (userId) {
-      query = query.eq('user_id', userId);
+        if (userId) {
+          query = query.eq('user_id', userId);
+        }
+
+        if (workspaceId) {
+          query = query.eq('workspace_id', workspaceId);
+        }
+
+        if (provider) {
+          query = query.eq('provider', provider);
+        }
+
+        const { data: costs, error } = await query;
+
+        if (error) {
+          throw new Error(`Database query failed: ${error.message}`);
+        }
+
+        return costs;
+      },
+      'get_cost_dashboard'
+    );
+
+    if (!result.success) {
+      throw new Error(result.error || 'Failed to fetch cost data');
     }
 
-    if (workspaceId) {
-      query = query.eq('workspace_id', workspaceId);
-    }
-
-    if (provider) {
-      query = query.eq('provider', provider);
-    }
-
-    const { data: costs, error } = await query;
-
-    if (error) {
-      throw new Error(`Database query failed: ${error.message}`);
-    }
+    const costs = result.data;
 
     if (!costs || costs.length === 0) {
       return {
@@ -303,25 +316,38 @@ export async function exportCostData(params: {
     // Require authentication
     await requireAuth();
 
-    const supabase = getServerSupabase();
+    const serviceClient = getEnhancedServiceRoleClient();
     const { startDate, endDate, provider } = params;
 
-    let query = supabase
-      .from('cost_tracking')
-      .select('*')
-      .gte('created_at', startDate.toISOString())
-      .lte('created_at', endDate.toISOString())
-      .order('created_at', { ascending: false });
+    const result = await serviceClient.executeWithElevatedPrivileges(
+      async (supabase) => {
+        let query = supabase
+          .from('cost_tracking')
+          .select('*')
+          .gte('created_at', startDate.toISOString())
+          .lte('created_at', endDate.toISOString())
+          .order('created_at', { ascending: false });
 
-    if (provider) {
-      query = query.eq('provider', provider);
+        if (provider) {
+          query = query.eq('provider', provider);
+        }
+
+        const { data: costs, error } = await query;
+
+        if (error) {
+          throw new Error(`Database query failed: ${error.message}`);
+        }
+
+        return costs;
+      },
+      'export_cost_data'
+    );
+
+    if (!result.success) {
+      throw new Error(result.error || 'Failed to fetch cost data');
     }
 
-    const { data: costs, error } = await query;
-
-    if (error) {
-      throw new Error(`Database query failed: ${error.message}`);
-    }
+    const costs = result.data;
 
     if (!costs || costs.length === 0) {
       return {
@@ -432,17 +458,30 @@ export async function getCostBreakdown(params: {
     }
 
     // For query_type, we need to fetch directly
-    const supabase = getServerSupabase();
+    const serviceClient = getEnhancedServiceRoleClient();
 
-    const { data: costs, error } = await supabase
-      .from('cost_tracking')
-      .select('query_type, cost_usd')
-      .gte('created_at', params.startDate.toISOString())
-      .lte('created_at', params.endDate.toISOString());
+    const queryResult = await serviceClient.executeWithElevatedPrivileges(
+      async (supabase) => {
+        const { data: costs, error } = await supabase
+          .from('cost_tracking')
+          .select('query_type, cost_usd')
+          .gte('created_at', params.startDate.toISOString())
+          .lte('created_at', params.endDate.toISOString());
 
-    if (error || !costs) {
-      throw new Error('Failed to fetch query type breakdown');
+        if (error || !costs) {
+          throw new Error('Failed to fetch query type breakdown');
+        }
+
+        return costs;
+      },
+      'get_cost_breakdown_by_query_type'
+    );
+
+    if (!queryResult.success) {
+      throw new Error(queryResult.error || 'Failed to fetch query type breakdown');
     }
+
+    const costs = queryResult.data;
 
     const typeMap = new Map<string, { cost: number; count: number }>();
     let total = 0;

@@ -6,7 +6,7 @@
 'use server';
 
 import type { LLMProvider } from '@/lib/api/llm-client-base';
-import { getServerSupabase } from '@/lib/supabase/server-client';
+import { getEnhancedServiceRoleClient } from '@/lib/supabase/enhanced-service-client';
 import { requireAuth } from '@/lib/auth/server-auth';
 import {
   linearRegressionForecast,

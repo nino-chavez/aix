@@ -44,7 +44,7 @@ score = (competitor_citations × 2) +
 ### Difficulty Levels
 
 **Low** (Easy Wins)
-- Average position ≥6 OR <3 competitors
+- Average position ≥6 OR &lt;3 competitors
 - Good starting point for new content
 
 **Medium** (Moderate Effort)
@@ -138,7 +138,7 @@ Get notified when content needs updating:
 - Action: Add recent developments
 
 **Low Performance**
-- Citation rate <30%
+- Citation rate &lt;30%
 - Action: Improve depth and coverage
 
 **Competitor Outranking**
@@ -286,13 +286,13 @@ Export content performance:
 A: Weekly for active content marketing, monthly for maintenance.
 
 **Q: What's a good citation rate?**
-A: >50% is good, >70% is excellent, <30% needs improvement.
+A: &gt;50% is good, &gt;70% is excellent, &lt;30% needs improvement.
 
 **Q: How many target queries per content?**
 A: 5-15 related queries per piece works well.
 
 **Q: When should I refresh content?**
-A: When decaying, >90 days old, or <30% citation rate.
+A: When decaying, &gt;90 days old, or &lt;30% citation rate.
 
 **Q: How does clustering decide topic count?**
 A: Uses elbow method on query similarity to find optimal clusters.

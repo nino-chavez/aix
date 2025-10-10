@@ -425,7 +425,7 @@ Match conversational query patterns
 ```
 - Alt text: "Turning off water supply valve under sink"
 - File name: turn-off-water-supply-valve.jpg
-- Compression: <200KB per image
+- Compression: &lt;200KB per image
 - Responsive: Multiple sizes
 ```
 

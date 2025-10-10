@@ -653,9 +653,9 @@ Track what caused citation changes:
 ### Citation Volatility
 
 **Volatility Score**: How stable are citations?
-- **Low (<20%)**: Stable rankings
+- **Low (&lt;20%)**: Stable rankings
 - **Medium (20-40%)**: Normal fluctuation
-- **High (>40%)**: Unstable positions
+- **High (&gt;40%)**: Unstable positions
 
 **Volatility Factors**:
 - Query ambiguity
