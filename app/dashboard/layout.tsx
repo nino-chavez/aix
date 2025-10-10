@@ -1,13 +1,26 @@
 /**
  * Dashboard Layout
- * Mobile-first responsive layout with Sheet navigation
+ * Mobile-first responsive layout with comprehensive navigation
  */
 
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, Play, Sparkles, Library, BookOpen, Menu, DollarSign, Building2 } from 'lucide-react';
+import {
+  BarChart3,
+  Play,
+  Sparkles,
+  Library,
+  BookOpen,
+  Menu,
+  Building2,
+  Home,
+  Brain,
+  Settings,
+  Users,
+  Key
+} from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -16,15 +29,22 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
 const navItems = [
+  { href: '/dashboard', label: 'Dashboard', icon: Home },
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/dashboard/generate', label: 'Generate', icon: Sparkles },
-  { href: '/dashboard/library', label: 'Library', icon: Library },
   { href: '/dashboard/execute', label: 'Execute', icon: Play },
+  { href: '/dashboard/recommendations', label: 'Recommendations', icon: Brain },
   { href: '/dashboard/brands', label: 'Brands', icon: Building2 },
-  { href: '/dashboard/admin/costs', label: 'Costs', icon: DollarSign },
 ];
 
 export default function DashboardLayout({
@@ -35,6 +55,9 @@ export default function DashboardLayout({
   const pathname = usePathname();
 
   const isActive = (href: string) => {
+    if (href === '/dashboard') {
+      return pathname === '/dashboard';
+    }
     if (href === '/dashboard/analytics') {
       return pathname === href || pathname.startsWith('/dashboard/analytics/');
     }
@@ -44,8 +67,8 @@ export default function DashboardLayout({
     if (href === '/dashboard/brands') {
       return pathname === href || pathname.startsWith('/dashboard/brands/');
     }
-    if (href === '/dashboard/admin/costs') {
-      return pathname === href || pathname.startsWith('/dashboard/admin/costs');
+    if (href === '/dashboard/recommendations') {
+      return pathname === href || pathname.startsWith('/dashboard/recommendations');
     }
     return pathname === href;
   };
@@ -60,7 +83,7 @@ export default function DashboardLayout({
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-3">
+            <Link href="/dashboard" className="flex items-center gap-3">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-purple-600">
                 <BarChart3 className="h-5 w-5 text-white" />
               </div>
@@ -94,16 +117,60 @@ export default function DashboardLayout({
                 );
               })}
 
-              {/* Docs Link */}
-              <a
-                href="https://aiq.signalx.studio/docs"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 ml-2 rounded-md text-sm font-medium border border-white/10 text-white/70 hover:bg-white/5 hover:text-white hover:border-white/20 transition-all"
-              >
-                <BookOpen className="h-4 w-4" />
-                Docs
-              </a>
+              {/* User Menu */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="ml-2 text-white/70 hover:text-white hover:bg-white/10">
+                    <Settings className="h-4 w-4 mr-2" />
+                    More
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48 bg-black border-white/10">
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/library" className="flex items-center gap-2 text-white/90 hover:text-white cursor-pointer">
+                      <Library className="h-4 w-4" />
+                      Library
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/prompts" className="flex items-center gap-2 text-white/90 hover:text-white cursor-pointer">
+                      <Sparkles className="h-4 w-4" />
+                      Prompts
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-white/10" />
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/settings/organization" className="flex items-center gap-2 text-white/90 hover:text-white cursor-pointer">
+                      <Settings className="h-4 w-4" />
+                      Settings
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/settings/api-keys" className="flex items-center gap-2 text-white/90 hover:text-white cursor-pointer">
+                      <Key className="h-4 w-4" />
+                      API Keys
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/settings/team" className="flex items-center gap-2 text-white/90 hover:text-white cursor-pointer">
+                      <Users className="h-4 w-4" />
+                      Team
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-white/10" />
+                  <DropdownMenuItem asChild>
+                    <a
+                      href="https://aiq.signalx.studio/docs"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 text-white/90 hover:text-white cursor-pointer"
+                    >
+                      <BookOpen className="h-4 w-4" />
+                      Documentation
+                    </a>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </nav>
 
             {/* Mobile Menu */}
@@ -139,12 +206,59 @@ export default function DashboardLayout({
                     );
                   })}
 
+                  <div className="my-2 border-t border-white/10" />
+
+                  {/* Additional Links in Mobile */}
+                  <Link
+                    href="/dashboard/library"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white"
+                  >
+                    <Library className="h-5 w-5" />
+                    Library
+                  </Link>
+
+                  <Link
+                    href="/dashboard/prompts"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white"
+                  >
+                    <Sparkles className="h-5 w-5" />
+                    Prompts
+                  </Link>
+
+                  <div className="my-2 border-t border-white/10" />
+
+                  <Link
+                    href="/dashboard/settings/organization"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white"
+                  >
+                    <Settings className="h-5 w-5" />
+                    Settings
+                  </Link>
+
+                  <Link
+                    href="/dashboard/settings/api-keys"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white"
+                  >
+                    <Key className="h-5 w-5" />
+                    API Keys
+                  </Link>
+
+                  <Link
+                    href="/dashboard/settings/team"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white"
+                  >
+                    <Users className="h-5 w-5" />
+                    Team
+                  </Link>
+
+                  <div className="my-2 border-t border-white/10" />
+
                   {/* Docs Link */}
                   <a
                     href="https://aiq.signalx.studio/docs"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 px-4 py-3 mt-2 rounded-lg text-sm font-medium border border-white/10 text-white/70 hover:bg-white/5 hover:text-white hover:border-white/20 transition-all"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white"
                   >
                     <BookOpen className="h-5 w-5" />
                     Documentation
@@ -163,4 +277,3 @@ export default function DashboardLayout({
     </div>
   );
 }
-
