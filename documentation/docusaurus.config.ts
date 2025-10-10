@@ -4,6 +4,13 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
+// Environment-based configuration for dual deployment modes:
+// - Production (via gateway): clear-cite.signalx.studio/docs/
+// - Preview (direct Vercel): clear-cite-docs.vercel.app/
+const isProduction = process.env.VERCEL_ENV === 'production';
+const baseUrl = isProduction ? '/docs/' : '/';
+const url = isProduction ? 'https://clear-cite.signalx.studio' : 'https://clear-cite-docs.vercel.app';
+
 const config: Config = {
   title: 'Clear Cite',
   tagline: 'Citation Analysis and Query Discovery for Answer Engine Optimization',
@@ -14,11 +21,9 @@ const config: Config = {
     v4: true, // Improve compatibility with the upcoming Docusaurus v4
   },
 
-  // Set the production url of your site here
-  url: 'https://clear-cite.signalx.studio',
-  // Set the /<baseUrl>/ pathname under which your site is served
-  // For subdomain deployment with /docs subpath
-  baseUrl: '/docs/',
+  // Dynamic URL and baseUrl based on deployment environment
+  url,
+  baseUrl,
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
@@ -74,7 +79,7 @@ const config: Config = {
           label: 'Documentation',
         },
         {
-          href: 'https://clear-cite.signalx.studio',
+          href: isProduction ? 'https://clear-cite.signalx.studio' : 'https://clear-cite.vercel.app',
           label: 'App',
           position: 'left',
         },
@@ -102,7 +107,7 @@ const config: Config = {
           items: [
             {
               label: 'Main App',
-              href: 'https://clear-cite.signalx.studio',
+              href: isProduction ? 'https://clear-cite.signalx.studio' : 'https://clear-cite.vercel.app',
             },
             {
               label: 'GitHub',
