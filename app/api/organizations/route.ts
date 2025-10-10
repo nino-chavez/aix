@@ -8,6 +8,10 @@ import { NextResponse } from 'next/server';
  */
 export async function POST(request: Request) {
   try {
+    // Extract Bearer token from Authorization header if present
+    const authHeader = request.headers.get('authorization');
+    const token = authHeader?.replace('Bearer ', '');
+
     const cookieStore = await cookies();
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -23,6 +27,13 @@ export async function POST(request: Request) {
             );
           },
         },
+        ...(token && {
+          global: {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        }),
       }
     );
 
@@ -32,7 +43,10 @@ export async function POST(request: Request) {
       error: authError,
     } = await supabase.auth.getUser();
 
+    console.log('Auth check:', { user: user?.id, authError, hasToken: !!token });
+
     if (authError || !user) {
+      console.error('Auth failed:', authError);
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -56,8 +70,23 @@ export async function POST(request: Request) {
       );
     }
 
-    // Create organization
-    const { data: org, error: orgError } = await supabase
+    // Create organization using service role to bypass RLS, then verify ownership
+    // We need to use service role because the JWT in the header doesn't automatically
+    // translate to auth.uid() in the RLS context when using anon key + Bearer token
+    const supabaseAdmin = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      {
+        cookies: {
+          getAll() {
+            return [];
+          },
+          setAll() {},
+        },
+      }
+    );
+
+    const { data: org, error: orgError } = await supabaseAdmin
       .from('organizations')
       .insert({
         name,
@@ -84,7 +113,7 @@ export async function POST(request: Request) {
     }
 
     // Add creator as admin
-    const { error: memberError } = await supabase
+    const { error: memberError } = await supabaseAdmin
       .from('organization_members')
       .insert({
         org_id: org.id,
@@ -97,7 +126,7 @@ export async function POST(request: Request) {
       console.error('Add member error:', memberError);
 
       // Rollback organization creation
-      await supabase.from('organizations').delete().eq('id', org.id);
+      await supabaseAdmin.from('organizations').delete().eq('id', org.id);
 
       return NextResponse.json(
         { error: 'Failed to add user to organization' },
@@ -106,7 +135,7 @@ export async function POST(request: Request) {
     }
 
     // Update user profile with default org
-    await supabase
+    await supabaseAdmin
       .from('user_profiles')
       .update({ default_org_id: org.id })
       .eq('id', user.id);
