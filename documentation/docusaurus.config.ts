@@ -5,7 +5,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
 const config: Config = {
-  title: 'AEO/GEO Analytics',
+  title: 'Clear Cite',
   tagline: 'Citation Analysis and Query Discovery for Answer Engine Optimization',
   favicon: 'img/favicon.ico',
 
@@ -15,15 +15,15 @@ const config: Config = {
   },
 
   // Set the production url of your site here
-  url: 'https://aeo-geo-docs.vercel.app',
+  url: 'https://signalx.studio',
   // Set the /<baseUrl>/ pathname under which your site is served
-  // For GitHub pages deployment, it is often '/<projectName>/'
-  baseUrl: '/',
+  // For subpath deployment via Vercel gateway proxy
+  baseUrl: '/clear-cite-docs/',
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
   organizationName: 'signal-x-studio', // Usually your GitHub org/user name.
-  projectName: 'aeo-geo', // Usually your repo name.
+  projectName: 'clear-cite', // Usually your repo name.
 
   onBrokenLinks: 'warn', // Allow broken links during initial documentation phase
 
@@ -42,7 +42,7 @@ const config: Config = {
         docs: {
           sidebarPath: './sidebars.ts',
           editUrl:
-            'https://github.com/signal-x-studio/aeo-geo/tree/main/documentation/',
+            'https://github.com/signal-x-studio/clear-cite/tree/main/documentation/',
         },
         blog: false, // Disable blog
         theme: {
@@ -61,9 +61,9 @@ const config: Config = {
       respectPrefersColorScheme: false, // Override with dark default
     },
     navbar: {
-      title: 'AEO/GEO Analytics',
+      title: 'Clear Cite',
       logo: {
-        alt: 'AEO/GEO Analytics Logo',
+        alt: 'Clear Cite Logo',
         src: 'img/logo.svg',
       },
       items: [
@@ -74,12 +74,12 @@ const config: Config = {
           label: 'Documentation',
         },
         {
-          href: 'https://aeo-geo-app.vercel.app',
+          href: 'https://signalx.studio/clear-cite',
           label: 'App',
           position: 'left',
         },
         {
-          href: 'https://github.com/signal-x-studio/aeo-geo',
+          href: 'https://github.com/signal-x-studio/clear-cite',
           label: 'GitHub',
           position: 'right',
         },
@@ -102,20 +102,20 @@ const config: Config = {
           items: [
             {
               label: 'Main App',
-              href: 'https://aeo-geo-app.vercel.app',
+              href: 'https://signalx.studio/clear-cite',
             },
             {
               label: 'GitHub',
-              href: 'https://github.com/signal-x-studio/aeo-geo',
+              href: 'https://github.com/signal-x-studio/clear-cite',
             },
             {
               label: 'Issues',
-              href: 'https://github.com/signal-x-studio/aeo-geo/issues',
+              href: 'https://github.com/signal-x-studio/clear-cite/issues',
             },
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} AEO/GEO Analytics. Built with Docusaurus.`,
+      copyright: `Copyright © ${new Date().getFullYear()} Clear Cite. Built with Docusaurus.`,
     },
     prism: {
       theme: prismThemes.github,

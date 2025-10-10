@@ -1,6 +1,6 @@
-# Contributing to AEO/GEO Analytics
+# Contributing to Clear Cite
 
-Thank you for your interest in contributing to AEO/GEO Analytics! This document provides guidelines and best practices for contributing to the project.
+Thank you for your interest in contributing to Clear Cite! This document provides guidelines and best practices for contributing to the project.
 
 ## Table of Contents
 
@@ -33,8 +33,8 @@ Thank you for your interest in contributing to AEO/GEO Analytics! This document 
 
 ```bash
 # Clone the repository
-git clone https://github.com/signal-x-studio/aeo-geo.git
-cd aeo-geo
+git clone https://github.com/signal-x-studio/clear-cite.git
+cd clear-cite
 
 # Install dependencies
 npm install
@@ -529,4 +529,4 @@ Contributors will be recognized in:
 - Release notes
 - Project README
 
-Thank you for contributing to AEO/GEO Analytics! 🎉
+Thank you for contributing to Clear Cite! 🎉

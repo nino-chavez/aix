@@ -32,7 +32,7 @@ export interface ScheduledReport extends Omit<DBScheduledReport, 'is_active'> {
   status: ReportStatus;
 }
 
-export interface ReportExecution extends DBReportExecution {}
+export type ReportExecution = DBReportExecution;
 
 // ============================================================================
 // Scheduled Reports Class

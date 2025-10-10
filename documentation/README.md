@@ -1,8 +1,8 @@
-# AEO/GEO Analytics Documentation
+# Clear Cite Documentation
 
 This documentation site is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
 
-**Live Site**: https://aeo-geo-docs.vercel.app
+**Live Site**: https://clear-cite-docs.vercel.app
 
 ## Installation
 

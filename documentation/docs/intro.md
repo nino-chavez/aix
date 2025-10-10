@@ -4,11 +4,11 @@ sidebar_position: 1
 
 # Introduction
 
-Welcome to **AEO/GEO Analytics** – the comprehensive platform for citation analysis and query discovery, designed to help you optimize your content for Answer Engines and Generative AI.
+Welcome to **Clear Cite** – the comprehensive platform for citation analysis and query discovery, designed to help you optimize your content for Answer Engines and Generative AI.
 
-## What is AEO/GEO Analytics?
+## What is Clear Cite?
 
-AEO/GEO Analytics is a powerful tool that helps you:
+Clear Cite is a powerful tool that helps you:
 
 - **Discover** what questions consumers are asking AI assistants
 - **Execute** queries across multiple LLM providers (Claude, GPT-4, Gemini, Perplexity)
@@ -24,7 +24,7 @@ As AI assistants become the primary way people search for information, tradition
 
 **The Problem**: Before AI assistants mention your brand, consumers search for solutions to their problems. If your domain isn't cited during this "pre-brand awareness" phase, you miss critical opportunities.
 
-**The Solution**: AEO/GEO Analytics helps you identify these queries, track citation patterns, and optimize your content to become the trusted source AI models cite.
+**The Solution**: Clear Cite helps you identify these queries, track citation patterns, and optimize your content to become the trusted source AI models cite.
 
 ## Key Features
 
@@ -78,7 +78,7 @@ Track which domains get cited:
 
 ## How It Works
 
-AEO/GEO Analytics combines:
+Clear Cite combines:
 1. **AI Query Generation**: Claude generates queries based on your industry and focus
 2. **Multi-LLM Execution**: Queries run across multiple AI providers in parallel
 3. **Citation Extraction**: Automatically extracts and tracks cited URLs
@@ -95,9 +95,9 @@ Ready to start optimizing for Answer Engines? Follow these guides:
 
 ## Need Help?
 
-- **GitHub Issues**: [Report bugs or request features](https://github.com/signal-x-studio/aeo-geo/issues)
+- **GitHub Issues**: [Report bugs or request features](https://github.com/signal-x-studio/clear-cite/issues)
 - **Documentation**: Browse the guides in the sidebar
-- **Main App**: [Launch AEO/GEO Analytics](https://aeo-geo-app.vercel.app)
+- **Main App**: [Launch Clear Cite](https://clear-cite.vercel.app)
 
 ---
 

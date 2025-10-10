@@ -62,7 +62,7 @@ export default function DashboardLayout({
                 <BarChart3 className="h-5 w-5 text-white" />
               </div>
               <div className="hidden sm:block">
-                <h1 className="text-heading-sm font-display">AEO/GEO Analytics</h1>
+                <h1 className="text-heading-sm font-display">Clear Cite</h1>
                 <p className="text-body-xs text-muted-foreground">
                   Citation analysis
                 </p>
@@ -93,7 +93,7 @@ export default function DashboardLayout({
 
               {/* Docs Link */}
               <a
-                href="https://aeo-geo-docs.vercel.app"
+                href="https://signalx.studio/clear-cite-docs"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-4 py-2 ml-2 rounded-md text-body-sm font-medium border border-border text-muted-foreground hover:bg-accent hover:text-foreground transition-all"
@@ -138,7 +138,7 @@ export default function DashboardLayout({
 
                   {/* Docs Link */}
                   <a
-                    href="https://aeo-geo-docs.vercel.app"
+                    href="https://signalx.studio/clear-cite-docs"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 px-4 py-3 mt-2 rounded-lg text-body-md font-medium border border-border text-foreground hover:bg-accent transition-all"

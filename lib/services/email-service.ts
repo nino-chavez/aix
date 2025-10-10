@@ -11,8 +11,8 @@ import type { ReportEmailOptions, EmailDeliveryResult } from '@/lib/types/schedu
 // ============================================================================
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'reports@aeo-geo.com';
-const REPLY_TO_EMAIL = process.env.RESEND_REPLY_TO_EMAIL || 'noreply@aeo-geo.com';
+const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'reports@clear-cite.com';
+const REPLY_TO_EMAIL = process.env.RESEND_REPLY_TO_EMAIL || 'noreply@clear-cite.com';
 
 // ============================================================================
 // Email Service Class
@@ -119,10 +119,10 @@ export class EmailService {
         from: FROM_EMAIL,
         to: [to],
         replyTo: REPLY_TO_EMAIL,
-        subject: 'Test Email from AEO/GEO Analytics',
+        subject: 'Test Email from Clear Cite',
         html: `
           <h1>Test Email</h1>
-          <p>This is a test email from AEO/GEO Analytics reporting system.</p>
+          <p>This is a test email from Clear Cite reporting system.</p>
           <p>If you received this email, your email configuration is working correctly.</p>
           <hr>
           <p style="color: #6b7280; font-size: 12px;">
@@ -160,7 +160,7 @@ export class EmailService {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   ${preheader ? `<meta name="description" content="${preheader}">` : ''}
-  <title>AEO/GEO Analytics Report</title>
+  <title>Clear Cite Report</title>
   <style>
     body {
       margin: 0;
@@ -232,16 +232,16 @@ export class EmailService {
   <div class="email-wrapper">
     <div class="email-container">
       <div class="email-header">
-        <h1>AEO/GEO Analytics</h1>
+        <h1>Clear Cite</h1>
       </div>
       <div class="email-body">
         ${content}
       </div>
       <div class="email-footer">
-        <p>This is an automated report from AEO/GEO Analytics.</p>
+        <p>This is an automated report from Clear Cite.</p>
         <p>Please do not reply to this email.</p>
         <p style="margin-top: 10px;">
-          &copy; ${new Date().getFullYear()} AEO/GEO Analytics. All rights reserved.
+          &copy; ${new Date().getFullYear()} Clear Cite. All rights reserved.
         </p>
       </div>
     </div>

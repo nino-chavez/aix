@@ -1,4 +1,4 @@
-# AEO/GEO Query Discovery & Evaluation Application
+# Clear Cite - Citation Discovery & Analysis Platform
 
 **Strategic Framework for Generative Engine Optimization**
 
@@ -170,7 +170,7 @@ The platform supports **multiple organizations** with complete data isolation:
 ```bash
 # Clone repository
 git clone <repository-url>
-cd aeo-geo-app
+cd clear-cite
 
 # Install dependencies
 npm install
@@ -260,8 +260,8 @@ npm run build
 
 ### Live Deployments
 
-- **Main Application**: https://aeo-geo-app.vercel.app
-- **Documentation**: https://aeo-geo-docs.vercel.app
+- **Main Application**: https://clear-cite.vercel.app
+- **Documentation**: https://clear-cite-docs.vercel.app
 
 ---
 
@@ -269,12 +269,12 @@ npm run build
 
 ### For End Users
 
-**📚 Complete Documentation Site**: https://aeo-geo-docs.vercel.app
+**📚 Complete Documentation Site**: https://clear-cite-docs.vercel.app
 
-- **[Getting Started](https://aeo-geo-docs.vercel.app/docs/getting-started/installation)** - Installation, configuration, quick start
-- **[User Guide](https://aeo-geo-docs.vercel.app/docs/user-guide/dashboard)** - Feature-by-feature guides
-- **[Concepts](https://aeo-geo-docs.vercel.app/docs/concepts/aeo-geo)** - AEO/GEO fundamentals and strategies
-- **[Workflows](https://aeo-geo-docs.vercel.app/docs/workflows/query-discovery)** - Step-by-step workflows
+- **[Getting Started](https://clear-cite-docs.vercel.app/docs/getting-started/installation)** - Installation, configuration, quick start
+- **[User Guide](https://clear-cite-docs.vercel.app/docs/user-guide/dashboard)** - Feature-by-feature guides
+- **[Concepts](https://clear-cite-docs.vercel.app/docs/concepts/aeo-geo)** - AEO/GEO fundamentals and strategies
+- **[Workflows](https://clear-cite-docs.vercel.app/docs/workflows/query-discovery)** - Step-by-step workflows
 
 ### For Developers
 

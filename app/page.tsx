@@ -4,7 +4,7 @@ export default function Home() {
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-display-lg sm:text-display-xl font-display mb-6 bg-gradient-to-r from-brand-500 to-brand-600 bg-clip-text text-transparent">
-            AEO/GEO Query Discovery
+            Clear Cite
           </h1>
           <p className="text-body-lg sm:text-heading-sm text-muted-foreground mb-8 sm:mb-12">
             Uncover how potential clients search for solutions before they know
@@ -78,7 +78,7 @@ export default function Home() {
                 Go to Dashboard
               </a>
               <a
-                href="https://aeo-geo-docs.vercel.app"
+                href="https://signalx.studio/clear-cite-docs"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-3 border border-border rounded-lg hover:bg-accent transition-all font-medium text-center"
