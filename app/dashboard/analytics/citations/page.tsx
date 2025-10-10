@@ -1,5 +1,8 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
+
 import { useState } from 'react';
 import { CitationChangesTimeline } from '@/components/analytics/CitationChangesTimeline';
 import { CitationVolatilityChart } from '@/components/analytics/CitationVolatilityChart';

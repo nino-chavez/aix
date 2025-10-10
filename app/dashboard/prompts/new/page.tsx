@@ -1,4 +1,7 @@
 /**
+
+export const dynamic = 'force-dynamic';
+
  * New Prompt Template Page
  *
  * Form for creating new prompt templates.

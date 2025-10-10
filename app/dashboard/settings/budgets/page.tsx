@@ -1,5 +1,8 @@
 import { Card } from '@/components/ui/card';
 
+export const dynamic = 'force-dynamic';
+
+
 export const metadata = {
   title: 'Budget Settings | AEO/GEO Analytics',
   description: 'Set spending limits and alerts',

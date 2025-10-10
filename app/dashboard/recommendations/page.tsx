@@ -2,6 +2,8 @@
  * Query Recommendations Dashboard Page
  */
 
+export const dynamic = 'force-dynamic';
+
 import { Suspense } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';

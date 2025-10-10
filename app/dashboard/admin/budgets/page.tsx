@@ -1,5 +1,8 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
+
 import { useState, useEffect } from 'react';
 import { getBudgets, deleteBudget } from '@/app/actions/budget-management';
 import type { Budget, BudgetConsumption } from '@/app/actions/budget-management';

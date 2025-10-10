@@ -1,5 +1,8 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
+
 import { useState } from 'react';
 import { MarketShareChart } from '@/components/analytics/MarketShareChart';
 import { DomainPerformanceTable } from '@/components/analytics/DomainPerformanceTable';

@@ -1,5 +1,8 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
+
 import { useState } from 'react';
 import { ContentGapAnalysis } from '@/components/content-strategy/ContentGapAnalysis';
 import { analyzeContentGaps } from '@/app/actions/content-gaps';
