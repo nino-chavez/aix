@@ -23,6 +23,16 @@ const nextConfig = {
       skipDefaultConversion: true,
     },
   },
+
+  // Proxy /docs routes to documentation site
+  async rewrites() {
+    return [
+      {
+        source: '/docs/:path*',
+        destination: 'https://clear-cite-docs.vercel.app/docs/:path*',
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;
