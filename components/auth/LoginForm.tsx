@@ -61,11 +61,11 @@ export function LoginForm() {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
-      <h2 className="text-2xl font-bold mb-6 text-center">Sign In</h2>
+    <div className="bg-white/[0.03] border border-white/10 rounded-xl p-8 backdrop-blur-sm">
+      <h2 className="text-2xl font-semibold mb-6 text-center text-white">Sign In</h2>
 
       {error && (
-        <Alert variant="destructive" className="mb-4">
+        <Alert variant="destructive" className="mb-4 bg-red-500/10 border-red-500/20 text-red-200">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
@@ -102,7 +102,7 @@ export function LoginForm() {
         <div className="flex items-center justify-between text-sm">
           <Link
             href="/auth/reset-password"
-            className="text-brand-500 hover:text-brand-600"
+            className="text-white/70 hover:text-white transition-colors"
           >
             Forgot password?
           </Link>
@@ -110,7 +110,7 @@ export function LoginForm() {
 
         <Button
           type="submit"
-          className="w-full"
+          className="w-full bg-white/10 border border-white/20 hover:bg-white/15 hover:border-white/30 text-white"
           disabled={loading}
         >
           {loading ? 'Signing in...' : 'Sign In'}
@@ -119,10 +119,10 @@ export function LoginForm() {
 
       <div className="relative my-6">
         <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-gray-300 dark:border-gray-600"></div>
+          <div className="w-full border-t border-white/10"></div>
         </div>
         <div className="relative flex justify-center text-sm">
-          <span className="px-2 bg-white dark:bg-gray-800 text-muted-foreground">
+          <span className="px-2 bg-black text-white/60">
             Or continue with
           </span>
         </div>
@@ -131,7 +131,7 @@ export function LoginForm() {
       <Button
         type="button"
         variant="outline"
-        className="w-full"
+        className="w-full bg-transparent border-white/10 hover:bg-white/5 hover:border-white/20 text-white"
         onClick={handleGoogleSignIn}
         disabled={loading}
       >
@@ -156,11 +156,11 @@ export function LoginForm() {
         Sign in with Google
       </Button>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-6 text-center text-sm text-white/60">
         Don&apos;t have an account?{' '}
         <Link
           href="/signup"
-          className="text-brand-500 hover:text-brand-600 font-medium"
+          className="text-white hover:text-white/90 font-medium"
         >
           Sign up
         </Link>

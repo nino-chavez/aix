@@ -1,94 +1,109 @@
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background">
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-display-lg sm:text-display-xl font-display mb-6 bg-gradient-to-r from-brand-500 to-brand-600 bg-clip-text text-transparent">
+    <div className="min-h-screen bg-black text-white relative overflow-x-hidden">
+      {/* Vercel-style grid background */}
+      <div className="fixed inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:50px_50px] pointer-events-none z-0" />
+
+      {/* Gradient orbs */}
+      <div className="fixed w-[600px] h-[600px] rounded-full blur-[100px] opacity-15 pointer-events-none z-0 bg-gradient-to-br from-blue-500 to-purple-600 -top-[300px] -right-[200px]" />
+      <div className="fixed w-[600px] h-[600px] rounded-full blur-[100px] opacity-15 pointer-events-none z-0 bg-gradient-to-br from-pink-500 to-purple-600 -bottom-[300px] -left-[200px]" />
+
+      <main className="relative z-10 max-w-[min(1400px,90vw)] mx-auto px-6 sm:px-12 lg:px-20 py-24 sm:py-32">
+        {/* Header */}
+        <header className="mb-16">
+          <div className="inline-block mb-12 px-4 py-2 bg-white/5 border border-white/10 rounded-full text-sm font-medium tracking-wide text-white/90">
+            SIGNAL X STUDIO
+          </div>
+          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-6 leading-tight bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent">
             AIQ
           </h1>
-          <p className="text-body-lg sm:text-heading-sm text-muted-foreground mb-8 sm:mb-12">
+          <p className="text-2xl sm:text-3xl text-white/70 font-normal max-w-2xl">
             Measure and improve your brand's visibility in AI-generated answers.
           </p>
+        </header>
 
-          <div className="rounded-xl border border-border bg-card p-6 sm:p-8 mb-8 sm:mb-12">
-            <h2 className="text-heading-md sm:text-heading-lg mb-4">
-              The Challenge
-            </h2>
-            <p className="text-body-md text-muted-foreground leading-relaxed mb-4">
-              Traditional SEO focuses on clicks. But in the AI era, users get
-              answers directly from ChatGPT, Gemini, and Perplexity.{' '}
-              <strong className="text-foreground">34.5% fewer clicks</strong> when AI summaries appear.
-            </p>
-            <p className="text-body-md text-muted-foreground leading-relaxed">
-              The new game: <strong className="text-foreground">Answer Engine Optimization (AEO)</strong>{' '}
-              and <strong className="text-foreground">Generative Engine Optimization (GEO)</strong> - ensure
-              your brand is cited in AI-generated answers.
-            </p>
+        {/* Challenge Section */}
+        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-8 sm:p-12 mb-12">
+          <h2 className="text-2xl sm:text-3xl font-semibold mb-6">
+            The Challenge
+          </h2>
+          <p className="text-lg text-white/70 leading-relaxed mb-4">
+            Traditional SEO focuses on clicks. But in the AI era, users get
+            answers directly from ChatGPT, Gemini, and Perplexity.{' '}
+            <strong className="text-white">34.5% fewer clicks</strong> when AI summaries appear.
+          </p>
+          <p className="text-lg text-white/70 leading-relaxed">
+            The new game: <strong className="text-white">Answer Engine Optimization (AEO)</strong>{' '}
+            and <strong className="text-white">Generative Engine Optimization (GEO)</strong> - ensure
+            your brand is cited in AI-generated answers.
+          </p>
+        </div>
+
+        {/* Features Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mb-16">
+          {[
+            {
+              title: 'Track Your AIQ Score',
+              description: 'Monitor your Answer Intelligence Quotient and measure visibility across AI platforms',
+            },
+            {
+              title: 'Multi-LLM Monitoring',
+              description: 'Execute queries across Claude, Gemini, GPT-4, and Perplexity to capture citations',
+            },
+            {
+              title: 'Competitive Benchmarking',
+              description: 'Compare your AIQ against competitors and identify content gaps',
+            },
+            {
+              title: 'Intelligence Dashboard',
+              description: 'Visualize citation trends, opportunities, and content strategy recommendations',
+            },
+          ].map((feature) => (
+            <div
+              key={feature.title}
+              className="rounded-xl border border-white/10 bg-white/[0.03] p-8 transition-all duration-300 hover:bg-white/[0.05] hover:border-white/20 hover:-translate-y-1 group"
+            >
+              <div className="relative">
+                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                <h3 className="text-xl font-semibold mb-3">
+                  {feature.title}
+                </h3>
+                <p className="text-base text-white/70 leading-relaxed">
+                  {feature.description}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* CTA Section */}
+        <div className="flex flex-col items-center gap-8 mt-24">
+          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+            <a
+              href="/dashboard/analytics"
+              className="inline-flex items-center justify-center px-8 py-4 bg-white/10 border border-white/20 rounded-lg text-white/95 font-medium transition-all duration-200 hover:bg-white/15 hover:border-white/30 hover:-translate-y-0.5"
+            >
+              Launch AIQ
+              <svg className="w-4 h-4 ml-2" viewBox="0 0 16 16" fill="none">
+                <path d="M6 3l5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </a>
+            <a
+              href="https://aiq.signalx.studio/docs"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center px-8 py-4 border border-white/10 rounded-lg text-white/70 font-medium transition-all duration-200 hover:text-white/90 hover:border-white/20"
+            >
+              <svg className="w-4 h-4 mr-2" viewBox="0 0 16 16" fill="none">
+                <path d="M4 2h8a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V4a2 2 0 012-2z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M6 6h4M6 9h4M6 12h2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              Documentation
+            </a>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-            <div className="rounded-lg border border-border bg-card p-6 hover:border-brand-500/50 transition-all">
-              <h3 className="text-heading-sm mb-3">
-                Query Generation
-              </h3>
-              <p className="text-body-sm text-muted-foreground">
-                Generate unbranded, problem-focused queries across stakeholder
-                personas (CTO, CFO, HR Director)
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-border bg-card p-6 hover:border-brand-500/50 transition-all">
-              <h3 className="text-heading-sm mb-3">
-                Multi-LLM Testing
-              </h3>
-              <p className="text-body-sm text-muted-foreground">
-                Execute queries across Claude, Gemini, GPT-4, and Perplexity to
-                capture citations
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-border bg-card p-6 hover:border-brand-500/50 transition-all">
-              <h3 className="text-heading-sm mb-3">
-                LLM Evaluation
-              </h3>
-              <p className="text-body-sm text-muted-foreground">
-                Use LLM-as-a-Judge with G-Eval to assess citation quality and
-                competitive presence
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-border bg-card p-6 hover:border-brand-500/50 transition-all">
-              <h3 className="text-heading-sm mb-3">
-                Intelligence Dashboard
-              </h3>
-              <p className="text-body-sm text-muted-foreground">
-                Visualize citation gaps, opportunities, and content strategy
-                recommendations
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-8 sm:mt-12 flex flex-col items-center gap-6">
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
-              <a
-                href="/dashboard/analytics"
-                className="px-6 py-3 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-all font-medium text-center shadow-lg shadow-brand-500/20"
-              >
-                Go to Dashboard
-              </a>
-              <a
-                href="https://aiq.signalx.studio/docs"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-6 py-3 border border-border rounded-lg hover:bg-accent transition-all font-medium text-center"
-              >
-                View Documentation
-              </a>
-            </div>
-            <p className="text-body-sm text-muted-foreground">
-              Built with Intent-Driven Engineering
-            </p>
-          </div>
+          <p className="text-sm text-white/40">
+            Built by Signal X Studio
+          </p>
         </div>
       </main>
     </div>

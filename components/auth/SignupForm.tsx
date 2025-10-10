@@ -76,10 +76,10 @@ export function SignupForm() {
 
   if (success) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 text-center">
+      <div className="bg-white/[0.03] border border-white/10 rounded-xl p-8 backdrop-blur-sm text-center">
         <div className="mb-4">
           <svg
-            className="w-16 h-16 mx-auto text-green-500"
+            className="w-16 h-16 mx-auto text-green-400"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -92,15 +92,15 @@ export function SignupForm() {
             />
           </svg>
         </div>
-        <h2 className="text-2xl font-bold mb-2">Check Your Email!</h2>
-        <p className="text-muted-foreground mb-4">
-          We&apos;ve sent a confirmation link to <strong>{email}</strong>
+        <h2 className="text-2xl font-bold mb-2 text-white">Check Your Email!</h2>
+        <p className="text-white/70 mb-4">
+          We&apos;ve sent a confirmation link to <strong className="text-white">{email}</strong>
         </p>
-        <p className="text-sm text-muted-foreground mb-6">
+        <p className="text-sm text-white/60 mb-6">
           Click the link in your email to verify your account and complete signup.
         </p>
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-          <p className="text-sm text-blue-800 dark:text-blue-200">
+        <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
+          <p className="text-sm text-blue-200">
             <strong>Note:</strong> Didn&apos;t receive an email? Check your spam folder or{' '}
             <button
               onClick={() => {
@@ -109,7 +109,7 @@ export function SignupForm() {
                 setPassword('');
                 setFullName('');
               }}
-              className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
+              className="text-blue-400 hover:text-blue-300 hover:underline font-medium transition-colors"
             >
               try again
             </button>
@@ -121,11 +121,11 @@ export function SignupForm() {
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
-      <h2 className="text-2xl font-bold mb-6 text-center">Create Account</h2>
+    <div className="bg-white/[0.03] border border-white/10 rounded-xl p-8 backdrop-blur-sm">
+      <h2 className="text-2xl font-semibold mb-6 text-center text-white">Create Account</h2>
 
       {error && (
-        <Alert variant="destructive" className="mb-4">
+        <Alert variant="destructive" className="mb-4 bg-red-500/10 border-red-500/20 text-red-200">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
@@ -172,22 +172,26 @@ export function SignupForm() {
             autoComplete="new-password"
             minLength={8}
           />
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="text-xs text-white/50 mt-1">
             Must be at least 8 characters
           </p>
         </div>
 
-        <Button type="submit" className="w-full" disabled={loading}>
+        <Button
+          type="submit"
+          className="w-full bg-white/10 border border-white/20 hover:bg-white/15 hover:border-white/30 text-white"
+          disabled={loading}
+        >
           {loading ? 'Creating account...' : 'Create Account'}
         </Button>
       </form>
 
       <div className="relative my-6">
         <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-gray-300 dark:border-gray-600"></div>
+          <div className="w-full border-t border-white/10"></div>
         </div>
         <div className="relative flex justify-center text-sm">
-          <span className="px-2 bg-white dark:bg-gray-800 text-muted-foreground">
+          <span className="px-2 bg-black text-white/60">
             Or continue with
           </span>
         </div>
@@ -196,7 +200,7 @@ export function SignupForm() {
       <Button
         type="button"
         variant="outline"
-        className="w-full"
+        className="w-full bg-transparent border-white/10 hover:bg-white/5 hover:border-white/20 text-white"
         onClick={handleGoogleSignUp}
         disabled={loading}
       >
@@ -221,23 +225,23 @@ export function SignupForm() {
         Sign up with Google
       </Button>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-6 text-center text-sm text-white/60">
         Already have an account?{' '}
         <Link
           href="/login"
-          className="text-brand-500 hover:text-brand-600 font-medium"
+          className="text-white hover:text-white/90 font-medium"
         >
           Sign in
         </Link>
       </p>
 
-      <p className="mt-4 text-center text-xs text-muted-foreground">
+      <p className="mt-4 text-center text-xs text-white/50">
         By signing up, you agree to our{' '}
-        <Link href="/terms" className="underline">
+        <Link href="/terms" className="underline hover:text-white/70 transition-colors">
           Terms of Service
         </Link>{' '}
         and{' '}
-        <Link href="/privacy" className="underline">
+        <Link href="/privacy" className="underline hover:text-white/70 transition-colors">
           Privacy Policy
         </Link>
       </p>

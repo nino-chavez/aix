@@ -51,20 +51,23 @@ export default function DashboardLayout({
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-black text-white relative overflow-x-hidden">
+      {/* Vercel-style grid background */}
+      <div className="fixed inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:50px_50px] pointer-events-none z-0" />
+
       {/* Header with Navigation */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-black/80 backdrop-blur-lg">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500">
+            <Link href="/" className="flex items-center gap-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-purple-600">
                 <BarChart3 className="h-5 w-5 text-white" />
               </div>
               <div className="hidden sm:block">
-                <h1 className="text-heading-sm font-display">Clear Cite</h1>
-                <p className="text-body-xs text-muted-foreground">
-                  Citation analysis
+                <h1 className="text-lg font-semibold text-white">AIQ</h1>
+                <p className="text-xs text-white/50">
+                  Answer Intelligence
                 </p>
               </div>
             </Link>
@@ -79,10 +82,10 @@ export default function DashboardLayout({
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      'flex items-center gap-2 px-4 py-2 rounded-md text-body-sm font-medium transition-all',
+                      'flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all',
                       active
-                        ? 'bg-brand-500/10 text-brand-500'
-                        : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                        ? 'bg-white/10 text-white border border-white/20'
+                        : 'text-white/70 hover:bg-white/5 hover:text-white'
                     )}
                   >
                     <Icon className="h-4 w-4" />
@@ -93,10 +96,10 @@ export default function DashboardLayout({
 
               {/* Docs Link */}
               <a
-                href="https://clear-cite.signalx.studio/docs"
+                href="https://aiq.signalx.studio/docs"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 ml-2 rounded-md text-body-sm font-medium border border-border text-muted-foreground hover:bg-accent hover:text-foreground transition-all"
+                className="flex items-center gap-2 px-4 py-2 ml-2 rounded-md text-sm font-medium border border-white/10 text-white/70 hover:bg-white/5 hover:text-white hover:border-white/20 transition-all"
               >
                 <BookOpen className="h-4 w-4" />
                 Docs
@@ -106,14 +109,14 @@ export default function DashboardLayout({
             {/* Mobile Menu */}
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden">
+                <Button variant="ghost" size="icon" className="md:hidden text-white hover:bg-white/10">
                   <Menu className="h-5 w-5" />
                   <span className="sr-only">Toggle menu</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[280px] sm:w-[320px]">
+              <SheetContent side="right" className="w-[280px] sm:w-[320px] bg-black border-white/10">
                 <SheetHeader>
-                  <SheetTitle>Navigation</SheetTitle>
+                  <SheetTitle className="text-white">Navigation</SheetTitle>
                 </SheetHeader>
                 <nav className="mt-6 flex flex-col gap-2">
                   {navItems.map((item) => {
@@ -124,10 +127,10 @@ export default function DashboardLayout({
                         key={item.href}
                         href={item.href}
                         className={cn(
-                          'flex items-center gap-3 px-4 py-3 rounded-lg text-body-md font-medium transition-all',
+                          'flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all',
                           active
-                            ? 'bg-brand-500/10 text-brand-500'
-                            : 'text-foreground hover:bg-accent'
+                            ? 'bg-white/10 text-white border border-white/20'
+                            : 'text-white/70 hover:bg-white/5 hover:text-white'
                         )}
                       >
                         <Icon className="h-5 w-5" />
@@ -138,10 +141,10 @@ export default function DashboardLayout({
 
                   {/* Docs Link */}
                   <a
-                    href="https://clear-cite.signalx.studio/docs"
+                    href="https://aiq.signalx.studio/docs"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 px-4 py-3 mt-2 rounded-lg text-body-md font-medium border border-border text-foreground hover:bg-accent transition-all"
+                    className="flex items-center gap-3 px-4 py-3 mt-2 rounded-lg text-sm font-medium border border-white/10 text-white/70 hover:bg-white/5 hover:text-white hover:border-white/20 transition-all"
                   >
                     <BookOpen className="h-5 w-5" />
                     Documentation
@@ -154,7 +157,7 @@ export default function DashboardLayout({
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <main className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8">
         {children}
       </main>
     </div>
