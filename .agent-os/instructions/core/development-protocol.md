@@ -1,4 +1,4 @@
-# AEO/GEO Application Development Protocol
+# Clear Cite Development Protocol
 **Intent-Driven Engineering for LLM Agent Development**
 
 **Version**: 1.0
@@ -9,7 +9,7 @@
 
 ## Core Philosophy
 
-**You are a solo developer + AI agent team** building an AEO/GEO query discovery and evaluation application. This protocol enables **autonomous multi-hour execution** with strategic human oversight.
+**You are a solo developer + AI agent team** building Clear Cite, a citation analysis and query discovery platform. This protocol enables **autonomous multi-hour execution** with strategic human oversight.
 
 **Key Principle**: Approve strategy once → AI executes autonomously → Validate outcome
 
@@ -231,7 +231,7 @@ npm run lint         # MUST NOT GET WORSE
 
 ### File Structure
 ```
-aeo-geo-app/
+clear-cite/
 ├── src/
 │   ├── app/              # Next.js 15 app directory
 │   ├── components/       # React components

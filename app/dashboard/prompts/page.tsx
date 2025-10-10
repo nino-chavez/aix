@@ -22,7 +22,7 @@ import { Plus, Star, Clock, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Prompt Library | AEO/GEO Platform',
+  title: 'Prompt Library | Clear Cite',
   description: 'Manage reusable prompt templates with versioning',
 };
 

@@ -14,7 +14,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
 export const metadata = {
-  title: 'Query Library | AEO GEO Analytics',
+  title: 'Query Library | Clear Cite',
   description: 'Browse and manage saved query sets',
 };
 

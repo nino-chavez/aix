@@ -4,7 +4,7 @@ import { ApiKeyManager } from '@/components/settings/ApiKeyManager';
 import { Card } from '@/components/ui/card';
 
 export const metadata = {
-  title: 'API Keys | AEO/GEO Analytics',
+  title: 'API Keys | Clear Cite',
   description: 'Configure LLM provider API keys',
 };
 

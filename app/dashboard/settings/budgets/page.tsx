@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 
 export const metadata = {
-  title: 'Budget Settings | AEO/GEO Analytics',
+  title: 'Budget Settings | Clear Cite',
   description: 'Set spending limits and alerts',
 };
 

@@ -206,7 +206,7 @@ function generateHTMLFooter(): string {
   return `
     </div>
     <div class="footer">
-      <p>Generated on ${now} by AEO/GEO Analytics Platform</p>
+      <p>Generated on ${now} by Clear Cite</p>
       <p style="margin-top: 8px; font-size: 12px;">This is an automated report. Please do not reply to this email.</p>
     </div>
   </div>

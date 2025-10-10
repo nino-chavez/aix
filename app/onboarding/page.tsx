@@ -67,7 +67,7 @@ export default function OnboardingPage() {
       <div className="w-full max-w-2xl">
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold mb-2">Welcome to AEO/GEO Analytics!</h1>
+            <h1 className="text-3xl font-bold mb-2">Welcome to Clear Cite!</h1>
             <p className="text-muted-foreground">
               Let&apos;s set up your organization to get started
             </p>

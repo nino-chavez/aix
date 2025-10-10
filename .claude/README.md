@@ -1,6 +1,6 @@
 # Claude Code Configuration
 
-This directory contains configuration, guidelines, and decision frameworks for Claude Code assistance on the AEO GEO application.
+This directory contains configuration, guidelines, and decision frameworks for Claude Code assistance on the Clear Cite application.
 
 ## Contents
 

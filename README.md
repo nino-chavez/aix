@@ -273,7 +273,7 @@ npm run build
 
 - **[Getting Started](https://clear-cite-docs.vercel.app/docs/getting-started/installation)** - Installation, configuration, quick start
 - **[User Guide](https://clear-cite-docs.vercel.app/docs/user-guide/dashboard)** - Feature-by-feature guides
-- **[Concepts](https://clear-cite-docs.vercel.app/docs/concepts/aeo-geo)** - AEO/GEO fundamentals and strategies
+- **[Concepts](https://clear-cite-docs.vercel.app/docs/concepts/aeo-geo)** - Answer Engine Optimization fundamentals and strategies
 - **[Workflows](https://clear-cite-docs.vercel.app/docs/workflows/query-discovery)** - Step-by-step workflows
 
 ### For Developers

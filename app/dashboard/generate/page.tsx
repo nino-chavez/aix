@@ -11,7 +11,7 @@ import { QueryGeneratorForm } from '@/components/dashboard/generate/QueryGenerat
 import { Lightbulb, Zap, Target } from 'lucide-react';
 
 export const metadata = {
-  title: 'Generate Queries | AEO GEO Analytics',
+  title: 'Generate Queries | Clear Cite',
   description: 'AI-powered generation of realistic consumer queries for testing',
 };
 

@@ -1,7 +1,7 @@
 import { SettingsNav } from '@/components/settings/SettingsNav';
 
 export const metadata = {
-  title: 'Settings | AEO/GEO Analytics',
+  title: 'Settings | Clear Cite',
   description: 'Manage your organization settings and preferences',
 };
 

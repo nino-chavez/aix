@@ -4,7 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'AEO/GEO Query Discovery',
+  title: 'Clear Cite',
   description:
     'Uncover pre-brand-awareness search patterns and optimize for AI-generated answers',
 };

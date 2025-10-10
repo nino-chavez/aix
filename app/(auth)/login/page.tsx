@@ -2,8 +2,8 @@ import { Suspense } from 'react';
 import { LoginForm } from '@/components/auth/LoginForm';
 
 export const metadata = {
-  title: 'Sign In | AEO/GEO Analytics',
-  description: 'Sign in to your AEO/GEO Analytics account',
+  title: 'Sign In | Clear Cite',
+  description: 'Sign in to your Clear Cite account',
 };
 
 export default function LoginPage() {

@@ -12,7 +12,7 @@ import { validateApiKeys } from '@/app/actions/queries';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export const metadata = {
-  title: 'Execute Query | AEO GEO Analytics',
+  title: 'Execute Query | Clear Cite',
   description: 'Run queries across multiple LLM providers and analyze citations',
 };
 
@@ -32,8 +32,7 @@ export default async function ExecuteQueryPage({ searchParams }: PageProps) {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Execute Query</h1>
         <p className="text-muted-foreground mt-2">
-          Run queries across multiple LLM providers to analyze citation patterns and gather AEO/GEO
-          insights
+          Run queries across multiple LLM providers to analyze citation patterns and competitive intelligence
         </p>
       </div>
 
@@ -82,7 +81,7 @@ PERPLEXITY_API_KEY=pplx-...`}
           </CardHeader>
           <CardContent>
             <p className="text-xs text-muted-foreground">
-              Problem-focused queries work best for AEO/GEO analysis. Focus on user problems,
+              Problem-focused queries work best for citation analysis. Focus on user problems,
               solutions, and decision-making queries.
             </p>
           </CardContent>

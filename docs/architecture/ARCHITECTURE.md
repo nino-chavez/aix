@@ -1,6 +1,6 @@
 # Architecture Guide
 
-**AEO/GEO Query Discovery & Evaluation Application**
+**Clear Cite - Citation Analysis and Query Discovery Platform**
 
 This document provides a comprehensive overview of the system architecture, data models, service layer design, and technical decisions.
 
@@ -25,7 +25,7 @@ This document provides a comprehensive overview of the system architecture, data
 
 ### Purpose
 
-The AEO/GEO application provides a systematic approach to **Answer Engine Optimization (AEO)** and **Generative Engine Optimization (GEO)** by:
+The Clear Cite platform provides a systematic approach to **Answer Engine Optimization (AEO)** and **Generative Engine Optimization (GEO)** by:
 
 1. Generating unbranded, problem-focused queries
 2. Executing queries across multiple LLM providers

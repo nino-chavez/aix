@@ -3,7 +3,7 @@ import { OrganizationForm } from '@/components/settings/OrganizationForm';
 import { Card } from '@/components/ui/card';
 
 export const metadata = {
-  title: 'Organization Settings | AEO/GEO Analytics',
+  title: 'Organization Settings | Clear Cite',
   description: 'Manage your organization profile and preferences',
 };
 

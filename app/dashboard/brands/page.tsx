@@ -14,7 +14,7 @@ import { BrandQueryInsights } from '@/components/brands/BrandQueryInsights';
 import { NarrativeQueryCorrelation } from '@/components/brands/NarrativeQueryCorrelation';
 
 export const metadata: Metadata = {
-  title: 'Brand Intelligence | AEO/GEO Platform',
+  title: 'Brand Intelligence | Clear Cite',
   description:
     'Track brand mentions, sentiment, and visibility in LLM responses',
 };

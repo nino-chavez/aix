@@ -22,7 +22,7 @@ import { Plus, Play, Pause, CheckCircle, XCircle, Clock } from 'lucide-react';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'A/B Tests | AEO/GEO Platform',
+  title: 'A/B Tests | Clear Cite',
   description: 'Manage prompt A/B tests and experiments',
 };
 

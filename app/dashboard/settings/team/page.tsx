@@ -6,7 +6,7 @@ import { InviteUserButton } from '@/components/settings/InviteUserButton';
 import { Card } from '@/components/ui/card';
 
 export const metadata = {
-  title: 'Team Settings | AEO/GEO Analytics',
+  title: 'Team Settings | Clear Cite',
   description: 'Manage team members and invitations',
 };
 

@@ -16,7 +16,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 export const metadata = {
-  title: 'Query Set Details | AEO GEO Analytics',
+  title: 'Query Set Details | Clear Cite',
   description: 'View and manage queries in a saved query set',
 };
 

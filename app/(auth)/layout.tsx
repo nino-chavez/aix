@@ -13,10 +13,10 @@ export default function AuthLayout({
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold bg-gradient-to-r from-brand-500 to-brand-600 bg-clip-text text-transparent">
-            AEO/GEO Analytics
+            Clear Cite
           </h1>
           <p className="text-muted-foreground mt-2">
-            Answer Engine Optimization Platform
+            Citation Analysis and Query Discovery
           </p>
         </div>
         {children}

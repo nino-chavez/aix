@@ -1,5 +1,5 @@
 /**
- * Core types for AEO/GEO application
+ * Core types for Clear Cite application
  */
 
 // Stakeholder persona types - all 24 personas across organizational hierarchy

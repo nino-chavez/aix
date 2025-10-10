@@ -35,7 +35,7 @@ import {
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Template Details | AEO/GEO Platform',
+  title: 'Template Details | Clear Cite',
   description: 'View and manage prompt template',
 };
 

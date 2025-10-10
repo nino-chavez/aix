@@ -260,7 +260,7 @@ export default function AnalyticsPage() {
             </p>
             <div className="flex gap-3">
               <a
-                href="https://aeo-geo-docs.vercel.app/docs/user-guide/analytics"
+                href="https://clear-cite.signalx.studio/docs/user-guide/analytics"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm font-medium"
@@ -271,7 +271,7 @@ export default function AnalyticsPage() {
                 </svg>
               </a>
               <a
-                href="https://aeo-geo-docs.vercel.app/docs/workflows/competitive-analysis"
+                href="https://clear-cite.signalx.studio/docs/workflows/competitive-analysis"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 border border-blue-600 text-blue-700 rounded-md hover:bg-blue-100 transition-colors text-sm font-medium"

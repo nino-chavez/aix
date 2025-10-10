@@ -202,7 +202,7 @@ export class CitationChangeEmailService {
         Provider: <strong>${alert.provider.toUpperCase()}</strong>
       </p>
       <p style="margin: 12px 0 0 0; color: #999; font-size: 12px;">
-        This is an automated alert from the AEO GEO Citation Tracking System
+        This is an automated alert from the Clear Cite Citation Tracking System
       </p>
     </div>
 
