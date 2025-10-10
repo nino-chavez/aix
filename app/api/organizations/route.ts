@@ -70,12 +70,22 @@ export async function POST(request: Request) {
       );
     }
 
-    // Create organization using service role to bypass RLS, then verify ownership
+    // Create organization using service role to bypass RLS
     // We need to use service role because the JWT in the header doesn't automatically
     // translate to auth.uid() in the RLS context when using anon key + Bearer token
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!serviceRoleKey) {
+      console.error('SUPABASE_SERVICE_ROLE_KEY is not configured');
+      return NextResponse.json(
+        { error: 'Server configuration error. Please contact support.' },
+        { status: 500 }
+      );
+    }
+
     const supabaseAdmin = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      serviceRoleKey,
       {
         cookies: {
           getAll() {
