@@ -50,23 +50,23 @@ export default function ContentGapsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="space-y-8 py-8">
+      <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Content Gap Analysis</h1>
-          <p className="mt-2 text-sm text-gray-600">
+          <h1 className="text-3xl font-bold text-white">Content Gap Analysis</h1>
+          <p className="mt-2 text-sm text-white/70">
             Identify high-value content opportunities where competitors cite but you don&apos;t
           </p>
         </div>
 
         {/* Setup */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6 mb-6 backdrop-blur-sm">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label
                 htmlFor="domain"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-white mb-2"
               >
                 Your Domain
               </label>
@@ -76,9 +76,9 @@ export default function ContentGapsPage() {
                 value={yourDomain}
                 onChange={(e) => setYourDomain(e.target.value)}
                 placeholder="example.com"
-                className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full rounded-md border border-white/20 bg-white/5 px-4 py-2 text-sm text-white placeholder:text-white/40 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-white/60">
                 Enter the domain you want to analyze (without http://)
               </p>
             </div>
@@ -87,7 +87,7 @@ export default function ContentGapsPage() {
               <button
                 onClick={handleAnalyze}
                 disabled={isAnalyzing || !yourDomain.trim()}
-                className="w-full px-6 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+                className="w-full px-6 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-white/10 disabled:text-white/40 disabled:cursor-not-allowed transition-colors"
               >
                 {isAnalyzing ? (
                   <span className="flex items-center justify-center gap-2">
@@ -136,13 +136,13 @@ export default function ContentGapsPage() {
         {hasAnalyzed ? (
           <ContentGapAnalysis orgId={orgId} yourDomain={yourDomain} />
         ) : (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
+          <div className="bg-white/[0.03] border border-white/10 rounded-xl p-12 text-center backdrop-blur-sm">
             <div className="max-w-md mx-auto">
               <div className="text-6xl mb-4">🔍</div>
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">
+              <h2 className="text-xl font-semibold text-white mb-2">
                 Ready to Find Content Opportunities?
               </h2>
-              <p className="text-sm text-gray-600 mb-8">
+              <p className="text-sm text-white/70 mb-8">
                 Enter your domain above and run a gap analysis to discover high-value content
                 opportunities where your competitors are being cited.
               </p>
@@ -170,11 +170,11 @@ export default function ContentGapsPage() {
                 />
               </div>
 
-              <div className="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                <h3 className="text-sm font-semibold text-blue-900 mb-2">
+              <div className="mt-8 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl backdrop-blur-sm">
+                <h3 className="text-sm font-semibold text-blue-400 mb-2">
                   How It Works
                 </h3>
-                <div className="text-xs text-blue-700 space-y-1 text-left">
+                <div className="text-xs text-white/80 space-y-1 text-left">
                   <div>1. We analyze all your queries for citation patterns</div>
                   <div>2. Identify queries where competitors cite but you don&apos;t</div>
                   <div>3. Calculate opportunity scores and difficulty levels</div>
@@ -205,11 +205,11 @@ function SummaryCard({
   subtitle: string;
 }) {
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-6">
+    <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6 backdrop-blur-sm">
       <div className="text-3xl mb-3">{icon}</div>
-      <div className="text-2xl font-bold text-gray-900 mb-1">{value}</div>
-      <div className="text-xs font-medium text-gray-600 mb-1">{title}</div>
-      <div className="text-xs text-gray-500">{subtitle}</div>
+      <div className="text-2xl font-bold text-white mb-1">{value}</div>
+      <div className="text-xs font-medium text-white/80 mb-1">{title}</div>
+      <div className="text-xs text-white/60">{subtitle}</div>
     </div>
   );
 }
@@ -227,8 +227,8 @@ function FeatureItem({
     <div className="flex gap-3">
       <div className="flex-shrink-0 text-2xl">{icon}</div>
       <div>
-        <h4 className="text-sm font-semibold text-gray-900">{title}</h4>
-        <p className="text-xs text-gray-600 mt-0.5">{description}</p>
+        <h4 className="text-sm font-semibold text-white">{title}</h4>
+        <p className="text-xs text-white/70 mt-0.5">{description}</p>
       </div>
     </div>
   );
