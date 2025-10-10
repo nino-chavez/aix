@@ -19,7 +19,9 @@ import {
   Brain,
   Settings,
   Users,
-  Key
+  Key,
+  TrendingUp,
+  Activity
 } from 'lucide-react';
 import {
   Sheet,
@@ -138,6 +140,18 @@ export default function DashboardLayout({
                       Prompts
                     </Link>
                   </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/content-strategy/gaps" className="flex items-center gap-2 text-white/90 hover:text-white cursor-pointer">
+                      <TrendingUp className="h-4 w-4" />
+                      Content Strategy
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/realtime" className="flex items-center gap-2 text-white/90 hover:text-white cursor-pointer">
+                      <Activity className="h-4 w-4" />
+                      Realtime Monitor
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator className="bg-white/10" />
                   <DropdownMenuItem asChild>
                     <Link href="/dashboard/settings/organization" className="flex items-center gap-2 text-white/90 hover:text-white cursor-pointer">
@@ -223,6 +237,22 @@ export default function DashboardLayout({
                   >
                     <Sparkles className="h-5 w-5" />
                     Prompts
+                  </Link>
+
+                  <Link
+                    href="/dashboard/content-strategy/gaps"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white"
+                  >
+                    <TrendingUp className="h-5 w-5" />
+                    Content Strategy
+                  </Link>
+
+                  <Link
+                    href="/dashboard/realtime"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white"
+                  >
+                    <Activity className="h-5 w-5" />
+                    Realtime Monitor
                   </Link>
 
                   <div className="my-2 border-t border-white/10" />

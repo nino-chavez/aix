@@ -18,12 +18,21 @@ import { MetricsCard } from '@/components/dashboard/analytics/MetricsCard';
 import { AnalyticsHeader } from '@/components/dashboard/analytics/AnalyticsHeader';
 import { TrendingQueries } from '@/components/queries/TrendingQueries';
 import { TopQueriesByVolume } from '@/components/queries/TopQueriesByVolume';
+import { SubNav } from '@/components/navigation/SubNav';
 import {
   BarChart3Icon,
   TrendingUpIcon,
   DollarSignIcon,
   ActivityIcon,
 } from 'lucide-react';
+
+const analyticsSubNav = [
+  { href: '/dashboard/analytics', label: 'Overview' },
+  { href: '/dashboard/analytics/providers', label: 'Providers' },
+  { href: '/dashboard/analytics/queries', label: 'Queries' },
+  { href: '/dashboard/analytics/citations', label: 'Citations' },
+  { href: '/dashboard/analytics/competitive', label: 'Competitive' },
+];
 
 // Dynamic imports for chart components (Phase 1 Performance Optimization)
 // Reduces initial bundle size by code-splitting chart components
@@ -189,9 +198,13 @@ async function CitationTrendsSection() {
 
 export default function AnalyticsPage() {
   return (
-    <div className="py-6 sm:py-8 space-y-6 sm:space-y-8">
-      {/* Page Header */}
-      <AnalyticsHeader />
+    <>
+      {/* Sub Navigation */}
+      <SubNav items={analyticsSubNav} />
+
+      <div className="py-6 sm:py-8 space-y-6 sm:space-y-8">
+        {/* Page Header */}
+        <AnalyticsHeader />
 
       {/* Metrics Cards */}
       <Suspense
@@ -282,6 +295,7 @@ export default function AnalyticsPage() {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
