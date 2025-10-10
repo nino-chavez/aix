@@ -281,7 +281,8 @@ export class ScheduledReportsService {
    * Execute report immediately (manual trigger)
    */
   async executeReportNow(
-    reportId: string
+    reportId: string,
+    sendEmail: boolean = true
   ): Promise<{ success: boolean; execution?: ReportExecution; error?: string }> {
     try {
       const supabase = await createClient();
@@ -302,6 +303,9 @@ export class ScheduledReportsService {
       let errorMessage: string | null = null;
       let htmlContent: string | null = null;
       let reportData: Record<string, unknown> | null = null;
+      let recipientsSent: string[] = [];
+      let recipientsFailed: string[] = [];
+      let deliveryTimeMs: number | null = null;
 
       try {
         // Import and use ReportGenerator
@@ -316,13 +320,50 @@ export class ScheduledReportsService {
         htmlContent = result.html;
         reportData = result.data as unknown as Record<string, unknown>;
         executionStatus = 'success';
+
+        // Send email if requested and generation was successful
+        if (sendEmail && htmlContent && report.recipients.length > 0) {
+          executionStatus = 'sending';
+          const deliveryStart = Date.now();
+
+          try {
+            const { emailService } = await import('./email-service');
+            const dateRangeLabel = reportData?.date_range?.label || 'Report';
+
+            const emailResult = await emailService.sendReport({
+              to: report.recipients,
+              cc: report.cc_recipients?.length > 0 ? report.cc_recipients : undefined,
+              subject: emailService.generateSubject(report.name, dateRangeLabel as string),
+              html_content: htmlContent,
+            });
+
+            deliveryTimeMs = Date.now() - deliveryStart;
+            recipientsSent = emailResult.sent_to;
+            recipientsFailed = emailResult.failed_to;
+
+            // Update status based on delivery result
+            if (emailResult.success) {
+              executionStatus = 'success';
+            } else {
+              executionStatus = recipientsSent.length > 0 ? 'partial' : 'failed';
+              errorMessage = emailResult.error || 'Email delivery failed';
+            }
+          } catch (emailError) {
+            console.error('Error sending email:', emailError);
+            executionStatus = 'partial';
+            errorMessage = emailError instanceof Error ? emailError.message : 'Email sending error';
+            deliveryTimeMs = Date.now() - deliveryStart;
+            recipientsFailed = report.recipients;
+          }
+        }
       } catch (genError) {
         console.error('Error generating report:', genError);
         executionStatus = 'failed';
         errorMessage = genError instanceof Error ? genError.message : 'Unknown generation error';
       }
 
-      const generationTimeMs = Date.now() - startTime;
+      const generationTimeMs = Date.now() - startTime - (deliveryTimeMs || 0);
+      const totalTimeMs = Date.now() - startTime;
 
       // Record execution
       const { data, error } = await supabase
@@ -334,8 +375,11 @@ export class ScheduledReportsService {
           report_data: reportData,
           html_content: htmlContent,
           error_message: errorMessage,
+          recipients_sent: recipientsSent,
+          recipients_failed: recipientsFailed,
           generation_time_ms: generationTimeMs,
-          total_time_ms: generationTimeMs,
+          delivery_time_ms: deliveryTimeMs,
+          total_time_ms: totalTimeMs,
         })
         .select()
         .single();
@@ -345,11 +389,13 @@ export class ScheduledReportsService {
         return { success: false, error: error.message };
       }
 
-      // Update last_sent_at
-      await supabase
-        .from('scheduled_reports')
-        .update({ last_sent_at: new Date().toISOString() })
-        .eq('id', reportId);
+      // Update last_sent_at only if email was actually sent
+      if (sendEmail && recipientsSent.length > 0) {
+        await supabase
+          .from('scheduled_reports')
+          .update({ last_sent_at: new Date().toISOString() })
+          .eq('id', reportId);
+      }
 
       return { success: true, execution: data };
     } catch (err) {

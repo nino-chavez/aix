@@ -112,10 +112,11 @@ export async function getReportExecutions(
 }
 
 export async function executeReportNow(
-  reportId: string
+  reportId: string,
+  sendEmail: boolean = true
 ): Promise<{ success: boolean; execution?: ReportExecution; error?: string }> {
   await getUserOrgContext();
-  return await scheduledReportsService.executeReportNow(reportId);
+  return await scheduledReportsService.executeReportNow(reportId, sendEmail);
 }
 
 // ============================================================================
