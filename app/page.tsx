@@ -78,7 +78,7 @@ export default function Home() {
                 Go to Dashboard
               </a>
               <a
-                href="https://signalx.studio/clear-cite-docs"
+                href="https://clear-cite.signalx.studio/docs"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-3 border border-border rounded-lg hover:bg-accent transition-all font-medium text-center"

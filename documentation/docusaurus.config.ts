@@ -15,10 +15,10 @@ const config: Config = {
   },
 
   // Set the production url of your site here
-  url: 'https://signalx.studio',
+  url: 'https://clear-cite.signalx.studio',
   // Set the /<baseUrl>/ pathname under which your site is served
-  // For subpath deployment via Vercel gateway proxy
-  baseUrl: '/clear-cite-docs/',
+  // For subdomain deployment with /docs subpath
+  baseUrl: '/docs/',
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
@@ -74,7 +74,7 @@ const config: Config = {
           label: 'Documentation',
         },
         {
-          href: 'https://signalx.studio/clear-cite',
+          href: 'https://clear-cite.signalx.studio',
           label: 'App',
           position: 'left',
         },
@@ -102,7 +102,7 @@ const config: Config = {
           items: [
             {
               label: 'Main App',
-              href: 'https://signalx.studio/clear-cite',
+              href: 'https://clear-cite.signalx.studio',
             },
             {
               label: 'GitHub',

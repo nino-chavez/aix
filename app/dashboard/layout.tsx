@@ -93,7 +93,7 @@ export default function DashboardLayout({
 
               {/* Docs Link */}
               <a
-                href="https://signalx.studio/clear-cite-docs"
+                href="https://clear-cite.signalx.studio/docs"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-4 py-2 ml-2 rounded-md text-body-sm font-medium border border-border text-muted-foreground hover:bg-accent hover:text-foreground transition-all"
@@ -138,7 +138,7 @@ export default function DashboardLayout({
 
                   {/* Docs Link */}
                   <a
-                    href="https://signalx.studio/clear-cite-docs"
+                    href="https://clear-cite.signalx.studio/docs"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 px-4 py-3 mt-2 rounded-lg text-body-md font-medium border border-border text-foreground hover:bg-accent transition-all"

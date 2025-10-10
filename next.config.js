@@ -10,9 +10,7 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
 
-  // Subpath deployment configuration for Vercel gateway proxy
-  basePath: '/clear-cite',
-  assetPrefix: '/clear-cite',
+  // No basePath needed for subdomain deployment (clear-cite.signalx.studio)
 
   // Fix workspace root warning (multiple lockfiles detected)
   output: 'standalone',
