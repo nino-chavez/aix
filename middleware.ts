@@ -67,9 +67,8 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/dashboard/analytics', request.url));
   }
 
-  // If authenticated but no organization, redirect to onboarding
-  if (user && pathname.startsWith('/dashboard')) {
-    // Check if user has organization membership
+  // Check organization membership for authenticated users
+  if (user) {
     const { data: membership } = await supabase
       .from('organization_members')
       .select('org_id')
@@ -77,8 +76,14 @@ export async function middleware(request: NextRequest) {
       .limit(1)
       .single();
 
-    if (!membership && pathname !== '/onboarding') {
+    // If trying to access dashboard without org, redirect to onboarding
+    if (!membership && pathname.startsWith('/dashboard')) {
       return NextResponse.redirect(new URL('/onboarding', request.url));
+    }
+
+    // If trying to access onboarding WITH org, redirect to dashboard
+    if (membership && pathname === '/onboarding') {
+      return NextResponse.redirect(new URL('/dashboard/analytics', request.url));
     }
   }
 
