@@ -65,23 +65,35 @@ const config: Config = {
       disableSwitch: false, // Keep light/dark toggle
       respectPrefersColorScheme: false, // Override with dark default
     },
+    // Modern 2025 documentation standards
+    docs: {
+      sidebar: {
+        hideable: true, // Allow users to collapse sidebar
+        autoCollapseCategories: true, // Auto-collapse categories for cleaner navigation
+      },
+    },
     navbar: {
       title: 'AIQ',
       logo: {
         alt: 'AIQ Logo',
         src: 'img/logo.svg',
       },
+      hideOnScroll: true, // Modern UX: hide navbar on scroll down
       items: [
         {
           type: 'docSidebar',
           sidebarId: 'tutorialSidebar',
           position: 'left',
-          label: 'Documentation',
+          label: 'Docs',
         },
         {
           href: isProduction ? 'https://aiq.signalx.studio' : 'https://aiq.vercel.app',
-          label: 'App',
+          label: 'Launch App',
           position: 'left',
+        },
+        {
+          type: 'search',
+          position: 'right',
         },
         {
           href: 'https://github.com/signal-x-studio/aiq',
@@ -100,15 +112,32 @@ const config: Config = {
               label: 'Getting Started',
               to: '/intro',
             },
+            {
+              label: 'User Guide',
+              to: '/docs/category/user-guide',
+            },
+            {
+              label: 'Concepts',
+              to: '/docs/category/concepts',
+            },
           ],
         },
         {
-          title: 'Resources',
+          title: 'Product',
           items: [
             {
-              label: 'Main App',
+              label: 'Launch App',
               href: isProduction ? 'https://aiq.signalx.studio' : 'https://aiq.vercel.app',
             },
+            {
+              label: 'Pricing',
+              href: isProduction ? 'https://aiq.signalx.studio/#pricing' : 'https://aiq.vercel.app/#pricing',
+            },
+          ],
+        },
+        {
+          title: 'Community',
+          items: [
             {
               label: 'GitHub',
               href: 'https://github.com/signal-x-studio/aiq',
@@ -117,14 +146,24 @@ const config: Config = {
               label: 'Issues',
               href: 'https://github.com/signal-x-studio/aiq/issues',
             },
+            {
+              label: 'Discussions',
+              href: 'https://github.com/signal-x-studio/aiq/discussions',
+            },
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} AIQ (Answer Intelligence Quotient). Built with Docusaurus.`,
+      copyright: `Copyright © ${new Date().getFullYear()} AIQ by Signal X Studio. Built with Docusaurus.`,
     },
     prism: {
       theme: prismThemes.github,
       darkTheme: prismThemes.dracula,
+      additionalLanguages: ['bash', 'json', 'typescript', 'javascript', 'jsx', 'tsx', 'sql'],
+    },
+    // Table of Contents settings for better readability
+    tableOfContents: {
+      minHeadingLevel: 2,
+      maxHeadingLevel: 4,
     },
   } satisfies Preset.ThemeConfig,
 };
