@@ -1,6 +1,3 @@
-# Ignore Docusaurus documentation folder (deployed separately)
-documentation/
-
 # Development files
 .vercel/
 

@@ -18,6 +18,9 @@ test-results
 # production
 /build
 
+# documentation build output (copied to public/docs during build)
+/public/docs
+
 # misc
 .DS_Store
 *.pem
