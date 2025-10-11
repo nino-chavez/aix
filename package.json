@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run build:docs && npm run copy:docs && next build",
+    "build:docs": "cd documentation && npm install && npm run build",
+    "copy:docs": "rm -rf public/docs && cp -r documentation/build public/docs",
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
