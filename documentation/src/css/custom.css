@@ -203,9 +203,22 @@
   background: #000000;
 }
 
+[data-theme='dark'] .docMainContainer_TBSr {
+  background: #000000;
+}
+
+[data-theme='dark'] .docItemContainer_Djhp {
+  background: #000000;
+}
+
 [data-theme='dark'] article {
   max-width: 900px;
   margin: 0 auto;
+  background: #000000;
+}
+
+[data-theme='dark'] .theme-doc-markdown {
+  background: #000000;
 }
 
 [data-theme='dark'] .markdown {
@@ -865,4 +878,24 @@
 
 [data-theme='dark'] .theme-doc-markdown .container {
   max-width: 1200px;
+}
+
+/* ============================================================================
+   DOC PAGE WRAPPER - Ensure black background throughout
+   ========================================================================= */
+[data-theme='dark'] .theme-doc-footer,
+[data-theme='dark'] .docusaurus-mt-lg {
+  background: #000000;
+}
+
+[data-theme='dark'] .theme-layout-main {
+  background: #000000;
+}
+
+[data-theme='dark'] .container {
+  background: transparent;
+}
+
+[data-theme='dark'] .row {
+  background: transparent;
 }
