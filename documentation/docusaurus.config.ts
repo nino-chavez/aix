@@ -45,6 +45,7 @@ const config: Config = {
       'classic',
       {
         docs: {
+          routeBasePath: '/', // Docs at root of baseUrl (no extra /docs/ prefix)
           sidebarPath: './sidebars.ts',
           editUrl:
             'https://github.com/signal-x-studio/aiq/tree/main/documentation/',
