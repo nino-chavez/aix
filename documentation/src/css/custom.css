@@ -697,3 +697,172 @@
   color: #F87171 !important;
   border-color: rgba(239, 68, 68, 0.3) !important;
 }
+
+/* ============================================================================
+   CARDS & FEATURE SECTIONS - Grid layouts for tutorial pages
+   ========================================================================= */
+[data-theme='dark'] .card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 1.5rem;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.3s ease;
+  height: 100%;
+}
+
+[data-theme='dark'] .card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(91, 124, 255, 0.3);
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme='dark'] .card__header {
+  font-weight: 600;
+  font-size: 1.125rem;
+  color: #FFFFFF;
+  margin-bottom: 0.75rem;
+}
+
+[data-theme='dark'] .card__body {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* Grid layouts for feature cards */
+[data-theme='dark'] .row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+
+/* Ensure cards in rows are equal height */
+[data-theme='dark'] .row .col {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Tutorial page specific styling */
+[data-theme='dark'] .theme-doc-markdown article {
+  max-width: 100%;
+}
+
+[data-theme='dark'] .theme-doc-markdown .row {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Card icons/emojis */
+[data-theme='dark'] .card svg,
+[data-theme='dark'] .card img {
+  margin-bottom: 1rem;
+  opacity: 0.9;
+}
+
+/* Link cards - no underline on hover */
+[data-theme='dark'] a.card {
+  text-decoration: none;
+  color: inherit;
+}
+
+[data-theme='dark'] a.card:hover .card__header {
+  color: #5B7CFF;
+}
+
+/* Feature sections with centered content */
+[data-theme='dark'] .text--center {
+  text-align: center;
+}
+
+[data-theme='dark'] .margin-top--lg {
+  margin-top: 3rem;
+}
+
+[data-theme='dark'] .margin-bottom--lg {
+  margin-bottom: 3rem;
+}
+
+/* ============================================================================
+   BREADCRUMBS - Enhanced visibility
+   ========================================================================= */
+[data-theme='dark'] .theme-doc-breadcrumbs {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-theme='dark'] .breadcrumbs__item {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+[data-theme='dark'] .breadcrumbs__item--active {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+[data-theme='dark'] .breadcrumbs__link {
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.2s ease;
+  text-decoration: none;
+}
+
+[data-theme='dark'] .breadcrumbs__link:hover {
+  color: #5B7CFF;
+  background: transparent;
+}
+
+[data-theme='dark'] .breadcrumbs__separator {
+  color: rgba(255, 255, 255, 0.3);
+  margin: 0 0.5rem;
+}
+
+/* ============================================================================
+   CATEGORY PAGES - Improved card styling
+   ========================================================================= */
+[data-theme='dark'] .card--full-height {
+  height: 100%;
+}
+
+[data-theme='dark'] .cardContainer {
+  margin-bottom: 1.5rem;
+}
+
+/* ============================================================================
+   DOC ITEMS - Enhanced list styling
+   ========================================================================= */
+[data-theme='dark'] .theme-doc-sidebar-item-link,
+[data-theme='dark'] .theme-doc-sidebar-item-category {
+  margin-bottom: 0.25rem;
+}
+
+[data-theme='dark'] ul {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+[data-theme='dark'] li {
+  margin-bottom: 0.5rem;
+}
+
+[data-theme='dark'] ol li,
+[data-theme='dark'] ul li {
+  line-height: 1.7;
+}
+
+/* ============================================================================
+   CONTENT CONTAINER - Wider on category pages
+   ========================================================================= */
+[data-theme='dark'] .container {
+  max-width: 1400px;
+}
+
+[data-theme='dark'] .theme-doc-markdown .container {
+  max-width: 1200px;
+}
