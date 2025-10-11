@@ -1,0 +1,15 @@
+# Ignore Docusaurus documentation folder (deployed separately)
+documentation/
+
+# Development files
+.vercel/
+
+# Tests
+**/*.test.ts
+**/*.test.tsx
+**/__tests__/
+playwright-report/
+test-results/
+
+# Local environment
+.env.local
