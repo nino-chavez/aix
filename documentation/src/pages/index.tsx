@@ -138,26 +138,26 @@ export default function Home(): ReactNode {
                 icon: <RocketIcon />,
                 title: 'Quick Start',
                 description: 'Get up and running with AIQ in under 5 minutes',
-                link: '/docs/getting-started/quick-start',
+                link: '/getting-started/quick-start',
                 badge: 'Start Here'
               },
               {
                 icon: <BookIcon />,
                 title: 'User Guide',
                 description: 'Learn how to use every feature of the AIQ platform',
-                link: '/docs/category/user-guide'
+                link: '/category/user-guide'
               },
               {
                 icon: <LightbulbIcon />,
                 title: 'Concepts',
                 description: 'Understand AEO, GEO, and AI answer intelligence',
-                link: '/docs/category/concepts'
+                link: '/category/concepts'
               },
               {
                 icon: <SettingsIcon />,
                 title: 'Configuration',
                 description: 'Set up API keys, budgets, and organization settings',
-                link: '/docs/getting-started/configuration'
+                link: '/getting-started/configuration'
               }
             ].map((item) => (
               <Link
@@ -238,9 +238,9 @@ export default function Home(): ReactNode {
               </h2>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                 {[
-                  { title: 'Query Discovery', link: '/docs/workflows/query-discovery' },
-                  { title: 'Content Strategy', link: '/docs/workflows/content-strategy' },
-                  { title: 'Competitive Analysis', link: '/docs/workflows/competitive-analysis' }
+                  { title: 'Query Discovery', link: '/workflows/query-discovery' },
+                  { title: 'Content Strategy', link: '/workflows/content-strategy' },
+                  { title: 'Competitive Analysis', link: '/workflows/competitive-analysis' }
                 ].map((workflow) => (
                   <li key={workflow.title} style={{ marginBottom: '1rem' }}>
                     <Link
@@ -284,7 +284,7 @@ export default function Home(): ReactNode {
               </h2>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                 {[
-                  { title: 'Scheduled Reports API', link: '/docs/developer-guide/scheduled-reports-api' },
+                  { title: 'Scheduled Reports API', link: '/developer-guide/scheduled-reports-api' },
                   { title: 'GitHub Repository', link: 'https://github.com/signal-x-studio/aiq', external: true },
                   { title: 'Report Issues', link: 'https://github.com/signal-x-studio/aiq/issues', external: true }
                 ].map((resource) => (
@@ -384,7 +384,7 @@ export default function Home(): ReactNode {
               </a>
 
               <Link
-                to="/docs/intro"
+                to="/intro"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
