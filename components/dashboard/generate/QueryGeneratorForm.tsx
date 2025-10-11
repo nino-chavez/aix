@@ -37,6 +37,7 @@ const JOURNEY_STAGES: Array<'awareness' | 'consideration' | 'decision'> = [
 ];
 
 export function QueryGeneratorForm() {
+  const [url, setUrl] = useState('');
   const [industry, setIndustry] = useState('home-improvement');
   const [customIndustry, setCustomIndustry] = useState('');
   const [focus, setFocus] = useState('');
@@ -66,6 +67,7 @@ export function QueryGeneratorForm() {
         journeyStages: selectedStages,
         count,
         problemFocused: true,
+        url: url || undefined, // NEW: Pass URL if provided
       });
 
       if (result.success && result.data) {
@@ -136,6 +138,22 @@ export function QueryGeneratorForm() {
           <CardDescription>Configure AI parameters for query generation</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {/* URL Input - NEW! */}
+          <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+            <label className="text-sm font-medium mb-2 block text-blue-400">
+              🎯 Your URL (Recommended)
+            </label>
+            <Input
+              placeholder="https://www.accenture.com/us-en/services"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              className="font-mono text-sm"
+            />
+            <p className="text-xs text-white/60 mt-2">
+              Paste your page URL and AIQ will automatically extract topics, services, and products to generate relevant queries. Leave blank to use manual settings below.
+            </p>
+          </div>
+
           {/* Industry Selection */}
           <div>
             <label className="text-sm font-medium mb-2 block">Industry</label>

@@ -15,6 +15,7 @@ export interface QueryGenerationRequest {
   journeyStages?: Array<'awareness' | 'consideration' | 'decision'>;
   count?: number;
   problemFocused?: boolean;
+  url?: string; // NEW: URL to analyze for context
 }
 
 export interface GeneratedQuery {
@@ -53,6 +54,25 @@ export async function generateQueries(
     const journeyStages = request.journeyStages || ['awareness', 'consideration', 'decision'];
     const problemFocused = request.problemFocused !== false; // Default true
 
+    // Fetch URL content if provided
+    let urlContent: string | undefined;
+    if (request.url) {
+      try {
+        const response = await fetch(request.url);
+        const html = await response.text();
+        // Basic extraction - get text content (in production, use a proper HTML parser)
+        urlContent = html
+          .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+          .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/\s+/g, ' ')
+          .slice(0, 8000); // Limit to 8000 chars
+      } catch (error) {
+        console.error('Error fetching URL:', error);
+        // Continue without URL content if fetch fails
+      }
+    }
+
     // Build prompt for Claude
     const prompt = buildQueryGenerationPrompt(
       request.industry,
@@ -60,7 +80,8 @@ export async function generateQueries(
       personas,
       journeyStages,
       count,
-      problemFocused
+      problemFocused,
+      urlContent
     );
 
     // Create Claude client using factory (uses org-specific key or env var)
@@ -97,16 +118,21 @@ function buildQueryGenerationPrompt(
   personas: string[],
   journeyStages: string[],
   count: number,
-  problemFocused: boolean
+  problemFocused: boolean,
+  urlContent?: string
 ): string {
   const focusText = focus ? `Focus area: ${focus}` : '';
   const problemText = problemFocused
     ? 'Focus on problem-oriented queries (how to fix, solve, improve, choose, compare).'
     : '';
 
+  const urlContextText = urlContent
+    ? `\n\nCONTEXT FROM PROVIDED URL:\n${urlContent}\n\nAnalyze the above content and generate queries that people would ask when looking for the services, products, or information described on this page. Identify key topics, services, and value propositions to create highly relevant queries.`
+    : '';
+
   return `You are an expert in consumer search behavior and query generation for AEO (Answer Engine Optimization) analysis.
 
-Generate ${count} realistic consumer queries that people would ask AI assistants about ${industry}. ${focusText}
+Generate ${count} realistic consumer queries that people would ask AI assistants about ${industry}. ${focusText}${urlContextText}
 
 Requirements:
 1. Queries should be natural, conversational questions real people would ask
