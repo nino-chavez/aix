@@ -10,7 +10,7 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
 
-  // No basePath needed for subdomain deployment (clear-cite.signalx.studio)
+  // No basePath needed for subdomain deployment (aiq.signalx.studio)
 
   // Fix workspace root warning (multiple lockfiles detected)
   output: 'standalone',
@@ -25,15 +25,16 @@ const nextConfig = {
   },
 
   // Proxy /docs routes to documentation site
+  // TODO: Update destination URL after aiq-docs Vercel project is deployed
   async rewrites() {
     return [
       {
         source: '/docs',
-        destination: 'https://clear-cite-docs.vercel.app/docs',
+        destination: 'https://aiq-docs.vercel.app/docs',
       },
       {
         source: '/docs/:path*',
-        destination: 'https://clear-cite-docs.vercel.app/docs/:path*',
+        destination: 'https://aiq-docs.vercel.app/docs/:path*',
       },
     ];
   },

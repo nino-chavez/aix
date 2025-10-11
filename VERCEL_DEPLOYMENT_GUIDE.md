@@ -143,13 +143,15 @@ This happens because the `aiq-docs` Vercel project is building from the wrong di
 
 ### Main AIQ App
 - Deploys automatically on push to `main` branch
-- URL: `https://aiq-<project-id>.vercel.app` (or custom domain)
+- Production URL: `https://aiq.signalx.studio`
+- Vercel URL: `https://aiq-<project-id>.vercel.app`
 - Uses root `vercel.json` configuration
 - Excludes `documentation/` folder via `.vercelignore`
 
 ### Documentation Site
 - Deploys automatically on push to `main` branch
-- URL: `https://aiq-docs-<project-id>.vercel.app` (or custom domain)
+- Accessible at: `https://aiq.signalx.studio/docs` (proxied via Next.js rewrites)
+- Separate deployment: `https://aiq-docs.vercel.app`
 - Uses `documentation/vercel.json` configuration
 - **Must have Root Directory set to `documentation/` in Vercel dashboard**
 
@@ -175,7 +177,7 @@ async rewrites() {
 }
 ```
 
-⚠️ **Update the destination URL** to match your actual documentation deployment URL once it's deployed.
+This allows users to access documentation at `https://aiq.signalx.studio/docs` while the docs are actually deployed separately at `https://aiq-docs.vercel.app`.
 
 ---
 
