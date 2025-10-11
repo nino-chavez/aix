@@ -8,6 +8,7 @@ import { ContentGapAnalysis } from '@/components/content-strategy/ContentGapAnal
 import { analyzeContentGaps } from '@/app/actions/content-gaps';
 import type { GapAnalysisSummary } from '@/lib/services/content-gap-analyzer';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { Target, BarChart3, Trophy, Check, Search, FileText, Clock } from 'lucide-react';
 
 // ============================================================================
 // Component
@@ -113,25 +114,25 @@ export default function ContentGapsPage() {
         {summary && (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
             <SummaryCard
-              icon="🎯"
+              icon={<Target className="h-8 w-8" />}
               title="Total Opportunities"
               value={summary.totalGaps.toString()}
               subtitle="Content gaps found"
             />
             <SummaryCard
-              icon="📊"
+              icon={<BarChart3 className="h-8 w-8" />}
               title="Avg. Opportunity Score"
               value={Math.round(summary.avgOpportunityScore).toString()}
               subtitle="Out of 100"
             />
             <SummaryCard
-              icon="🏆"
+              icon={<Trophy className="h-8 w-8" />}
               title="Competitor Citations"
               value={summary.totalCompetitorCitations.toString()}
               subtitle="Total across all gaps"
             />
             <SummaryCard
-              icon="✓"
+              icon={<Check className="h-8 w-8" />}
               title="Low Difficulty"
               value={summary.gapsByDifficulty?.low?.toString() || '0'}
               subtitle="Easy wins available"
@@ -145,7 +146,9 @@ export default function ContentGapsPage() {
         ) : (
           <div className="bg-white/[0.03] border border-white/10 rounded-xl p-12 text-center backdrop-blur-sm">
             <div className="max-w-md mx-auto">
-              <div className="text-6xl mb-4">🔍</div>
+              <div className="flex justify-center mb-4">
+                <Search className="h-16 w-16 text-white/40" />
+              </div>
               <h2 className="text-xl font-semibold text-white mb-2">
                 Ready to Find Content Opportunities?
               </h2>
@@ -154,24 +157,36 @@ export default function ContentGapsPage() {
                 opportunities where your competitors are being cited.
               </p>
 
+              <div className="mb-8 p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl backdrop-blur-sm">
+                <h3 className="text-sm font-semibold text-amber-400 mb-2">
+                  ⚠️ Prerequisites Required
+                </h3>
+                <div className="text-xs text-white/80 space-y-1 text-left">
+                  <div>1. Generate queries from <span className="font-medium text-white">Generate → Query Builder</span></div>
+                  <div>2. Execute queries from <span className="font-medium text-white">Execute → Run Queries</span></div>
+                  <div>3. Review results in <span className="font-medium text-white">Analytics → Citations</span></div>
+                  <div>4. Return here to identify content gaps</div>
+                </div>
+              </div>
+
               <div className="space-y-4 text-left">
                 <FeatureItem
-                  icon="🎯"
+                  icon={<Target className="h-6 w-6" />}
                   title="Opportunity Scoring"
                   description="Each gap is scored 0-100 based on competitor citations and difficulty"
                 />
                 <FeatureItem
-                  icon="📝"
+                  icon={<FileText className="h-6 w-6" />}
                   title="Content Type Suggestions"
                   description="AI suggests the best content format (blog, guide, comparison, etc.)"
                 />
                 <FeatureItem
-                  icon="🏆"
+                  icon={<Trophy className="h-6 w-6" />}
                   title="Competitive Intelligence"
                   description="See which competitors dominate each query and their citation counts"
                 />
                 <FeatureItem
-                  icon="⏱️"
+                  icon={<Clock className="h-6 w-6" />}
                   title="Effort Estimation"
                   description="Get estimated hours needed to create competitive content"
                 />
@@ -206,14 +221,14 @@ function SummaryCard({
   value,
   subtitle,
 }: {
-  icon: string;
+  icon: React.ReactNode;
   title: string;
   value: string;
   subtitle: string;
 }) {
   return (
     <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6 backdrop-blur-sm">
-      <div className="text-3xl mb-3">{icon}</div>
+      <div className="text-blue-400 mb-3">{icon}</div>
       <div className="text-2xl font-bold text-white mb-1">{value}</div>
       <div className="text-xs font-medium text-white/80 mb-1">{title}</div>
       <div className="text-xs text-white/60">{subtitle}</div>
@@ -226,13 +241,13 @@ function FeatureItem({
   title,
   description,
 }: {
-  icon: string;
+  icon: React.ReactNode;
   title: string;
   description: string;
 }) {
   return (
     <div className="flex gap-3">
-      <div className="flex-shrink-0 text-2xl">{icon}</div>
+      <div className="flex-shrink-0 text-blue-400">{icon}</div>
       <div>
         <h4 className="text-sm font-semibold text-white">{title}</h4>
         <p className="text-xs text-white/70 mt-0.5">{description}</p>
