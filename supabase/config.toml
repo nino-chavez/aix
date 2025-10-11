@@ -57,7 +57,9 @@ schema_paths = []
 
 [db.seed]
 # If enabled, seeds the database after migrations during a db reset.
-enabled = true
+# DISABLED FOR PRODUCTION: Seed data creates fake analytics tied to hardcoded org ID
+# Only enable for local development testing
+enabled = false
 # Specifies an ordered list of seed files to load during db reset.
 # Supports glob patterns relative to supabase directory: "./seeds/*.sql"
 sql_paths = ["./seed.sql"]
