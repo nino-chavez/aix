@@ -16,6 +16,7 @@ import {
   batchGenerateEmbeddings,
 } from '@/app/actions/topic-clustering';
 import { Sparkles, Layers, AlertCircle } from 'lucide-react';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 export default function TopicClusteringPage() {
   const [orgId] = useState('default-org'); // TODO: Get from auth context
@@ -74,11 +75,17 @@ export default function TopicClusteringPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 py-6">
+      {/* Breadcrumbs */}
+      <Breadcrumbs items={[
+        { label: 'Content Strategy', href: '/dashboard/content-strategy' },
+        { label: 'Topics' }
+      ]} />
+
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Topic Clustering</h1>
-        <p className="mt-1 text-sm text-gray-500">
+        <h1 className="text-3xl font-bold text-white">Topic Clustering</h1>
+        <p className="mt-2 text-sm text-white/70">
           Organize queries into semantic topics using AI
         </p>
       </div>
@@ -88,7 +95,7 @@ export default function TopicClusteringPage() {
         <button
           onClick={handleGenerateEmbeddings}
           disabled={isGeneratingEmbeddings}
-          className="inline-flex items-center gap-2 px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isGeneratingEmbeddings ? (
             <>
@@ -106,7 +113,7 @@ export default function TopicClusteringPage() {
         <button
           onClick={handleAutoClustering}
           disabled={isClustering}
-          className="inline-flex items-center gap-2 px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isClustering ? (
             <>
@@ -124,40 +131,40 @@ export default function TopicClusteringPage() {
 
       {/* Error/Success Messages */}
       {error && (
-        <div className="bg-red-50 border-l-4 border-red-400 p-4">
+        <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 backdrop-blur-sm">
           <div className="flex">
             <div className="flex-shrink-0">
               <AlertCircle className="h-5 w-5 text-red-400" />
             </div>
             <div className="ml-3">
-              <p className="text-sm text-red-700">{error}</p>
+              <p className="text-sm text-white/80">{error}</p>
             </div>
           </div>
         </div>
       )}
 
       {success && (
-        <div className="bg-green-50 border-l-4 border-green-400 p-4">
+        <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-4 backdrop-blur-sm">
           <div className="flex">
             <div className="flex-shrink-0">
               <Sparkles className="h-5 w-5 text-green-400" />
             </div>
             <div className="ml-3">
-              <p className="text-sm text-green-700">{success}</p>
+              <p className="text-sm text-white/80">{success}</p>
             </div>
           </div>
         </div>
       )}
 
       {/* How It Works */}
-      <div className="bg-blue-50 border-l-4 border-blue-400 p-4">
+      <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 backdrop-blur-sm">
         <div className="flex">
           <div className="flex-shrink-0">
             <Layers className="h-5 w-5 text-blue-400" />
           </div>
           <div className="ml-3">
-            <h3 className="text-sm font-medium text-blue-800">How Topic Clustering Works</h3>
-            <div className="mt-2 text-sm text-blue-700">
+            <h3 className="text-sm font-medium text-blue-400">How Topic Clustering Works</h3>
+            <div className="mt-2 text-sm text-white/80">
               <ol className="list-decimal pl-5 space-y-1">
                 <li>
                   <strong>Generate Embeddings:</strong> Create semantic vectors for each
@@ -182,10 +189,10 @@ export default function TopicClusteringPage() {
       </div>
 
       {/* Topics Grid */}
-      <div className="bg-white shadow rounded-lg">
-        <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-lg font-medium text-gray-900">Your Topics</h2>
-          <p className="mt-1 text-sm text-gray-500">
+      <div className="bg-white/[0.03] border border-white/10 rounded-xl backdrop-blur-sm">
+        <div className="px-6 py-4 border-b border-white/10">
+          <h2 className="text-lg font-medium text-white">Your Topics</h2>
+          <p className="mt-1 text-sm text-white/70">
             Semantic clusters of related queries
           </p>
         </div>

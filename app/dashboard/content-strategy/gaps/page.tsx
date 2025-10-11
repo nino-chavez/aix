@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { ContentGapAnalysis } from '@/components/content-strategy/ContentGapAnalysis';
 import { analyzeContentGaps } from '@/app/actions/content-gaps';
 import type { GapAnalysisSummary } from '@/lib/services/content-gap-analyzer';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 // ============================================================================
 // Component
@@ -50,10 +51,16 @@ export default function ContentGapsPage() {
   }
 
   return (
-    <div className="space-y-8 py-8">
-      <div className="max-w-7xl mx-auto">
+    <div className="space-y-6 py-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Breadcrumbs */}
+        <Breadcrumbs items={[
+          { label: 'Content Strategy', href: '/dashboard/content-strategy' },
+          { label: 'Content Gaps' }
+        ]} />
+
         {/* Header */}
-        <div className="mb-8">
+        <div>
           <h1 className="text-3xl font-bold text-white">Content Gap Analysis</h1>
           <p className="mt-2 text-sm text-white/70">
             Identify high-value content opportunities where competitors cite but you don&apos;t
