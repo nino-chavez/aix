@@ -88,6 +88,25 @@ export function QueryExecutionForm({
     }
   }, [querySetId]);
 
+  // Load pending queries from sessionStorage (Execute Now flow)
+  useEffect(() => {
+    if (!querySetId) {
+      const pendingQueries = sessionStorage.getItem('pendingQueries');
+      if (pendingQueries) {
+        try {
+          const queries = JSON.parse(pendingQueries) as string[];
+          setBatchQueries(queries.join('\n'));
+          setMode('batch');
+          setQuerySetName('Generated Queries (Unsaved)');
+          // Clear from session storage
+          sessionStorage.removeItem('pendingQueries');
+        } catch (error) {
+          console.error('Failed to load pending queries:', error);
+        }
+      }
+    }
+  }, [querySetId]);
+
   const handleProviderToggle = (provider: LLMProvider) => {
     setSelectedProviders((prev) =>
       prev.includes(provider) ? prev.filter((p) => p !== provider) : [...prev, provider]

@@ -6,15 +6,21 @@
  */
 
 import { useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { generateQueries, type GeneratedQuery } from '@/app/actions/query-generation';
 import { saveQuerySet } from '@/app/actions/query-library';
-import { Loader2, Sparkles, Save, Download, Play, Link2, AlertTriangle } from 'lucide-react';
+import { Loader2, Sparkles, Save, Download, Play, Link2, AlertTriangle, ChevronDown } from 'lucide-react';
 import { estimateCrawlCost, type CrawlConfig } from '@/lib/utils/url-crawler';
-import Link from 'next/link';
 import { GenerationProgress, type GenerationStep } from './GenerationProgress';
 
 // Industries likely to use AI citation analysis tools
@@ -40,6 +46,7 @@ const JOURNEY_STAGES: Array<'awareness' | 'consideration' | 'decision'> = [
 ];
 
 export function QueryGeneratorForm() {
+  const router = useRouter();
   const [url, setUrl] = useState('');
   const [industry, setIndustry] = useState(''); // No default - let user choose or use URL
   const [customIndustry, setCustomIndustry] = useState('');
@@ -242,6 +249,47 @@ export function QueryGeneratorForm() {
     a.href = url;
     a.download = `queries-${Date.now()}.csv`;
     a.click();
+  };
+
+  const handleExecuteNow = () => {
+    // Store queries in sessionStorage to pass to execute page
+    sessionStorage.setItem('pendingQueries', JSON.stringify(generatedQueries.map(q => q.text)));
+    router.push('/dashboard/execute');
+  };
+
+  const handleSaveAndExecute = async () => {
+    if (generatedQueries.length === 0) return;
+
+    setIsSaving(true);
+    setError(null);
+
+    try {
+      // Use URL-derived name if available, otherwise use industry/custom
+      const industryLabel = customIndustry || industry || (url ? 'url-generated' : 'uncategorized');
+      const name = url
+        ? `${new URL(url).hostname} - ${new Date().toLocaleDateString()}`
+        : `${industryLabel} - ${new Date().toLocaleDateString()}`;
+
+      const result = await saveQuerySet({
+        name,
+        description: url ? `URL: ${url}` : (focus ? `Focus: ${focus}` : undefined),
+        industry: industryLabel,
+        focus: focus || undefined,
+        queries: generatedQueries,
+        tags: [industryLabel, 'ai-generated', ...(url ? ['url-mode'] : [])],
+      });
+
+      if (result.success && result.data) {
+        // Redirect to execute page with query set ID
+        router.push(`/dashboard/execute?setId=${result.data.querySetId}`);
+      } else {
+        setError(result.error || 'Failed to save queries');
+        setIsSaving(false);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown error');
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -613,12 +661,31 @@ export function QueryGeneratorForm() {
                   )}
                   Save to Library
                 </Button>
-                <Link href="/dashboard/execute">
-                  <Button size="sm">
-                    <Play className="h-4 w-4 mr-1" />
-                    Execute Batch
-                  </Button>
-                </Link>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button size="sm" disabled={isSaving}>
+                      <Play className="h-4 w-4 mr-1" />
+                      Execute
+                      <ChevronDown className="h-3 w-3 ml-1" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={handleExecuteNow}>
+                      <Play className="h-4 w-4 mr-2" />
+                      Execute Now
+                      <span className="ml-2 text-xs text-muted-foreground">(No save)</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleSaveAndExecute} disabled={isSaving}>
+                      {isSaving ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <Save className="h-4 w-4 mr-2" />
+                      )}
+                      Save & Execute
+                      <span className="ml-2 text-xs text-muted-foreground">(Recommended)</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </CardTitle>
             {saveSuccess && (
