@@ -82,19 +82,16 @@ class BatchWorker {
     logger.info('pg-boss started successfully');
 
     // Register job handler for each concurrent worker
-    const handlers: Promise<string>[] = [];
+    // Note: boss.work() returns a promise that resolves when the worker is registered,
+    // but the worker itself runs indefinitely polling for jobs
     for (let i = 0; i < WORKER_CONCURRENCY; i++) {
-      handlers.push(
-        this.boss.work('batch-execution', async (jobs: PgBoss.Job<BatchJobData>[]) => {
-          // pg-boss v10 passes jobs as an array
-          for (const job of jobs) {
-            await this.processBatch(job);
-          }
-        })
-      );
+      await this.boss.work('batch-execution', async (jobs: PgBoss.Job<BatchJobData>[]) => {
+        // pg-boss v10 passes jobs as an array
+        for (const job of jobs) {
+          await this.processBatch(job);
+        }
+      });
     }
-
-    await Promise.all(handlers);
 
     logger.info('Worker started and listening for jobs', {
       concurrency: WORKER_CONCURRENCY
@@ -103,6 +100,13 @@ class BatchWorker {
     // Setup graceful shutdown
     process.on('SIGTERM', () => this.shutdown());
     process.on('SIGINT', () => this.shutdown());
+
+    // Keep the process alive by returning a promise that never resolves
+    // The pg-boss workers will run indefinitely polling for jobs
+    return new Promise<void>(() => {
+      // This promise never resolves, keeping the process alive
+      // The workers will continue running until the process is terminated
+    });
   }
 
   private async processBatch(job: PgBoss.Job<BatchJobData>) {
@@ -266,6 +270,12 @@ class BatchWorker {
 const worker = new BatchWorker();
 
 worker.start().catch((error) => {
+  console.error('Failed to start worker');
+  console.error('Error details:', error);
+  if (error instanceof Error) {
+    console.error('Error message:', error.message);
+    console.error('Error stack:', error.stack);
+  }
   logger.error('Failed to start worker', error);
   process.exit(1);
 });
