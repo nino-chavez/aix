@@ -27,11 +27,17 @@
   /* Layout */
   --ifm-navbar-height: 60px;
   --ifm-spacing-horizontal: 1.5rem;
+  --doc-sidebar-width: 300px !important;
 
   /* Border radius */
   --ifm-global-radius: 12px;
   --ifm-code-border-radius: 8px;
   --ifm-button-border-radius: 8px;
+
+  /* Text colors - High contrast for light mode */
+  --ifm-color-content: #1a1a1a;
+  --ifm-color-content-secondary: rgba(0, 0, 0, 0.7);
+  --ifm-heading-color: #000000;
 }
 
 /* ============================================================================
@@ -478,10 +484,23 @@
 }
 
 /* ============================================================================
-   TOC (Table of Contents) - Right sidebar
+   TOC (Table of Contents) - Right sidebar (Both light and dark modes)
    ========================================================================= */
+.theme-doc-toc-desktop {
+  width: 300px !important;
+  min-width: 300px !important;
+  flex: 0 0 300px !important;
+}
+
+[data-theme='dark'] .theme-doc-toc-desktop {
+  width: 300px !important;
+  min-width: 300px !important;
+  flex: 0 0 300px !important;
+}
+
 [data-theme='dark'] .table-of-contents {
   font-size: 0.875rem;
+  width: 100%;
 }
 
 [data-theme='dark'] .table-of-contents__link {
@@ -489,6 +508,9 @@
   border-left: 2px solid rgba(255, 255, 255, 0.1);
   padding-left: 0.75rem;
   transition: all 0.2s ease;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
 }
 
 [data-theme='dark'] .table-of-contents__link:hover {
