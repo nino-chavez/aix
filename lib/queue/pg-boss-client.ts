@@ -23,6 +23,8 @@ export async function getBoss(): Promise<PgBoss> {
       connectionString: databaseUrl,
       schema: 'pgboss',
       max: 5, // Smaller pool for API usage
+      noSupervisor: true, // Don't run migrations - the worker manages the schema
+      noScheduling: true, // Don't run scheduling - the worker handles that
     });
 
     await bossInstance.start();

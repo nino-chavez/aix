@@ -385,7 +385,7 @@ export function QueryExecutionForm({
               value={batchQueries}
               onChange={(e) => setBatchQueries(e.target.value)}
               disabled={isExecuting}
-              className="w-full min-h-[200px] p-3 border rounded-md text-sm resize-y"
+              className="w-full min-h-[200px] p-3 border rounded-md text-sm resize-y bg-background text-foreground placeholder:text-muted-foreground"
             />
           )}
           {mode === 'batch' && (
