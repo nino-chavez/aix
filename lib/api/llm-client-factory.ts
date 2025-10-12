@@ -38,7 +38,7 @@ const REVERSE_PROVIDER_MAP: Record<LLMProvider, Provider> = {
  * Default models for each provider
  */
 const DEFAULT_MODELS: Record<LLMProvider, string> = {
-  'claude': 'claude-3-5-sonnet-20241022',
+  'claude': 'claude-sonnet-4-5-20250929',
   'gemini': 'gemini-1.5-pro',
   'gpt4': 'gpt-4-turbo',
   'perplexity': 'llama-3.1-sonar-large-128k-online'

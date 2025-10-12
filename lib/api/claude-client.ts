@@ -51,13 +51,13 @@ export class ClaudeClient extends BaseLLMClient {
 
   // Pricing per 1M tokens (as of Oct 2025)
   private static readonly PRICING = {
-    'claude-3-5-sonnet-20241022': {
+    'claude-sonnet-4-5-20250929': {
       input: 3.0, // $3 per 1M input tokens
       output: 15.0, // $15 per 1M output tokens
     },
   };
 
-  constructor(apiKey: string, model: string = 'claude-3-5-sonnet-20241022') {
+  constructor(apiKey: string, model: string = 'claude-sonnet-4-5-20250929') {
     const config: LLMClientConfig = {
       apiKey,
       provider: 'claude',
