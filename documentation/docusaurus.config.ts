@@ -70,7 +70,7 @@ const config: Config = {
     docs: {
       sidebar: {
         hideable: true, // Allow users to collapse sidebar
-        autoCollapseCategories: true, // Auto-collapse categories for cleaner navigation
+        autoCollapseCategories: false, // Keep categories expanded for consistent UX
       },
     },
     navbar: {

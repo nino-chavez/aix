@@ -155,16 +155,19 @@
 }
 
 /* ============================================================================
-   SIDEBAR - Modern dark styling
+   SIDEBAR - Consistent width and layout for both themes
    ========================================================================= */
+.theme-doc-sidebar-container {
+  width: var(--doc-sidebar-width) !important;
+  min-width: var(--doc-sidebar-width) !important;
+  flex: 0 0 var(--doc-sidebar-width) !important;
+}
+
 [data-theme='dark'] .theme-doc-sidebar-container {
   background: rgba(0, 0, 0, 0.4);
   border-right: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  width: var(--doc-sidebar-width) !important;
-  min-width: var(--doc-sidebar-width) !important;
-  flex: 0 0 var(--doc-sidebar-width) !important;
 }
 
 [data-theme='dark'] .theme-doc-sidebar-menu {
