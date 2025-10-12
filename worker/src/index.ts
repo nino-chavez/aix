@@ -81,17 +81,17 @@ class BatchWorker {
     await this.boss.start();
     logger.info('pg-boss started successfully');
 
-    // Register job handler for each concurrent worker
-    // Note: boss.work() returns a promise that resolves when the worker is registered,
-    // but the worker itself runs indefinitely polling for jobs
-    for (let i = 0; i < WORKER_CONCURRENCY; i++) {
-      await this.boss.work('batch-execution', async (jobs: PgBoss.Job<BatchJobData>[]) => {
-        // pg-boss v10 passes jobs as an array
+    // Register a single job handler
+    // pg-boss will poll for jobs and process them according to its configuration
+    await this.boss.work(
+      'batch-execution',
+      async (jobs: PgBoss.Job<BatchJobData>[]) => {
+        // pg-boss v10 passes jobs as an array (batch of 1 by default)
         for (const job of jobs) {
           await this.processBatch(job);
         }
-      });
-    }
+      }
+    );
 
     logger.info('Worker started and listening for jobs', {
       concurrency: WORKER_CONCURRENCY
@@ -101,12 +101,12 @@ class BatchWorker {
     process.on('SIGTERM', () => this.shutdown());
     process.on('SIGINT', () => this.shutdown());
 
-    // Keep the process alive by returning a promise that never resolves
-    // The pg-boss workers will run indefinitely polling for jobs
-    return new Promise<void>(() => {
-      // This promise never resolves, keeping the process alive
-      // The workers will continue running until the process is terminated
+    // Setup error handling
+    this.boss.on('error', (error) => {
+      logger.error('pg-boss error', error);
     });
+
+    // pg-boss internal polling timers will keep the process alive
   }
 
   private async processBatch(job: PgBoss.Job<BatchJobData>) {
