@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import Link from 'next/link';
+import { ExecutionProgress, type ExecutionStep } from './ExecutionProgress';
 
 interface QueryExecutionFormProps {
   configuredProviders: LLMProvider[];
@@ -67,6 +68,13 @@ export function QueryExecutionForm({
     };
     error?: string;
   } | null>(null);
+
+  // Progress tracking
+  const [executionSteps, setExecutionSteps] = useState<ExecutionStep[]>([]);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [executionStartTime, setExecutionStartTime] = useState<number | undefined>();
+  const [totalQueries, setTotalQueries] = useState<number | undefined>();
+  const [completedQueries, setCompletedQueries] = useState<number>(0);
 
   // Load query set if provided
   useEffect(() => {
@@ -131,13 +139,98 @@ export function QueryExecutionForm({
 
     setIsExecuting(true);
     setResult(null);
+    setExecutionStartTime(Date.now());
+
+    // Initialize progress steps
+    const steps: ExecutionStep[] = [];
+
+    if (mode === 'batch') {
+      const queries = batchQueries
+        .split('\n')
+        .map((q) => q.trim())
+        .filter((q) => q.length > 0);
+
+      setTotalQueries(queries.length);
+      setCompletedQueries(0);
+
+      steps.push({
+        id: 'validate-batch',
+        label: 'Validating batch configuration',
+        status: 'in_progress',
+        message: `Preparing ${queries.length} queries across ${selectedProviders.length} providers...`,
+      });
+    } else {
+      steps.push({
+        id: 'validate-query',
+        label: 'Validating query',
+        status: 'in_progress',
+        message: `Preparing to query ${selectedProviders.length} providers...`,
+      });
+    }
+
+    steps.push({
+      id: 'execute-llm',
+      label: `Executing across ${selectedProviders.length} provider${selectedProviders.length > 1 ? 's' : ''}`,
+      status: 'pending',
+      message: mode === 'batch'
+        ? 'Running queries in parallel across all providers...'
+        : 'Sending query to all selected providers...',
+    });
+
+    steps.push({
+      id: 'extract-citations',
+      label: 'Extracting citations',
+      status: 'pending',
+      message: 'Parsing URLs and citation metadata...',
+    });
+
+    steps.push({
+      id: 'save-results',
+      label: 'Saving results',
+      status: 'pending',
+      message: 'Storing responses and analytics data...',
+    });
+
+    setExecutionSteps(steps);
+    setCurrentStepIndex(0);
+
+    // Helper to update step status
+    const updateStep = (index: number, updates: Partial<ExecutionStep>) => {
+      setExecutionSteps((prev) =>
+        prev.map((step, i) =>
+          i === index ? { ...step, ...updates } : step
+        )
+      );
+    };
 
     try {
+      // Step 1: Validation (simulate)
+      await new Promise(resolve => setTimeout(resolve, 500));
+      updateStep(0, { status: 'completed', duration: 0.5 });
+      updateStep(1, { status: 'in_progress' });
+      setCurrentStepIndex(1);
+
       if (mode === 'single') {
         const response = await executeQuery({
           queryText,
           providers: selectedProviders,
         });
+
+        // Step 2: LLM Execution complete
+        updateStep(1, { status: 'completed' });
+        updateStep(2, { status: 'in_progress' });
+        setCurrentStepIndex(2);
+        await new Promise(resolve => setTimeout(resolve, 300));
+
+        // Step 3: Citation extraction complete
+        updateStep(2, { status: 'completed', duration: 0.3 });
+        updateStep(3, { status: 'in_progress' });
+        setCurrentStepIndex(3);
+        await new Promise(resolve => setTimeout(resolve, 200));
+
+        // Step 4: Save complete
+        updateStep(3, { status: 'completed', duration: 0.2 });
+
         setResult(response);
       } else {
         const queries = batchQueries
@@ -150,10 +243,43 @@ export function QueryExecutionForm({
           providers: selectedProviders,
           batchName: `Batch Execution - ${new Date().toLocaleDateString()}`,
         });
+
+        // Step 2: LLM Execution complete
+        updateStep(1, { status: 'completed' });
+        updateStep(2, { status: 'in_progress' });
+        setCurrentStepIndex(2);
+        await new Promise(resolve => setTimeout(resolve, 500));
+
+        // Step 3: Citation extraction complete
+        updateStep(2, { status: 'completed', duration: 0.5 });
+        updateStep(3, { status: 'in_progress' });
+        setCurrentStepIndex(3);
+        await new Promise(resolve => setTimeout(resolve, 300));
+
+        // Step 4: Save complete
+        updateStep(3, { status: 'completed', duration: 0.3 });
+
+        // Update completed queries
+        if (response.data?.completedQueries) {
+          setCompletedQueries(response.data.completedQueries);
+        }
+
         setResult(response);
       }
+
+      // Mark all as completed
+      setExecutionSteps((prev) =>
+        prev.map((step) => ({ ...step, status: 'completed' as const }))
+      );
     } catch (error) {
       console.error('Execution error:', error);
+
+      // Mark current step as error
+      updateStep(currentStepIndex, {
+        status: 'error',
+        message: error instanceof Error ? error.message : 'Unknown error',
+      });
+
       setResult({
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error',
@@ -305,6 +431,18 @@ export function QueryExecutionForm({
           )}
         </Button>
       </div>
+
+      {/* Execution Progress */}
+      {isExecuting && executionSteps.length > 0 && (
+        <ExecutionProgress
+          steps={executionSteps}
+          currentStep={currentStepIndex}
+          estimatedTime={mode === 'batch' ? (totalQueries || 0) * 3 : 15}
+          startTime={executionStartTime}
+          totalQueries={totalQueries}
+          completedQueries={completedQueries}
+        />
+      )}
 
       {/* Results */}
       {result && (
