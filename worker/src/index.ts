@@ -71,9 +71,6 @@ class BatchWorker {
       connectionString: DATABASE_URL,
       schema: 'pgboss',
       max: 10,
-      // Monitoring options
-      monitorStateIntervalSeconds: 30,
-      newJobCheckInterval: 5000,
     });
   }
 
@@ -84,15 +81,20 @@ class BatchWorker {
     await this.boss.start();
     logger.info('pg-boss started successfully');
 
-    // Register job handler
-    await this.boss.work(
-      'batch-execution',
-      {
-        teamSize: WORKER_CONCURRENCY,
-        teamConcurrency: 1
-      },
-      async (job) => this.processBatch(job)
-    );
+    // Register job handler for each concurrent worker
+    const handlers: Promise<string>[] = [];
+    for (let i = 0; i < WORKER_CONCURRENCY; i++) {
+      handlers.push(
+        this.boss.work('batch-execution', async (jobs: PgBoss.Job<BatchJobData>[]) => {
+          // pg-boss v10 passes jobs as an array
+          for (const job of jobs) {
+            await this.processBatch(job);
+          }
+        })
+      );
+    }
+
+    await Promise.all(handlers);
 
     logger.info('Worker started and listening for jobs', {
       concurrency: WORKER_CONCURRENCY
