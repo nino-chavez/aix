@@ -44,21 +44,21 @@ export class PerplexityClient extends BaseLLMClient {
   private static readonly API_URL =
     'https://api.perplexity.ai/chat/completions';
 
-  // Pricing per 1M tokens (as of Oct 2025)
+  // Pricing per 1M tokens (as of January 2025)
   private static readonly PRICING = {
-    'llama-3.1-sonar-small-128k-online': {
-      input: 0.2, // $0.20 per 1M input tokens
-      output: 0.2, // $0.20 per 1M output tokens
-    },
-    'llama-3.1-sonar-large-128k-online': {
+    'sonar': {
       input: 1.0, // $1.00 per 1M input tokens
       output: 1.0, // $1.00 per 1M output tokens
+    },
+    'sonar-pro': {
+      input: 3.0, // $3.00 per 1M input tokens
+      output: 15.0, // $15.00 per 1M output tokens
     },
   };
 
   constructor(
     apiKey: string,
-    model: string = 'llama-3.1-sonar-small-128k-online'
+    model: string = 'sonar'
   ) {
     const config: LLMClientConfig = {
       apiKey,
@@ -188,9 +188,9 @@ export class PerplexityClient extends BaseLLMClient {
 
     if (!pricing) {
       console.warn(
-        `No pricing data for model ${this.config.model}, using sonar-small default`
+        `No pricing data for model ${this.config.model}, using sonar default`
       );
-      return (inputTokens / 1_000_000) * 0.2 + (outputTokens / 1_000_000) * 0.2;
+      return (inputTokens / 1_000_000) * 1.0 + (outputTokens / 1_000_000) * 1.0;
     }
 
     return (

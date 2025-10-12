@@ -35,13 +35,13 @@ const REVERSE_PROVIDER_MAP: Record<LLMProvider, Provider> = {
 };
 
 /**
- * Default models for each provider
+ * Default models for each provider (updated January 2025)
  */
 const DEFAULT_MODELS: Record<LLMProvider, string> = {
   'claude': 'claude-sonnet-4-5-20250929',
-  'gemini': 'gemini-1.5-pro',
-  'gpt4': 'gpt-4-turbo',
-  'perplexity': 'llama-3.1-sonar-large-128k-online'
+  'gemini': 'gemini-2.5-flash',
+  'gpt4': 'gpt-4o',
+  'perplexity': 'sonar-pro'
 };
 
 /**
