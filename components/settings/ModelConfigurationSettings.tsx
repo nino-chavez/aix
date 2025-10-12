@@ -25,7 +25,7 @@ import {
 } from '@/app/actions/model-config';
 import { Loader2, CheckCircle2, AlertCircle, Info, DollarSign, Zap, RefreshCw } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { ModelConfigurationService } from '@/lib/services/model-configuration-service';
+import { getFeatureLabel } from '@/lib/services/model-configuration-utils';
 
 interface ModelConfig {
   id: string;
@@ -135,7 +135,7 @@ export function ModelConfigurationSettings() {
         throw new Error(result.error || 'Failed to update model');
       }
 
-      setSuccess(`Updated ${ModelConfigurationService.getFeatureLabel(feature as FeatureType)} model`);
+      setSuccess(`Updated ${getFeatureLabel(feature as FeatureType)} model`);
 
       // Reload config
       await loadData();
@@ -158,7 +158,7 @@ export function ModelConfigurationSettings() {
         throw new Error(result.error || 'Failed to reset model');
       }
 
-      setSuccess(`Reset ${ModelConfigurationService.getFeatureLabel(feature)} to default`);
+      setSuccess(`Reset ${getFeatureLabel(feature)} to default`);
 
       // Reload config
       await loadData();

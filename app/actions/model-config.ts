@@ -6,8 +6,8 @@
  * Provides API for managing LLM model configurations per organization
  */
 
-import { requireAuth } from '@/lib/auth/server';
-import { getUserOrgContext } from '@/lib/auth/user-org-context';
+import { requireAuth } from '@/lib/auth/server-auth';
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import { ModelConfigurationService, type FeatureType } from '@/lib/services/model-configuration-service';
 
 export type { FeatureType };

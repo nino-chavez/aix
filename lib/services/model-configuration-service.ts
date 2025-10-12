@@ -6,14 +6,13 @@
  */
 
 import { createClient } from '@/lib/supabase/server';
+import {
+  type FeatureType,
+  getFeatureLabel,
+  getFeatureDescription,
+} from './model-configuration-utils';
 
-export type FeatureType =
-  | 'query_generation'
-  | 'narrative_extraction'
-  | 'brand_analysis'
-  | 'query_recommendations'
-  | 'nl_query_parsing'
-  | 'prompt_quality';
+export type { FeatureType };
 
 export interface ModelConfiguration {
   id: string;
@@ -255,36 +254,13 @@ export class ModelConfigurationService {
    * Get feature name display label
    */
   static getFeatureLabel(feature: FeatureType): string {
-    const labels: Record<FeatureType, string> = {
-      query_generation: 'Query Generation',
-      narrative_extraction: 'Narrative Extraction',
-      brand_analysis: 'Brand Analysis',
-      query_recommendations: 'Query Recommendations',
-      nl_query_parsing: 'Natural Language Parsing',
-      prompt_quality: 'Prompt Quality Assessment',
-    };
-
-    return labels[feature];
+    return getFeatureLabel(feature);
   }
 
   /**
    * Get feature description
    */
   static getFeatureDescription(feature: FeatureType): string {
-    const descriptions: Record<FeatureType, string> = {
-      query_generation:
-        'Generate search queries from URLs and content analysis',
-      narrative_extraction:
-        'Extract narratives and themes from search results',
-      brand_analysis: 'Analyze brand mentions and sentiment in content',
-      query_recommendations:
-        'Generate AI-powered query suggestions based on context',
-      nl_query_parsing:
-        'Parse natural language queries into structured filters',
-      prompt_quality:
-        'Assess and improve prompt quality for better results',
-    };
-
-    return descriptions[feature];
+    return getFeatureDescription(feature);
   }
 }
