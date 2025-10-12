@@ -363,6 +363,9 @@ export async function executeBatch(
       throw new Error('Supabase configuration missing');
     }
 
+    // Get org context
+    const { orgId } = await getUserOrgContext();
+
     // Initialize database service
     const dbService = new LLMDatabaseService(supabaseUrl, serviceRoleKey);
 
@@ -370,6 +373,7 @@ export async function executeBatch(
     const batchId = await dbService.createBatchExecution({
       name: request.batchName,
       description: request.batchDescription,
+      orgId,
       totalQueries: request.queries.length,
       completedQueries: 0,
       failedQueries: 0,

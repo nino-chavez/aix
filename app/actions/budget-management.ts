@@ -7,6 +7,7 @@
 
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import { getEnhancedServiceRoleClient } from '@/lib/supabase/enhanced-service-client';
+import { getServerSupabase } from '@/lib/supabase/server-client';
 import { requireAuth } from '@/lib/auth/server-auth';
 import { checkAndTriggerAlerts, checkAllBudgetsForAlerts } from '@/lib/services/budget-alert-trigger';
 

@@ -77,6 +77,7 @@ export interface BatchExecutionRecord {
   id: string;
   name?: string;
   description?: string;
+  orgId: string;
   totalQueries: number;
   completedQueries: number;
   failedQueries: number;
@@ -268,6 +269,7 @@ export class LLMDatabaseService {
       .insert({
         name: batch.name,
         description: batch.description,
+        org_id: batch.orgId,
         total_queries: batch.totalQueries,
         completed_queries: batch.completedQueries,
         failed_queries: batch.failedQueries,
