@@ -8,9 +8,10 @@
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { getRunningBatches, getBatchStatus } from '@/app/actions/queries';
-import { Loader2, Clock, Server, CheckCircle2, AlertCircle } from 'lucide-react';
+import { getRunningBatches, getBatchStatus, cancelBatchExecution } from '@/app/actions/queries';
+import { Loader2, Clock, Server, CheckCircle2, AlertCircle, XCircle } from 'lucide-react';
 
 interface BatchExecution {
   id: string;
@@ -28,6 +29,7 @@ interface BatchExecution {
 export function RunningBatches() {
   const [runningBatches, setRunningBatches] = useState<BatchExecution[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [cancellingBatch, setCancellingBatch] = useState<string | null>(null);
 
   // Fetch running batches initially
   useEffect(() => {
@@ -92,6 +94,27 @@ export function RunningBatches() {
     return `${minutes}m ${seconds}s`;
   };
 
+  const handleCancelBatch = async (batchId: string) => {
+    if (!confirm('Are you sure you want to cancel this batch execution? This will mark it as failed.')) {
+      return;
+    }
+
+    setCancellingBatch(batchId);
+    try {
+      const result = await cancelBatchExecution(batchId, 'Cancelled by user');
+      if (result.success) {
+        // Remove from running batches list
+        setRunningBatches((prev) => prev.filter((b) => b.id !== batchId));
+      } else {
+        alert(`Failed to cancel batch: ${result.error}`);
+      }
+    } catch (error) {
+      alert(`Error cancelling batch: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setCancellingBatch(null);
+    }
+  };
+
   return (
     <Card className="border-orange-500/30 bg-gradient-to-br from-orange-500/10 to-yellow-600/10">
       <CardHeader>
@@ -127,6 +150,20 @@ export function RunningBatches() {
                   )}
                 </div>
                 <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleCancelBatch(batch.id)}
+                    disabled={cancellingBatch === batch.id}
+                    className="h-7 px-2 text-xs text-white/60 hover:text-red-400 hover:bg-red-500/10"
+                  >
+                    {cancellingBatch === batch.id ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <XCircle className="h-3 w-3" />
+                    )}
+                    <span className="ml-1">Cancel</span>
+                  </Button>
                   <Loader2 className="h-4 w-4 animate-spin text-orange-400" />
                   <Badge variant="outline" className="text-xs">
                     Running

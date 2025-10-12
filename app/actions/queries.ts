@@ -581,3 +581,145 @@ export async function getBatchStatus(batchId: string) {
     };
   }
 }
+
+/**
+ * Cancel/Complete a stuck batch execution
+ * Used to clean up batches that timed out or failed without updating their status
+ */
+export async function cancelBatchExecution(batchId: string, reason?: string) {
+  try {
+    await requireAuth();
+    const { orgId } = await getUserOrgContext();
+    const supabase = getServerSupabase();
+
+    // Get current batch state
+    const { data: batch, error: fetchError } = await supabase
+      .from('batch_executions')
+      .select('*')
+      .eq('id', batchId)
+      .eq('org_id', orgId)
+      .single();
+
+    if (fetchError || !batch) {
+      throw new Error('Batch execution not found or access denied');
+    }
+
+    // Calculate actual cost from cost_tracking table
+    const { data: costData } = await supabase
+      .from('cost_tracking')
+      .select('cost_usd')
+      .eq('metadata->>batch_id', batchId);
+
+    const actualCost = costData?.reduce((sum, row) => sum + (row.cost_usd || 0), 0) || 0;
+
+    // Count completed queries from query_batch_mapping
+    const { data: mappingData } = await supabase
+      .from('query_batch_mapping')
+      .select('query_id')
+      .eq('batch_id', batchId);
+
+    const actualCompleted = mappingData?.length || batch.completed_queries || 0;
+    const actualFailed = Math.max(0, batch.total_queries - actualCompleted);
+
+    // Update batch to failed status with actual stats
+    const { error: updateError } = await supabase
+      .from('batch_executions')
+      .update({
+        status: 'failed',
+        completed_queries: actualCompleted,
+        failed_queries: actualFailed,
+        total_cost: actualCost,
+        completed_at: new Date().toISOString(),
+        description: reason
+          ? `${batch.description || ''} [Cancelled: ${reason}]`
+          : `${batch.description || ''} [Cancelled by user]`,
+      })
+      .eq('id', batchId)
+      .eq('org_id', orgId);
+
+    if (updateError) {
+      throw new Error(`Failed to cancel batch: ${updateError.message}`);
+    }
+
+    return {
+      success: true,
+      data: {
+        batchId,
+        completedQueries: actualCompleted,
+        failedQueries: actualFailed,
+        totalCost: actualCost,
+      },
+    };
+  } catch (error) {
+    console.error('Cancel batch error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to cancel batch',
+    };
+  }
+}
+
+/**
+ * Cleanup stale batch executions
+ * Marks batches as failed if they've been running for more than the specified timeout
+ */
+export async function cleanupStaleBatches(timeoutMinutes: number = 30) {
+  try {
+    await requireAuth();
+    const { orgId } = await getUserOrgContext();
+    const supabase = getServerSupabase();
+
+    const cutoffTime = new Date(Date.now() - timeoutMinutes * 60 * 1000).toISOString();
+
+    // Find stale batches
+    const { data: staleBatches, error: fetchError } = await supabase
+      .from('batch_executions')
+      .select('id, started_at, total_queries, completed_queries')
+      .eq('org_id', orgId)
+      .eq('status', 'running')
+      .lt('started_at', cutoffTime);
+
+    if (fetchError) {
+      throw new Error(`Failed to fetch stale batches: ${fetchError.message}`);
+    }
+
+    if (!staleBatches || staleBatches.length === 0) {
+      return {
+        success: true,
+        data: {
+          cleanedCount: 0,
+          batches: [],
+        },
+      };
+    }
+
+    // Cancel each stale batch
+    const results = await Promise.all(
+      staleBatches.map(async (batch) => {
+        const age = Math.round(
+          (Date.now() - new Date(batch.started_at).getTime()) / (1000 * 60)
+        );
+        return cancelBatchExecution(
+          batch.id,
+          `Timed out after ${age} minutes (timeout: ${timeoutMinutes}m)`
+        );
+      })
+    );
+
+    const cleanedBatches = results.filter((r) => r.success).map((r) => r.data?.batchId);
+
+    return {
+      success: true,
+      data: {
+        cleanedCount: cleanedBatches.length,
+        batches: cleanedBatches,
+      },
+    };
+  } catch (error) {
+    console.error('Cleanup stale batches error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to cleanup stale batches',
+    };
+  }
+}
