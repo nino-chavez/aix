@@ -3,7 +3,7 @@ import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
-import {useColorMode} from '@docusaurus/theme-common';
+import BrowserOnly from '@docusaurus/BrowserOnly';
 
 // SVG Icon Components
 const RocketIcon = () => (
@@ -36,17 +36,10 @@ const SettingsIcon = () => (
   </svg>
 );
 
-export default function Home(): ReactNode {
-  const {siteConfig} = useDocusaurusContext();
-  const {colorMode} = useColorMode();
-  const isDark = colorMode === 'dark';
-
+// HomePage component that can use color mode (client-side only)
+function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
   return (
-    <Layout
-      title="Documentation"
-      description="Comprehensive documentation for AIQ - Answer Intelligence Quotient platform">
-
-      <div style={{
+    <div style={{
         minHeight: '100vh',
         background: isDark ? '#000000' : '#FFFFFF',
         color: isDark ? '#FFFFFF' : '#000000',
@@ -450,6 +443,24 @@ export default function Home(): ReactNode {
           }
         `}</style>
       </div>
+  );
+}
+
+export default function Home(): ReactNode {
+  const {siteConfig} = useDocusaurusContext();
+
+  return (
+    <Layout
+      title="Documentation"
+      description="Comprehensive documentation for AIQ - Answer Intelligence Quotient platform">
+      <BrowserOnly fallback={<HomePageContent isDark={true} />}>
+        {() => {
+          // Import color mode hook only on client side
+          const {useColorMode} = require('@docusaurus/theme-common');
+          const {colorMode} = useColorMode();
+          return <HomePageContent isDark={colorMode === 'dark'} />;
+        }}
+      </BrowserOnly>
     </Layout>
   );
 }
