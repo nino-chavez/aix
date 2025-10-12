@@ -58,18 +58,74 @@ export async function generateQueries(
     let urlContent: string | undefined;
     if (request.url) {
       try {
-        const response = await fetch(request.url);
+        console.log(`[Query Generation] Fetching URL: ${request.url}`);
+        const response = await fetch(request.url, {
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (compatible; AIQ/1.0; +https://aiq.signalx.studio)',
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
         const html = await response.text();
-        // Basic extraction - get text content (in production, use a proper HTML parser)
-        urlContent = html
+
+        // Enhanced content extraction
+        let text = html
+          // Remove scripts and styles
           .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
           .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
+          // Remove common noise elements
+          .replace(/<nav\b[^<]*(?:(?!<\/nav>)<[^<]*)*<\/nav>/gi, '')
+          .replace(/<footer\b[^<]*(?:(?!<\/footer>)<[^<]*)*<\/footer>/gi, '')
+          .replace(/<header\b[^<]*(?:(?!<\/header>)<[^<]*)*<\/header>/gi, '')
+          // Remove all HTML tags
           .replace(/<[^>]+>/g, ' ')
+          // Clean up whitespace
           .replace(/\s+/g, ' ')
-          .slice(0, 8000); // Limit to 8000 chars
+          .trim();
+
+        // Extract meaningful sections (prioritize main content)
+        const mainContentMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
+        const articleMatch = html.match(/<article[^>]*>([\s\S]*?)<\/article>/i);
+
+        if (mainContentMatch || articleMatch) {
+          const contentHtml = mainContentMatch?.[1] || articleMatch?.[1] || html;
+          text = contentHtml
+            .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+            .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+        }
+
+        // Extract title for context
+        const titleMatch = html.match(/<title[^>]*>(.*?)<\/title>/i);
+        const title = titleMatch ? titleMatch[1].trim() : '';
+
+        // Extract meta description for context
+        const metaDescMatch = html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i);
+        const metaDesc = metaDescMatch ? metaDescMatch[1].trim() : '';
+
+        // Combine with emphasis on title and description
+        const contextualContent = [
+          title ? `PAGE TITLE: ${title}` : '',
+          metaDesc ? `PAGE DESCRIPTION: ${metaDesc}` : '',
+          `MAIN CONTENT: ${text}`,
+        ]
+          .filter(Boolean)
+          .join('\n\n');
+
+        urlContent = contextualContent.slice(0, 12000); // Increased limit for better context
+
+        console.log(`[Query Generation] Successfully extracted ${urlContent.length} characters from URL`);
+        console.log(`[Query Generation] Title: ${title || 'N/A'}`);
       } catch (error) {
-        console.error('Error fetching URL:', error);
+        console.error('[Query Generation] Error fetching URL:', error);
+        console.error('[Query Generation] URL:', request.url);
         // Continue without URL content if fetch fails
+        urlContent = undefined;
       }
     }
 
@@ -121,18 +177,62 @@ function buildQueryGenerationPrompt(
   problemFocused: boolean,
   urlContent?: string
 ): string {
+  // If URL content provided, make it the PRIMARY source
+  if (urlContent) {
+    return `You are an expert in consumer search behavior and query generation for AEO (Answer Engine Optimization) analysis.
+
+**IMPORTANT: A URL has been provided. Your PRIMARY task is to analyze the content below and generate queries specifically about the services, products, solutions, and topics described on this page.**
+
+=== CONTENT FROM PROVIDED URL ===
+${urlContent}
+=== END OF URL CONTENT ===
+
+**Task**: Analyze the above content deeply and generate ${count} realistic consumer queries that people would ask AI assistants when searching for the services, solutions, or information offered by this company/organization.
+
+Requirements:
+1. **ANALYZE THE CONTENT**: Identify the company's services, solutions, industries served, value propositions, and key topics
+2. **EXTRACT KEY THEMES**: What problems do they solve? What industries do they serve? What services do they offer?
+3. **GENERATE RELEVANT QUERIES**: Create queries that people would ask when searching for these specific services/solutions
+4. Mix question types: "how to", "what is", "best", "compare", "should I", "when to", "which companies", "who provides"
+5. Include specific industry terms and technical concepts found in the content
+6. Distribute across personas: ${personas.join(', ')}
+7. Distribute across buyer journey stages: ${journeyStages.join(', ')}
+8. Vary query length (5-20 words)
+9. Use terminology and concepts from the URL content
+
+Buyer Journey Stages:
+- Awareness: Learning about problems, general education, "what is", "why", "how does"
+- Consideration: Comparing options, evaluating solutions, "compare", "best", "which"
+- Decision: Ready to take action, specific choices, "should I", "how to choose", "what's the cost"
+
+**Example approach**: If the content is about "digital transformation consulting for healthcare", generate queries like:
+- "What is digital transformation in healthcare?"
+- "Best consulting firms for healthcare digital transformation"
+- "How to implement digital transformation in hospital systems"
+
+Return ONLY a JSON array with this exact structure (no markdown, no explanation):
+[
+  {
+    "text": "the query text here",
+    "persona": "consumer|professional|beginner|expert",
+    "journeyStage": "awareness|consideration|decision",
+    "category": "how-to|comparison|problem-solving|educational|decision-making",
+    "intent": "brief description of user intent"
+  }
+]
+
+Generate exactly ${count} queries based on the URL content above.`;
+  }
+
+  // Fallback to manual mode if no URL provided
   const focusText = focus ? `Focus area: ${focus}` : '';
   const problemText = problemFocused
     ? 'Focus on problem-oriented queries (how to fix, solve, improve, choose, compare).'
     : '';
 
-  const urlContextText = urlContent
-    ? `\n\nCONTEXT FROM PROVIDED URL:\n${urlContent}\n\nAnalyze the above content and generate queries that people would ask when looking for the services, products, or information described on this page. Identify key topics, services, and value propositions to create highly relevant queries.`
-    : '';
-
   return `You are an expert in consumer search behavior and query generation for AEO (Answer Engine Optimization) analysis.
 
-Generate ${count} realistic consumer queries that people would ask AI assistants about ${industry}. ${focusText}${urlContextText}
+Generate ${count} realistic consumer queries that people would ask AI assistants about ${industry}. ${focusText}
 
 Requirements:
 1. Queries should be natural, conversational questions real people would ask

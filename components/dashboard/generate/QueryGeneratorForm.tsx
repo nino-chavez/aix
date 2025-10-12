@@ -150,13 +150,30 @@ export function QueryGeneratorForm() {
               className="font-mono text-sm"
             />
             <p className="text-xs text-white/60 mt-2">
-              Paste your page URL and AIQ will automatically extract topics, services, and products to generate relevant queries. Leave blank to use manual settings below.
+              {url ? (
+                <span className="text-green-400 font-medium">
+                  ✓ URL Mode Active - Queries will be generated based on your page content. Manual settings below are optional and used for filtering only.
+                </span>
+              ) : (
+                'Paste your page URL and AIQ will automatically extract topics, services, and products to generate relevant queries. Leave blank to use manual settings below.'
+              )}
             </p>
           </div>
 
+          {/* Manual Settings - Show as optional when URL provided */}
+          {url && (
+            <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
+              <p className="text-xs text-yellow-400">
+                <strong>Note:</strong> With URL mode active, the settings below are optional. They'll help filter and categorize queries but won't override the URL content analysis.
+              </p>
+            </div>
+          )}
+
           {/* Industry Selection */}
-          <div>
-            <label className="text-sm font-medium mb-2 block">Industry</label>
+          <div className={url ? 'opacity-60' : ''}>
+            <label className="text-sm font-medium mb-2 block">
+              Industry {url && <span className="text-xs text-muted-foreground">(Optional with URL)</span>}
+            </label>
             <div className="flex flex-wrap gap-2 mb-2">
               {INDUSTRIES.map((ind) => (
                 <Badge
@@ -181,8 +198,10 @@ export function QueryGeneratorForm() {
           </div>
 
           {/* Focus Area */}
-          <div>
-            <label className="text-sm font-medium mb-2 block">Focus Area (Optional)</label>
+          <div className={url ? 'opacity-60' : ''}>
+            <label className="text-sm font-medium mb-2 block">
+              Focus Area {url ? <span className="text-xs text-muted-foreground">(Auto-detected from URL)</span> : '(Optional)'}
+            </label>
             <Input
               placeholder="e.g., DIY plumbing repairs, CRM software comparison"
               value={focus}
@@ -195,7 +214,9 @@ export function QueryGeneratorForm() {
 
           {/* Personas */}
           <div>
-            <label className="text-sm font-medium mb-2 block">Target Personas</label>
+            <label className="text-sm font-medium mb-2 block">
+              Target Personas {url && <span className="text-xs text-muted-foreground">(For filtering)</span>}
+            </label>
             <div className="flex flex-wrap gap-2">
               {PERSONAS.map((persona) => (
                 <Badge
@@ -219,7 +240,9 @@ export function QueryGeneratorForm() {
 
           {/* Journey Stages */}
           <div>
-            <label className="text-sm font-medium mb-2 block">Buyer Journey Stages</label>
+            <label className="text-sm font-medium mb-2 block">
+              Buyer Journey Stages {url && <span className="text-xs text-muted-foreground">(For distribution)</span>}
+            </label>
             <div className="flex flex-wrap gap-2">
               {JOURNEY_STAGES.map((stage) => (
                 <Badge
