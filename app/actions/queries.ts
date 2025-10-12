@@ -17,6 +17,7 @@ import { checkBudgetBeforeQuery } from './budget-management';
 import { checkAllBudgetsForAlerts } from '@/lib/services/budget-alert-trigger';
 import { getBrandMentionService } from '@/lib/services/brand-mention-service';
 import { getQueryVolumeService } from '@/lib/services/query-volume-service';
+import { getBoss } from '@/lib/queue/pg-boss-client';
 
 interface ExecuteQueryRequest {
   queryText: string;
@@ -369,7 +370,7 @@ export async function executeBatch(
     // Initialize database service
     const dbService = new LLMDatabaseService(supabaseUrl, serviceRoleKey);
 
-    // Create batch execution record
+    // Create batch execution record with 'pending' status
     const batchId = await dbService.createBatchExecution({
       name: request.batchName,
       description: request.batchDescription,
@@ -378,131 +379,39 @@ export async function executeBatch(
       completedQueries: 0,
       failedQueries: 0,
       totalCost: 0,
-      status: 'running',
+      status: 'pending',
       startedAt: new Date(),
     });
 
-    // Initialize clients using factory
-    // This automatically uses org-specific keys or falls back to environment variables
-    const clients = new Map();
+    // Calculate budget limit (aggregate across all user budgets)
+    const estimatedTotalCost = estimatedCostPerQuery * request.queries.length * request.providers.length;
 
-    for (const provider of request.providers) {
-      try {
-        const client = await createLLMClient(provider);
-        clients.set(provider, client);
-      } catch (error) {
-        console.warn(`Skipping ${provider}: ${error instanceof Error ? error.message : 'Unknown error'}`);
-        // Continue with other providers even if one fails
-        continue;
-      }
-    }
-
-    if (clients.size === 0) {
-      throw new Error('No API keys configured for selected providers');
-    }
-
-    // Initialize batch processor
-    const processor = new LLMBatchProcessor(clients, {
-      providers: Array.from(clients.keys()) as LLMProvider[],
-      extractCitations: true,
-      onProgress: async (progress) => {
-        // Update batch execution progress
-        await dbService.updateBatchExecution(batchId, {
-          completedQueries: progress.completedQueries,
-          failedQueries: progress.failedQueries,
-        });
-      },
+    // Get pg-boss instance and enqueue job
+    const boss = await getBoss();
+    await boss.send('batch-execution', {
+      batchId,
+      orgId,
+      queries: request.queries,
+      providers: request.providers,
+      budgetLimit: estimatedTotalCost * 2, // Allow 2x estimated cost as safety margin
     });
 
-    // Create batch queries
-    const batchQueries: BatchQuery[] = request.queries.map((text) => ({
-      id: crypto.randomUUID(),
-      text,
-    }));
-
-    // Execute batch
-    const results = await processor.processBatch(batchQueries);
-
-    // Save all results to database
-    const supabase = getServerSupabase();
-    const queryIds: string[] = [];
-    let totalCost = 0;
-    let totalCitations = 0;
-    let completedQueries = 0;
-    let failedQueries = 0;
-
-    for (const result of results) {
-      try {
-        const { queryId } = await dbService.saveBatchResult(result);
-        queryIds.push(queryId);
-        totalCost += result.totalCost;
-        totalCitations += Array.from(result.citations.values()).reduce(
-          (sum, cites) => sum + cites.length,
-          0
-        );
-        completedQueries++;
-
-        // Track costs for each provider response in this batch query
-        for (const [provider, response] of result.responses.entries()) {
-          const tokensInput = response.tokensUsed?.input || Math.ceil(result.query.length / 4);
-          const tokensOutput = response.tokensUsed?.output || Math.ceil(response.text.length / 4);
-
-          const costDetails = calculateCost({
-            provider,
-            tokensInput,
-            tokensOutput,
-          });
-
-          await supabase.from('cost_tracking').insert({
-            query_id: queryId,
-            query_text: result.query,
-            query_type: 'batch',
-            provider,
-            model: PROVIDER_PRICING[provider].model,
-            cost_usd: costDetails.cost,
-            tokens_input: tokensInput,
-            tokens_output: tokensOutput,
-            input_cost_per_token: costDetails.inputCostPerToken,
-            output_cost_per_token: costDetails.outputCostPerToken,
-            metadata: {
-              batch_id: batchId,
-              latency_ms: response.latencyMs,
-              citation_count: result.citations.get(provider)?.length || 0,
-            },
-          });
-        }
-      } catch (error) {
-        console.error('Failed to save result:', error);
-        failedQueries++;
-      }
-    }
-
-    // Link queries to batch
-    await dbService.linkQueriesToBatch(batchId, queryIds);
-
-    // Update batch execution with final stats
-    await dbService.updateBatchExecution(batchId, {
-      completedQueries,
-      failedQueries,
-      totalCost,
-      status: failedQueries > 0 ? 'completed' : 'completed',
-      completedAt: new Date(),
+    console.log('Batch job enqueued', {
+      batch_id: batchId,
+      query_count: request.queries.length,
+      providers: request.providers.join(','),
     });
 
-    // Trigger budget alert checks after batch completion (fire and forget)
-    checkAllBudgetsForAlerts().catch((error) => {
-      console.error('Failed to check budget alerts:', error);
-    });
-
+    // Return immediately - worker will process in background
     return {
       success: true,
       data: {
         batchId,
         totalQueries: request.queries.length,
-        completedQueries,
-        failedQueries,
-        totalCost,
-        totalCitations,
+        completedQueries: 0,
+        failedQueries: 0,
+        totalCost: 0,
+        totalCitations: 0,
         executionTimeMs: Date.now() - startTime,
       },
     };
@@ -528,7 +437,7 @@ export async function getRunningBatches() {
       .from('batch_executions')
       .select('*')
       .eq('org_id', orgId)
-      .eq('status', 'running')
+      .in('status', ['pending', 'running'])
       .order('started_at', { ascending: false });
 
     if (error) {
