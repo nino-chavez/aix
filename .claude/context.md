@@ -67,8 +67,12 @@ npm install
 
 ### Run Development Server
 ```bash
-npm run dev
+npm run dev  # Runs on port 3300
 ```
+
+**Port Configuration:** This project uses port 3300 to avoid conflicts with other parallel applications in the workspace. The following ports are reserved:
+- **AIQ (this project):** 3300
+- Other applications: 3000, 3001, etc. (check workspace-level port assignments)
 
 ### Build
 ```bash

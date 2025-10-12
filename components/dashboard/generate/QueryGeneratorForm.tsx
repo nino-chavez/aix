@@ -15,6 +15,7 @@ import { saveQuerySet } from '@/app/actions/query-library';
 import { Loader2, Sparkles, Save, Download, Play, Link2, AlertTriangle } from 'lucide-react';
 import { estimateCrawlCost, type CrawlConfig } from '@/lib/utils/url-crawler';
 import Link from 'next/link';
+import { GenerationProgress, type GenerationStep } from './GenerationProgress';
 
 const INDUSTRIES = [
   'home-improvement',
@@ -55,6 +56,11 @@ export function QueryGeneratorForm() {
   const [error, setError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
+  // Progress tracking
+  const [generationSteps, setGenerationSteps] = useState<GenerationStep[]>([]);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [generationStartTime, setGenerationStartTime] = useState<number | undefined>();
+
   // Crawl configuration
   const [crawlEnabled, setCrawlEnabled] = useState(false);
   const [crawlDepth, setCrawlDepth] = useState<0 | 1 | 2>(0);
@@ -76,8 +82,76 @@ export function QueryGeneratorForm() {
     setIsGenerating(true);
     setError(null);
     setSaveSuccess(false);
+    setGenerationStartTime(Date.now());
+
+    // Initialize progress steps
+    const steps: GenerationStep[] = [];
+
+    if (url) {
+      steps.push({
+        id: 'fetch-url',
+        label: 'Fetching page content',
+        status: 'in_progress',
+        message: 'Loading your website...',
+      });
+
+      if (crawlEnabled && crawlDepth > 0) {
+        steps.push({
+          id: 'crawl-pages',
+          label: `Crawling related pages (depth: ${crawlDepth})`,
+          status: 'pending',
+          message: `Analyzing up to ${crawlMaxPages} pages...`,
+        });
+      }
+
+      steps.push({
+        id: 'extract-context',
+        label: 'Extracting topics and services',
+        status: 'pending',
+        message: 'Analyzing page content...',
+      });
+    }
+
+    steps.push({
+      id: 'generate-queries',
+      label: `Generating ${count} queries`,
+      status: 'pending',
+      message: 'AI is creating realistic consumer queries...',
+    });
+
+    steps.push({
+      id: 'categorize',
+      label: 'Categorizing and tagging',
+      status: 'pending',
+      message: 'Organizing by persona and journey stage...',
+    });
+
+    setGenerationSteps(steps);
+    setCurrentStepIndex(0);
+
+    // Simulate step progression (since backend is a single call)
+    // In a real implementation, you'd break the server action into streaming steps
+    const updateStep = (index: number, updates: Partial<GenerationStep>) => {
+      setGenerationSteps((prev) =>
+        prev.map((step, i) =>
+          i === index ? { ...step, ...updates } : step
+        )
+      );
+    };
 
     try {
+      // Step 1: Start generation
+      const stepDelay = url ? 2000 : 1000;
+
+      // Progress through steps
+      for (let i = 0; i < steps.length - 1; i++) {
+        setTimeout(() => {
+          updateStep(i, { status: 'completed', duration: stepDelay / 1000 });
+          updateStep(i + 1, { status: 'in_progress' });
+          setCurrentStepIndex(i + 1);
+        }, (i + 1) * stepDelay);
+      }
+
       const result = await generateQueries({
         industry: customIndustry || industry,
         focus: focus || undefined,
@@ -97,11 +171,24 @@ export function QueryGeneratorForm() {
       });
 
       if (result.success && result.data) {
+        // Mark all steps as completed
+        setGenerationSteps((prev) =>
+          prev.map((step) => ({ ...step, status: 'completed' as const }))
+        );
         setGeneratedQueries(result.data.queries);
       } else {
+        // Mark current step as error
+        updateStep(currentStepIndex, {
+          status: 'error',
+          message: result.error || 'Failed to generate queries',
+        });
         setError(result.error || 'Failed to generate queries');
       }
     } catch (err) {
+      updateStep(currentStepIndex, {
+        status: 'error',
+        message: err instanceof Error ? err.message : 'Unknown error',
+      });
       setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
       setIsGenerating(false);
@@ -443,6 +530,16 @@ export function QueryGeneratorForm() {
           )}
         </CardContent>
       </Card>
+
+      {/* Generation Progress */}
+      {isGenerating && generationSteps.length > 0 && (
+        <GenerationProgress
+          steps={generationSteps}
+          currentStep={currentStepIndex}
+          estimatedTime={url && crawlEnabled ? 120 : 60}
+          startTime={generationStartTime}
+        />
+      )}
 
       {/* Generated Queries */}
       {generatedQueries.length > 0 && (
