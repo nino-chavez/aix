@@ -7,6 +7,7 @@
 
 import { createLLMClient } from '@/lib/api/llm-client-factory';
 import { getUserOrgContext } from '@/lib/auth/get-user-org';
+import { crawlWebsite, formatCrawledContent, type CrawlConfig } from '@/lib/utils/url-crawler';
 
 export interface QueryGenerationRequest {
   industry: string;
@@ -15,7 +16,8 @@ export interface QueryGenerationRequest {
   journeyStages?: Array<'awareness' | 'consideration' | 'decision'>;
   count?: number;
   problemFocused?: boolean;
-  url?: string; // NEW: URL to analyze for context
+  url?: string;
+  crawlConfig?: Partial<CrawlConfig>; // NEW: Configurable crawl settings
 }
 
 export interface GeneratedQuery {
@@ -54,77 +56,32 @@ export async function generateQueries(
     const journeyStages = request.journeyStages || ['awareness', 'consideration', 'decision'];
     const problemFocused = request.problemFocused !== false; // Default true
 
-    // Fetch URL content if provided
+    // Crawl URL content if provided
     let urlContent: string | undefined;
+    let crawlResult;
+
     if (request.url) {
       try {
-        console.log(`[Query Generation] Fetching URL: ${request.url}`);
-        const response = await fetch(request.url, {
-          headers: {
-            'User-Agent': 'Mozilla/5.0 (compatible; AIQ/1.0; +https://aiq.signalx.studio)',
-          },
-        });
+        console.log(`[Query Generation] Starting crawl for: ${request.url}`);
 
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        // Use crawler with provided config or defaults
+        crawlResult = await crawlWebsite(request.url, request.crawlConfig);
+
+        if (crawlResult.pages.length > 0) {
+          urlContent = formatCrawledContent(crawlResult);
+
+          console.log(`[Query Generation] Crawl complete:`);
+          console.log(`  - Pages: ${crawlResult.totalPages}`);
+          console.log(`  - Characters: ${crawlResult.totalCharacters}`);
+          console.log(`  - Est. Tokens: ${crawlResult.estimatedTokens}`);
+          console.log(`  - Est. Cost: $${crawlResult.estimatedCost.toFixed(4)}`);
+        } else {
+          console.warn('[Query Generation] Crawl returned no pages');
         }
-
-        const html = await response.text();
-
-        // Enhanced content extraction
-        let text = html
-          // Remove scripts and styles
-          .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-          .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
-          // Remove common noise elements
-          .replace(/<nav\b[^<]*(?:(?!<\/nav>)<[^<]*)*<\/nav>/gi, '')
-          .replace(/<footer\b[^<]*(?:(?!<\/footer>)<[^<]*)*<\/footer>/gi, '')
-          .replace(/<header\b[^<]*(?:(?!<\/header>)<[^<]*)*<\/header>/gi, '')
-          // Remove all HTML tags
-          .replace(/<[^>]+>/g, ' ')
-          // Clean up whitespace
-          .replace(/\s+/g, ' ')
-          .trim();
-
-        // Extract meaningful sections (prioritize main content)
-        const mainContentMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
-        const articleMatch = html.match(/<article[^>]*>([\s\S]*?)<\/article>/i);
-
-        if (mainContentMatch || articleMatch) {
-          const contentHtml = mainContentMatch?.[1] || articleMatch?.[1] || html;
-          text = contentHtml
-            .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-            .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
-            .replace(/<[^>]+>/g, ' ')
-            .replace(/\s+/g, ' ')
-            .trim();
-        }
-
-        // Extract title for context
-        const titleMatch = html.match(/<title[^>]*>(.*?)<\/title>/i);
-        const title = titleMatch ? titleMatch[1].trim() : '';
-
-        // Extract meta description for context
-        const metaDescMatch = html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i);
-        const metaDesc = metaDescMatch ? metaDescMatch[1].trim() : '';
-
-        // Combine with emphasis on title and description
-        const contextualContent = [
-          title ? `PAGE TITLE: ${title}` : '',
-          metaDesc ? `PAGE DESCRIPTION: ${metaDesc}` : '',
-          `MAIN CONTENT: ${text}`,
-        ]
-          .filter(Boolean)
-          .join('\n\n');
-
-        urlContent = contextualContent.slice(0, 12000); // Increased limit for better context
-
-        console.log(`[Query Generation] Successfully extracted ${urlContent.length} characters from URL`);
-        console.log(`[Query Generation] Title: ${title || 'N/A'}`);
       } catch (error) {
-        console.error('[Query Generation] Error fetching URL:', error);
+        console.error('[Query Generation] Error crawling URL:', error);
         console.error('[Query Generation] URL:', request.url);
-        // Continue without URL content if fetch fails
+        // Continue without URL content if crawl fails
         urlContent = undefined;
       }
     }

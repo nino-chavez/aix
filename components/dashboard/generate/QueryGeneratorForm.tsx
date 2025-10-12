@@ -5,14 +5,15 @@
  * Interface for AI-powered query generation
  */
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { generateQueries, type GeneratedQuery } from '@/app/actions/query-generation';
 import { saveQuerySet } from '@/app/actions/query-library';
-import { Loader2, Sparkles, Save, Download, Play } from 'lucide-react';
+import { Loader2, Sparkles, Save, Download, Play, Link2, AlertTriangle } from 'lucide-react';
+import { estimateCrawlCost, type CrawlConfig } from '@/lib/utils/url-crawler';
 import Link from 'next/link';
 
 const INDUSTRIES = [
@@ -54,6 +55,23 @@ export function QueryGeneratorForm() {
   const [error, setError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
+  // Crawl configuration
+  const [crawlEnabled, setCrawlEnabled] = useState(false);
+  const [crawlDepth, setCrawlDepth] = useState<0 | 1 | 2>(0);
+  const [crawlMaxPages, setCrawlMaxPages] = useState(10);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
+  // Cost estimation
+  const costEstimate = useMemo(() => {
+    const config: CrawlConfig = {
+      enabled: crawlEnabled,
+      depth: crawlDepth,
+      maxPages: crawlMaxPages,
+      sameOriginOnly: true,
+    };
+    return estimateCrawlCost(config, count);
+  }, [crawlEnabled, crawlDepth, crawlMaxPages, count]);
+
   const handleGenerate = async () => {
     setIsGenerating(true);
     setError(null);
@@ -67,7 +85,15 @@ export function QueryGeneratorForm() {
         journeyStages: selectedStages,
         count,
         problemFocused: true,
-        url: url || undefined, // NEW: Pass URL if provided
+        url: url || undefined,
+        crawlConfig: url
+          ? {
+              enabled: crawlEnabled,
+              depth: crawlDepth,
+              maxPages: crawlMaxPages,
+              sameOriginOnly: true,
+            }
+          : undefined,
       });
 
       if (result.success && result.data) {
@@ -159,6 +185,120 @@ export function QueryGeneratorForm() {
               )}
             </p>
           </div>
+
+          {/* Crawl Configuration - Show when URL provided */}
+          {url && (
+            <div className="border border-purple-500/30 rounded-lg p-4 space-y-3 bg-purple-500/5">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium flex items-center gap-2">
+                  <Link2 className="h-4 w-4" />
+                  Advanced: Crawl Related Pages
+                </label>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowAdvanced(!showAdvanced)}
+                  className="text-xs"
+                >
+                  {showAdvanced ? 'Hide' : 'Show'} Options
+                </Button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="crawl-enabled"
+                  checked={crawlEnabled}
+                  onChange={(e) => {
+                    setCrawlEnabled(e.target.checked);
+                    if (e.target.checked && crawlDepth === 0) {
+                      setCrawlDepth(1); // Default to depth 1 when enabling
+                    }
+                  }}
+                  className="rounded"
+                />
+                <label htmlFor="crawl-enabled" className="text-sm cursor-pointer">
+                  Follow links from this page
+                  {crawlEnabled && crawlDepth > 0 && (
+                    <span className="text-purple-400 ml-2">
+                      (Depth: {crawlDepth}, ~{costEstimate.pages} pages, Est: ${costEstimate.totalCost.toFixed(4)})
+                    </span>
+                  )}
+                </label>
+              </div>
+
+              {showAdvanced && crawlEnabled && (
+                <div className="space-y-3 pl-6 border-l-2 border-purple-500/30">
+                  {/* Crawl Depth */}
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">
+                      Crawl Depth: {crawlDepth}
+                    </label>
+                    <div className="space-y-2">
+                      {[
+                        { value: 1, label: 'Shallow (Direct links only)', pages: '~3-5' },
+                        { value: 2, label: 'Deep (2 levels)', pages: '~8-10' },
+                      ].map((option) => (
+                        <label key={option.value} className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="radio"
+                            name="crawl-depth"
+                            value={option.value}
+                            checked={crawlDepth === option.value}
+                            onChange={() => setCrawlDepth(option.value as 1 | 2)}
+                            className="rounded-full"
+                          />
+                          <span className="text-sm">
+                            {option.label}
+                            <span className="text-muted-foreground ml-1">({option.pages} pages)</span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Max Pages */}
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">
+                      Max Pages: {crawlMaxPages}
+                    </label>
+                    <input
+                      type="range"
+                      min="3"
+                      max="10"
+                      step="1"
+                      value={crawlMaxPages}
+                      onChange={(e) => setCrawlMaxPages(Number(e.target.value))}
+                      className="w-full"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Hard limit to prevent runaway costs (max: 10 pages)
+                    </p>
+                  </div>
+
+                  {/* Cost Warning */}
+                  {costEstimate.totalCost > 0.02 && (
+                    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded p-3">
+                      <div className="flex gap-2">
+                        <AlertTriangle className="h-4 w-4 text-yellow-400 flex-shrink-0 mt-0.5" />
+                        <div className="text-xs text-yellow-400">
+                          <strong>Cost Warning:</strong> Crawling {costEstimate.pages} pages will cost ~$
+                          {costEstimate.totalCost.toFixed(4)} ({costEstimate.tokens.toLocaleString()} tokens).
+                          Consider starting with single-page mode.
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {crawlEnabled && (
+                <p className="text-xs text-purple-300/70 italic">
+                  ℹ️ Crawling captures more context but increases cost and generation time (adds 1-2 min)
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Manual Settings - Show as optional when URL provided */}
           {url && (
