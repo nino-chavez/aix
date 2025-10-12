@@ -26,6 +26,7 @@ import {
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import Link from 'next/link';
 import { ExecutionProgress, type ExecutionStep } from './ExecutionProgress';
+import { RunningBatches } from './RunningBatches';
 
 interface QueryExecutionFormProps {
   configuredProviders: LLMProvider[];
@@ -291,6 +292,9 @@ export function QueryExecutionForm({
 
   return (
     <div className="space-y-6">
+      {/* Running Batches Monitor */}
+      <RunningBatches />
+
       {/* Query Set Loaded Banner */}
       {querySetName && (
         <Card className="border-blue-200 bg-blue-50">

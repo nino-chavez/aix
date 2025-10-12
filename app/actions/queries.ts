@@ -514,3 +514,70 @@ export async function executeBatch(
     };
   }
 }
+
+/**
+ * Get running batch executions for the current organization
+ */
+export async function getRunningBatches() {
+  try {
+    await requireAuth();
+    const { orgId } = await getUserOrgContext();
+    const supabase = getServerSupabase();
+
+    const { data, error } = await supabase
+      .from('batch_executions')
+      .select('*')
+      .eq('org_id', orgId)
+      .eq('status', 'running')
+      .order('started_at', { ascending: false });
+
+    if (error) {
+      throw new Error(`Failed to fetch running batches: ${error.message}`);
+    }
+
+    return {
+      success: true,
+      data: data || [],
+    };
+  } catch (error) {
+    console.error('Get running batches error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch running batches',
+      data: [],
+    };
+  }
+}
+
+/**
+ * Get batch execution status by ID
+ */
+export async function getBatchStatus(batchId: string) {
+  try {
+    await requireAuth();
+    const { orgId } = await getUserOrgContext();
+    const supabase = getServerSupabase();
+
+    const { data, error } = await supabase
+      .from('batch_executions')
+      .select('*')
+      .eq('id', batchId)
+      .eq('org_id', orgId)
+      .single();
+
+    if (error) {
+      throw new Error(`Failed to fetch batch status: ${error.message}`);
+    }
+
+    return {
+      success: true,
+      data,
+    };
+  } catch (error) {
+    console.error('Get batch status error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch batch status',
+    };
+  }
+}

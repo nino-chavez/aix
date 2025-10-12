@@ -1,0 +1,181 @@
+'use client';
+
+/**
+ * Running Batches Component
+ * Shows currently executing batch jobs with real-time progress updates
+ */
+
+import { useEffect, useState } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { getRunningBatches, getBatchStatus } from '@/app/actions/queries';
+import { Loader2, Clock, Server, CheckCircle2, AlertCircle } from 'lucide-react';
+
+interface BatchExecution {
+  id: string;
+  name: string | null;
+  description: string | null;
+  total_queries: number;
+  completed_queries: number;
+  failed_queries: number;
+  total_cost: number;
+  status: 'pending' | 'running' | 'completed' | 'failed';
+  started_at: string;
+  completed_at: string | null;
+}
+
+export function RunningBatches() {
+  const [runningBatches, setRunningBatches] = useState<BatchExecution[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch running batches initially
+  useEffect(() => {
+    const fetchBatches = async () => {
+      const response = await getRunningBatches();
+      if (response.success && response.data) {
+        setRunningBatches(response.data as BatchExecution[]);
+      }
+      setIsLoading(false);
+    };
+
+    fetchBatches();
+  }, []);
+
+  // Poll for updates every 3 seconds
+  useEffect(() => {
+    if (runningBatches.length === 0) return;
+
+    const interval = setInterval(async () => {
+      // Fetch updated status for each running batch
+      const updatedBatches = await Promise.all(
+        runningBatches.map(async (batch) => {
+          const response = await getBatchStatus(batch.id);
+          if (response.success && response.data) {
+            return response.data as BatchExecution;
+          }
+          return batch;
+        })
+      );
+
+      // Filter out completed batches
+      const stillRunning = updatedBatches.filter((b) => b.status === 'running');
+      setRunningBatches(stillRunning);
+    }, 3000); // Poll every 3 seconds
+
+    return () => clearInterval(interval);
+  }, [runningBatches]);
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardContent className="py-8 text-center">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground mb-4" />
+          <p className="text-sm text-muted-foreground">Checking for running batches...</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (runningBatches.length === 0) {
+    return null; // Don't show anything if no batches are running
+  }
+
+  const formatElapsedTime = (startedAt: string): string => {
+    const start = new Date(startedAt).getTime();
+    const now = Date.now();
+    const elapsedSeconds = Math.floor((now - start) / 1000);
+
+    if (elapsedSeconds < 60) return `${elapsedSeconds}s`;
+    const minutes = Math.floor(elapsedSeconds / 60);
+    const seconds = elapsedSeconds % 60;
+    return `${minutes}m ${seconds}s`;
+  };
+
+  return (
+    <Card className="border-orange-500/30 bg-gradient-to-br from-orange-500/10 to-yellow-600/10">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Server className="h-5 w-5 text-orange-400" />
+          Running Batch Executions
+          <Badge variant="outline" className="ml-auto">
+            {runningBatches.length} active
+          </Badge>
+        </CardTitle>
+        <CardDescription>
+          You can leave this page - executions will continue in the background
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {runningBatches.map((batch) => {
+          const progress = (batch.completed_queries / batch.total_queries) * 100;
+          const hasFailures = batch.failed_queries > 0;
+
+          return (
+            <div
+              key={batch.id}
+              className="border border-white/10 rounded-lg p-4 space-y-3 bg-black/20"
+            >
+              {/* Batch Name */}
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-white truncate">
+                    {batch.name || 'Unnamed Batch'}
+                  </p>
+                  {batch.description && (
+                    <p className="text-xs text-white/50 mt-1">{batch.description}</p>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin text-orange-400" />
+                  <Badge variant="outline" className="text-xs">
+                    Running
+                  </Badge>
+                </div>
+              </div>
+
+              {/* Progress Bar */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs text-white/70">
+                  <span>
+                    {batch.completed_queries} / {batch.total_queries} queries
+                  </span>
+                  <span>{Math.round(progress)}%</span>
+                </div>
+                <Progress value={progress} className="h-2" />
+              </div>
+
+              {/* Stats Row */}
+              <div className="flex items-center gap-4 text-xs text-white/60">
+                <div className="flex items-center gap-1">
+                  <Clock className="h-3 w-3" />
+                  <span>Running: {formatElapsedTime(batch.started_at)}</span>
+                </div>
+                {hasFailures && (
+                  <div className="flex items-center gap-1 text-yellow-400">
+                    <AlertCircle className="h-3 w-3" />
+                    <span>{batch.failed_queries} failed</span>
+                  </div>
+                )}
+                {batch.completed_queries > 0 && (
+                  <div className="flex items-center gap-1 text-green-400">
+                    <CheckCircle2 className="h-3 w-3" />
+                    <span>${batch.total_cost.toFixed(4)} spent</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Info Message */}
+        <div className="pt-2 border-t border-white/10">
+          <p className="text-xs text-white/40 italic">
+            These executions are running on the server. You can safely navigate away and check
+            back later - progress updates automatically every 3 seconds.
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
