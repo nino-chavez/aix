@@ -8,6 +8,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { createClient } from '@/lib/supabase/server';
 import { randomUUID } from 'crypto';
+import { ModelConfigurationService } from './model-configuration-service';
 
 // =====================================================
 // Types
@@ -117,20 +118,21 @@ export class PromptQueryGenerationService {
 
       switch (config.method) {
         case 'seed_based':
-          generatedQueries = await this.generateFromSeeds(config.seeds || [], config.count);
+          generatedQueries = await this.generateFromSeeds(config.seeds || [], config.count, orgId);
           break;
         case 'persona_based':
           generatedQueries = await this.generateForPersona(
             config.persona || '',
             config.journey_stage,
-            config.count
+            config.count,
+            orgId
           );
           break;
         case 'topic_based':
-          generatedQueries = await this.generateForTopic(config.topic || '', config.count);
+          generatedQueries = await this.generateForTopic(config.topic || '', config.count, orgId);
           break;
         case 'random':
-          generatedQueries = await this.generateRandom(config.count);
+          generatedQueries = await this.generateRandom(config.count, orgId);
           break;
       }
 
@@ -178,20 +180,21 @@ export class PromptQueryGenerationService {
     }
   }
 
-  private async generateFromSeeds(seeds: string[], count: number): Promise<string[]> {
+  private async generateFromSeeds(seeds: string[], count: number, orgId?: string): Promise<string[]> {
     const prompt = `Generate ${count} search queries similar to these examples:
 
 ${seeds.map((seed, i) => `${i + 1}. ${seed}`).join('\n')}
 
 Generate realistic, diverse variations. Return as JSON array of strings.`;
 
-    return await this.callClaudeForQueries(prompt, count);
+    return await this.callClaudeForQueries(prompt, count, orgId);
   }
 
   private async generateForPersona(
     persona: string,
     journeyStage?: string,
-    count = 20
+    count = 20,
+    orgId?: string
   ): Promise<string[]> {
     const stageContext = journeyStage
       ? `Focus on ${journeyStage} stage queries.`
@@ -204,28 +207,33 @@ ${stageContext}
 
 Return as JSON array of strings.`;
 
-    return await this.callClaudeForQueries(prompt, count);
+    return await this.callClaudeForQueries(prompt, count, orgId);
   }
 
-  private async generateForTopic(topic: string, count = 20): Promise<string[]> {
+  private async generateForTopic(topic: string, count = 20, orgId?: string): Promise<string[]> {
     const prompt = `Generate ${count} diverse queries about: ${topic}
 
 Include informational, comparison, best-of, and research queries.
 Return as JSON array of strings.`;
 
-    return await this.callClaudeForQueries(prompt, count);
+    return await this.callClaudeForQueries(prompt, count, orgId);
   }
 
-  private async generateRandom(count = 20): Promise<string[]> {
+  private async generateRandom(count = 20, orgId?: string): Promise<string[]> {
     const prompt = `Generate ${count} diverse search queries covering various topics.
 Return as JSON array of strings.`;
 
-    return await this.callClaudeForQueries(prompt, count);
+    return await this.callClaudeForQueries(prompt, count, orgId);
   }
 
-  private async callClaudeForQueries(prompt: string, count: number): Promise<string[]> {
+  private async callClaudeForQueries(prompt: string, count: number, orgId?: string): Promise<string[]> {
+    // Get configured model for query generation
+    const model = orgId
+      ? await ModelConfigurationService.getModelForFeature(orgId, 'query_generation')
+      : 'claude-sonnet-4-5-20250929';
+
     const response = await this.anthropic.messages.create({
-      model: 'claude-3-5-sonnet-20241022',
+      model,
       max_tokens: count * 50,
       messages: [{ role: 'user', content: prompt }],
     });

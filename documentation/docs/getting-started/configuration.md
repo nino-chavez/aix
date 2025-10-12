@@ -54,7 +54,7 @@ You can add all four and choose per query execution.
 5. Copy the key (starts with `sk-ant-`)
 6. Add to `.env.local`: `ANTHROPIC_API_KEY=sk-ant-...`
 
-**Models Used**: `claude-3-5-sonnet-20241022`
+**Models Used**: `claude-sonnet-4-5-20250929`
 
 **Cost**: ~$0.003 per query (3 cents per 10 queries)
 
@@ -305,7 +305,7 @@ To use different models, edit `lib/api/` client files:
 
 ```typescript
 // lib/api/claude-client.ts
-const MODEL = 'claude-3-5-sonnet-20241022'; // Change model here
+const MODEL = 'claude-sonnet-4-5-20250929'; // Change model here
 ```
 
 Rebuild after changes:

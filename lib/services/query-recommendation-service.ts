@@ -181,7 +181,7 @@ export class QueryRecommendationService {
     const prompt = this.buildAiPrompt(context, count);
 
     const response = await this.anthropic.messages.create({
-      model: 'claude-3-5-sonnet-20241022',
+      model: 'claude-sonnet-4-5-20250929',
       max_tokens: count * 200,
       messages: [{ role: 'user', content: prompt }],
     });
@@ -218,7 +218,7 @@ export class QueryRecommendationService {
       target_industry: context.industry,
       business_context: context,
       generation_method: 'claude_api',
-      ai_model: 'claude-3-5-sonnet-20241022',
+      ai_model: 'claude-sonnet-4-5-20250929',
       estimated_cost: estimatedCost / aiRecommendations.length,
       estimated_tokens: (inputTokens + outputTokens) / aiRecommendations.length,
       expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days

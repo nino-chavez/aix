@@ -34,11 +34,11 @@ clear-cite/
 ## Domains
 
 ### Production
-- `clear-cite.signalx.studio` - Main application
-- `clear-cite.signalx.studio/docs` - Documentation (proxied to docs subdirectory)
+- `aiq.signalx.studio` - Main application
+- `aiq.signalx.studio/docs` - Documentation (proxied to docs subdirectory)
 
 ### Preview
-- `clear-cite.vercel.app` - Vercel preview deployments
+- Vercel preview deployments
 
 ## Git Repository
 

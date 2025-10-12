@@ -15,7 +15,7 @@ export type LLMProvider = 'claude' | 'gemini' | 'gpt4' | 'perplexity';
  */
 export const PROVIDER_PRICING = {
   claude: {
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-5-20250929',
     input: 0.003 / 1000,  // $3 per 1M input tokens
     output: 0.015 / 1000, // $15 per 1M output tokens
   },

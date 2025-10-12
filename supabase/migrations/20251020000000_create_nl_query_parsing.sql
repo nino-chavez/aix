@@ -57,7 +57,7 @@ CREATE TABLE nl_query_history (
   -- AI parsing results
   parsed_filters JSONB NOT NULL DEFAULT '{}',
   confidence_score NUMERIC(3,2), -- 0.00 to 1.00
-  ai_model TEXT NOT NULL DEFAULT 'claude-3-5-sonnet-20241022',
+  ai_model TEXT NOT NULL DEFAULT 'claude-sonnet-4-5-20250929',
   ai_tokens_used INTEGER,
   parse_duration_ms INTEGER,
 

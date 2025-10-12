@@ -145,7 +145,7 @@ export class NLQueryParserService {
 
     // Call Claude API
     const response = await anthropic.messages.create({
-      model: 'claude-3-5-sonnet-20241022',
+      model: 'claude-sonnet-4-5-20250929',
       max_tokens: 1024,
       system: systemPrompt,
       messages: [
@@ -174,7 +174,7 @@ export class NLQueryParserService {
       query: params.query,
       parsed: parsed.query,
       confidence,
-      model: 'claude-3-5-sonnet-20241022',
+      model: 'claude-sonnet-4-5-20250929',
       tokensUsed: response.usage.input_tokens + response.usage.output_tokens,
       durationMs: duration,
     });

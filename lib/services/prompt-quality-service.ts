@@ -107,7 +107,7 @@ Provide your assessment in this exact JSON format:
 Be specific and actionable in your feedback.`;
 
     const response = await this.anthropic.messages.create({
-      model: 'claude-3-5-sonnet-20241022',
+      model: 'claude-sonnet-4-5-20250929',
       max_tokens: 1500,
       messages: [
         {
@@ -292,7 +292,7 @@ Provide 3-5 concrete suggestions to improve this prompt. Format as a JSON array 
 Focus on clarity, specificity, and effectiveness.`;
 
     const response = await this.anthropic.messages.create({
-      model: 'claude-3-5-sonnet-20241022',
+      model: 'claude-sonnet-4-5-20250929',
       max_tokens: 800,
       messages: [
         {
@@ -350,7 +350,7 @@ ${prompt2}
 Provide a brief comparison (2-3 sentences) explaining which prompt is more effective and why.`;
 
     const response = await this.anthropic.messages.create({
-      model: 'claude-3-5-sonnet-20241022',
+      model: 'claude-sonnet-4-5-20250929',
       max_tokens: 300,
       messages: [
         {

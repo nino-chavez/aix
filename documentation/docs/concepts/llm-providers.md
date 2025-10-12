@@ -17,7 +17,7 @@ Each has distinct characteristics, costs, and citation patterns.
 
 ### Overview
 
-**Model**: `claude-3-5-sonnet-20241022`
+**Model**: `claude-sonnet-4-5-20250929`
 **Developer**: Anthropic
 **Training Cutoff**: April 2024
 **Real-Time Search**: No (base model only)
