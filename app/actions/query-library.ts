@@ -77,11 +77,11 @@ export async function saveQuerySet(data: {
 }> {
   try {
     // Verify authentication and get org context
-    await getUserOrgContext();
+    const { org } = await getUserOrgContext();
 
     const supabase = await createClient();
 
-    // Create query set
+    // Create query set with org_id
     const { data: querySet, error: querySetError } = await supabase
       .from('query_sets')
       .insert({
@@ -90,6 +90,7 @@ export async function saveQuerySet(data: {
         industry: data.industry,
         focus: data.focus,
         total_queries: 0, // Will be updated by trigger
+        org_id: org.id, // Include org_id for RLS
       })
       .select('id')
       .single();
