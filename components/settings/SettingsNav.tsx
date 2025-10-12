@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Building2, Users, Key, DollarSign } from 'lucide-react';
+import { Building2, Users, Key, DollarSign, Cpu } from 'lucide-react';
 
 const settingsNavItems = [
   {
@@ -22,6 +22,12 @@ const settingsNavItems = [
     href: '/dashboard/settings/api-keys',
     description: 'Configure LLM provider API keys',
     icon: Key,
+  },
+  {
+    name: 'Models',
+    href: '/dashboard/settings/models',
+    description: 'Configure AI models per feature',
+    icon: Cpu,
   },
   {
     name: 'Budgets',

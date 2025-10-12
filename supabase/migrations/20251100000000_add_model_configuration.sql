@@ -113,7 +113,7 @@ INSERT INTO available_models (provider, model_id, model_name, description, input
 
   -- Perplexity Models (2025 - Verified from perplexity docs)
   ('perplexity', 'sonar-pro', 'Sonar Pro', 'Premium with real-time search', 3.0, 15.0, true),
-  ('perplexity', 'sonar', 'Sonar', 'Standard search - cost effective', 0.20, 1.0, true),
+  ('perplexity', 'sonar', 'Sonar', 'Standard search - cost effective', 1.0, 1.0, true),
   ('perplexity', 'sonar-reasoning-pro', 'Sonar Reasoning Pro', 'Advanced reasoning with search', 5.0, 15.0, false)
 ON CONFLICT (model_id) DO NOTHING;
 

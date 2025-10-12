@@ -3,10 +3,13 @@
  *
  * Creates LLM client instances with organization-specific encrypted API keys
  * Falls back to environment variables if no org-specific key is configured
+ *
+ * Model selection is database-driven via ModelConfigurationService
  */
 
 import { getDecryptedApiKey, type Provider } from '@/app/actions/api-keys';
 import type { LLMProvider, BaseLLMClient } from './llm-client-base';
+import { ModelConfigurationService } from '@/lib/services/model-configuration-service';
 
 // Import concrete client implementations
 import { ClaudeClient } from './claude-client';
@@ -82,13 +85,53 @@ async function getApiKey(provider: LLMProvider): Promise<string> {
 
 /**
  * Create LLM client instance for a provider
+ *
+ * @param provider - The LLM provider
+ * @param options - Optional configuration
+ * @param options.model - Explicit model override
+ * @param options.orgId - Organization ID for database config lookup
+ * @param options.feature - Feature type for model selection
  */
 export async function createLLMClient(
   provider: LLMProvider,
-  model?: string
+  options?: {
+    model?: string;
+    orgId?: string;
+    feature?: 'query_generation' | 'narrative_extraction' | 'brand_analysis' |
+              'query_recommendations' | 'nl_query_parsing' | 'prompt_quality';
+  }
 ): Promise<BaseLLMClient> {
   const apiKey = await getApiKey(provider);
-  const modelToUse = model || DEFAULT_MODELS[provider];
+
+  // Determine model to use (priority order):
+  // 1. Explicit model parameter
+  // 2. Database configuration for feature (if orgId provided)
+  // 3. Database default model for org (if orgId provided)
+  // 4. Hard-coded default as final fallback
+  let modelToUse: string;
+
+  if (options?.model) {
+    modelToUse = options.model;
+  } else if (options?.orgId) {
+    try {
+      if (options.feature) {
+        // Get feature-specific model
+        modelToUse = await ModelConfigurationService.getModelForFeature(
+          options.orgId,
+          options.feature
+        );
+      } else {
+        // Get org's default model
+        const config = await ModelConfigurationService.getConfiguration(options.orgId);
+        modelToUse = config?.default_model || DEFAULT_MODELS[provider];
+      }
+    } catch (error) {
+      console.warn(`Failed to get model config for org ${options.orgId}, using default:`, error);
+      modelToUse = DEFAULT_MODELS[provider];
+    }
+  } else {
+    modelToUse = DEFAULT_MODELS[provider];
+  }
 
   switch (provider) {
     case 'claude':
@@ -110,15 +153,25 @@ export async function createLLMClient(
 
 /**
  * Create multiple LLM clients for comparison
+ *
+ * @param providers - Array of LLM providers
+ * @param options - Optional configuration
+ * @param options.orgId - Organization ID for database config lookup
+ * @param options.feature - Feature type for model selection
  */
 export async function createMultiProviderClients(
-  providers: LLMProvider[]
+  providers: LLMProvider[],
+  options?: {
+    orgId?: string;
+    feature?: 'query_generation' | 'narrative_extraction' | 'brand_analysis' |
+              'query_recommendations' | 'nl_query_parsing' | 'prompt_quality';
+  }
 ): Promise<Map<LLMProvider, BaseLLMClient>> {
   const clients = new Map<LLMProvider, BaseLLMClient>();
 
   const results = await Promise.allSettled(
     providers.map(async (provider) => {
-      const client = await createLLMClient(provider);
+      const client = await createLLMClient(provider, options);
       return { provider, client };
     })
   );
