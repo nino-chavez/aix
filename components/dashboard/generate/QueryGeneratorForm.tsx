@@ -17,17 +17,18 @@ import { estimateCrawlCost, type CrawlConfig } from '@/lib/utils/url-crawler';
 import Link from 'next/link';
 import { GenerationProgress, type GenerationStep } from './GenerationProgress';
 
+// Industries likely to use AI citation analysis tools
 const INDUSTRIES = [
-  'home-improvement',
-  'saas',
-  'ecommerce',
-  'healthcare',
-  'finance',
-  'education',
-  'real-estate',
-  'automotive',
-  'food-beverage',
-  'fitness',
+  'b2b-saas',
+  'enterprise-tech',
+  'professional-services',
+  'consulting',
+  'marketing-agencies',
+  'digital-transformation',
+  'cybersecurity',
+  'cloud-services',
+  'data-analytics',
+  'ai-ml',
 ];
 
 const PERSONAS = ['consumer', 'professional', 'beginner', 'expert', 'decision-maker'];
@@ -40,15 +41,11 @@ const JOURNEY_STAGES: Array<'awareness' | 'consideration' | 'decision'> = [
 
 export function QueryGeneratorForm() {
   const [url, setUrl] = useState('');
-  const [industry, setIndustry] = useState('home-improvement');
+  const [industry, setIndustry] = useState(''); // No default - let user choose or use URL
   const [customIndustry, setCustomIndustry] = useState('');
   const [focus, setFocus] = useState('');
-  const [selectedPersonas, setSelectedPersonas] = useState<string[]>(['consumer', 'beginner']);
-  const [selectedStages, setSelectedStages] = useState<typeof JOURNEY_STAGES>([
-    'awareness',
-    'consideration',
-    'decision',
-  ]);
+  const [selectedPersonas, setSelectedPersonas] = useState<string[]>([]); // No defaults
+  const [selectedStages, setSelectedStages] = useState<typeof JOURNEY_STAGES>([]); // No defaults
   const [count, setCount] = useState(20);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -202,14 +199,19 @@ export function QueryGeneratorForm() {
     setError(null);
 
     try {
-      const name = `${customIndustry || industry} - ${new Date().toLocaleDateString()}`;
+      // Use URL-derived name if available, otherwise use industry/custom
+      const industryLabel = customIndustry || industry || (url ? 'url-generated' : 'uncategorized');
+      const name = url
+        ? `${new URL(url).hostname} - ${new Date().toLocaleDateString()}`
+        : `${industryLabel} - ${new Date().toLocaleDateString()}`;
+
       const result = await saveQuerySet({
         name,
-        description: focus ? `Focus: ${focus}` : undefined,
-        industry: customIndustry || industry,
+        description: url ? `URL: ${url}` : (focus ? `Focus: ${focus}` : undefined),
+        industry: industryLabel,
         focus: focus || undefined,
         queries: generatedQueries,
-        tags: [customIndustry || industry, 'ai-generated'],
+        tags: [industryLabel, 'ai-generated', ...(url ? ['url-mode'] : [])],
       });
 
       if (result.success) {
@@ -398,9 +400,23 @@ export function QueryGeneratorForm() {
 
           {/* Industry Selection */}
           <div className={url ? 'opacity-60' : ''}>
-            <label className="text-sm font-medium mb-2 block">
-              Industry {url && <span className="text-xs text-muted-foreground">(Optional with URL)</span>}
-            </label>
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-sm font-medium">
+                Industry {url && <span className="text-xs text-muted-foreground">(Optional with URL)</span>}
+              </label>
+              {(industry || customIndustry) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIndustry('');
+                    setCustomIndustry('');
+                  }}
+                  className="text-xs text-white/50 hover:text-white/80 underline"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
             <div className="flex flex-wrap gap-2 mb-2">
               {INDUSTRIES.map((ind) => (
                 <Badge
@@ -422,6 +438,11 @@ export function QueryGeneratorForm() {
               onChange={(e) => setCustomIndustry(e.target.value)}
               className="mt-2"
             />
+            {!industry && !customIndustry && !url && (
+              <p className="text-xs text-yellow-500/70 mt-2">
+                ⚠ Select an industry or provide a URL for better query generation
+              </p>
+            )}
           </div>
 
           {/* Focus Area */}
@@ -441,9 +462,20 @@ export function QueryGeneratorForm() {
 
           {/* Personas */}
           <div>
-            <label className="text-sm font-medium mb-2 block">
-              Target Personas {url && <span className="text-xs text-muted-foreground">(For filtering)</span>}
-            </label>
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-sm font-medium">
+                Target Personas {url && <span className="text-xs text-muted-foreground">(For filtering)</span>}
+              </label>
+              {selectedPersonas.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedPersonas([])}
+                  className="text-xs text-white/50 hover:text-white/80 underline"
+                >
+                  Clear all
+                </button>
+              )}
+            </div>
             <div className="flex flex-wrap gap-2">
               {PERSONAS.map((persona) => (
                 <Badge
@@ -463,13 +495,29 @@ export function QueryGeneratorForm() {
                 </Badge>
               ))}
             </div>
+            {selectedPersonas.length === 0 && !url && (
+              <p className="text-xs text-yellow-500/70 mt-2">
+                ⚠ Select at least one persona, or provide a URL to auto-detect
+              </p>
+            )}
           </div>
 
           {/* Journey Stages */}
           <div>
-            <label className="text-sm font-medium mb-2 block">
-              Buyer Journey Stages {url && <span className="text-xs text-muted-foreground">(For distribution)</span>}
-            </label>
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-sm font-medium">
+                Buyer Journey Stages {url && <span className="text-xs text-muted-foreground">(For distribution)</span>}
+              </label>
+              {selectedStages.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedStages([])}
+                  className="text-xs text-white/50 hover:text-white/80 underline"
+                >
+                  Clear all
+                </button>
+              )}
+            </div>
             <div className="flex flex-wrap gap-2">
               {JOURNEY_STAGES.map((stage) => (
                 <Badge
@@ -489,6 +537,11 @@ export function QueryGeneratorForm() {
                 </Badge>
               ))}
             </div>
+            {selectedStages.length === 0 && !url && (
+              <p className="text-xs text-yellow-500/70 mt-2">
+                ⚠ Select at least one journey stage, or provide a URL to auto-detect
+              </p>
+            )}
           </div>
 
           {/* Query Count */}
