@@ -1,0 +1,33 @@
+{
+  "name": "@aiq/llm-clients",
+  "version": "1.0.0",
+  "description": "Shared LLM client library for AIQ batch processing",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "llm",
+    "claude",
+    "gemini",
+    "gpt4",
+    "perplexity",
+    "batch-processing"
+  ],
+  "author": "AIQ Team",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "@google/generative-ai": "^0.21.0",
+    "@supabase/supabase-js": "^2.39.3",
+    "openai": "^4.75.0",
+    "axios": "^1.7.9"
+  },
+  "devDependencies": {
+    "@types/node": "^24.7.2",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,7 +1,9 @@
 [build]
 builder = "NIXPACKS"
+# Deploy from parent directory to access packages/llm-clients
+watchPatterns = ["worker/**", "packages/llm-clients/**"]
 
 [deploy]
-startCommand = "npm start"
+startCommand = "cd worker && npm start"
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 10
