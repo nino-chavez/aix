@@ -131,15 +131,28 @@ export class PerplexityClient extends BaseLLMClient {
     const text = response.choices[0]?.message?.content || '';
 
     // Extract citations (Perplexity returns them natively!)
-    const citations: Citation[] = (response.citations || []).map(
-      (cite, index) => ({
-        url: cite.url,
-        domain: new URL(cite.url).hostname,
-        title: cite.title,
-        snippet: cite.snippet,
-        position: index + 1,
+    const citations: Citation[] = (response.citations || [])
+      .filter((cite) => cite.url && typeof cite.url === 'string')
+      .map((cite, index) => {
+        try {
+          const url = new URL(cite.url);
+          return {
+            url: cite.url,
+            domain: url.hostname,
+            title: cite.title,
+            snippet: cite.snippet,
+            position: index + 1,
+          } as Citation;
+        } catch (error) {
+          // Skip invalid URLs
+          console.warn(
+            `Skipping invalid citation URL: ${cite.url}`,
+            error
+          );
+          return null;
+        }
       })
-    );
+      .filter((cite): cite is Citation => cite !== null);
 
     // Calculate cost
     const tokensUsed = {
