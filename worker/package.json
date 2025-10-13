@@ -14,7 +14,7 @@
     "@aiq/llm-clients": "file:../packages/llm-clients",
     "@supabase/supabase-js": "^2.39.0",
     "dotenv": "^16.4.5",
-    "pg-boss": "^10.3.3"
+    "pg-boss": "^11.0.8"
   },
   "devDependencies": {
     "@types/node": "^20.11.5",
