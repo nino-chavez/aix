@@ -8,6 +8,13 @@
 import PgBoss from 'pg-boss';
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
+import {
+  createMultiProviderClients,
+  LLMBatchProcessor,
+  LLMDatabaseService,
+  type LLMProvider,
+  type BaseLLMClient
+} from '@aiq/llm-clients';
 import type { BatchJobData, BatchProgress } from './types.js';
 
 // Load environment variables
@@ -136,6 +143,32 @@ class BatchWorker {
       let failedQueries = 0;
       let totalCost = 0;
 
+      // Initialize LLM clients once for the batch
+      logger.info('Initializing LLM clients', {
+        batch_id: batchId,
+        providers: providers.join(',')
+      });
+
+      const clients = await createMultiProviderClients(providers as LLMProvider[]);
+      
+      if (clients.size === 0) {
+        throw new Error('No LLM clients could be initialized. Check API keys.');
+      }
+
+      logger.info('LLM clients initialized', {
+        batch_id: batchId,
+        client_count: clients.size
+      });
+
+      // Initialize database service
+      const dbService = new LLMDatabaseService(SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY!);
+
+      // Create batch processor
+      const batchProcessor = new LLMBatchProcessor(clients, {
+        providers: providers as LLMProvider[],
+        extractCitations: true
+      });
+
       for (let i = 0; i < queries.length; i++) {
         // Check for cancellation
         const { data: batchStatus } = await supabase
@@ -162,9 +195,6 @@ class BatchWorker {
         const query = queries[i];
 
         try {
-          // Process single query across all providers
-          // NOTE: In production, this would call the actual LLM clients
-          // For now, we'll simulate the processing
           logger.info('Processing query', {
             batch_id: batchId,
             query_index: i + 1,
@@ -172,11 +202,28 @@ class BatchWorker {
             query: query.substring(0, 100)
           });
 
-          // TODO: Call actual LLM processing here
-          // const results = await this.processQuery(query, providers, orgId);
+          // Process query across all providers using batch processor
+          const batchQueries = [{
+            id: `${batchId}-query-${i}`,
+            text: query,
+            metadata: { batchId, queryIndex: i }
+          }];
 
-          // Simulate processing (remove this in production)
-          await new Promise(resolve => setTimeout(resolve, 1000));
+          const results = await batchProcessor.processBatch(batchQueries);
+          const result = results[0];
+
+          // Save result to database using the batch result method
+          const { queryId, responseIds } = await dbService.saveBatchResult(result);
+
+          totalCost += result.totalCost;
+
+          logger.info('Saved query execution', {
+            batch_id: batchId,
+            query_id: queryId,
+            total_cost: result.totalCost,
+            response_count: responseIds.size,
+            providers: result.responses.size
+          });
 
           completedQueries++;
         } catch (error) {
