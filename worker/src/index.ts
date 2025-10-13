@@ -213,7 +213,7 @@ class BatchWorker {
           const result = results[0];
 
           // Save result to database using the batch result method
-          const { queryId, responseIds } = await dbService.saveBatchResult(result);
+          const { queryId, responseIds } = await dbService.saveBatchResult(result, orgId, batchId);
 
           totalCost += result.totalCost;
 

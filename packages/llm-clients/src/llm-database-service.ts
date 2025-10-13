@@ -38,6 +38,8 @@ interface SupabaseClient {
 export interface QueryRecord {
   id: string;
   queryText: string;
+  orgId: string;
+  batchExecutionId?: string;
   personaId?: string;
   journeyStage?: string;
   problemFocused?: boolean;
@@ -136,6 +138,8 @@ export class LLMDatabaseService {
       .from('llm_queries')
       .insert({
         query_text: query.queryText,
+        org_id: query.orgId,
+        batch_execution_id: query.batchExecutionId,
         persona_id: query.personaId,
         journey_stage: query.journeyStage,
         problem_focused: query.problemFocused ?? true,
@@ -210,13 +214,19 @@ export class LLMDatabaseService {
   /**
    * Save a complete batch result to database
    */
-  async saveBatchResult(result: BatchResult): Promise<{
+  async saveBatchResult(
+    result: BatchResult,
+    orgId: string,
+    batchExecutionId?: string
+  ): Promise<{
     queryId: string;
     responseIds: Map<LLMProvider, string>;
   }> {
     // 1. Create query record
     const queryId = await this.createQuery({
       queryText: result.query,
+      orgId,
+      batchExecutionId,
     });
 
     // 2. Create response records and collect IDs
