@@ -111,21 +111,33 @@ export class PerplexityClient extends BaseLLMClient {
           throw new Error('Perplexity API URL is not defined');
         }
 
-        const res = await fetch(PerplexityClient.API_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${this.config.apiKey}`,
-          },
-          body: JSON.stringify(requestBody),
-        });
+        try {
+          const res = await fetch(PerplexityClient.API_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${this.config.apiKey}`,
+            },
+            body: JSON.stringify(requestBody),
+          });
 
-        if (!res.ok) {
-          const errorText = await res.text();
-          throw new Error(`Perplexity API error (${res.status}): ${errorText}`);
+          if (!res.ok) {
+            const errorText = await res.text();
+            throw new Error(`Perplexity API error (${res.status}): ${errorText}`);
+          }
+
+          return await res.json();
+        } catch (error) {
+          // Add more context to fetch errors
+          if (error instanceof TypeError && error.message.includes('Invalid URL')) {
+            throw new Error(
+              `Invalid URL error when calling Perplexity API. URL: ${PerplexityClient.API_URL}, ` +
+              `API Key present: ${!!this.config.apiKey}, ` +
+              `Original error: ${error.message}`
+            );
+          }
+          throw error;
         }
-
-        return await res.json();
       },
       `Perplexity query (model: ${this.config.model})`
     );
