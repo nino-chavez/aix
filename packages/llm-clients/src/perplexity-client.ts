@@ -106,6 +106,11 @@ export class PerplexityClient extends BaseLLMClient {
           return_citations: true, // Perplexity-specific option
         };
 
+        // Validate API URL
+        if (!PerplexityClient.API_URL) {
+          throw new Error('Perplexity API URL is not defined');
+        }
+
         const res = await fetch(PerplexityClient.API_URL, {
           method: 'POST',
           headers: {
