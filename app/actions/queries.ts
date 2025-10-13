@@ -202,12 +202,12 @@ export async function executeQuery(
       throw new Error('Supabase configuration missing');
     }
 
+    // Get org context for all downstream DB and analytics calls
+    const { orgId } = await getUserOrgContext();
+
     // Save to database
     const dbService = new LLMDatabaseService(supabaseUrl, serviceRoleKey);
-    const { queryId, responseIds } = await dbService.saveBatchResult(result);
-
-    // Get org context for brand mention extraction
-    const { orgId } = await getUserOrgContext();
+    const { queryId, responseIds } = await dbService.saveBatchResult(result, orgId);
 
     // Track query volume (fire and forget - don't block response)
     const volumeService = getQueryVolumeService();
