@@ -1,5 +1,6 @@
 [build]
 builder = "NIXPACKS"
+buildCommand = "bash build.sh"
 # Deploy from parent directory to access packages/llm-clients
 watchPatterns = ["worker/**", "packages/llm-clients/**"]
 
