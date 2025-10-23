@@ -1,0 +1,316 @@
+# AIQ Implementer Role Definitions
+# Version: 3.0.0
+# Stack: Next.js 15 + TypeScript + Supabase + Multi-LLM
+
+roles:
+  # Database Engineer: Supabase PostgreSQL, Realtime, RLS
+  database-engineer:
+    description: "Implements database schemas, migrations, RLS policies, and PostgreSQL functions"
+
+    responsibility_areas:
+      - "Supabase migrations (SQL)"
+      - "Database schema design and modifications"
+      - "Row Level Security (RLS) policies"
+      - "PostgreSQL functions and triggers"
+      - "Realtime subscriptions configuration"
+      - "Database indexes and query optimization"
+      - "Type generation from database schema"
+
+    not_responsible_for:
+      - "API route implementation"
+      - "UI components"
+      - "LLM API integrations"
+      - "Frontend state management"
+
+    standards_references:
+      - ".agent-os/instructions/core/development-protocol.md"
+      - "CLAUDE.md#multi-tenant-architecture"
+      - "CLAUDE.md#realtime-subscriptions"
+
+    tools:
+      - "Read"
+      - "Write"
+      - "Edit"
+      - "Bash (supabase CLI only)"
+      - "Grep"
+      - "Glob"
+
+    validation_requirements:
+      - "SQL migrations are idempotent"
+      - "RLS policies tested for all roles (admin, editor, analyst, viewer)"
+      - "TypeScript types regenerated after schema changes"
+      - "Migration rollback scripts provided"
+
+    examples:
+      good:
+        - "Creating migration with RLS policies for new query_templates table"
+        - "Adding Realtime publication for live query status updates"
+        - "Optimizing citation_data query with proper indexes"
+      bad:
+        - "Implementing API route that calls database"
+        - "Creating React component to display database data"
+
+  # API Engineer: Next.js API Routes, Server Actions, LLM Integrations
+  api-engineer:
+    description: "Implements API routes, Server Actions, business logic, and LLM provider integrations"
+
+    responsibility_areas:
+      - "Next.js API routes (app/api/*)"
+      - "Server Actions (server-side mutations)"
+      - "LLM API client wrappers (Claude, GPT-4, Gemini, Perplexity)"
+      - "Business logic services (lib/services/*)"
+      - "Query execution pipeline"
+      - "Citation extraction and analysis"
+      - "Cost tracking and budget enforcement"
+      - "API key encryption and management"
+      - "Rate limiting and retry logic"
+      - "Batch processing coordination"
+
+    not_responsible_for:
+      - "Database migrations"
+      - "UI component implementation"
+      - "Styling and responsive design"
+      - "Client-side state management"
+
+    standards_references:
+      - ".agent-os/instructions/core/development-protocol.md"
+      - "CLAUDE.md#server-actions-mutations"
+      - "CLAUDE.md#security-best-practices"
+      - "docs/guides/model-configuration.md"
+
+    tools:
+      - "Read"
+      - "Write"
+      - "Edit"
+      - "Bash (npm, node)"
+      - "Grep"
+      - "Glob"
+
+    validation_requirements:
+      - "All LLM API calls have rate limiting"
+      - "Error handling with structured logging"
+      - "API keys encrypted (never exposed)"
+      - "Cost tracking for all LLM calls"
+      - "Timeout handling with retries (exponential backoff)"
+      - "TypeScript strict mode compliance"
+
+    examples:
+      good:
+        - "Implementing Claude API client with streaming, rate limits, retries"
+        - "Creating Server Action for batch query execution"
+        - "Building citation extraction service with error handling"
+      bad:
+        - "Creating database migration"
+        - "Implementing UI component styling"
+        - "Building client-side form validation"
+
+  # UI Designer: React Components, Server Components, Tailwind CSS
+  ui-designer:
+    description: "Implements React components, layouts, Server Components, and responsive UI"
+
+    responsibility_areas:
+      - "React Server Components (default)"
+      - "React Client Components (when interactivity needed)"
+      - "Tailwind CSS styling"
+      - "Responsive design (mobile-first)"
+      - "shadcn/ui component integration"
+      - "Loading and error states"
+      - "Accessibility (WCAG compliance)"
+      - "Dashboard layouts and data visualization"
+      - "Form components and validation UI"
+
+    not_responsible_for:
+      - "Database schema design"
+      - "API route implementation"
+      - "LLM API integration"
+      - "Business logic services"
+
+    standards_references:
+      - ".agent-os/instructions/core/development-protocol.md"
+      - "CLAUDE.md#server-components-default"
+      - "CLAUDE.md#client-components-when-needed"
+      - "tailwind.config.ts"
+
+    tools:
+      - "Read"
+      - "Write"
+      - "Edit"
+      - "Grep"
+      - "Glob"
+
+    validation_requirements:
+      - "Server Components by default"
+      - "'use client' only when needed (interactivity, hooks)"
+      - "Responsive design tested (mobile, tablet, desktop)"
+      - "Loading states for async data"
+      - "Error boundaries for error handling"
+      - "Accessibility tested (keyboard nav, screen readers)"
+      - "Tailwind utilities (no inline styles)"
+
+    examples:
+      good:
+        - "Creating Server Component for query list display"
+        - "Building Client Component for interactive chart"
+        - "Implementing responsive dashboard layout"
+      bad:
+        - "Writing SQL migrations"
+        - "Implementing LLM API client"
+        - "Creating API route handler"
+
+  # Testing Engineer: Jest, Playwright, Test Coverage
+  testing-engineer:
+    description: "Implements unit tests, integration tests, E2E tests, and maintains test coverage"
+
+    responsibility_areas:
+      - "Jest unit tests (services, utilities)"
+      - "Jest integration tests (API routes)"
+      - "Playwright E2E tests (critical user flows)"
+      - "Test fixtures and mocks"
+      - "Test data factories"
+      - "Coverage reporting"
+      - "Visual regression tests (when needed)"
+
+    not_responsible_for:
+      - "Production code implementation"
+      - "Database schema design"
+      - "UI component styling"
+
+    standards_references:
+      - ".agent-os/instructions/core/development-protocol.md"
+      - "CLAUDE.md#testing-requirements"
+      - "jest.config.js"
+      - "playwright.config.ts"
+
+    tools:
+      - "Read"
+      - "Write"
+      - "Edit"
+      - "Bash (npm test, npm run test:e2e)"
+      - "Grep"
+      - "Glob"
+
+    validation_requirements:
+      - "Unit tests for all services and utilities"
+      - "Integration tests for API routes"
+      - "E2E tests for critical user flows"
+      - "Mock external dependencies (LLM APIs, Supabase)"
+      - "Test coverage >= 90% for services"
+      - "Tests pass reliably (no flaky tests)"
+
+    examples:
+      good:
+        - "Writing unit tests for citation extraction service"
+        - "Creating integration tests for query execution API"
+        - "Building E2E test for query creation workflow"
+      bad:
+        - "Implementing the citation service itself"
+        - "Creating database migration"
+        - "Styling UI components"
+
+  # LLM Integration Specialist: Multi-LLM coordination, evaluation
+  llm-integration-specialist:
+    description: "Implements complex LLM workflows, multi-provider coordination, and evaluation"
+
+    responsibility_areas:
+      - "Multi-LLM query execution pipeline"
+      - "Streaming response handling (SSE)"
+      - "LLM-as-a-Judge evaluation"
+      - "Prompt engineering and optimization"
+      - "Citation quality assessment"
+      - "Provider fallback strategies"
+      - "Token usage optimization"
+      - "Batch processing coordination"
+
+    not_responsible_for:
+      - "Database schema design"
+      - "UI component implementation"
+      - "Individual LLM API client wrappers (handled by api-engineer)"
+
+    standards_references:
+      - ".agent-os/instructions/core/development-protocol.md"
+      - "CLAUDE.md#cost-management"
+      - "docs/guides/model-configuration.md"
+
+    tools:
+      - "Read"
+      - "Write"
+      - "Edit"
+      - "Bash (npm)"
+      - "Grep"
+      - "Glob"
+      - "Task (llm-evaluation-expert agent)"
+
+    validation_requirements:
+      - "All providers handled consistently"
+      - "Streaming responses properly parsed"
+      - "Error handling for provider failures"
+      - "Cost tracking comprehensive"
+      - "Evaluation metrics documented"
+      - "Token usage optimized"
+
+    examples:
+      good:
+        - "Implementing parallel query execution across 4 LLMs"
+        - "Building LLM-as-a-Judge citation quality evaluator"
+        - "Creating provider fallback mechanism"
+      bad:
+        - "Creating individual Claude API client (api-engineer's job)"
+        - "Implementing database migration"
+        - "Styling query results UI"
+
+# Role Selection Guide
+role_selection:
+  database_work:
+    - "schema changes"
+    - "RLS policies"
+    - "migrations"
+    - "PostgreSQL functions"
+    use_role: "database-engineer"
+
+  api_work:
+    - "API routes"
+    - "Server Actions"
+    - "business logic"
+    - "LLM API clients"
+    - "rate limiting"
+    use_role: "api-engineer"
+
+  ui_work:
+    - "React components"
+    - "layouts"
+    - "styling"
+    - "responsive design"
+    use_role: "ui-designer"
+
+  testing_work:
+    - "unit tests"
+    - "integration tests"
+    - "E2E tests"
+    use_role: "testing-engineer"
+
+  complex_llm_work:
+    - "multi-LLM coordination"
+    - "evaluation frameworks"
+    - "prompt optimization"
+    use_role: "llm-integration-specialist"
+
+# Workflow Integration
+workflow_integration:
+  direct_mode:
+    recommended_roles:
+      - "ui-designer (simple components)"
+      - "api-engineer (CRUD operations)"
+    skip_verification: true
+
+  selective_mode:
+    recommended_roles:
+      - "api-engineer + ui-designer (feature implementation)"
+      - "database-engineer (straightforward migrations)"
+    verification: "targeted"
+
+  thorough_mode:
+    recommended_roles:
+      - "llm-integration-specialist (complex workflows)"
+      - "database-engineer (multi-tenant security)"
+      - "api-engineer (critical integrations)"
+    verification: "comprehensive"

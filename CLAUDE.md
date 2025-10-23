@@ -1,0 +1,531 @@
+# AIQ Development Instructions
+
+**AI Answer Intelligence Platform**
+**Stack:** Next.js 15, TypeScript, Supabase, Tailwind CSS
+
+This document provides development instructions for AI coding assistants working on the AIQ platform.
+
+## Project Overview
+
+AIQ (Answer Intelligence Quotient) is an AI visibility measurement platform that helps brands understand how they appear in AI-generated answers across multiple LLMs (Claude, GPT-4, Gemini, Perplexity).
+
+**Current Status:** Phase 22+ (Platform Unification Planning)
+**Strategic Pivot:** Evaluating AIQ + SemanticIQ unification (see PLATFORM_UNIFICATION_STRATEGY.md)
+
+## Agent Operating System
+
+**Version:** 3.0.0
+**Framework:** Multi-Mode Workflow System + Intent-Driven Engineering
+
+AIQ uses a unified Agent-OS for token-optimized, autonomous development with light human supervision.
+
+### Workflow Modes
+
+**Three-Mode System for Token Efficiency:**
+
+| Mode | Speed | Token Savings | Use For |
+|------|-------|---------------|---------|
+| **Direct** | 3-4x faster | 70-80% | UI styling, bug fixes, docs |
+| **Selective** ⭐ | 2x faster | 40-50% | Features, integrations (Default) |
+| **Thorough** | Baseline | 0% | Security, mission-critical |
+
+**Auto-Selection Enabled:** Agent automatically chooses optimal mode based on task complexity.
+
+**See:** `.agent-os/README.md` for complete guide
+
+### 3-Gate Workflow
+
+**Gate 1: Strategic Approval** (15-30 min, human)
+- Review implementation plan
+- Approve/reject/request changes
+
+**Gate 2: Autonomous Execution** (30 min - 6 hours, unattended)
+- Role-based implementation
+- Tier-based context loading (90k token budget)
+- Continuous validation with checkpoints
+
+**Gate 3: Validation Review** (15-45 min, human)
+- Review completion report
+- Verify all validations passed
+- Approve or iterate
+
+### Role-Based Implementation
+
+**5 Implementer Roles:**
+- `database-engineer` - Supabase migrations, RLS, PostgreSQL functions
+- `api-engineer` - API routes, Server Actions, LLM integrations
+- `ui-designer` - React components, Tailwind CSS, responsive design
+- `testing-engineer` - Jest, Playwright, coverage
+- `llm-integration-specialist` - Multi-LLM coordination, evaluation
+
+**3 Verifier Roles:**
+- `backend-verifier` - Database and API verification
+- `frontend-verifier` - UI, UX, accessibility
+- `security-verifier` - Security, compliance, multi-tenancy
+
+**See:** `.agent-os/roles/` for detailed role definitions
+
+### Quick Reference
+
+```yaml
+# Default Configuration (.agent-os/config.yml)
+workflow:
+  default_mode: "selective"
+  auto_select: true
+
+context:
+  total_budget: 90000  # 45% of 200k window
+  tiers:
+    core: 40000     # Load once per session
+    domain: 30000   # Load per feature area
+    task: 20000     # Load per operation
+```
+
+**For detailed Agent-OS documentation:** See `.agent-os/README.md`
+
+## Tech Stack
+
+**Frontend:**
+- Next.js 15 (App Router, React Server Components)
+- React 19
+- TypeScript (strict mode)
+- Tailwind CSS (design system with shadcn/ui)
+
+**Backend:**
+- Next.js API Routes (serverless functions)
+- Server Actions for mutations
+- Edge and Serverless runtimes
+
+**Database:**
+- Supabase PostgreSQL
+- Row Level Security (RLS) for multi-tenancy
+- Realtime subscriptions (WebSocket)
+- PostgreSQL functions and triggers
+
+**External APIs:**
+- Anthropic (Claude)
+- OpenAI (GPT-4, embeddings)
+- Google AI (Gemini)
+- Perplexity
+
+**Testing:**
+- Jest (unit and integration tests)
+- Playwright (E2E tests)
+
+**Deployment:**
+- Vercel (main application)
+- Supabase (managed database and auth)
+
+## Core Development Standards
+
+### 1. Pattern Verification Protocol
+
+**CRITICAL:** Never replicate existing patterns without verification.
+
+- Always check official documentation (Next.js, React, TypeScript)
+- If a pattern is wrong, fix ALL instances, not just new code
+- Never rationalize shortcuts as "acceptable for this case"
+- Client components: Use `router.push()` (never `window.location.href`)
+- Type assertions are last resort; investigate root cause first
+
+### 2. Type Safety Standards
+
+- TypeScript strict mode enabled
+- Never use `any` type; use `unknown` or proper types
+- Non-null assertions only when provably safe
+- Use `import type` for type-only imports
+- All functions must have explicit return types for public APIs
+
+### 3. Code Quality Non-Negotiables
+
+- All services must have unit tests (Jest)
+- All user flows must have E2E tests (Playwright)
+- No hardcoded credentials (use environment variables)
+- Structured error handling with logging
+- Rate limiting for all external API calls
+
+### 4. Architecture Principles
+
+**Leverage Built-In Features First:**
+- Use Supabase Realtime before building custom WebSockets
+- Use Next.js Server Components before Client Components
+- Use Server Actions before API routes for mutations
+- Use Supabase RLS before application-layer authorization
+
+**Decision Framework:**
+- Apply Current → Better → Best rubric (see .claude/decision-framework.md)
+- Document significant decisions as ADRs in project-docs/decisions/
+- Present options when Better/Best differ significantly from Current
+
+## Project Structure
+
+```
+aiq/
+├── app/                    # Next.js App Router pages
+│   ├── (auth)/            # Auth-protected routes
+│   ├── api/               # API route handlers
+│   └── (public)/          # Public routes
+├── components/            # React components
+│   ├── ui/               # shadcn/ui components
+│   ├── dashboard/        # Dashboard-specific components
+│   └── shared/           # Shared components
+├── lib/                   # Utilities and business logic
+│   ├── services/         # Business logic services
+│   ├── api/              # API client wrappers
+│   └── database/         # Database access layer
+├── types/                 # TypeScript type definitions
+├── docs/                  # Organized project documentation
+│   ├── setup/            # Setup guides
+│   ├── guides/           # Developer guides
+│   └── archive/          # Historical documentation
+├── documentation/         # Docusaurus documentation site
+├── project-docs/          # Legacy project documentation (being consolidated)
+├── worker/                # Background worker (Railway deployment)
+├── supabase/              # Database migrations and functions
+│   ├── migrations/       # SQL migrations
+│   └── functions/        # Edge functions
+├── .agent-os/             # Agent instructions and workflows
+│   ├── instructions/     # Core development protocols
+│   ├── audit-logs/       # Historical audit logs
+│   └── logs/             # Conversation logs
+└── .claude/               # Claude Code configuration
+    ├── AGENTS.md         # Agent configuration
+    ├── README.md         # Config overview
+    ├── context.md        # Project context
+    └── decision-framework.md  # Decision rubric
+```
+
+## File Organization Standards
+
+### Essential Root Files
+- README.md (project overview)
+- CLAUDE.md (this file - AI instructions)
+- CONTRIBUTING.md (contribution guidelines)
+- PLATFORM_UNIFICATION_STRATEGY.md (strategic roadmap)
+- package.json, tsconfig.json (configuration)
+
+### Documentation Organization
+- **docs/setup/** - Setup and configuration guides
+- **docs/guides/** - Developer and architecture guides
+- **docs/archive/** - Completed/historical documentation organized by category
+
+### Archive Organization
+- **docs/archive/rebranding/** - Rebranding reports and summaries
+- **docs/archive/fixes/** - Historical fix documentation
+- **docs/archive/plans/** - Completed planning documents
+
+## Development Workflow
+
+### Before Implementation
+
+1. **Read Decision Framework:** .claude/decision-framework.md
+2. **Check Existing Patterns:** Search codebase for similar implementations
+3. **Verify Against Official Docs:** Ensure approach follows best practices
+4. **Consider Built-In Features:** Can Supabase/Next.js do this natively?
+
+### During Implementation
+
+1. **Load Context Efficiently:**
+   - Tier 1: Core architecture (~40k tokens)
+   - Tier 2: Domain context (~30k tokens)
+   - Tier 3: Task-specific files (~20k tokens)
+
+2. **Write Intent-Based Code:**
+   - Focus on "what" and "why", not "how"
+   - Clear, descriptive function/variable names
+   - Self-documenting code structure
+
+3. **Test As You Go:**
+   - Unit tests for services and utilities
+   - Integration tests for API routes
+   - E2E tests for critical user flows
+
+### After Implementation
+
+1. **Validation (4-Layer):**
+   ```bash
+   npm run type-check  # Must pass (0 errors)
+   npm test            # Must pass (all tests)
+   npm run build       # Must succeed
+   npm run lint        # Must not get worse
+   ```
+
+2. **Document Changes:**
+   - Update README.md if public API changed
+   - Create ADR if architectural decision made
+   - Update relevant docs in docs/ directory
+
+## Multi-Tenant Architecture
+
+### Data Isolation
+- All tables have `organization_id` foreign key
+- Row Level Security (RLS) enforces data isolation at database level
+- Never bypass RLS in application code
+- Test multi-tenant isolation for all new features
+
+### User Roles
+- **Admin:** Full control (team, API keys, settings, queries, analytics)
+- **Editor:** Content management (API keys, queries, analytics)
+- **Analyst:** Query execution and analytics
+- **Viewer:** Read-only access
+
+### API Key Management
+- Per-organization encrypted API keys (AES-256-GCM)
+- Fallback to environment variables if no org-specific key
+- Never log or expose decrypted keys
+- Validate API key presence before LLM calls
+
+## Common Patterns
+
+### Server Components (Default)
+```typescript
+// app/dashboard/page.tsx
+import { createServerSupabaseClient } from '@/lib/database/server'
+
+export default async function DashboardPage() {
+  const supabase = createServerSupabaseClient()
+  const { data } = await supabase.from('queries').select('*')
+
+  return <Dashboard data={data} />
+}
+```
+
+### Client Components (When Needed)
+```typescript
+// components/interactive-chart.tsx
+'use client'
+
+import { useState } from 'react'
+
+export function InteractiveChart() {
+  const [selected, setSelected] = useState(null)
+  // Interactive logic
+}
+```
+
+### Server Actions (Mutations)
+```typescript
+// app/actions/queries.ts
+'use server'
+
+import { revalidatePath } from 'next/cache'
+
+export async function createQuery(formData: FormData) {
+  const supabase = createServerSupabaseClient()
+
+  const { data, error } = await supabase
+    .from('queries')
+    .insert({ ... })
+
+  if (error) throw error
+
+  revalidatePath('/dashboard/queries')
+  return data
+}
+```
+
+### Realtime Subscriptions
+```typescript
+// Use Supabase Realtime for live updates
+const subscription = supabase
+  .channel('query-status')
+  .on('postgres_changes',
+    { event: 'UPDATE', schema: 'public', table: 'queries' },
+    (payload) => {
+      // Handle real-time update
+    }
+  )
+  .subscribe()
+```
+
+## Emergency Controls
+
+### Auto-Stop Triggers
+- TypeScript compilation errors
+- Test failures
+- Build failures
+- Security concerns detected (exposed credentials)
+
+### Rollback Protocol
+If validation fails:
+1. Revert all changes
+2. Restore baseline state
+3. Report failure reason
+4. Request guidance before retry
+
+## Specialized Agents
+
+Use Task tool to invoke specialized agents for:
+
+- **typescript-schema-debugger:** Database type errors, SelectQueryError
+- **coding-standards-reviewer:** Code standards compliance
+- **ux-ui-auditor:** UI/UX review
+- **technical-writer:** Documentation generation
+- **feature-architecture-analyst:** Feature analysis and test planning
+
+## Testing Requirements
+
+### Unit Tests (Jest)
+- All services and utilities
+- All business logic functions
+- Mock external dependencies
+- Target: 90%+ coverage
+
+### E2E Tests (Playwright)
+- Critical user flows
+- Multi-step workflows
+- Cross-browser testing
+- Visual regression tests (when needed)
+
+### Test Organization
+```
+__tests__/
+├── unit/           # Unit tests
+├── integration/    # Integration tests
+└── e2e/            # Playwright E2E tests
+```
+
+## Documentation Standards
+
+### Code Comments
+- Minimal, helpful comments explaining complex logic sections
+- No decorative or transient comments
+- No comments about recent changes (use git history)
+- Evergreen information only
+
+### API Documentation
+- JSDoc for public APIs
+- Clear parameter descriptions
+- Usage examples for complex functions
+
+### ADRs (Architectural Decision Records)
+```markdown
+# ADR-NNN: [Title]
+
+## Status
+[Proposed | Accepted | Deprecated]
+
+## Context
+[Why this decision is needed]
+
+## Decision
+[What we decided]
+
+## Consequences
+[Trade-offs and implications]
+```
+
+## Security Best Practices
+
+### API Keys
+- Never commit API keys to git
+- Use environment variables (.env.local)
+- Encrypt per-organization keys (API_KEY_ENCRYPTION_SECRET)
+- Rotate keys periodically
+
+### Input Validation
+- Validate all user input server-side
+- Use allowlists over blocklists
+- Sanitize input to prevent injection
+- Check types, formats, ranges, required fields
+
+### Rate Limiting
+- Implement for all external API calls
+- Per-provider rate limits
+- Exponential backoff for retries
+- Cost tracking and budget enforcement
+
+## Cost Management
+
+### LLM API Costs
+- Track all API calls (provider, model, tokens)
+- Implement budget alerts
+- Use cheaper models when appropriate (Haiku vs Sonnet)
+- Batch processing to reduce overhead
+
+### Database Costs
+- Optimize queries (indexes, proper joins)
+- Use RLS efficiently
+- Leverage Supabase connection pooling
+- Monitor query performance
+
+## Current Focus Areas
+
+### Platform Unification (Phase 22+)
+- Evaluating AIQ + SemanticIQ merge strategy
+- See PLATFORM_UNIFICATION_STRATEGY.md for details
+- Prioritizing feature intent over implementation
+- Considering greenfield rebuild with best of both
+
+### Active Features
+- Multi-LLM query execution
+- Real-time status updates
+- Citation tracking and analysis
+- Cost management and budgets
+- Multi-tenant SaaS architecture
+
+## Key References
+
+### Documentation
+- .claude/README.md - Configuration overview
+- .claude/decision-framework.md - Technical decision rubric
+- .claude/context.md - Project context
+- .agent-os/instructions/core/development-protocol.md - Detailed protocol
+
+### Deployment
+- Main app: https://clear-cite.vercel.app
+- Docs site: https://clear-cite-docs.vercel.app
+
+### Environment
+- Development port: 3300
+- Node.js: 18+
+- Package manager: npm
+
+## Philosophy
+
+**Intent-Driven Engineering:**
+- Strategic planning (human-defined goals)
+- Autonomous implementation (AI execution)
+- Quality assurance (automated validation)
+- Continuous iteration (rapid cycles)
+
+**Quality Over Speed:**
+- All validations must pass
+- No shortcuts on type safety
+- Comprehensive testing required
+- Security is non-negotiable
+
+**Built-In Features First:**
+- Leverage Supabase capabilities
+- Use Next.js patterns correctly
+- Avoid reinventing wheels
+- Check official docs before building
+
+## Related Documentation
+
+### Agent-OS (Workflow System)
+- `.agent-os/README.md` - Agent Operating System overview
+- `.agent-os/config.yml` - Workflow modes and configuration
+- `.agent-os/workflows/implementation-modes.md` - Mode selection guide
+- `.agent-os/roles/implementers.yml` - Implementation roles
+- `.agent-os/roles/verifiers.yml` - Verification roles
+- `.agent-os/audit-logs/` - Session records and evidence
+
+### Claude Code Configuration
+- `.claude/AGENTS.md` - Specialized agent catalog
+- `.claude/decision-framework.md` - Current → Better → Best rubric
+- `.claude/context.md` - Project context
+- `.claude/README.md` - Configuration overview
+
+### Project Documentation
+- `README.md` - Project overview
+- `CONTRIBUTING.md` - Contribution guidelines
+- `PLATFORM_UNIFICATION_STRATEGY.md` - Strategic roadmap
+- `docs/` - Organized project documentation
+- `project-docs/decisions/` - Architectural Decision Records
+
+---
+
+**Version:** 3.0.0 (Agent-OS integrated)
+**Last Updated:** 2025-10-22
+**Status:** Active

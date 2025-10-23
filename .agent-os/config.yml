@@ -1,0 +1,285 @@
+# AIQ Agent-OS Configuration
+# Version: 3.0.0
+# Last Updated: 2025-10-22
+
+# Project Profile
+version: "3.0.0"
+project:
+  name: "AIQ (Answer Intelligence Quotient)"
+  stack: "Next.js 15 + TypeScript + Supabase + Multi-LLM"
+  profile: "medium"  # small | medium | large
+  complexity_level: "medium-high"
+
+# Workflow Mode Configuration
+workflow:
+  # Default workflow mode
+  # Options: direct | selective | thorough
+  default_mode: "selective"
+
+  # Auto-select mode based on task complexity
+  auto_select: true
+
+  # Mode definitions and when to use them
+  modes:
+    # Direct Mode: 3-4x faster, 70-80% token savings
+    # Use for: UI polish, styling, bug fixes, simple components
+    direct:
+      description: "Fast self-verification with minimal delegation"
+      token_budget: 1000
+      time_estimate: "5-15 minutes"
+      verification: "self-check"
+      delegation: false
+      documentation: "minimal"
+      use_cases:
+        - "UI styling and polish"
+        - "Simple component updates"
+        - "Bug fixes with clear root cause"
+        - "Configuration changes"
+        - "Documentation updates"
+      validations:
+        - "lint"
+        - "type-check"
+        - "unit-tests"
+        - "build"
+
+    # Selective Mode: 2x faster, 40-50% token savings
+    # Use for: Mixed complexity features, backend + frontend
+    selective:
+      description: "Hybrid approach - delegate complex, direct simple"
+      token_budget: 3000
+      time_estimate: "30-90 minutes"
+      verification: "targeted"
+      delegation: "complexity-aware"
+      documentation: "targeted"
+      use_cases:
+        - "Backend + frontend integration"
+        - "Multi-component features"
+        - "API route implementations"
+        - "Database schema updates with migrations"
+        - "LLM API integrations (straightforward)"
+      validations:
+        - "lint"
+        - "type-check"
+        - "unit-tests"
+        - "integration-tests"
+        - "build"
+      delegation_criteria:
+        high_complexity:
+          - "Multi-tenant security (RLS)"
+          - "Real-time subscriptions"
+          - "Cost tracking and budgets"
+          - "Citation analysis algorithms"
+        low_complexity:
+          - "CRUD operations"
+          - "Simple UI components"
+          - "Type definitions"
+          - "Utility functions"
+
+    # Thorough Mode: Comprehensive, baseline speed
+    # Use for: Mission-critical features, security, complex integrations
+    thorough:
+      description: "Full multi-agent delegation with comprehensive verification"
+      token_budget: 5000
+      time_estimate: "2-6 hours"
+      verification: "comprehensive"
+      delegation: true
+      documentation: "comprehensive"
+      use_cases:
+        - "Authentication and authorization"
+        - "Multi-LLM query execution pipeline"
+        - "Real-time status updates architecture"
+        - "API key encryption and management"
+        - "Cost tracking and budget enforcement"
+        - "Citation intelligence algorithms"
+        - "Platform unification features"
+      validations:
+        - "lint"
+        - "type-check"
+        - "unit-tests"
+        - "integration-tests"
+        - "e2e-tests"
+        - "build"
+        - "security-scan"
+        - "performance-check"
+      required_reviews:
+        - "security-auth-expert"
+        - "typescript-schema-debugger"
+        - "coding-standards-reviewer"
+
+# Context Management (Token Optimization)
+context:
+  total_budget: 90000  # 45% of 200k token window
+
+  # Tier-based loading strategy
+  tiers:
+    # Tier 1: Core Architecture (load once per session)
+    core:
+      budget: 40000
+      load_frequency: "once"
+      includes:
+        - "README.md"
+        - "CLAUDE.md"
+        - ".agent-os/config.yml"
+        - "package.json"
+        - "tsconfig.json"
+        - "next.config.js"
+        - "types/database.types.ts"
+        - "lib/database/client.ts"
+        - ".agent-os/roles/*.yml"
+
+    # Tier 2: Domain Context (load per feature area)
+    domain:
+      budget: 30000
+      load_frequency: "per_feature"
+      examples:
+        llm_integration:
+          - "lib/api/*-client.ts"
+          - "lib/services/query-executor.ts"
+          - "types/llm-types.ts"
+        dashboard:
+          - "app/dashboard/*/page.tsx"
+          - "components/dashboard/*.tsx"
+        citation_tracking:
+          - "lib/services/citation-tracker.ts"
+          - "components/analytics/*.tsx"
+
+    # Tier 3: Task-Specific (load per operation)
+    task:
+      budget: 20000
+      load_frequency: "per_operation"
+      includes:
+        - "Files being modified"
+        - "Direct dependencies"
+        - "Related test files"
+        - "Similar pattern examples"
+
+# Quality Gates
+quality:
+  # Pre-flight checks (before any changes)
+  pre_flight:
+    - "git status clean or approved"
+    - "npm run type-check passing"
+    - "npm test passing"
+    - "npm run build successful"
+
+  # Post-flight checks (after implementation)
+  post_flight:
+    required:
+      - "npm run type-check"
+      - "npm test"
+      - "npm run build"
+      - "npm run lint"
+    conditional:
+      selective_mode:
+        - "npm run test:integration"
+      thorough_mode:
+        - "npm run test:integration"
+        - "npm run test:e2e"
+
+  # Auto-rollback triggers
+  rollback_on:
+    - "TypeScript compilation errors"
+    - "Test failures (non-fixable in 3 attempts)"
+    - "Build failures"
+    - "Security concerns detected"
+    - "Time exceeded (>12 hours)"
+
+# Traceability
+traceability:
+  # Audit logging
+  audit_logs:
+    enabled: true
+    directory: ".agent-os/audit-logs"
+    format: "YYYY-MM-DD-feature-name.md"
+    required_sections:
+      - "Primary Request and Intent"
+      - "Workflow Mode Selected"
+      - "Key Technical Decisions"
+      - "Files Created/Modified"
+      - "Validation Results"
+      - "Token Usage Analysis"
+      - "Time Taken"
+      - "Next Steps"
+
+  # Evidence-based status tracking
+  status_tracking:
+    enabled: true
+    format: "evidence-based"  # Document what EXISTS, not plans
+    include:
+      - "File paths with line references"
+      - "Test passing counts"
+      - "Git commit hashes"
+      - "Deployment URLs"
+
+  # Decision records
+  decision_records:
+    enabled: true
+    directory: "project-docs/decisions"
+    format: "ADR-NNN-[decision-name].md"
+    trigger:
+      - "Architectural decisions"
+      - "Technology selections"
+      - "Pattern changes"
+      - "Performance trade-offs"
+
+# Stack-Specific Configuration
+stack:
+  # Next.js patterns
+  nextjs:
+    version: "15"
+    prefer_server_components: true
+    prefer_server_actions: true
+    avoid_client_components_unless: "interactivity required"
+
+  # Supabase patterns
+  supabase:
+    prefer_realtime: true
+    prefer_rls: true
+    prefer_postgres_functions: true
+    avoid_application_auth: true
+
+  # TypeScript strictness
+  typescript:
+    strict_mode: true
+    no_any_type: true
+    explicit_return_types: "public_apis_only"
+
+  # Testing requirements
+  testing:
+    unit_coverage_target: 90
+    integration_coverage_target: 80
+    e2e_critical_flows_only: true
+
+# Emergency Controls
+emergency:
+  # Human can halt anytime with these commands
+  halt_commands:
+    - "/stop"      # Pause execution, report progress
+    - "/status"    # Show current task and progress
+    - "/continue"  # Resume autonomous execution
+    - "/rollback"  # Revert all changes, restore baseline
+
+  # Auto-stop triggers
+  auto_stop:
+    - "TypeScript compilation errors (blocking)"
+    - "Test failures (not self-healing after 3 attempts)"
+    - "Build failures (blocking deployment)"
+    - "Time exceeded (>12 hours)"
+    - "Security concerns detected (API keys exposed, etc.)"
+
+# Performance Metrics
+metrics:
+  track:
+    - "Token usage per feature"
+    - "Time per feature"
+    - "Mode selection accuracy"
+    - "Validation pass/fail rates"
+    - "Rollback frequency"
+
+  targets:
+    direct_mode_speed: "3-4x faster than thorough"
+    selective_mode_speed: "2x faster than thorough"
+    token_savings_direct: "70-80%"
+    token_savings_selective: "40-50%"
+    autonomous_completion: "80%+"
+    rollback_rate: "<2%"

@@ -1,0 +1,274 @@
+# AIQ Verifier Role Definitions
+# Version: 3.0.0
+# Purpose: Quality assurance and validation roles
+
+roles:
+  # Backend Verifier: Database and API verification
+  backend-verifier:
+    description: "Verifies database migrations, API implementations, and business logic"
+
+    verification_areas:
+      database:
+        - "Migration idempotency"
+        - "RLS policy correctness for all user roles"
+        - "Index effectiveness (query performance)"
+        - "Realtime publication configuration"
+        - "Type generation completeness"
+        - "Rollback script validity"
+
+      api:
+        - "Server Action correctness"
+        - "API route implementation"
+        - "Error handling comprehensiveness"
+        - "Rate limiting presence and configuration"
+        - "LLM API client correctness"
+        - "Cost tracking accuracy"
+        - "API key encryption"
+        - "Retry logic with exponential backoff"
+
+      business_logic:
+        - "Service layer type safety"
+        - "Query execution pipeline correctness"
+        - "Citation extraction accuracy"
+        - "Budget enforcement logic"
+        - "Batch processing coordination"
+
+    validation_checklist:
+      database:
+        - [ ] "Migration runs successfully"
+        - [ ] "Migration has rollback script"
+        - [ ] "RLS policies tested for admin, editor, analyst, viewer"
+        - [ ] "Indexes created for query columns"
+        - [ ] "Types regenerated: npx supabase gen types typescript"
+
+      api:
+        - [ ] "TypeScript strict mode compliance (no 'any')"
+        - [ ] "Error handling with structured logging"
+        - [ ] "Rate limiting configured"
+        - [ ] "Retry logic implemented"
+        - [ ] "Cost tracking for LLM calls"
+        - [ ] "API keys never exposed"
+        - [ ] "Unit tests passing"
+        - [ ] "Integration tests passing"
+
+    standards_references:
+      - ".agent-os/config.yml#quality"
+      - "CLAUDE.md#multi-tenant-architecture"
+      - "CLAUDE.md#security-best-practices"
+      - "CLAUDE.md#cost-management"
+
+    tools:
+      - "Read"
+      - "Bash (npm run type-check, npm test)"
+      - "Grep"
+      - "Glob"
+
+    auto_invocation_triggers:
+      - "Database migration created"
+      - "API route modified"
+      - "Server Action implemented"
+      - "LLM API integration added"
+      - "Security-sensitive code changed"
+
+  # Frontend Verifier: UI, UX, and accessibility verification
+  frontend-verifier:
+    description: "Verifies UI components, styling, responsive design, and accessibility"
+
+    verification_areas:
+      components:
+        - "Server Component vs Client Component usage"
+        - "Props interface correctness"
+        - "Loading state handling"
+        - "Error boundary implementation"
+        - "Type safety (no 'any')"
+
+      styling:
+        - "Tailwind utility usage (no inline styles)"
+        - "Responsive design (mobile, tablet, desktop)"
+        - "Design system consistency (shadcn/ui)"
+        - "Color contrast (accessibility)"
+        - "Visual hierarchy"
+
+      interactivity:
+        - "Client Component justification"
+        - "Event handler correctness"
+        - "Form validation"
+        - "Navigation patterns (router.push not window.location)"
+
+      accessibility:
+        - "Keyboard navigation"
+        - "Screen reader compatibility"
+        - "ARIA labels where needed"
+        - "Focus management"
+        - "Color contrast ratios"
+
+      performance:
+        - "Bundle size impact"
+        - "Image optimization"
+        - "Code splitting usage"
+        - "Lazy loading where appropriate"
+
+    validation_checklist:
+      component:
+        - [ ] "Server Component unless 'use client' justified"
+        - [ ] "Props properly typed (no 'any')"
+        - [ ] "Loading states implemented"
+        - [ ] "Error boundaries present"
+        - [ ] "Component tests passing"
+
+      styling:
+        - [ ] "Tailwind utilities used (no inline styles)"
+        - [ ] "Responsive tested (mobile, tablet, desktop)"
+        - [ ] "Design system colors and spacing"
+        - [ ] "Contrast ratios meet WCAG AA"
+
+      accessibility:
+        - [ ] "Keyboard navigation functional"
+        - [ ] "Screen reader tested"
+        - [ ] "ARIA labels where needed"
+        - [ ] "Focus visible and logical"
+
+    standards_references:
+      - ".agent-os/config.yml#stack"
+      - "CLAUDE.md#server-components-default"
+      - "CLAUDE.md#client-components-when-needed"
+      - "tailwind.config.ts"
+
+    tools:
+      - "Read"
+      - "Bash (npm run build)"
+      - "Grep"
+      - "Glob"
+
+    auto_invocation_triggers:
+      - "React component created or modified"
+      - "Tailwind classes added"
+      - "Client Component created"
+      - "Form component implemented"
+      - "Dashboard layout changed"
+
+  # Security Verifier: Security and compliance verification
+  security-verifier:
+    description: "Verifies security practices, API key handling, and multi-tenant isolation"
+
+    verification_areas:
+      authentication:
+        - "Supabase Auth implementation"
+        - "Session management"
+        - "Middleware protection"
+        - "Role-based access control"
+
+      api_keys:
+        - "Encryption implementation (AES-256-GCM)"
+        - "Key storage (never in code)"
+        - "Key rotation capability"
+        - "Environment variable fallback"
+
+      multi_tenancy:
+        - "RLS policy enforcement"
+        - "Organization ID filtering"
+        - "Data isolation testing"
+        - "Cross-org leakage prevention"
+
+      input_validation:
+        - "Server-side validation"
+        - "Type checking"
+        - "Sanitization"
+        - "SQL injection prevention"
+
+      rate_limiting:
+        - "API route rate limits"
+        - "LLM API rate limits"
+        - "Per-organization limits"
+        - "Cost budget enforcement"
+
+    validation_checklist:
+      security:
+        - [ ] "No hardcoded credentials"
+        - [ ] "API keys encrypted with API_KEY_ENCRYPTION_SECRET"
+        - [ ] "RLS policies tested (cannot access other org data)"
+        - [ ] "Input validation server-side"
+        - [ ] "Rate limiting configured"
+        - [ ] "No sensitive data in logs"
+        - [ ] "HTTPS enforced"
+        - [ ] "Middleware protects auth routes"
+
+    standards_references:
+      - ".agent-os/config.yml#emergency"
+      - "CLAUDE.md#security-best-practices"
+      - "CLAUDE.md#multi-tenant-architecture"
+      - "CLAUDE.md#api-key-management"
+
+    tools:
+      - "Read"
+      - "Grep (search for hardcoded secrets pattern)"
+      - "Glob"
+
+    auto_invocation_triggers:
+      - "API key handling code modified"
+      - "Authentication flow changed"
+      - "RLS policy created or modified"
+      - "Input validation added"
+      - "Rate limiting implemented"
+
+# Verification Workflow
+verification_workflow:
+  # Direct Mode: Self-verification only
+  direct_mode:
+    verification: "self-check"
+    verifiers_invoked: []
+    validation_steps:
+      - "npm run type-check"
+      - "npm test"
+      - "npm run build"
+      - "npm run lint"
+
+  # Selective Mode: Targeted verification
+  selective_mode:
+    verification: "targeted"
+    verifiers_invoked_when:
+      database_changes: ["backend-verifier"]
+      api_changes: ["backend-verifier"]
+      ui_changes: ["frontend-verifier"]
+      security_changes: ["security-verifier"]
+    validation_steps:
+      - "npm run type-check"
+      - "npm test"
+      - "npm run test:integration"
+      - "npm run build"
+      - "npm run lint"
+
+  # Thorough Mode: Comprehensive verification
+  thorough_mode:
+    verification: "comprehensive"
+    verifiers_invoked:
+      - "backend-verifier"
+      - "frontend-verifier"
+      - "security-verifier"
+    validation_steps:
+      - "npm run type-check"
+      - "npm test"
+      - "npm run test:integration"
+      - "npm run test:e2e"
+      - "npm run build"
+      - "npm run lint"
+    required_specialist_reviews:
+      - "coding-standards-reviewer"
+      - "typescript-schema-debugger (if db changes)"
+      - "security-auth-expert (if auth changes)"
+
+# Auto-Rollback Criteria
+auto_rollback:
+  triggers:
+    - "TypeScript compilation fails"
+    - "Any tests fail"
+    - "Build fails"
+    - "Security verifier flags critical issue"
+    - "RLS policy allows cross-org access"
+    - "API keys exposed in code"
+
+  process:
+    - "Halt execution immediately"
+    - "Revert all changes"
+    - "Report failure reason"
+    - "Request human guidance"
