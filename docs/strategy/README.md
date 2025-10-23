@@ -387,22 +387,45 @@ go executeQuery(query3)
 ## Next Steps
 
 1. **Review and approve this strategy** ✅
-2. **Create detailed implementation tasks** (break down each phase)
-3. **Start Phase 1: Query Quality** (weeks 1-4)
+2. **Create detailed implementation tasks** ✅ (see IMPLEMENTATION_ROADMAP.md)
+3. **Start Phase 1: Query Quality** (weeks 1-4) ← Next
 4. **Weekly progress reviews**
 5. **Ship beta in 12 weeks**
+
+**→ See [IMPLEMENTATION_ROADMAP.md](./IMPLEMENTATION_ROADMAP.md) for detailed 12-week execution plan**
 
 ---
 
 ## Document Index
 
 ### Current Strategy (Read These)
-- **[README.md](./README.md)** ← You are here
+
+- **[README.md](./README.md)** ← You are here (strategic overview)
+- **[IMPLEMENTATION_ROADMAP.md](./IMPLEMENTATION_ROADMAP.md)** ⭐ **Detailed 12-week execution plan**
 - **[FEATURE_INTENT_MAPPING.md](./FEATURE_INTENT_MAPPING.md)** - Feature overlap analysis
 - **[IMPLEMENTATION_QUALITY_COMPARISON.md](./IMPLEMENTATION_QUALITY_COMPARISON.md)** - Quality comparison
 - **[COMPLETE_FEATURE_COMPARISON.md](./COMPLETE_FEATURE_COMPARISON.md)** - Complete inventory
 
+### Code Validation (2025-10-23)
+
+- **AIQ_IMPLEMENTATION_ANALYSIS.md** - Actual code audit (868 lines)
+  - Status: 80-85% feature complete
+  - Gaps: 8 database-only features needing implementation
+  - Evidence: 40 migrations, 25+ tables, 19 test files
+- **SEMANTICIQ_DEEP_DIVE.md** - SemanticIQ code analysis (796 lines)
+  - Query generation: 9/10 (code-proven superiority)
+  - Natural transformation, cross-stage variation, taxonomy classification
+  - All logic portable to TypeScript
+
+### Market Validation
+
+- **Profound GEO Guide Analysis** - Market requirements
+  - Target market: $75k-150k annual GEO budgets
+  - Core metrics: visibility, citation authority, share of voice, sentiment
+  - Key insight: AIQ's architecture directly addresses GEO needs
+
 ### Archived (Historical Context Only)
+
 - **[archive/PLATFORM_UNIFICATION_STRATEGY.md](./archive/PLATFORM_UNIFICATION_STRATEGY.md)** - Framework-first approach (wrong)
 - **[archive/UNIFICATION_DECISION_ANALYSIS.md](./archive/UNIFICATION_DECISION_ANALYSIS.md)** - Initial decision (corrected)
 
