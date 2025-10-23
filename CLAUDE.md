@@ -9,8 +9,8 @@ This document provides development instructions for AI coding assistants working
 
 AIQ (Answer Intelligence Quotient) is an AI visibility measurement platform that helps brands understand how they appear in AI-generated answers across multiple LLMs (Claude, GPT-4, Gemini, Perplexity).
 
-**Current Status:** Phase 22+ (Platform Unification Planning)
-**Strategic Pivot:** Evaluating AIQ + SemanticIQ unification (see PLATFORM_UNIFICATION_STRATEGY.md)
+**Current Status:** Phase 22+ (Platform Unification - Implementation Ready)
+**Strategic Decision:** Enhance AIQ with SemanticIQ's superior query generation logic (see docs/strategy/README.md)
 
 ## Agent Operating System
 
@@ -201,18 +201,20 @@ aiq/
 - README.md (project overview)
 - CLAUDE.md (this file - AI instructions)
 - CONTRIBUTING.md (contribution guidelines)
-- PLATFORM_UNIFICATION_STRATEGY.md (strategic roadmap)
 - package.json, tsconfig.json (configuration)
 
 ### Documentation Organization
 - **docs/setup/** - Setup and configuration guides
 - **docs/guides/** - Developer and architecture guides
+- **docs/strategy/** - Platform unification strategy and feature analysis
 - **docs/archive/** - Completed/historical documentation organized by category
 
-### Archive Organization
-- **docs/archive/rebranding/** - Rebranding reports and summaries
-- **docs/archive/fixes/** - Historical fix documentation
-- **docs/archive/plans/** - Completed planning documents
+### Strategy Documentation
+- **docs/strategy/README.md** - Master unification strategy (feature-driven approach)
+- **docs/strategy/FEATURE_INTENT_MAPPING.md** - Feature overlap analysis
+- **docs/strategy/IMPLEMENTATION_QUALITY_COMPARISON.md** - Implementation quality scores
+- **docs/strategy/COMPLETE_FEATURE_COMPARISON.md** - Complete feature inventory
+- **docs/strategy/archive/** - Historical/outdated analysis (for reference only)
 
 ## Development Workflow
 
@@ -452,17 +454,24 @@ __tests__/
 ## Current Focus Areas
 
 ### Platform Unification (Phase 22+)
-- Evaluating AIQ + SemanticIQ merge strategy
-- See PLATFORM_UNIFICATION_STRATEGY.md for details
-- Prioritizing feature intent over implementation
-- Considering greenfield rebuild with best of both
+**Status:** ✅ Strategy Complete, Ready for Implementation
+
+**Decision:** Keep AIQ (Next.js/TypeScript) and enhance with SemanticIQ's superior features
+**Timeline:** 12 weeks to production-ready unified platform
+**See:** docs/strategy/README.md for complete strategy
+
+**Enhancement Roadmap:**
+- Phase 1 (Weeks 1-4): Query Quality - Adopt SemanticIQ's superior query generation
+- Phase 2 (Weeks 5-7): Content Foundation - Add content library and taxonomy
+- Phase 3 (Weeks 8-10): Content Features - Full content intelligence capabilities
+- Phase 4 (Weeks 11-12): Polish & Launch - Testing, documentation, beta launch
 
 ### Active Features
-- Multi-LLM query execution
-- Real-time status updates
+- Multi-LLM query execution (Claude, GPT-4, Gemini, Perplexity)
+- Real-time status updates (Server-Sent Events)
 - Citation tracking and analysis
-- Cost management and budgets
-- Multi-tenant SaaS architecture
+- Cost management and budget enforcement
+- Multi-tenant SaaS architecture with RLS
 
 ## Key References
 
@@ -520,7 +529,7 @@ __tests__/
 ### Project Documentation
 - `README.md` - Project overview
 - `CONTRIBUTING.md` - Contribution guidelines
-- `PLATFORM_UNIFICATION_STRATEGY.md` - Strategic roadmap
+- `docs/strategy/README.md` - Platform unification strategy (feature-driven)
 - `docs/` - Organized project documentation
 - `project-docs/decisions/` - Architectural Decision Records
 
