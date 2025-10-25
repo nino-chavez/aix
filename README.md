@@ -53,6 +53,7 @@ AIQ provides a systematic approach to measuring and improving your **Answer Inte
 - **Query Generation**: AI-powered query generation based on personas
 
 ### Analytics & Intelligence
+- **AEO Readiness Score**: 0-100 score measuring brand readiness for AI search engines (see below)
 - **Cost Tracking**: Track API spending per query, provider, and time period
 - **Budget Management**: Set budgets, receive alerts, forecast spending
 - **Citation Intelligence**: Track citation patterns, volatility, and changes over time
@@ -70,6 +71,217 @@ AIQ provides a systematic approach to measuring and improving your **Answer Inte
 - **Advanced Exports**: CSV, JSON, Excel*, PDF* formats
 - **Scheduled Reports**: Automated email delivery of analytics
 - **Public Sharing**: Token-based read-only dashboard sharing
+
+---
+
+## AEO Readiness Score
+
+**Feature Status**: ✅ Live (Feature 1, Week 1-2)
+
+The **AEO (Answer Engine Optimization) Readiness Score** is a comprehensive 0-100 metric that measures how well your brand is positioned to appear in AI-generated answers across multiple LLM platforms.
+
+### How It Works
+
+The score combines **4 weighted dimensions**:
+
+| Dimension | Weight | What It Measures | Status |
+|-----------|--------|------------------|--------|
+| **Visibility** | 30% | Citation rate, mention frequency, platform coverage | ✅ Live |
+| **Content Readiness** | 25% | Structured data, factual density, crawlability | ⏳ Week 5-7 |
+| **Data Quality** | 25% | Citation diversity, information accuracy | ✅ Live |
+| **AI Optimization** | 20% | Semantic markup, FAQ coverage, answer formatting | ⏳ Week 5-7 |
+
+### Score Ranges
+
+- **76-100 (Excellent)**: Strong AI visibility, minimal optimization needed
+- **51-75 (Good)**: Solid foundation, targeted improvements recommended
+- **26-50 (Needs Improvement)**: Significant gaps, strategic intervention required
+- **0-25 (Critical)**: Limited AI visibility, urgent action needed
+
+### Key Metrics
+
+**Visibility (30% weight)**:
+- Citation Rate: % of queries where your brand appears
+- Mention Frequency: Average citations per query
+- Platform Coverage: % of LLM platforms citing your brand (Claude, GPT-4, Gemini, Perplexity)
+
+**Data Quality (25% weight)**:
+- Citation Diversity: Variety of domains citing your content (unique domains / total citations)
+- Information Accuracy: Consistency across platforms (stub: returns 100 in Week 1-2)
+
+**Content Readiness (25% weight)** - *Coming Week 5-7*:
+- Structured Data: Schema.org markup coverage
+- Factual Density: Facts per 100 words
+- Crawlability: Robots.txt, sitemap quality
+
+**AI Optimization (20% weight)** - *Coming Week 5-7*:
+- Semantic Markup: AI-specific Schema.org tags
+- FAQ Coverage: FAQ pages and schema
+- Answer Formatting: Content optimized for direct answers
+
+### Usage
+
+**Dashboard Access**:
+```
+Navigate to: Dashboard > Assessments
+```
+
+**API Access**:
+```typescript
+// POST /api/assessments/score
+const response = await fetch('/api/assessments/score', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    organization_id: 'your-org-id',
+    date_range_days: 90, // optional, default 90
+  })
+});
+
+const { data } = await response.json();
+// data.overall: 0-100
+// data.visibility: 0-100
+// data.contentReadiness: 0-100 (stub: 50)
+// data.dataQuality: 0-100
+// data.aiOptimization: 0-100 (stub: 50)
+// data.status: 'critical' | 'needsImprovement' | 'good' | 'excellent'
+```
+
+**Requirements**:
+- Minimum 5 completed queries in the date range
+- At least one LLM provider configured with API keys
+
+### Week 1-2 Limitations
+
+**What's Available Now**:
+- ✅ Visibility scoring (citation-based metrics)
+- ✅ Data Quality scoring (citation diversity)
+- ✅ Overall score calculation with weighted average
+- ✅ Status determination (critical/needsImprovement/good/excellent)
+- ✅ Dashboard visualization with score breakdown
+
+**Stub Services (Week 5-10)**:
+- ⏳ Content Readiness: Returns neutral score (50) until web crawler implemented
+- ⏳ AI Optimization: Returns neutral score (50) until LLM evaluation implemented
+
+---
+
+## Competitive Benchmarking
+
+**Feature Status**: ✅ Live (Feature 2, Week 3)
+
+The **Competitive Benchmarking** feature provides comprehensive analysis of your brand's performance against competitors in AI-generated answers, enabling data-driven strategic decisions.
+
+### What It Includes
+
+**Market Position Analysis**:
+- **Rank**: Your position among all analyzed brands (#1 of N)
+- **Percentile**: Statistical ranking (0-100th percentile)
+- **Share of Voice**: Your percentage of total citations across all brands
+- **Market Concentration (HHI)**: Herfindahl-Hirschman Index measuring market competitiveness
+
+**Competitor Scoring**:
+- AEO Readiness Scores for all competitors (same 4-dimension framework)
+- Citation counts and mention frequency
+- Visibility, Content Readiness, Data Quality, AI Optimization scores
+- Status ratings (critical/needsImprovement/good/excellent)
+
+**Gap Analysis**:
+- **Gap to Leader**: Points difference to #1 competitor
+- **Gap to Industry Average**: Distance from mean performance
+- **Gap to Top 3 Average**: Benchmark against top performers
+- Strategic recommendations based on gaps
+
+### How It Works
+
+The competitive benchmark calculates AEO scores for each competitor based on their citations in your query results:
+
+1. **Data Collection**: Analyzes citations from all completed queries
+2. **Competitor Scoring**: Calculates AEO scores for each competitor domain
+3. **Market Metrics**: Computes share of voice, HHI, and rankings
+4. **Gap Analysis**: Identifies strategic opportunities vs. competitors
+
+### Usage
+
+**Dashboard Access**:
+```
+Navigate to: Dashboard > Assessments
+```
+
+The competitive benchmark appears automatically below your AEO Score when:
+- Organization has a primary domain configured (`your_domain`)
+- Competitor relationships are defined in the database
+- Minimum 5 completed queries exist
+
+**Database Setup**:
+```sql
+-- Set organization domain
+UPDATE organizations
+SET your_domain = 'example.com'
+WHERE id = 'your-org-id';
+
+-- Add competitors
+INSERT INTO competitor_relationships (primary_domain, competitor_domain, relationship_type)
+VALUES
+  ('example.com', 'competitor1.com', 'direct'),
+  ('example.com', 'competitor2.com', 'direct'),
+  ('example.com', 'competitor3.com', 'monitored');
+```
+
+**Programmatic Access**:
+```typescript
+import { calculateCompetitiveBenchmark } from '@/lib/services/competitive-analysis-service';
+
+const benchmark = await calculateCompetitiveBenchmark({
+  organizationId: 'org-id',
+  organizationDomain: 'example.com',
+  competitorDomains: ['competitor1.com', 'competitor2.com'],
+  dateRangeDays: 90, // optional, default 90
+});
+
+// Access results
+console.log(benchmark.marketPosition.rank); // e.g., 2
+console.log(benchmark.shareOfVoice.mentionShare); // e.g., 25.5%
+console.log(benchmark.gapAnalysis.gapToLeader); // e.g., 15 points
+```
+
+### Key Metrics Explained
+
+**Herfindahl-Hirschman Index (HHI)**:
+- **0-1,500**: Highly competitive market (citations distributed evenly)
+- **1,500-2,500**: Moderately competitive (some brands dominate)
+- **2,500-10,000**: Concentrated market (few brands control citations)
+
+**Share of Voice**:
+- Your citations / Total citations × 100%
+- Example: 15 of 60 citations = 25% share of voice
+
+**Gap Analysis**:
+- Positive gaps indicate competitors ahead of you
+- Negative gaps indicate you're ahead
+- Zero gap to leader means you're #1
+
+### Requirements
+
+- Minimum 5 completed queries in date range
+- Organization must have `your_domain` configured
+- At least one competitor defined in `competitor_relationships`
+
+### Week 3 Features
+
+**What's Available Now**:
+- ✅ Full competitive score calculation for all competitors
+- ✅ Share of voice with citation counts
+- ✅ Market position (rank, percentile)
+- ✅ Gap analysis (leader, average, top 3)
+- ✅ HHI market concentration metric
+- ✅ Competitive landscape visualization
+- ✅ Domain normalization (handles www., https://, etc.)
+
+**Limitations**:
+- Competitors analyzed based on citations in your queries only
+- Content Readiness and AI Optimization use stub scores (50) for competitors
+- Historical trending not yet implemented (coming Week 11)
 
 ---
 

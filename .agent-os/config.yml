@@ -161,6 +161,9 @@ quality:
     - "npm run type-check passing"
     - "npm test passing"
     - "npm run build successful"
+    - "✅ Strategic positioning verified (.agent-os/instructions/compliance/mission-alignment.md)"
+    - "✅ Roadmap phase verified (.agent-os/instructions/compliance/roadmap-compliance.md)"
+    - "✅ Design system patterns identified (for UI work) (.agent-os/instructions/compliance/design-system.md)"
 
   # Post-flight checks (after implementation)
   post_flight:
@@ -169,12 +172,18 @@ quality:
       - "npm test"
       - "npm run build"
       - "npm run lint"
+      - "✅ Strategic positioning cited in commit"
+      - "✅ Roadmap phase cited in commit"
+      - "✅ Design system compliance verified (for UI work)"
     conditional:
       selective_mode:
         - "npm run test:integration"
+        - "comprehensive compliance review"
       thorough_mode:
         - "npm run test:integration"
         - "npm run test:e2e"
+        - "security audit"
+        - "comprehensive compliance review"
 
   # Auto-rollback triggers
   rollback_on:
@@ -183,6 +192,104 @@ quality:
     - "Build failures"
     - "Security concerns detected"
     - "Time exceeded (>12 hours)"
+    - "Strategic positioning violations (see compliance/mission-alignment.md)"
+    - "SaaS product anti-patterns (internal platform only)"
+    - "Client-facing features (consultant-mediated only)"
+    - "Out of roadmap phase (see compliance/roadmap-compliance.md)"
+    - "Design system violations (for UI work) (see compliance/design-system.md)"
+
+# Compliance Framework (MANDATORY)
+compliance:
+  enabled: true
+  version: "1.0.0"
+
+  # Strategic Positioning & Business Model
+  strategic_positioning:
+    enabled: true
+    document: "docs/strategy/00_STRATEGIC_OVERVIEW.md"
+    instructions: ".agent-os/instructions/compliance/mission-alignment.md"
+    core_principles:
+      - "Internal consulting platform (NOT client-facing SaaS)"
+      - "Service generation engine ($475k-$1.45M engagements)"
+      - "Consultant-mediated (NOT client self-service)"
+      - "AEO Readiness Score framework (0-100 with 4 dimensions)"
+    validation:
+      - "Feature aligns with internal platform positioning"
+      - "Feature supports consultant workflow (not client direct access)"
+      - "Feature does NOT position AIQ as SaaS product"
+      - "Feature enhances AEO score calculation/presentation"
+
+  # Roadmap & Phase Alignment
+  roadmap_alignment:
+    enabled: true
+    document: "docs/strategy/07_PLATFORM_ROADMAP.md"
+    instructions: ".agent-os/instructions/compliance/roadmap-compliance.md"
+    current_phase:
+      name: "Phase 1: AEO Readiness Score MVP"
+      timeline: "Weeks 1-4"
+      status: "IN PROGRESS"
+      priority: "⭐⭐⭐ CRITICAL"
+    enforce:
+      - "Work only on current phase deliverables"
+      - "Respect phase dependencies"
+      - "Update phase status on completion"
+      - "No future phase features implemented early"
+
+  # Design System (shadcn/ui)
+  design_system:
+    enabled: true
+    source: "tailwind.config.ts"
+    instructions: ".agent-os/instructions/compliance/design-system.md"
+    required_for:
+      - "All UI components"
+      - "All styling changes"
+      - "New pages/routes"
+      - "Dashboard visualizations"
+    validation:
+      - "Uses shadcn/ui components (components/ui/)"
+      - "Colors from brand/semantic palette"
+      - "Typography scale followed (display, heading, body, metric)"
+      - "Font families (Inter, JetBrains Mono)"
+      - "Spacing from Tailwind scale"
+      - "Accessibility: WCAG AA (4.5:1 contrast)"
+      - "Performance: animations < 300ms"
+
+  # Auto-rejection enforcement
+  auto_reject:
+    enabled: true
+    triggers:
+      strategic_violations:
+        - "Client self-service signup flows"
+        - "Public subscription pricing pages"
+        - "Self-service client dashboards"
+        - "Features positioning AIQ as SaaS product"
+        - "Competing with Profound AI positioning"
+        - "Standalone tool without consultant mediation"
+
+      business_model_violations:
+        - "Features designed for client direct use"
+        - "Selling tool access instead of service delivery"
+        - "Marketing to marketing teams directly"
+        - "Freemium tier implementations"
+
+      aeo_score_violations:
+        - "Score calculation not matching algorithm"
+        - "Weights not totaling 100% (V:30% + CR:25% + DQ:25% + AIO:20%)"
+        - "Missing competitive benchmarking (#X of N)"
+        - "Score ranges not matching framework"
+
+      roadmap_violations:
+        - "Phase 2+ features during Phase 1"
+        - "White-label reporting before Phase 4"
+        - "Features not in 16-week roadmap"
+        - "Work on phases with incomplete dependencies"
+
+      design_violations:
+        - "Not using shadcn/ui components"
+        - "Random hex colors (not from design system)"
+        - "Custom font imports (use Inter/JetBrains Mono)"
+        - "Contrast ratios < 4.5:1"
+        - "Inline styles (not using Tailwind)"
 
 # Traceability
 traceability:

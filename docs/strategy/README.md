@@ -1,20 +1,33 @@
-# AIQ + SemanticIQ Unification Strategy
+# AIQ Strategy Documentation
+**AI Answer Intelligence Platform for Accenture Song**
 
-**Date:** 2025-10-22
-**Status:** ✅ Analysis Complete, Ready for Implementation
-**Approach:** Feature-Driven Architecture Decision
+**Version:** 3.0 (Reorganized)
+**Date:** 2025-10-25
+**Status:** ✅ Strategic Alignment Complete
+**Purpose:** Internal service generation platform for driving AEO engagements
 
 ---
 
-## Executive Summary
+## Quick Start
 
-We have two production-quality prototypes (**AIQ** and **SemanticIQ**) with zero users. After comprehensive feature-by-feature analysis, we've determined:
+**For Executives:** Start with [01_EXECUTIVE_BRIEFING.md](./01_EXECUTIVE_BRIEFING.md)
+**For Sales/Consultants:** Start with [03_SALES_PLAYBOOK.md](./03_SALES_PLAYBOOK.md)
+**For Service Design:** Start with [04_SERVICE_FRAMEWORK.md](./04_SERVICE_FRAMEWORK.md)
+**For Engineering:** Start with [07_PLATFORM_ROADMAP.md](./07_PLATFORM_ROADMAP.md)
+**For Complete Index:** See [INDEX.md](./INDEX.md)
 
-1. **Keep AIQ's Next.js/TypeScript stack** (80-90% complete)
-2. **Enhance with SemanticIQ's superior query generation logic**
-3. **Add SemanticIQ's content library features**
-4. **Use LLM API calls instead of embeddings** for most "semantic" features
-5. **Timeline: 12 weeks** to production-ready unified platform
+---
+
+## What is AIQ?
+
+AIQ is an **internal platform and methodology** for Accenture Song consultants to:
+
+1. **Assess** client AI/AEO readiness using AEO Readiness Score (0-100)
+2. **Generate** $475k-$1.45M service opportunities per client
+3. **Deliver** end-to-end AEO services (strategy, content, technical, optimization)
+4. **Prove** ROI through before/after tracking
+
+**Business Model:** Free diagnostic tool → service engagement revenue (NOT SaaS product)
 
 ---
 
@@ -417,8 +430,25 @@ go executeQuery(query3)
   - Natural transformation, cross-stage variation, taxonomy classification
   - All logic portable to TypeScript
 
-### Market Validation
+### Market Validation & Positioning
 
+- **[INTERNAL_POSITIONING_STRATEGY.md](./INTERNAL_POSITIONING_STRATEGY.md)** ⭐ **Internal tool positioning for Accenture Song**
+  - Competitive analysis: Profound AI and 7 alternatives
+  - Feature gap analysis and service opportunity mapping
+  - "AEO Readiness Score" framework (Lighthouse model)
+  - $475k-$1.45M engagement value per assessment (updated with content generation)
+  - 16-week implementation roadmap aligned with service generation
+- **[PROFOUND_PAIN_POINTS_ANALYSIS.md](./PROFOUND_PAIN_POINTS_ANALYSIS.md)** 🔥 **Deep competitive intelligence**
+  - Third-party teardown of Profound's critical weaknesses
+  - 8 major pain point categories (onboarding, performance, actionability, sentiment)
+  - Platform performance issues: 10-15 second load times, data corruption bugs
+  - Actionability gap: Insights without execution (#1 user complaint)
+  - Strategic opportunities for AIQ to exploit
+  - Feature-by-feature comparison: Profound vs. AthenaHQ vs. Writesonic vs. Promptmonitor
+- **[COMPETITIVE_RESEARCH_SUMMARY.md](./COMPETITIVE_RESEARCH_SUMMARY.md)** - Research findings synthesis
+  - Profound verified pricing: $499/mo Lite plan (48% above market average)
+  - Market context: ChatGPT 1B+ daily queries, 77% searches end with AI answers
+  - Content generation strategy update (moved from "avoid" to "critical")
 - **Profound GEO Guide Analysis** - Market requirements
   - Target market: $75k-150k annual GEO budgets
   - Core metrics: visibility, citation authority, share of voice, sentiment

@@ -83,6 +83,193 @@ context:
 
 **For detailed Agent-OS documentation:** See `.agent-os/README.md`
 
+## Compliance Framework (MANDATORY)
+
+**Version:** 1.0.0
+**Status:** ENFORCED - All work must comply
+
+### Overview
+
+ALL development work must align with AIQ's strategic positioning, business model, and platform roadmap. Non-compliance triggers auto-rollback.
+
+### Strategic Documents (MUST READ Before Starting Work)
+
+**Business Strategy:**
+1. **Strategic Overview** (`docs/strategy/00_STRATEGIC_OVERVIEW.md`)
+   - AIQ is an **internal consulting platform** (NOT client-facing SaaS)
+   - Service generation engine ($475k-$1.45M engagements per client)
+   - AEO Readiness Score framework (0-100 with 4 weighted dimensions)
+   - Consultant-mediated (NOT client self-service)
+
+2. **Platform Roadmap** (`docs/strategy/07_PLATFORM_ROADMAP.md`)
+   - Current Phase: Phase 1 (Weeks 1-4) - AEO Readiness Score MVP
+   - 16-week implementation plan (5 phases to production)
+   - Phase-specific deliverables and dependencies
+
+3. **Service Framework** (`docs/strategy/04_SERVICE_FRAMEWORK.md`)
+   - Three-tier service model (Starter $75k-$150k, Growth $250k-$500k, Enterprise $750k-$1.45M)
+   - Consultant workflow (assessment → score → benchmark → report → service delivery)
+
+**Technical Standards:**
+4. **Design System** (`tailwind.config.ts`, `components/ui/`)
+   - shadcn/ui component library
+   - Brand colors (brand-500: #5B7CFF)
+   - Typography scale (display, heading, body, metric)
+   - Dark mode-first design
+
+### Compliance Instructions (Detailed Checklists)
+
+**For ALL work, consult:**
+- `.agent-os/instructions/compliance/mission-alignment.md` - Strategic positioning & business model
+- `.agent-os/instructions/compliance/design-system.md` - Design system enforcement (UI work)
+- `.agent-os/instructions/compliance/roadmap-compliance.md` - Phase scope & dependencies
+
+### Pre-Implementation Validation (REQUIRED)
+
+**Before writing ANY code:**
+
+#### Strategic & Business Model Alignment
+- [ ] Read relevant section of STRATEGIC_OVERVIEW.md
+- [ ] Verify feature aligns with "Internal Consulting Platform" positioning
+- [ ] Check feature supports consultant workflow (NOT client self-service)
+- [ ] Confirm feature does NOT position AIQ as SaaS product
+- [ ] Verify feature enhances AEO Readiness Score framework
+
+#### Roadmap & Phase Scope
+- [ ] Task is part of current phase (Phase 1: Weeks 1-4)
+- [ ] All dependencies from previous phases complete
+- [ ] Not implementing future phase features early
+- [ ] Workflow mode appropriate (Direct/Selective/Thorough)
+
+#### Design System (For UI Work)
+- [ ] Reviewed tailwind.config.ts color/typography system
+- [ ] Identified shadcn/ui components to use (components/ui/)
+- [ ] Planned accessibility (WCAG AA 4.5:1 contrast)
+- [ ] Selected brand/semantic colors appropriately
+
+### Post-Implementation Validation (REQUIRED)
+
+**After completing work:**
+
+#### Documentation in Commit Message
+```
+feat(Phase 1, Week 2): [Feature description]
+
+Strategic Alignment:
+- Internal platform: [How feature supports consultant workflow]
+- Service generation: [How feature enables $100k-$300k opportunities]
+- AEO framework: [How feature relates to 0-100 score/4 dimensions]
+
+Roadmap: Phase [X] (Weeks [Y-Z]) - [Phase Name]
+Status: [Deliverable status]
+
+Technical Implementation:
+- [Key files/services created]
+- [Testing coverage]
+- [Performance metrics]
+
+🤖 Generated with Claude Code
+Co-Authored-By: Claude <noreply@anthropic.com>
+```
+
+#### Validation Checklist
+- [ ] Strategic positioning cited in commit
+- [ ] Roadmap phase documented
+- [ ] Design system compliance verified (if UI)
+- [ ] Tests passing
+- [ ] TypeScript compilation successful
+
+### Auto-Rejection Triggers (Will Cause Rollback)
+
+#### ❌ Strategic Positioning Violations
+- Client self-service signup flows
+- Public subscription pricing pages
+- Self-service client dashboards
+- Features positioning AIQ as SaaS product
+- Competing with Profound AI positioning
+- Standalone tool without consultant mediation
+
+#### ❌ Business Model Violations
+- Features designed for client direct use
+- Selling tool access instead of service delivery
+- Marketing to marketing teams directly
+- Freemium tier implementations
+
+#### ❌ AEO Score Framework Violations
+- Score calculation not matching documented algorithm
+- Weights not totaling 100% (Visibility 30% + Content 25% + Data Quality 25% + AI Opt 20%)
+- Missing competitive benchmarking (#X of N brands)
+- Score ranges not matching framework (0-25 critical, 26-50 needs improvement, 51-75 good, 76-100 excellent)
+
+#### ❌ Roadmap Scope Violations
+- Phase 2+ features during Phase 1
+- White-label reporting before Phase 4
+- Features not in 16-week roadmap
+- Work on phases with incomplete dependencies
+
+#### ❌ Design System Violations (UI Work)
+- Not using shadcn/ui components (reimplementing custom)
+- Random hex colors (not from brand/semantic palette)
+- Custom font imports (use Inter/JetBrains Mono only)
+- Contrast ratios < 4.5:1 (WCAG AA)
+- Inline styles (must use Tailwind classes)
+
+### Core Principles (Quick Reference)
+
+| Principle | Key Requirement | Anti-Pattern |
+|-----------|----------------|--------------|
+| **Internal Platform** | Consultant users only | Client self-service features |
+| **Service Generation** | $475k-$1.45M opportunity creation | SaaS subscription pricing |
+| **AEO Readiness Score** | 0-100 score with 4 weighted dimensions | Vague maturity assessments |
+| **Consultant-Mediated** | Expert interpretation required | Self-explanatory client dashboards |
+| **shadcn/ui Design** | Use components/ui/ library | Custom reimplementations |
+
+### Consultant Workflow (Core User Journey)
+
+**This workflow MUST be supported by all features:**
+
+```
+1. Consultant logs into AIQ
+2. Creates new client assessment
+3. Inputs client domain + competitors
+4. AIQ runs multi-LLM queries (Claude, GPT-4, Gemini, Perplexity)
+5. AIQ calculates AEO Readiness Score (0-100)
+   - Visibility: 30%
+   - Content Readiness: 25%
+   - Data Quality: 25%
+   - AI Optimization: 20%
+6. AIQ generates competitive benchmark (#X of N)
+7. AIQ identifies service gaps ($100k-$300k opportunity)
+8. Consultant reviews results
+9. Consultant generates white-label PDF report
+10. Consultant presents to client
+11. Client approves service engagement
+12. Consultant delivers services using AIQ
+13. AIQ tracks before/after metrics to prove ROI
+```
+
+### Compliance Enforcement
+
+**Direct Mode:**
+- Self-check using compliance checklists
+- Document positioning/phase in commit
+- Auto-rollback on violations
+
+**Selective Mode:** ⭐ DEFAULT
+- Targeted compliance review
+- Strategic alignment verified
+- Comprehensive testing
+
+**Thorough Mode:**
+- Full compliance review required
+- Security audit (API keys, RLS, encryption)
+- Performance testing
+- Cost projection analysis
+
+**See:** `.agent-os/config.yml` compliance section for full auto-rejection trigger list
+
+---
+
 ## Tech Stack
 
 **Frontend:**

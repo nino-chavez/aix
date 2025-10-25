@@ -10,6 +10,9 @@
 /coverage
 playwright-report
 test-results
+screenshots
+screenshots/*.png
+screenshots/generate-audit
 
 # next.js
 /.next/
