@@ -19,7 +19,7 @@ AI search has fundamentally changed how customers discover brands. **1 billion+ 
 
 ## **What This Strategy Kit Contains**
 
-**13 battle-ready documents organized for immediate use:**
+**14 battle-ready documents organized for immediate use:**
 
 ### **Phase 1: Executive & Sales (Close Deals)**
 - **[01_EXECUTIVE_BRIEFING.md](./01_EXECUTIVE_BRIEFING.md)**: The business case—$72k investment, 72x ROI at 1 engagement
@@ -40,6 +40,7 @@ AI search has fundamentally changed how customers discover brands. **1 billion+ 
 - **[10_SUCCESS_CRITERIA.md](./10_SUCCESS_CRITERIA.md)**: 70% conversion rate, $750k average engagement
 - **[11_UAT_FRAMEWORK.md](./11_UAT_FRAMEWORK.md)**: Testing requirements (90%+ coverage, <2% error rate)
 - **[12_PILOT_PLAN.md](./12_PILOT_PLAN.md)**: Beta rollout with 3-5 friendly clients
+- **[13_RED_TEAM_ANALYSIS.md](./13_RED_TEAM_ANALYSIS.md)**: Strategic stress-test, core thesis validation
 
 **Complete Index:** See [INDEX.md](./INDEX.md) for full navigation guide
 
