@@ -118,3 +118,19 @@ export class OpenAIEmbeddingsClient {
     return OpenAIEmbeddingsClient.PRICING;
   }
 }
+
+/**
+ * Helper function to get embeddings for query deduplication
+ * Returns just the embedding vectors (no metadata)
+ */
+export async function getOpenAIEmbeddings(texts: string[]): Promise<number[][]> {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    throw new Error('OPENAI_API_KEY environment variable is not set');
+  }
+
+  const client = new OpenAIEmbeddingsClient(apiKey);
+  const responses = await client.batchEmbed(texts);
+
+  return responses.map((r) => r.embedding);
+}
