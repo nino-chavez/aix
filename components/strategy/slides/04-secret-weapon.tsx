@@ -1,10 +1,10 @@
 'use client'
 
-import { Target, Database, Cpu, TrendingUp } from 'lucide-react'
+import { Target, Award, TrendingUp, CheckCircle2 } from 'lucide-react'
 
 export function SecretWeaponSlide() {
   return (
-    <div className="max-w-6xl w-full space-y-12 animate-fadeIn">
+    <div className="max-w-6xl w-full space-y-8 animate-fadeIn">
       {/* Header */}
       <div className="space-y-4">
         <div className="text-body-sm text-brand-500 font-medium uppercase tracking-wider">
@@ -14,170 +14,120 @@ export function SecretWeaponSlide() {
           AEO Readiness Score
         </h1>
         <p className="text-heading-md text-text-secondary max-w-3xl">
-          A Lighthouse-inspired diagnostic that turns client anxiety into service opportunities
+          Lighthouse-inspired diagnostic that turns client anxiety into $475k-$1.45M service opportunities
         </p>
       </div>
 
       {/* Score Example */}
-      <div className="bg-gradient-to-br from-bg-secondary to-bg-tertiary border border-border rounded-2xl p-8 space-y-6">
-        {/* Overall Score */}
-        <div className="flex items-center justify-between pb-6 border-b border-border">
+      <div className="bg-gradient-to-br from-semantic-warning-dark/20 to-semantic-error-dark/20 border-2 border-semantic-warning-light/40 rounded-2xl p-8 space-y-6">
+        <div className="flex items-center justify-between">
           <div className="space-y-2">
-            <div className="text-body-sm text-text-muted uppercase tracking-wider">Overall AEO Readiness Score</div>
-            <div className="flex items-baseline gap-3">
-              <span className="text-display-lg text-semantic-warning-light font-mono">42</span>
-              <span className="text-heading-lg text-text-muted">/</span>
-              <span className="text-heading-lg text-text-muted">100</span>
-            </div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-semantic-warning-light/10 border border-semantic-warning-light/20">
-              <div className="h-2 w-2 rounded-full bg-semantic-warning-light animate-pulse" />
-              <span className="text-body-sm text-semantic-warning-light font-medium">Needs Improvement</span>
+            <div className="text-body-sm text-text-muted">Overall AEO Readiness Score</div>
+            <div className="flex items-center gap-4">
+              <div className="text-metric-2xl font-mono text-semantic-warning-light">42/100</div>
+              <div className="px-4 py-2 bg-semantic-warning-light/10 border border-semantic-warning-light/30 rounded-lg">
+                <span className="text-body-md text-semantic-warning-light font-semibold">Needs Improvement</span>
+              </div>
             </div>
           </div>
-          <div className="h-32 w-32 rounded-full border-8 border-bg-primary relative flex items-center justify-center bg-gradient-to-br from-semantic-warning-light/20 to-semantic-warning-light/5">
-            <div className="text-center">
-              <div className="text-metric-xl text-semantic-warning-light font-mono">42</div>
-              <div className="text-body-xs text-text-muted">Score</div>
+          <div className="text-right space-y-2">
+            <div className="text-body-sm text-text-muted">Competitive Position</div>
+            <div className="px-4 py-2 bg-semantic-error-light/10 border border-semantic-error-light/30 rounded-lg">
+              <span className="text-heading-md text-semantic-error-light font-mono">#8 of 10</span>
             </div>
           </div>
         </div>
 
-        {/* Sub-Scores */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Visibility */}
-          <div className="bg-bg-primary rounded-xl p-5 space-y-3">
+          <div className="bg-bg-secondary/50 border border-semantic-error-light/20 rounded-lg p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded-lg bg-semantic-error-light/10 flex items-center justify-center">
-                  <TrendingUp className="h-4 w-4 text-semantic-error-light" />
-                </div>
-                <div>
-                  <div className="text-body-sm text-text-secondary">Visibility Score</div>
-                  <div className="text-body-xs text-text-muted">30% weight</div>
-                </div>
-              </div>
-              <div className="text-heading-lg text-semantic-error-light font-mono">28</div>
+              <span className="text-body-md text-text-primary">Visibility Score</span>
+              <span className="text-metric-lg font-mono text-semantic-error-light">28/100</span>
             </div>
-            <div className="h-2 bg-bg-tertiary rounded-full overflow-hidden">
-              <div className="h-full bg-semantic-error-light rounded-full" style={{ width: '28%' }} />
-            </div>
-            <div className="flex items-center justify-between text-body-xs text-text-muted">
-              <span>⚠️ Critical</span>
-              <span>#7 of 10 brands</span>
-            </div>
+            <div className="text-body-sm text-text-secondary">Weight: 30% • Critical: #7 of 10 brands</div>
           </div>
 
-          {/* Content Readiness */}
-          <div className="bg-bg-primary rounded-xl p-5 space-y-3">
+          <div className="bg-bg-secondary/50 border border-semantic-warning-light/20 rounded-lg p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded-lg bg-semantic-warning-light/10 flex items-center justify-center">
-                  <Target className="h-4 w-4 text-semantic-warning-light" />
-                </div>
-                <div>
-                  <div className="text-body-sm text-text-secondary">Content Readiness</div>
-                  <div className="text-body-xs text-text-muted">25% weight</div>
-                </div>
-              </div>
-              <div className="text-heading-lg text-semantic-warning-light font-mono">51</div>
+              <span className="text-body-md text-text-primary">Content Readiness</span>
+              <span className="text-metric-lg font-mono text-semantic-warning-light">51/100</span>
             </div>
-            <div className="h-2 bg-bg-tertiary rounded-full overflow-hidden">
-              <div className="h-full bg-semantic-warning-light rounded-full" style={{ width: '51%' }} />
-            </div>
-            <div className="flex items-center justify-between text-body-xs text-text-muted">
-              <span>⚠️ Needs Work</span>
-              <span>Missing 18 queries</span>
-            </div>
+            <div className="text-body-sm text-text-secondary">Weight: 25% • Missing 18 high-value queries</div>
           </div>
 
-          {/* Data Quality */}
-          <div className="bg-bg-primary rounded-xl p-5 space-y-3">
+          <div className="bg-bg-secondary/50 border border-semantic-error-light/20 rounded-lg p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded-lg bg-semantic-error-light/10 flex items-center justify-center">
-                  <Database className="h-4 w-4 text-semantic-error-light" />
-                </div>
-                <div>
-                  <div className="text-body-sm text-text-secondary">Data Quality</div>
-                  <div className="text-body-xs text-text-muted">25% weight</div>
-                </div>
-              </div>
-              <div className="text-heading-lg text-semantic-error-light font-mono">38</div>
+              <span className="text-body-md text-text-primary">Data Quality</span>
+              <span className="text-metric-lg font-mono text-semantic-error-light">38/100</span>
             </div>
-            <div className="h-2 bg-bg-tertiary rounded-full overflow-hidden">
-              <div className="h-full bg-semantic-error-light rounded-full" style={{ width: '38%' }} />
-            </div>
-            <div className="flex items-center justify-between text-body-xs text-text-muted">
-              <span>⚠️ Critical</span>
-              <span>Low authority (DR 32)</span>
-            </div>
+            <div className="text-body-sm text-text-secondary">Weight: 25% • Low domain authority (DR 32)</div>
           </div>
 
-          {/* AI Optimization */}
-          <div className="bg-bg-primary rounded-xl p-5 space-y-3">
+          <div className="bg-bg-secondary/50 border border-semantic-warning-light/20 rounded-lg p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded-lg bg-semantic-warning-light/10 flex items-center justify-center">
-                  <Cpu className="h-4 w-4 text-semantic-warning-light" />
-                </div>
-                <div>
-                  <div className="text-body-sm text-text-secondary">AI Optimization</div>
-                  <div className="text-body-xs text-text-muted">20% weight</div>
-                </div>
-              </div>
-              <div className="text-heading-lg text-semantic-warning-light font-mono">52</div>
+              <span className="text-body-md text-text-primary">AI Optimization</span>
+              <span className="text-metric-lg font-mono text-semantic-warning-light">52/100</span>
             </div>
-            <div className="h-2 bg-bg-tertiary rounded-full overflow-hidden">
-              <div className="h-full bg-semantic-warning-light rounded-full" style={{ width: '52%' }} />
-            </div>
-            <div className="flex items-center justify-between text-body-xs text-text-muted">
-              <span>⚠️ Needs Work</span>
-              <span>No semantic markup</span>
-            </div>
+            <div className="text-body-sm text-text-secondary">Weight: 20% • No semantic markup</div>
           </div>
         </div>
       </div>
 
-      {/* Service Opportunity Mapping */}
-      <div className="bg-bg-secondary border border-border rounded-2xl p-6 space-y-4">
-        <h3 className="text-heading-sm text-text-primary">Each Low Score = Service Opportunity</h3>
+      {/* Score-to-Service Mapping */}
+      <div className="space-y-4">
+        <h3 className="text-heading-lg text-text-primary flex items-center gap-3">
+          <Target className="h-6 w-6 text-brand-500" />
+          Each Low Score = Service Opportunity
+        </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="flex items-start gap-3">
-            <div className="text-semantic-error-light mt-1">→</div>
-            <div>
-              <div className="text-body-md text-text-primary">Low Visibility (28/100)</div>
-              <div className="text-body-sm text-text-secondary">Content strategy engagement</div>
-              <div className="text-body-sm text-semantic-success-light font-mono">$50-150k</div>
+          <div className="bg-bg-secondary border-l-4 border-l-semantic-error-light rounded-r-lg p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-body-md text-text-primary font-semibold">Visibility Score (28/100)</span>
+              <span className="text-heading-sm text-semantic-success-light font-mono">$50-150k</span>
             </div>
+            <div className="text-body-sm text-text-secondary">Content strategy + topic authority building</div>
           </div>
-          <div className="flex items-start gap-3">
-            <div className="text-semantic-warning-light mt-1">→</div>
-            <div>
-              <div className="text-body-md text-text-primary">Missing Structured Data</div>
-              <div className="text-body-sm text-text-secondary">Technical SEO implementation</div>
-              <div className="text-body-sm text-semantic-success-light font-mono">$75-200k</div>
+
+          <div className="bg-bg-secondary border-l-4 border-l-semantic-warning-light rounded-r-lg p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-body-md text-text-primary font-semibold">Content Readiness (51/100)</span>
+              <span className="text-heading-sm text-semantic-success-light font-mono">$75-200k</span>
             </div>
+            <div className="text-body-sm text-text-secondary">Technical SEO + structured data implementation</div>
           </div>
-          <div className="flex items-start gap-3">
-            <div className="text-semantic-error-light mt-1">→</div>
-            <div>
-              <div className="text-body-md text-text-primary">Poor Competitive Position (#7)</div>
-              <div className="text-body-sm text-text-secondary">Data enrichment engagement</div>
-              <div className="text-body-sm text-semantic-success-light font-mono">$100-300k</div>
+
+          <div className="bg-bg-secondary border-l-4 border-l-semantic-error-light rounded-r-lg p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-body-md text-text-primary font-semibold">Data Quality (38/100)</span>
+              <span className="text-heading-sm text-semantic-success-light font-mono">$100-300k</span>
             </div>
+            <div className="text-body-sm text-text-secondary">Data enrichment + knowledge base deployment</div>
           </div>
-          <div className="flex items-start gap-3">
-            <div className="text-semantic-warning-light mt-1">→</div>
-            <div>
-              <div className="text-body-md text-text-primary">Low Overall Score (42/100)</div>
-              <div className="text-body-sm text-text-secondary">Ongoing optimization retainer</div>
-              <div className="text-body-sm text-semantic-success-light font-mono">$150-500k/year</div>
+
+          <div className="bg-bg-secondary border-l-4 border-l-semantic-warning-light rounded-r-lg p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-body-md text-text-primary font-semibold">AI Optimization (52/100)</span>
+              <span className="text-heading-sm text-semantic-success-light font-mono">$150-500k</span>
             </div>
+            <div className="text-body-sm text-text-secondary">Ongoing optimization retainer (6-12 months)</div>
           </div>
         </div>
-        <div className="pt-4 border-t border-border flex items-center justify-between">
-          <span className="text-heading-sm text-text-primary">Total Addressable Engagement Value</span>
-          <span className="text-heading-lg text-semantic-success-light font-mono">$475k - $1.45M</span>
+      </div>
+
+      {/* Total Opportunity */}
+      <div className="bg-gradient-to-br from-brand-500/10 to-semantic-success-light/10 border-2 border-semantic-success-light/30 rounded-2xl p-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Award className="h-8 w-8 text-semantic-success-light" />
+            <div>
+              <div className="text-body-sm text-text-muted">Total Addressable Engagement Value</div>
+              <div className="text-display-lg text-semantic-success-light font-mono">$475k - $1.45M</div>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-body-sm text-text-muted">Per Client Assessment</div>
+            <div className="text-body-md text-text-secondary">From single diagnostic</div>
+          </div>
         </div>
       </div>
     </div>

@@ -1,10 +1,10 @@
 'use client'
 
-import { AlertCircle, Users, DollarSign } from 'lucide-react'
+import { AlertCircle, Users, DollarSign, TrendingUp } from 'lucide-react'
 
 export function TheProblemSlide() {
   return (
-    <div className="max-w-6xl w-full space-y-12 animate-fadeIn">
+    <div className="max-w-6xl w-full space-y-8 animate-fadeIn">
       {/* Header */}
       <div className="space-y-4">
         <div className="text-body-sm text-brand-500 font-medium uppercase tracking-wider">
@@ -21,20 +21,24 @@ export function TheProblemSlide() {
       {/* Market Shift Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
         <div className="space-y-2">
-          <div className="text-metric-xl text-brand-500">1B+</div>
-          <div className="text-body-md text-text-secondary">Daily ChatGPT queries</div>
+          <div className="text-metric-xl text-brand-500">5.14B</div>
+          <div className="text-body-md text-text-secondary">Monthly ChatGPT visits</div>
+          <div className="text-body-sm text-text-muted">+182% YoY growth</div>
         </div>
         <div className="space-y-2">
-          <div className="text-metric-xl text-brand-500">77%</div>
-          <div className="text-body-md text-text-secondary">Searches end in AI answers</div>
+          <div className="text-metric-xl text-brand-500">85M</div>
+          <div className="text-body-md text-text-secondary">Daily ChatGPT searches</div>
+          <div className="text-body-sm text-text-muted">1% of Google's market</div>
         </div>
         <div className="space-y-2">
-          <div className="text-metric-xl text-brand-500">47%</div>
-          <div className="text-body-md text-text-secondary">Use AI for product research</div>
+          <div className="text-metric-xl text-brand-500">+145x</div>
+          <div className="text-body-md text-text-secondary">ChatGPT referral traffic</div>
+          <div className="text-body-sm text-text-muted">Since search launch (2024)</div>
         </div>
         <div className="space-y-2">
-          <div className="text-metric-xl text-brand-500">30%</div>
-          <div className="text-body-md text-text-secondary">AI-driven decisions by 2029</div>
+          <div className="text-metric-xl text-brand-500">25%</div>
+          <div className="text-body-md text-text-secondary">Organic search → AI by 2026</div>
+          <div className="text-body-sm text-text-muted">Gartner prediction</div>
         </div>
       </div>
 
