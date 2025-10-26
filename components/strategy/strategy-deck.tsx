@@ -40,6 +40,8 @@ export function StrategyDeck() {
     if (index >= 0 && index < slides.length) {
       setCurrentSlide(index)
       setShowTableOfContents(false)
+      // Scroll to top when changing slides
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }, [])
 
@@ -89,14 +91,16 @@ export function StrategyDeck() {
   const CurrentSlideComponent = slides[currentSlide].component
 
   return (
-    <div className="relative h-screen w-screen bg-bg-primary text-text-primary overflow-hidden">
+    <div className="relative min-h-screen w-screen bg-bg-primary text-text-primary">
       {/* Main Slide */}
-      <div className="h-full w-full flex items-center justify-center p-8 md:p-16">
-        <CurrentSlideComponent />
+      <div className="min-h-screen w-full flex items-start justify-center p-8 md:p-16 pb-32">
+        <div className="w-full flex items-center justify-center min-h-[calc(100vh-8rem)]">
+          <CurrentSlideComponent />
+        </div>
       </div>
 
       {/* Navigation Controls */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-6">
+      <div className="fixed bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-6 z-40">
         {/* Previous Button */}
         <Button
           variant="ghost"
@@ -138,14 +142,14 @@ export function StrategyDeck() {
       </div>
 
       {/* Top Navigation */}
-      <div className="absolute top-8 left-1/2 -translate-x-1/2 flex items-center gap-4">
+      <div className="fixed top-8 left-1/2 -translate-x-1/2 flex items-center gap-4 z-40">
         <div className="text-body-sm text-text-secondary">
           {currentSlide + 1} / {slides.length}
         </div>
       </div>
 
       {/* Top Right Controls */}
-      <div className="absolute top-8 right-8 flex items-center gap-2">
+      <div className="fixed top-8 right-8 flex items-center gap-2 z-40">
         <Button
           variant="ghost"
           size="sm"
@@ -206,7 +210,7 @@ export function StrategyDeck() {
       )}
 
       {/* Keyboard Shortcuts Hint */}
-      <div className="absolute bottom-8 right-8 text-body-xs text-text-muted">
+      <div className="fixed bottom-8 right-8 text-body-xs text-text-muted z-40">
         Use ← → to navigate
       </div>
     </div>
