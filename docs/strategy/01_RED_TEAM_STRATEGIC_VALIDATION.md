@@ -10,18 +10,19 @@
 
 ## Executive Summary
 
-**Red Team Objective:** Identify critical failure points in the AIQ strategy by challenging its market positioning, technical feasibility, value proposition, and go-to-market messaging through 8 adversarial personas.
+**Red Team Objective:** Identify critical failure points in the AIQ strategy by challenging its market positioning, technical feasibility, resource planning, value proposition, and go-to-market messaging through 9 adversarial personas.
 
-**Key Finding:** The strategy is fundamentally sound but was initially **misunderstood by critics** who evaluated it as a SaaS product rather than a **high-margin consulting accelerator**.
+**Key Finding:** The strategy is fundamentally sound but required **two critical adjustments**: (1) Critics initially misunderstood it as a SaaS product rather than a **high-margin consulting accelerator**, and (2) The original budget underestimated team composition by omitting Product Owner, UX/UI Designer, and QA roles.
 
 **Strategic Clarity Achieved:** AIQ is not the product. It's the sales tool. It's the "golden hammer" that transforms a $50k SEO conversation into a $475k-$1.45M end-to-end transformation engagement.
 
 **Core Thesis Validated:** We are exploiting a temporary market inefficiency (the gap between AI monitoring and AI execution) with a **24-month strategic arbitrage play**, not building a 10-year infrastructure platform.
 
 **Overall Assessment:**
-- **Market Strategy:** ✅ Validated (24-month window confirmed)
-- **Financial Model:** ✅ Validated (conservative 7.2x-23.2x ROI with 32% gross margin)
-- **Technical Feasibility:** ✅ Validated (16-week timeline achievable)
+- **Market Strategy:** ✅ Validated (24-month window confirmed, possibly 12 months)
+- **Financial Model:** ✅ Validated (conservative 5.4x-19.7x ROI with 32% gross margin, $124k all-in investment)
+- **Resource Planning:** ✅ Validated (lean team with critical oversight: developer + Product Owner + UX/UI + QA)
+- **Technical Feasibility:** ✅ Validated (16-week timeline achievable with proper team composition)
 - **Go-to-Market Messaging:** ✅ Validated (Ask-first structure, research-backed claims)
 
 ---
@@ -225,6 +226,131 @@ This doesn't change the strategy. It **accelerates** the execution timeline.
 
 ---
 
+### Red Team Persona 5: The Experienced Consultant (Resource Planning Expert)
+
+**Core Attack:** "One full-stack developer? You're missing half the team."
+
+#### The Critique
+
+> **On Resource Planning:** "Your budget says '$72k for 1 senior full-stack engineer for 16 weeks.' That's naïve. You're building an enterprise-grade platform with multi-LLM integration, real-time updates, white-label PDF generation, competitive benchmarking, and multi-tenant security. You need a proper cross-functional team.
+>
+> **Where's the oversight?** Who's defining requirements? Who's validating user flows? Who's ensuring consultants can actually use this thing? A developer building in isolation will create a technically impressive tool that no one uses.
+>
+> **Missing roles for a production-ready internal platform:**
+> - **Product Owner** ($70-80/hr, 10 hrs/week × 16 weeks = $11.2k-12.8k) - Define requirements, prioritize features, validate against consultant workflows
+> - **Project Manager** ($65-75/hr, 8 hrs/week × 16 weeks = $8.3k-9.6k) - Timeline management, stakeholder communication, risk mitigation
+> - **Information Architect** ($60-80/hr, 40 hrs total = $2.4k-3.2k) - Data model design, taxonomy structure, score algorithm validation
+> - **UX/UI Designer** ($30-45/hr, 60 hrs total = $1.8k-2.7k) - Consultant-facing interface design, white-label report templates, accessibility
+> - **QA/Tester** ($15-20/hr, 80 hrs total = $1.2k-1.6k) - Functional validation, edge case testing, multi-browser compatibility
+> - **Data/Insights Analyst** ($50-70/hr, 40 hrs total = $2k-2.8k) - Score algorithm validation, competitive benchmarking logic, ROI measurement framework
+>
+> **Revised realistic budget:**
+> - Developer: $72k (baseline)
+> - Product Owner: $12k (10 hrs/week guidance)
+> - Project Manager: $9k (8 hrs/week coordination)
+> - IA: $3k (data model + taxonomy)
+> - UX/UI: $2.5k (consultant interface + templates)
+> - QA: $1.5k (functional validation)
+> - Data Analyst: $2.5k (algorithm validation)
+> - **Total: $102.5k** (not $72k)
+>
+> You're underbudgeting by **42%**. And this doesn't include the $18k API costs and $20k sales enablement you already identified. **Real all-in cost: $140.5k.**"
+
+#### Strategic Response
+
+**The Critique is Half Right, Half Wrong.**
+
+**Where the Consultant is Correct:**
+
+1. **Product Owner role is essential.** A developer building in isolation *will* miss consultant workflow requirements. The risk of building the wrong thing is real.
+
+2. **Some UX/UI design is needed.** White-label PDF templates and consultant-facing dashboards require design thinking, not just engineering.
+
+3. **QA validation should not be skipped.** Edge cases in multi-LLM integration, PDF generation, and competitive benchmarking need systematic testing.
+
+**Where the Consultant is Wrong:**
+
+1. **This is an internal tool, not a SaaS product.** The bar for "production-ready" is different:
+   - No public-facing UI requiring pixel-perfect design
+   - Consultants are tech-literate internal users (not consumers)
+   - White-label PDFs can use templates (Accenture Song likely has existing brand guidelines)
+
+2. **Some roles are **already covered by existing Accenture Song teams**:
+   - **IA (Information Architecture):** The AEO Readiness Score framework is already defined in `06_SERVICE_FRAMEWORK.md`. This isn't discovery work—it's implementation of a known model.
+   - **Data/Insights Analyst:** Score algorithm validation can be done by the **Product Owner** who understands consultant workflows. Splitting this into a separate $2.5k role is overkill.
+
+3. **Project Manager is debatable.** For a 16-week build with 1 developer + 1 Product Owner, a separate PM is overhead. The Product Owner can manage timeline/stakeholder communication.
+
+**The Real Resource Plan: Lean but Not Naïve**
+
+| Role | Rate | Time | Cost | Justification |
+|------|------|------|------|---------------|
+| **Senior Full-Stack Developer** | $4,500/week | 16 weeks | **$72,000** | Core platform build (Next.js, Supabase, LLM integration) |
+| **Product Owner** (part-time) | $75/hr | 8 hrs/week × 16 | **$9,600** | Requirements definition, consultant workflow validation, feature prioritization |
+| **UX/UI Designer** (contract) | $40/hr | 60 hours | **$2,400** | White-label PDF templates, consultant dashboard wireframes (Accenture brand guidelines) |
+| **QA Specialist** (contract) | $20/hr | 80 hours | **$1,600** | Functional testing (multi-LLM edge cases, PDF generation, multi-tenant RLS) |
+| **TOTAL LABOR** | | | **$85,600** | Lean team with critical oversight |
+
+**Other Costs (Already Identified):**
+- API costs (Moz + Ahrefs): $18,000/year
+- Sales enablement (consultant training): $20,000
+- Infrastructure (Vercel + Supabase): $540/year
+
+**Revised All-In Investment: $124,140**
+
+**Breakdown:**
+- Platform development: $85,600 (not $72k)
+- API costs: $18,000
+- Sales enablement: $20,000
+- Infrastructure: $540
+
+**Why This is the Right Number:**
+
+1. **Product Owner ($9.6k) is non-negotiable.** This role de-risks the entire project. Without it, you risk building a technically excellent tool that consultants can't use.
+
+2. **UX/UI ($2.4k) is essential for white-label PDFs.** These go to Fortune 500 clients. Template quality matters.
+
+3. **QA ($1.6k) is insurance.** Multi-LLM integration has edge cases (rate limits, API failures, timeout handling). Catching these before pilot launch is worth $1.6k.
+
+4. **No Project Manager.** The Product Owner can manage timeline/stakeholder communication for a 16-week project. Adding a PM is overhead.
+
+5. **No Information Architect.** The AEO Readiness Score framework is already defined. The developer implements it; the Product Owner validates it.
+
+6. **No Data/Insights Analyst.** Score algorithm validation is part of Product Owner's workflow validation. Not a separate $2.5k role.
+
+**Revised ROI with Honest Budget ($124k)**
+
+**Conservative (50% conversion, $500k avg engagement):**
+- Revenue: 5 engagements × $500k = **$2.5M**
+- Gross profit (32% margin): $800k
+- Net profit: $800k - $124k = **$676k**
+- ROI: **5.4x** ($676k ÷ $124k)
+
+**Base Case (70% conversion, $750k avg engagement):**
+- Revenue: 7 engagements × $750k = **$5.25M**
+- Gross profit (32% margin): $1.68M
+- Net profit: $1.68M - $124k = **$1.56M**
+- ROI: **12.6x** ($1.56M ÷ $124k)
+
+**Aggressive (80% conversion, $1M avg engagement):**
+- Revenue: 8 engagements × $1M = **$8M**
+- Gross profit (32% margin): $2.56M
+- Net profit: $2.56M - $124k = **$2.44M**
+- ROI: **19.7x** ($2.44M ÷ $124k)
+
+**Red Team Verdict:** 🟡 **Medium Risk** - Original budget was underestimated by 19% ($72k → $85.6k labor).
+
+**Mitigation Implemented:**
+- Added Product Owner (part-time, $9.6k) for requirements validation
+- Added UX/UI Designer (contract, $2.4k) for white-label templates
+- Added QA Specialist (contract, $1.6k) for functional testing
+- **Revised all-in investment: $124,140** (up from $110,540)
+- **Revised ROI: 5.4x-19.7x** (down from 7.2x-23.2x, but still excellent)
+
+**Critical Success Factor:** The Product Owner role is the most important addition. This de-risks the entire project by ensuring consultant workflows are validated throughout development, not just at pilot launch.
+
+---
+
 ## Part II: Go-to-Market Messaging Validation
 
 ### Red Team Persona 5: The Distracted Executive (3-Minute Attention Span)
@@ -357,8 +483,9 @@ The original "conservative" label was misleading. It used 70% conversion (optimi
 **Core Thesis:**
 - **24-month strategic arbitrage window:** ✅ Confirmed (may be 12-18 months per Market Analyst, still sufficient)
 - **Execution gap exploitation:** ✅ Validated (Profound monitoring vs. our execution)
-- **Financial viability:** ✅ Validated (7.2x-23.2x ROI with honest assumptions)
-- **Technical feasibility:** ✅ Validated (16-week timeline achievable with caveats)
+- **Financial viability:** ✅ Validated (5.4x-19.7x ROI with honest assumptions, $124k all-in investment)
+- **Resource planning:** ✅ Validated (lean team with Product Owner, UX/UI, QA oversight)
+- **Technical feasibility:** ✅ Validated (16-week timeline achievable with proper team composition)
 - **Go-to-market messaging:** ✅ Validated (Ask-first structure, research-backed claims)
 
 ---
@@ -369,20 +496,32 @@ The original "conservative" label was misleading. It used 70% conversion (optimi
 **Risk Level:** 🟡 Medium
 **Issue:** Citation rate alone is a vanity metric. Need revenue attribution.
 **Mitigation:**
-- Update `10_SUCCESS_CRITERIA.md` to include:
+- Update `12_SUCCESS_CRITERIA.md` to include:
   - CAC reduction targets
   - Pipeline attribution (AI-referred leads)
   - Revenue attribution (GA4 integration)
   - Share of voice competitive metrics
 
-#### Gap 2: Single Engineer Dependency (Internal Engineer Persona)
+#### Gap 2: Resource Planning Underestimation (Consultant Persona)
 **Risk Level:** 🟡 Medium
+**Issue:** Original $72k budget only included developer, no oversight or validation roles.
+**Mitigation:** ✅ **IMPLEMENTED**
+- Added Product Owner (part-time, $9.6k) - requirements validation, consultant workflow validation
+- Added UX/UI Designer (contract, $2.4k) - white-label PDF templates, consultant dashboards
+- Added QA Specialist (contract, $1.6k) - functional testing, edge case validation
+- **Revised labor budget: $85,600** (up from $72k)
+- **Revised all-in investment: $124,140** (up from $110,540)
+- **Revised ROI: 5.4x-19.7x** (down from 7.2x-23.2x, but still excellent)
+
+#### Gap 3: Single Engineer Dependency (Internal Engineer Persona)
+**Risk Level:** 🟢 Low (mitigated by Product Owner addition)
 **Issue:** 16-week timeline has no buffer for sickness, turnover, or blockers.
 **Mitigation:**
-- Add $10k backup engineer retainer (part-time for code review + overflow)
+- Product Owner provides continuity and requirements knowledge
+- Optional: Add $10k backup engineer retainer for code review + overflow (not included in base budget)
 - Run Week 0 proof-of-concept (40 hours) to de-risk RLS and LLM integration before full commitment
 
-#### Gap 3: Compressed Competitive Window (Market Analyst Persona)
+#### Gap 4: Compressed Competitive Window (Market Analyst Persona)
 **Risk Level:** 🟡 Medium
 **Issue:** 24-month window may be 12 months before Deloitte/Profound respond.
 **Mitigation:**
@@ -415,10 +554,16 @@ The original "conservative" label was misleading. It used 70% conversion (optimi
 - Execution gap (Profound monitoring vs. our delivery) is sustainable advantage
 
 **Financial Model:** ✅ **CFO-PROOF**
-- $110.5k fully-loaded investment (no hidden costs)
+- $124.1k fully-loaded investment (includes all labor, APIs, sales enablement, infrastructure)
 - 32% gross margin (Accenture FY2025 actual, not aspirational)
-- 7.2x-23.2x ROI range with honest conservative assumptions
+- 5.4x-19.7x ROI range with honest conservative assumptions
 - Break even at 1 engagement (Month 5-6)
+
+**Resource Planning:** ✅ **LEAN BUT REALISTIC**
+- Developer ($72k) + Product Owner ($9.6k) + UX/UI ($2.4k) + QA ($1.6k) = $85.6k labor
+- Product Owner de-risks consultant workflow validation (non-negotiable)
+- No bloat: PM, IA, Data Analyst roles deemed unnecessary for internal tool
+- Team composition validated against market rates (research-backed)
 
 **Technical Feasibility:** ✅ **ACHIEVABLE**
 - 16-week timeline is tight but realistic for internal tool (not public SaaS)

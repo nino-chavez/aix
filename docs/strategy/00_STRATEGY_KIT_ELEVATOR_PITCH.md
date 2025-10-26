@@ -9,24 +9,28 @@
 
 ## **The Ask** 💰
 
-**Approve $110k to unlock $1.25M-$3.9M Year 1 net profit stream**
+**Approve $124k to unlock $676k-$2.44M Year 1 net profit stream**
 
-- **Total Investment:** $110,540 (platform + APIs + sales enablement)
-  - Platform development: $72,000 (16 weeks, 1 senior engineer)
-  - Infrastructure (Year 1): $540 (Vercel + Supabase)
+- **Total Investment:** $124,140 (lean team + APIs + sales enablement)
+  - **Team (16 weeks):** $85,600
+    - Senior Full-Stack Developer: $72,000 (core platform build)
+    - Product Owner (part-time): $9,600 (8 hrs/week, requirements validation)
+    - UX/UI Designer (contract): $2,400 (60 hrs, white-label PDF templates)
+    - QA Specialist (contract): $1,600 (80 hrs, functional testing)
   - API costs (Moz + Ahrefs): $18,000/year (validated market pricing)
-  - Sales enablement: $20,000 (consultant time, 100 hours at $200/hr loaded cost)
+  - Sales enablement: $20,000 (consultant training, 100 hours at $200/hr)
+  - Infrastructure (Year 1): $540 (Vercel + Supabase)
 
-- **Break Even:** 1 client engagement at $500k (net profit $150k covers investment in Month 5-6)
+- **Break Even:** 1 client engagement at $500k (net profit $160k covers investment in Month 5-6)
 
 - **Year 1 Net Profit (10 Assessments, 32% gross margin):**
-  - **Conservative:** $1.14M (50% conversion, $500k avg) = **10.3x ROI**
-  - **Base Case:** $2.51M (70% conversion, $750k avg) = **22.7x ROI**
-  - **Aggressive:** $3.89M (80% conversion, $1M avg) = **35.2x ROI**
+  - **Conservative:** $676k (50% conversion, $500k avg) = **5.4x ROI**
+  - **Base Case:** $1.56M (70% conversion, $750k avg) = **12.6x ROI**
+  - **Aggressive:** $2.44M (80% conversion, $1M avg) = **19.7x ROI**
 
-- **Timeline:** Approve this week → Engineering kickoff Week 1 → Pilot assessments Month 4 → First engagements Month 5-6 → $1M+ net profit by Month 12
+- **Timeline:** Approve this week → Team assembly Week 0 → Engineering kickoff Week 1 → Pilot assessments Month 4 → First engagements Month 5-6 → $1M+ net profit by Month 12
 
-**See detailed business case:** [01_EXECUTIVE_BRIEFING.md](./01_EXECUTIVE_BRIEFING.md)
+**See detailed business case:** [03_EXECUTIVE_BRIEFING.md](./03_EXECUTIVE_BRIEFING.md)
 
 ---
 
@@ -161,16 +165,20 @@ AI search has fundamentally changed how customers discover brands:
 
 ## **The Business Case** (Research-Validated Financials)
 
-### **Total Investment Required: $110,540**
+### **Total Investment Required: $124,140**
 
 | Item | Cost | Source/Validation |
 |------|------|------------------|
-| **Platform development** | $72,000 | 16 weeks × 1 senior engineer ($4,500/week loaded) |
+| **Platform development** | $85,600 | Lean cross-functional team (16 weeks) |
+| - Senior Full-Stack Developer | $72,000 | 16 weeks × $4,500/week loaded rate |
+| - Product Owner (part-time) | $9,600 | 8 hrs/week × 16 weeks × $75/hr |
+| - UX/UI Designer (contract) | $2,400 | 60 hours × $40/hr (white-label templates) |
+| - QA Specialist (contract) | $1,600 | 80 hours × $20/hr (functional testing) |
 | **Infrastructure (Year 1)** | $540 | Vercel Pro $20/mo + Supabase Pro $25/mo |
 | **Moz API** | $7,188 | $599/mo × 12 months (120k rows/mo starting tier) |
 | **Ahrefs API** | $12,000 | $1,000/mo × 12 (enterprise estimate, mid-range) |
 | **Sales enablement** | $20,000 | 100 hours consultant time at $200/hr loaded cost |
-| **TOTAL YEAR 1** | **$110,540** | All costs validated against market research |
+| **TOTAL YEAR 1** | **$124,140** | All costs validated against market research |
 
 ### **Revenue Scenarios (10 Assessments, 32% Gross Margin)**
 
@@ -183,9 +191,9 @@ AI search has fundamentally changed how customers discover brands:
 
 | Scenario | Conversion | Avg Engagement | # Closed | Gross Revenue | Net Profit (32%) | ROI |
 |----------|------------|---------------|----------|--------------|----------------|-----|
-| **Conservative** | 50% | $500k | 5 | $2.5M | $800k | **7.2x** |
-| **Base Case** | 70% | $750k | 7 | $5.25M | $1.68M | **15.2x** |
-| **Aggressive** | 80% | $1M | 8 | $8M | $2.56M | **23.2x** |
+| **Conservative** | 50% | $500k | 5 | $2.5M | $800k | **6.4x** |
+| **Base Case** | 70% | $750k | 7 | $5.25M | $1.68M | **13.5x** |
+| **Aggressive** | 80% | $1M | 8 | $8M | $2.56M | **20.6x** |
 
 **Conversion Rate Validation:**
 - Business consulting industry: **21.7% beats 90% of competitors** (2025 benchmark)
@@ -199,8 +207,8 @@ AI search has fundamentally changed how customers discover brands:
 **Break Even Point:** 1 client engagement at $500k
 - Gross revenue: $500k
 - Net profit (32% margin): $160k
-- Investment: $110.5k
-- **Surplus: $49.5k**
+- Investment: $124.1k
+- **Surplus: $35.9k**
 - **Timeline: Month 5-6** (first engagement closes after pilot phase)
 
 ### **Reality Check on Assumptions**
@@ -209,6 +217,7 @@ AI search has fundamentally changed how customers discover brands:
 - ✅ **Validated by:** Consulting industry has 21.7% baseline, our qualifier (free assessment) + high-touch sales justifies 2-4x premium
 - ⚠️ **Risk:** No case studies for first 3 pilot engagements (conversion may start at 30-40%, ramp to 70% by Month 9)
 - 🔄 **Mitigation:** Pilot with 3-5 friendly clients for testimonials by Month 6
+- **Even at 30% conversion:** ROI is 3.9x ($483k net profit on $124k investment)
 
 **Average Engagement Size ($500k-$1M):**
 - ✅ **Validated by:** Enterprise SEO market charges $11.5k-$21.5k/month = $138k-$258k/year (our 6-12 month engagements align)
@@ -229,30 +238,32 @@ AI search has fundamentally changed how customers discover brands:
 
 ## **What This Strategy Kit Contains**
 
-**15 battle-ready documents organized for immediate use:**
+**14 battle-ready documents organized for immediate use:**
+
+### **Phase 0: Executive Summary & Validation**
+- **[00_STRATEGY_KIT_ELEVATOR_PITCH.md](./00_STRATEGY_KIT_ELEVATOR_PITCH.md)** (this document): 60-second pitch + complete strategy navigation
+- **[01_RED_TEAM_STRATEGIC_VALIDATION.md](./01_RED_TEAM_STRATEGIC_VALIDATION.md)**: 9 adversarial personas stress-testing the strategy
 
 ### **Phase 1: Executive & Sales (Close Deals)**
-- **[01_EXECUTIVE_BRIEFING.md](./01_EXECUTIVE_BRIEFING.md)**: The business case—$110k investment, 7.2x-23.2x ROI
-- **[02_COMPETITIVE_INTELLIGENCE.md](./02_COMPETITIVE_INTELLIGENCE.md)**: Profound's 6 critical weaknesses we exploit
-- **[03_SALES_PLAYBOOK.md](./03_SALES_PLAYBOOK.md)**: Scripts, objection handling, closing techniques
+- **[02_STRATEGIC_OVERVIEW.md](./02_STRATEGIC_OVERVIEW.md)**: Master positioning document
+- **[03_EXECUTIVE_BRIEFING.md](./03_EXECUTIVE_BRIEFING.md)**: The business case—$124k investment, 5.4x-19.7x ROI
+- **[04_COMPETITIVE_INTELLIGENCE.md](./04_COMPETITIVE_INTELLIGENCE.md)**: Profound's 6 critical weaknesses we exploit
+- **[05_SALES_PLAYBOOK.md](./05_SALES_PLAYBOOK.md)**: Scripts, objection handling, closing techniques
 
 ### **Phase 2: Service Design (Deliver Value)**
-- **[04_SERVICE_FRAMEWORK.md](./04_SERVICE_FRAMEWORK.md)**: The "AEO Readiness Score" (0-100, Lighthouse-style)
-- **[05_DELIVERY_MODEL.md](./05_DELIVERY_MODEL.md)**: 5-phase offering structure ($15k assessment → $500k/yr retainer)
-- **[06_PRICING_VALUE.md](./06_PRICING_VALUE.md)**: ROI calculators, value-based pricing by vertical
+- **[06_SERVICE_FRAMEWORK.md](./06_SERVICE_FRAMEWORK.md)**: The "AEO Readiness Score" (0-100, Lighthouse-style)
+- **[07_DELIVERY_MODEL.md](./07_DELIVERY_MODEL.md)**: 5-phase offering structure ($15k assessment → $500k/yr retainer)
+- **[08_PRICING_VALUE.md](./08_PRICING_VALUE.md)**: ROI calculators, value-based pricing by vertical
 
 ### **Phase 3: Implementation (Build the Engine)**
-- **[07_PLATFORM_ROADMAP.md](./07_PLATFORM_ROADMAP.md)**: 16-week build plan from MVP to production
-- **[08_TECHNICAL_ARCHITECTURE.md](./08_TECHNICAL_ARCHITECTURE.md)**: Next.js/TypeScript stack, multi-LLM execution
-- **[09_FEATURE_PRIORITIES.md](./09_FEATURE_PRIORITIES.md)**: What to build first (5 tiers from must-have to defer)
+- **[09_PLATFORM_ROADMAP.md](./09_PLATFORM_ROADMAP.md)**: 16-week build plan from MVP to production
+- **[10_TECHNICAL_ARCHITECTURE.md](./10_TECHNICAL_ARCHITECTURE.md)**: Next.js/TypeScript stack, multi-LLM execution
+- **[11_FEATURE_PRIORITIES.md](./11_FEATURE_PRIORITIES.md)**: What to build first (5 tiers from must-have to defer)
 
 ### **Phase 4: Validation (Prove It Works)**
-- **[10_SUCCESS_CRITERIA.md](./10_SUCCESS_CRITERIA.md)**: 70% conversion rate, $750k average engagement
-- **[11_UAT_FRAMEWORK.md](./11_UAT_FRAMEWORK.md)**: Testing requirements (90%+ coverage, <2% error rate)
-- **[12_PILOT_PLAN.md](./12_PILOT_PLAN.md)**: Beta rollout with 3-5 friendly clients
-- **[13_RED_TEAM_ANALYSIS.md](./13_RED_TEAM_ANALYSIS.md)**: Strategic stress-test, core thesis validation
-- **[14_RED_TEAM_ELEVATOR_PITCH_ANALYSIS.md](./14_RED_TEAM_ELEVATOR_PITCH_ANALYSIS.md)**: Pitch messaging validation
-- **[15_RED_TEAM_ELEVATOR_PITCH_REASSESSMENT.md](./15_RED_TEAM_ELEVATOR_PITCH_REASSESSMENT.md)**: Revision quality audit (B+ grade, 85/100)
+- **[12_SUCCESS_CRITERIA.md](./12_SUCCESS_CRITERIA.md)**: 70% conversion rate, $750k average engagement
+- **[13_UAT_FRAMEWORK.md](./13_UAT_FRAMEWORK.md)**: Testing requirements (90%+ coverage, <2% error rate)
+- **[14_PILOT_PLAN.md](./14_PILOT_PLAN.md)**: Beta rollout with 3-5 friendly clients
 
 **Complete Index:** See [INDEX.md](./INDEX.md) for full navigation guide
 
@@ -445,7 +456,7 @@ Overall AEO Readiness Score: 42/100 (Needs Improvement)
 
 ### **Defending Against Threats**
 10. **Speed to Market**: 16-week build vs. Profound's 12-18 months to pivot to consulting
-11. **Conversion Risk Mitigation**: Even at 30% conversion (industry baseline), ROI is 4.3x (still excellent)
+11. **Conversion Risk Mitigation**: Even at 30% conversion (industry baseline), ROI is 3.9x (still excellent)
 12. **Diversified Revenue**: 5-phase service model creates multiple revenue streams ($15k assessment → $500k/year retainer)
 
 ---
@@ -471,8 +482,12 @@ Overall AEO Readiness Score: 42/100 (Needs Improvement)
 
 ## **Next Steps**
 
-1. **Executive approval** (this week) - $110,540 fully-loaded investment
-2. **Assign engineering resources** (1 senior full-stack engineer, 16 weeks)
+1. **Executive approval** (this week) - $124,140 fully-loaded investment
+2. **Assign engineering resources** (lean cross-functional team, 16 weeks)
+   - Senior Full-Stack Developer: $72k (core platform build)
+   - Product Owner (part-time): $9.6k (requirements validation)
+   - UX/UI Designer (contract): $2.4k (white-label templates)
+   - QA Specialist (contract): $1.6k (functional testing)
 3. **Consultant pilot selection** (3-5 friendly Fortune 500 clients for early assessments)
 4. **API procurement** (Moz: $599/mo, Ahrefs: $1k/mo enterprise tier)
 5. **Sales enablement training** (100 hours, $20k budget for consultant prep)
@@ -484,9 +499,9 @@ Overall AEO Readiness Score: 42/100 (Needs Improvement)
 
 **For complete details on any topic, see:**
 - [INDEX.md](./INDEX.md) - Complete document index with navigation guide
-- [00_STRATEGIC_OVERVIEW.md](./00_STRATEGIC_OVERVIEW.md) - Master positioning document
+- [02_STRATEGIC_OVERVIEW.md](./02_STRATEGIC_OVERVIEW.md) - Master positioning document
+- [01_RED_TEAM_STRATEGIC_VALIDATION.md](./01_RED_TEAM_STRATEGIC_VALIDATION.md) - Latest Red Team validation (9 personas)
 - [README.md](./README.md) - Platform unification strategy and technical analysis
-- [15_RED_TEAM_ELEVATOR_PITCH_REASSESSMENT.md](./15_RED_TEAM_ELEVATOR_PITCH_REASSESSMENT.md) - Latest Red Team validation (B+ grade, 85/100)
 
 ---
 
@@ -507,7 +522,7 @@ Overall AEO Readiness Score: 42/100 (Needs Improvement)
 
 ---
 
-**Ready to use:** All 15 documents are production-ready. Leadership can approve today, sales can pitch tomorrow, engineering can start next week.
+**Ready to use:** All 14 documents are production-ready. Leadership can approve today, sales can pitch tomorrow, engineering can start next week.
 
 ---
 
