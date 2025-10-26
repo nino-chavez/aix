@@ -9,24 +9,24 @@
 
 ## **The Ask** 💰
 
-**Approve $124k to unlock $676k-$2.44M Year 1 net profit stream**
+**Approve $108k to unlock $692k-$2.46M Year 1 net profit stream**
 
-- **Total Investment:** $124,140 (lean team + APIs + sales enablement)
-  - **Team (16 weeks):** $85,600
-    - Senior Full-Stack Developer: $72,000 (core platform build)
-    - Product Owner (part-time): $9,600 (8 hrs/week, requirements validation)
-    - UX/UI Designer (contract): $2,400 (60 hrs, white-label PDF templates)
-    - QA Specialist (contract): $1,600 (80 hrs, functional testing)
-  - API costs (Moz + Ahrefs): $18,000/year (validated market pricing)
-  - Sales enablement: $20,000 (consultant training, 100 hours at $200/hr)
-  - Infrastructure (Year 1): $540 (Vercel + Supabase)
+- **Total Investment:** $108,188 (internal lean team + APIs + sales enablement)
+  - **Team (16 weeks):** $68,460 (internal consulting resources, loaded rates)
+    - Senior Full-Stack Engineer (Level 10): $54,400 (640 hrs @ $85/hr loaded cost)
+    - Product Owner (Level 11, part-time): $9,600 (128 hrs @ $75/hr loaded cost)
+    - UX/UI Designer (contract): $2,700 (60 hrs @ $45/hr)
+    - QA Specialist (contract): $1,760 (80 hrs @ $22/hr)
+  - API costs (Moz + Ahrefs): $19,188/year (Moz $599/mo, Ahrefs $1k/mo)
+  - Sales enablement: $20,000 (consultant training, 100 hours @ $200/hr)
+  - Infrastructure (Year 1): $540 (Vercel Pro $20/mo + Supabase Pro $25/mo)
 
 - **Break Even:** 1 client engagement at $500k (net profit $160k covers investment in Month 5-6)
 
 - **Year 1 Net Profit (10 Assessments, 32% gross margin):**
-  - **Conservative:** $676k (50% conversion, $500k avg) = **5.4x ROI**
-  - **Base Case:** $1.56M (70% conversion, $750k avg) = **12.6x ROI**
-  - **Aggressive:** $2.44M (80% conversion, $1M avg) = **19.7x ROI**
+  - **Conservative:** $692k (50% conversion, $500k avg) = **6.4x ROI**
+  - **Base Case:** $1.58M (70% conversion, $750k avg) = **14.6x ROI**
+  - **Aggressive:** $2.46M (80% conversion, $1M avg) = **22.7x ROI**
 
 - **Timeline:** Approve this week → Team assembly Week 0 → Engineering kickoff Week 1 → Pilot assessments Month 4 → First engagements Month 5-6 → $1M+ net profit by Month 12
 
@@ -165,20 +165,20 @@ AI search has fundamentally changed how customers discover brands:
 
 ## **The Business Case** (Research-Validated Financials)
 
-### **Total Investment Required: $124,140**
+### **Total Investment Required: $108,188**
 
 | Item | Cost | Source/Validation |
 |------|------|------------------|
-| **Platform development** | $85,600 | Lean cross-functional team (16 weeks) |
-| - Senior Full-Stack Developer | $72,000 | 16 weeks × $4,500/week loaded rate |
-| - Product Owner (part-time) | $9,600 | 8 hrs/week × 16 weeks × $75/hr |
-| - UX/UI Designer (contract) | $2,400 | 60 hours × $40/hr (white-label templates) |
-| - QA Specialist (contract) | $1,600 | 80 hours × $20/hr (functional testing) |
+| **Platform development** | $68,460 | Internal consulting resources (lean cross-functional team, 16 weeks) |
+| - Senior Full-Stack Engineer (Level 10) | $54,400 | 640 hours × $85/hr loaded cost (Accenture L10 rate) |
+| - Product Owner (Level 11, part-time) | $9,600 | 128 hours × $75/hr loaded cost (25% allocation) |
+| - UX/UI Designer (contract) | $2,700 | 60 hours × $45/hr (market rate for contract UX specialist) |
+| - QA Specialist (contract) | $1,760 | 80 hours × $22/hr (market rate for contract QA engineer) |
 | **Infrastructure (Year 1)** | $540 | Vercel Pro $20/mo + Supabase Pro $25/mo |
 | **Moz API** | $7,188 | $599/mo × 12 months (120k rows/mo starting tier) |
-| **Ahrefs API** | $12,000 | $1,000/mo × 12 (enterprise estimate, mid-range) |
-| **Sales enablement** | $20,000 | 100 hours consultant time at $200/hr loaded cost |
-| **TOTAL YEAR 1** | **$124,140** | All costs validated against market research |
+| **Ahrefs API** | $12,000 | $1,000/mo × 12 months (enterprise estimate, mid-range) |
+| **Sales enablement** | $20,000 | 100 hours consultant training at $200/hr loaded cost |
+| **TOTAL YEAR 1** | **$108,188** | All costs validated: internal loaded rates + market research |
 
 ### **Revenue Scenarios (10 Assessments, 32% Gross Margin)**
 
@@ -191,9 +191,9 @@ AI search has fundamentally changed how customers discover brands:
 
 | Scenario | Conversion | Avg Engagement | # Closed | Gross Revenue | Net Profit (32%) | ROI |
 |----------|------------|---------------|----------|--------------|----------------|-----|
-| **Conservative** | 50% | $500k | 5 | $2.5M | $800k | **6.4x** |
-| **Base Case** | 70% | $750k | 7 | $5.25M | $1.68M | **13.5x** |
-| **Aggressive** | 80% | $1M | 8 | $8M | $2.56M | **20.6x** |
+| **Conservative** | 50% | $500k | 5 | $2.5M | $800k | **7.4x** |
+| **Base Case** | 70% | $750k | 7 | $5.25M | $1.68M | **15.5x** |
+| **Aggressive** | 80% | $1M | 8 | $8M | $2.56M | **23.7x** |
 
 **Conversion Rate Validation:**
 - Business consulting industry: **21.7% beats 90% of competitors** (2025 benchmark)
@@ -207,8 +207,8 @@ AI search has fundamentally changed how customers discover brands:
 **Break Even Point:** 1 client engagement at $500k
 - Gross revenue: $500k
 - Net profit (32% margin): $160k
-- Investment: $124.1k
-- **Surplus: $35.9k**
+- Investment: $108.2k
+- **Surplus: $51.8k**
 - **Timeline: Month 5-6** (first engagement closes after pilot phase)
 
 ### **Reality Check on Assumptions**
@@ -217,7 +217,7 @@ AI search has fundamentally changed how customers discover brands:
 - ✅ **Validated by:** Consulting industry has 21.7% baseline, our qualifier (free assessment) + high-touch sales justifies 2-4x premium
 - ⚠️ **Risk:** No case studies for first 3 pilot engagements (conversion may start at 30-40%, ramp to 70% by Month 9)
 - 🔄 **Mitigation:** Pilot with 3-5 friendly clients for testimonials by Month 6
-- **Even at 30% conversion:** ROI is 3.9x ($483k net profit on $124k investment)
+- **Even at 30% conversion:** ROI is 4.5x ($483k net profit on $108k investment)
 
 **Average Engagement Size ($500k-$1M):**
 - ✅ **Validated by:** Enterprise SEO market charges $11.5k-$21.5k/month = $138k-$258k/year (our 6-12 month engagements align)
@@ -246,7 +246,7 @@ AI search has fundamentally changed how customers discover brands:
 
 ### **Phase 1: Executive & Sales (Close Deals)**
 - **[02_STRATEGIC_OVERVIEW.md](./02_STRATEGIC_OVERVIEW.md)**: Master positioning document
-- **[03_EXECUTIVE_BRIEFING.md](./03_EXECUTIVE_BRIEFING.md)**: The business case—$124k investment, 5.4x-19.7x ROI
+- **[03_EXECUTIVE_BRIEFING.md](./03_EXECUTIVE_BRIEFING.md)**: The business case—$108k investment, 6.4x-22.7x ROI
 - **[04_COMPETITIVE_INTELLIGENCE.md](./04_COMPETITIVE_INTELLIGENCE.md)**: Profound's 6 critical weaknesses we exploit
 - **[05_SALES_PLAYBOOK.md](./05_SALES_PLAYBOOK.md)**: Scripts, objection handling, closing techniques
 
@@ -456,7 +456,7 @@ Overall AEO Readiness Score: 42/100 (Needs Improvement)
 
 ### **Defending Against Threats**
 10. **Speed to Market**: 16-week build vs. Profound's 12-18 months to pivot to consulting
-11. **Conversion Risk Mitigation**: Even at 30% conversion (industry baseline), ROI is 3.9x (still excellent)
+11. **Conversion Risk Mitigation**: Even at 30% conversion (industry baseline), ROI is 4.5x (still excellent)
 12. **Diversified Revenue**: 5-phase service model creates multiple revenue streams ($15k assessment → $500k/year retainer)
 
 ---
@@ -482,16 +482,18 @@ Overall AEO Readiness Score: 42/100 (Needs Improvement)
 
 ## **Next Steps**
 
-1. **Executive approval** (this week) - $124,140 fully-loaded investment
-2. **Assign engineering resources** (lean cross-functional team, 16 weeks)
-   - Senior Full-Stack Developer: $72k (core platform build)
-   - Product Owner (part-time): $9.6k (requirements validation)
-   - UX/UI Designer (contract): $2.4k (white-label templates)
-   - QA Specialist (contract): $1.6k (functional testing)
+1. **Executive approval** (this week) - $108,188 fully-loaded investment
+2. **Assign internal consulting resources** (lean cross-functional team, 16 weeks)
+   - Senior Full-Stack Engineer (Level 10): $54.4k (640 hrs @ $85/hr loaded cost)
+   - Product Owner (Level 11, part-time): $9.6k (128 hrs @ $75/hr loaded cost)
+   - UX/UI Designer (contract): $2.7k (60 hrs @ $45/hr)
+   - QA Specialist (contract): $1.8k (80 hrs @ $22/hr)
 3. **Consultant pilot selection** (3-5 friendly Fortune 500 clients for early assessments)
 4. **API procurement** (Moz: $599/mo, Ahrefs: $1k/mo enterprise tier)
 5. **Sales enablement training** (100 hours, $20k budget for consultant prep)
 6. **Phase 1 kickoff** (Week 1: AEO Readiness Score MVP build begins)
+
+**See complete internal resource planning:** [INTERNAL_RESOURCE_PLANNING.md](./INTERNAL_RESOURCE_PLANNING.md)
 
 ---
 
