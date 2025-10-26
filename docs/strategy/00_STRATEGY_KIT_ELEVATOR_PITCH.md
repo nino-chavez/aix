@@ -9,12 +9,12 @@
 
 ## **The Ask** 💰
 
-**Approve $138k to unlock $662k-$2.42M Year 1 net profit stream**
+**Approve $153k to unlock $647k-$2.41M Year 1 net profit stream**
 
-- **Total Investment:** $138,188 (audit + internal team + APIs + sales enablement)
-  - **Phase 0: Pre-Implementation Audit & Remediation (NEW):** $30,000 (2-3 weeks)
+- **Total Investment:** $153,188 (audit + internal team + APIs + sales enablement)
+  - **Phase 0: Pre-Implementation Audit & Remediation (NEW):** $45,000 (3 weeks)
     - Baseline quality audit (code, UI/UX, functional, security)
-    - AI-assisted development remediation
+    - AI-assisted development remediation (Likely Case: Good Baseline 70-89)
     - Go/No-Go decision before Phase 1
   - **Phase 1-5: Implementation Team (16 weeks):** $68,460 (internal resources)
     - Senior Full-Stack Engineer (Level 10): $54,400 (640 hrs @ $85/hr loaded)
@@ -30,9 +30,9 @@
 - **Break Even:** 1 client engagement at $500k (net profit $160k covers investment in Month 6-7)
 
 - **Year 1 Net Profit (10 Assessments, 32% gross margin):**
-  - **Conservative:** $662k (50% conversion, $500k avg) = **4.8x ROI**
-  - **Base Case:** $1.54M (70% conversion, $750k avg) = **11.2x ROI**
-  - **Aggressive:** $2.42M (80% conversion, $1M avg) = **17.5x ROI**
+  - **Conservative:** $647k (50% conversion, $500k avg) = **4.2x ROI**
+  - **Base Case:** $1.53M (70% conversion, $750k avg) = **10.0x ROI**
+  - **Aggressive:** $2.41M (80% conversion, $1M avg) = **15.7x ROI**
 
 - **Timeline:** Approve this week → Phase 0 audit Week 1-3 → Team assembly Week 4 → Engineering kickoff Week 5 → Pilot assessments Month 5 → First engagements Month 6-7 → $1M+ net profit by Month 13
 
@@ -251,12 +251,11 @@ AI search has fundamentally changed how customers discover brands:
 - **[01_RED_TEAM_STRATEGIC_VALIDATION.md](./01_RED_TEAM_STRATEGIC_VALIDATION.md)**: 9 adversarial personas stress-testing the strategy
 
 ### **Phase 0: Pre-Implementation (NEW)**
-- **[PRE_IMPLEMENTATION_AUDIT_FRAMEWORK.md](./PRE_IMPLEMENTATION_AUDIT_FRAMEWORK.md)**: Comprehensive audit for AI-assisted solo development handoff
-- **[INTERNAL_RESOURCE_PLANNING.md](./INTERNAL_RESOURCE_PLANNING.md)**: Complete SDLC resource planning (with Phase 0)
+- **[INTERNAL_RESOURCE_PLANNING.md](./INTERNAL_RESOURCE_PLANNING.md)**: Complete SDLC resource planning with Phase 0 audit framework (Part 8)
 
 ### **Phase 1: Executive & Sales (Close Deals)**
 - **[02_STRATEGIC_OVERVIEW.md](./02_STRATEGIC_OVERVIEW.md)**: Master positioning document
-- **[03_EXECUTIVE_BRIEFING.md](./03_EXECUTIVE_BRIEFING.md)**: The business case—$138k investment, 4.8x-17.5x ROI
+- **[03_EXECUTIVE_BRIEFING.md](./03_EXECUTIVE_BRIEFING.md)**: The business case—$153k investment, 4.2x-15.7x ROI
 - **[04_COMPETITIVE_INTELLIGENCE.md](./04_COMPETITIVE_INTELLIGENCE.md)**: Profound's 6 critical weaknesses we exploit
 - **[05_SALES_PLAYBOOK.md](./05_SALES_PLAYBOOK.md)**: Scripts, objection handling, closing techniques
 
@@ -492,7 +491,7 @@ Overall AEO Readiness Score: 42/100 (Needs Improvement)
 
 ## **Next Steps**
 
-1. **Executive approval** (this week) - $138,188 fully-loaded investment ($30k audit + $108k implementation)
+1. **Executive approval** (this week) - $153,188 fully-loaded investment ($45k audit + $108k implementation)
 2. **Phase 0: Pre-Implementation Audit (Weeks 1-3)**
    - Assign audit team: Senior Engineer L10, UX Designer, QA Engineer, Security Consultant
    - Baseline quality assessment (code, UI/UX, functional, security)
@@ -508,9 +507,7 @@ Overall AEO Readiness Score: 42/100 (Needs Improvement)
 5. **API procurement** (Moz: $599/mo, Ahrefs: $1k/mo enterprise tier)
 6. **Sales enablement training** (100 hours, $20k budget for consultant prep)
 
-**See complete audit framework:** [PRE_IMPLEMENTATION_AUDIT_FRAMEWORK.md](./PRE_IMPLEMENTATION_AUDIT_FRAMEWORK.md)
-
-**See complete internal resource planning:** [INTERNAL_RESOURCE_PLANNING.md](./INTERNAL_RESOURCE_PLANNING.md)
+**See complete internal resource planning with Phase 0 audit framework:** [INTERNAL_RESOURCE_PLANNING.md](./INTERNAL_RESOURCE_PLANNING.md) (Part 8)
 
 ---
 
