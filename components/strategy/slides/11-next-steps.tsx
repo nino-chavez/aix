@@ -8,28 +8,42 @@ export function NextStepsSlide() {
       icon: CheckCircle,
       title: 'Executive Approval',
       timeline: 'This week',
-      description: 'Leadership sign-off on $72k investment',
+      description: 'Leadership sign-off on $153k investment ($45k audit + $108k implementation)',
       status: 'pending'
     },
     {
       icon: Code,
-      title: 'Assign Engineering Resources',
+      title: 'Phase 0: Assign Audit Team',
+      timeline: 'Week 1',
+      description: 'Senior Engineer L10, UX Designer, QA Engineer, Security Consultant',
+      status: 'pending'
+    },
+    {
+      icon: CheckCircle,
+      title: 'Phase 0: Baseline Audit',
       timeline: 'Week 1-2',
-      description: '1 senior full-stack engineer for 16 weeks',
+      description: 'Code quality, UI/UX, functional, security assessment (0-100 score)',
+      status: 'pending'
+    },
+    {
+      icon: CheckCircle,
+      title: 'Phase 0: Go/No-Go Decision',
+      timeline: 'Week 3',
+      description: 'Remediation complete, proceed vs. restart decision',
+      status: 'pending'
+    },
+    {
+      icon: Code,
+      title: 'Assign Implementation Team',
+      timeline: 'Week 4',
+      description: 'Senior Engineer, Product Owner, UX Designer, QA Specialist (lean team)',
       status: 'pending'
     },
     {
       icon: Users,
       title: 'Consultant Pilot Selection',
-      timeline: 'Week 2-3',
+      timeline: 'Week 4-5',
       description: '3-5 friendly clients for early assessments',
-      status: 'pending'
-    },
-    {
-      icon: FileText,
-      title: 'Training Program Design',
-      timeline: 'Week 3-4',
-      description: 'How consultants use AIQ for sales',
       status: 'pending'
     },
     {
@@ -52,7 +66,7 @@ export function NextStepsSlide() {
           Timeline & Immediate Actions
         </h1>
         <p className="text-heading-md text-text-secondary max-w-3xl">
-          Engineering kickoff within 2 weeks of approval
+          Phase 0 audit starts Week 1 • Implementation kickoff Week 5 (if Go decision)
         </p>
       </div>
 
@@ -92,69 +106,69 @@ export function NextStepsSlide() {
         })}
       </div>
 
-      {/* 90-Day Milestones */}
+      {/* Key Milestones */}
       <div className="bg-gradient-to-br from-brand-500/10 to-semantic-success-light/10 border border-brand-500/20 rounded-2xl p-8 space-y-6">
-        <h3 className="text-heading-lg text-text-primary">90-Day Milestones</h3>
+        <h3 className="text-heading-lg text-text-primary">Key Milestones (19 Weeks)</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Month 1 */}
+          {/* Phase 0 */}
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-semantic-warning/20 border border-semantic-warning/30">
+              <span className="text-body-sm text-semantic-warning font-medium">Phase 0 (Weeks 1-3)</span>
+            </div>
+            <ul className="space-y-2 text-body-sm text-text-secondary">
+              <li className="flex items-start gap-2">
+                <span className="text-semantic-warning mt-1">✓</span>
+                <span>Baseline quality audit complete (0-100 score)</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-semantic-warning mt-1">✓</span>
+                <span>Critical remediation implemented</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-semantic-warning mt-1">✓</span>
+                <span>Go/No-Go decision approved</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Phase 1-2 */}
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/20 border border-brand-500/30">
-              <span className="text-body-sm text-brand-500 font-medium">Month 1</span>
+              <span className="text-body-sm text-brand-500 font-medium">Phase 1-2 (Weeks 4-11)</span>
             </div>
             <ul className="space-y-2 text-body-sm text-text-secondary">
               <li className="flex items-start gap-2">
                 <span className="text-brand-500 mt-1">✓</span>
-                <span>Phase 1 complete: AEO Readiness Score MVP</span>
+                <span>AEO Readiness Score MVP complete</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-brand-500 mt-1">✓</span>
-                <span>First 3 pilot assessments generated</span>
+                <span>Intelligence layer + competitive benchmarking</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-brand-500 mt-1">✓</span>
-                <span>Consultant feedback collected</span>
+                <span>10 assessments generated, 3 proposals created</span>
               </li>
             </ul>
           </div>
 
-          {/* Month 2 */}
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-semantic-info-light/20 border border-semantic-info-light/30">
-              <span className="text-body-sm text-semantic-info-light font-medium">Month 2</span>
-            </div>
-            <ul className="space-y-2 text-body-sm text-text-secondary">
-              <li className="flex items-start gap-2">
-                <span className="text-semantic-info-light mt-1">✓</span>
-                <span>Phase 2 complete: Source intelligence + competitive analysis</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-semantic-info-light mt-1">✓</span>
-                <span>10 total assessments generated</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-semantic-info-light mt-1">✓</span>
-                <span>3 service proposals created</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Month 3 */}
+          {/* Phase 3-5 */}
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-semantic-success-light/20 border border-semantic-success-light/30">
-              <span className="text-body-sm text-semantic-success-light font-medium">Month 3</span>
+              <span className="text-body-sm text-semantic-success-light font-medium">Phase 3-5 (Weeks 12-19)</span>
             </div>
             <ul className="space-y-2 text-body-sm text-text-secondary">
               <li className="flex items-start gap-2">
                 <span className="text-semantic-success-light mt-1">✓</span>
-                <span>Phase 3 complete: Gap analysis + discovery</span>
+                <span>Service delivery foundation + ROI tracking</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-semantic-success-light mt-1">✓</span>
-                <span>First 2 engagements closed ($1.5M+ revenue)</span>
+                <span>Platform feature-complete and production-ready</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-semantic-success-light mt-1">✓</span>
-                <span>Platform ROI validated</span>
+                <span>First engagements closed, ROI validated</span>
               </li>
             </ul>
           </div>

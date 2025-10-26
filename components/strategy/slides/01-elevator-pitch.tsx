@@ -12,23 +12,23 @@ export function ElevatorPitchSlide() {
           <span className="text-body-md text-brand-500 font-semibold">The Ask</span>
         </div>
         <h1 className="text-display-lg text-text-primary">
-          Approve $110k to unlock $1.25M-$3.9M Year 1 net profit stream
+          Approve $153k to unlock $647k-$2.41M Year 1 net profit stream
         </h1>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
           <div className="space-y-2">
             <div className="text-body-sm text-text-muted">Total Investment</div>
-            <div className="text-metric-xl font-mono text-text-primary">$110,540</div>
-            <div className="text-body-xs text-text-secondary">Platform + APIs + enablement</div>
+            <div className="text-metric-xl font-mono text-text-primary">$153,188</div>
+            <div className="text-body-xs text-text-secondary">Audit + Platform + APIs + enablement</div>
           </div>
           <div className="space-y-2">
             <div className="text-body-sm text-text-muted">Break Even</div>
-            <div className="text-metric-xl font-mono text-semantic-warning-light">Month 5-6</div>
+            <div className="text-metric-xl font-mono text-semantic-warning-light">Month 6-7</div>
             <div className="text-body-xs text-text-secondary">1 engagement at $500k</div>
           </div>
           <div className="space-y-2">
             <div className="text-body-sm text-text-muted">Year 1 ROI</div>
-            <div className="text-metric-xl font-mono text-semantic-success-light">10.3x-35.2x</div>
-            <div className="text-body-xs text-text-secondary">Base case: 22.7x</div>
+            <div className="text-metric-xl font-mono text-semantic-success-light">4.2x-15.7x</div>
+            <div className="text-body-xs text-text-secondary">Base case: 10.0x</div>
           </div>
         </div>
       </div>
@@ -81,12 +81,12 @@ export function ElevatorPitchSlide() {
             </div>
             <div className="text-body-sm text-text-muted">Investment</div>
           </div>
-          <div className="text-metric-2xl text-text-primary">$72k</div>
+          <div className="text-metric-2xl text-text-primary">$153k</div>
           <div className="text-body-md text-text-secondary">
-            16-week platform development
+            Phase 0 audit + 16-week platform
           </div>
           <div className="text-body-sm text-text-muted">
-            + $38.5k APIs & infrastructure
+            $45k audit + $68k team + $40k APIs/enablement
           </div>
         </div>
 
@@ -98,12 +98,12 @@ export function ElevatorPitchSlide() {
             </div>
             <div className="text-body-sm text-text-muted">Expected ROI</div>
           </div>
-          <div className="text-metric-2xl text-semantic-success-light">22.7x</div>
+          <div className="text-metric-2xl text-semantic-success-light">10.0x</div>
           <div className="text-body-md text-text-primary">
             Base case return
           </div>
           <div className="text-body-sm text-text-muted">
-            Conservative: 10.3x | Aggressive: 35.2x
+            Conservative: 4.2x | Aggressive: 15.7x
           </div>
         </div>
       </div>

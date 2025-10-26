@@ -11,43 +11,73 @@ export function BusinessCaseSlide() {
           Business Case
         </div>
         <h1 className="text-display-lg text-text-primary">
-          $110k → $1.25M-$3.9M Net Profit
+          $153k → $647k-$2.41M Net Profit
         </h1>
         <p className="text-heading-md text-text-secondary max-w-3xl">
-          Conservative 10.3x ROI with 32% gross margin (Accenture Q3 FY2025 actual)
+          Conservative 4.2x ROI with 32% gross margin (Accenture Q3 FY2025 actual) • Includes Phase 0 audit
         </p>
       </div>
 
-      {/* Investment Breakdown - Red Team Validated */}
+      {/* Investment Breakdown - Updated with Phase 0 */}
       <div className="bg-bg-secondary border border-border rounded-2xl p-6 space-y-4">
         <div className="flex items-center gap-3 pb-4 border-b border-border">
           <DollarSign className="h-5 w-5 text-semantic-warning" />
-          <h3 className="text-heading-sm text-text-primary">Total Investment Required: $110,540</h3>
+          <h3 className="text-heading-sm text-text-primary">Total Investment Required: $153,188</h3>
         </div>
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-body-md text-text-secondary">Platform development (16 weeks)</span>
-            <span className="text-heading-sm text-text-primary font-mono">$72,000</span>
+            <span className="text-body-md text-text-secondary font-semibold">Phase 0: Pre-Implementation Audit & Remediation (3 weeks)</span>
+            <span className="text-heading-sm text-semantic-warning font-mono">$45,000</span>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-body-md text-text-secondary">Infrastructure (Vercel + Supabase, Year 1)</span>
-            <span className="text-heading-sm text-text-primary font-mono">$540</span>
+          <div className="flex items-center justify-between pl-4">
+            <span className="text-body-sm text-text-muted">• Baseline quality audit (code, UI/UX, functional, security)</span>
+            <span className="text-body-sm text-text-muted font-mono">$15,000</span>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-body-md text-text-secondary">Moz API (12 months)</span>
-            <span className="text-heading-sm text-text-primary font-mono">$7,188</span>
+          <div className="flex items-center justify-between pl-4">
+            <span className="text-body-sm text-text-muted">• AI-assisted development remediation (Likely Case)</span>
+            <span className="text-body-sm text-text-muted font-mono">$30,000</span>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-body-md text-text-secondary">Ahrefs API (12 months, enterprise)</span>
-            <span className="text-heading-sm text-text-primary font-mono">$12,000</span>
+          <div className="pt-3 border-t border-border/50 flex items-center justify-between">
+            <span className="text-body-md text-text-secondary font-semibold">Phase 1-5: Implementation Team (16 weeks)</span>
+            <span className="text-heading-sm text-text-primary font-mono">$68,460</span>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-body-md text-text-secondary">Sales enablement (100 hours at $200/hr)</span>
-            <span className="text-heading-sm text-text-primary font-mono">$20,000</span>
+          <div className="flex items-center justify-between pl-4">
+            <span className="text-body-sm text-text-muted">• Senior Full-Stack Engineer (Level 10)</span>
+            <span className="text-body-sm text-text-muted font-mono">$54,400</span>
+          </div>
+          <div className="flex items-center justify-between pl-4">
+            <span className="text-body-sm text-text-muted">• Product Owner (Level 11, part-time)</span>
+            <span className="text-body-sm text-text-muted font-mono">$9,600</span>
+          </div>
+          <div className="flex items-center justify-between pl-4">
+            <span className="text-body-sm text-text-muted">• UX/UI Designer (contract)</span>
+            <span className="text-body-sm text-text-muted font-mono">$2,700</span>
+          </div>
+          <div className="flex items-center justify-between pl-4">
+            <span className="text-body-sm text-text-muted">• QA Specialist (contract)</span>
+            <span className="text-body-sm text-text-muted font-mono">$1,760</span>
+          </div>
+          <div className="pt-3 border-t border-border/50 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-body-md text-text-secondary">Infrastructure (Vercel + Supabase, Year 1)</span>
+              <span className="text-heading-sm text-text-primary font-mono">$540</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-body-md text-text-secondary">Moz API (12 months)</span>
+              <span className="text-heading-sm text-text-primary font-mono">$7,188</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-body-md text-text-secondary">Ahrefs API (12 months, enterprise)</span>
+              <span className="text-heading-sm text-text-primary font-mono">$12,000</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-body-md text-text-secondary">Sales enablement (100 hours at $200/hr)</span>
+              <span className="text-heading-sm text-text-primary font-mono">$20,000</span>
+            </div>
           </div>
           <div className="pt-4 border-t border-border flex items-center justify-between">
             <span className="text-body-md text-text-primary font-semibold">Year 1 Fully-Loaded</span>
-            <span className="text-display-md text-semantic-warning font-mono">$110,540</span>
+            <span className="text-display-md text-semantic-warning font-mono">$153,188</span>
           </div>
         </div>
       </div>
@@ -81,9 +111,13 @@ export function BusinessCaseSlide() {
                   <span className="text-body-sm text-text-muted">Net Profit (32%)</span>
                   <span className="text-body-md text-text-primary font-mono">$800k</span>
                 </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-body-sm text-text-muted">Less Investment</span>
+                  <span className="text-body-md text-text-muted font-mono">-$153k</span>
+                </div>
                 <div className="flex items-center justify-between pt-2 border-t border-border">
                   <span className="text-body-sm text-text-primary font-semibold">ROI</span>
-                  <span className="text-metric-xl text-semantic-success font-mono">10.3x</span>
+                  <span className="text-metric-xl text-semantic-success font-mono">4.2x</span>
                 </div>
               </div>
             </div>
@@ -117,9 +151,13 @@ export function BusinessCaseSlide() {
                   <span className="text-body-sm text-text-muted">Net Profit (32%)</span>
                   <span className="text-body-md text-text-primary font-mono">$1.68M</span>
                 </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-body-sm text-text-muted">Less Investment</span>
+                  <span className="text-body-md text-text-muted font-mono">-$153k</span>
+                </div>
                 <div className="flex items-center justify-between pt-2 border-t border-brand-500/20">
                   <span className="text-body-sm text-text-primary font-semibold">ROI</span>
-                  <span className="text-metric-xl text-semantic-success font-mono">22.7x</span>
+                  <span className="text-metric-xl text-semantic-success font-mono">10.0x</span>
                 </div>
               </div>
             </div>
@@ -150,9 +188,13 @@ export function BusinessCaseSlide() {
                   <span className="text-body-sm text-text-muted">Net Profit (32%)</span>
                   <span className="text-body-md text-text-primary font-mono">$2.56M</span>
                 </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-body-sm text-text-muted">Less Investment</span>
+                  <span className="text-body-md text-text-muted font-mono">-$153k</span>
+                </div>
                 <div className="flex items-center justify-between pt-2 border-t border-border">
                   <span className="text-body-sm text-text-primary font-semibold">ROI</span>
-                  <span className="text-metric-xl text-semantic-success font-mono">35.2x</span>
+                  <span className="text-metric-xl text-semantic-success font-mono">15.7x</span>
                 </div>
               </div>
             </div>
@@ -194,11 +236,11 @@ export function BusinessCaseSlide() {
           <div className="space-y-2">
             <div className="text-body-sm text-text-muted">Break Even Point</div>
             <div className="text-display-md text-text-primary">1 engagement at $500k</div>
-            <div className="text-body-md text-text-secondary">Net profit (32%): $160k covers $110k investment with $50k surplus</div>
+            <div className="text-body-md text-text-secondary">Net profit (32%): $160k covers $153k investment with $7k surplus</div>
           </div>
           <div className="text-right space-y-2">
             <div className="text-body-sm text-text-muted">Timeline</div>
-            <div className="text-metric-2xl text-semantic-success font-mono">Month 5-6</div>
+            <div className="text-metric-2xl text-semantic-success font-mono">Month 6-7</div>
           </div>
         </div>
       </div>

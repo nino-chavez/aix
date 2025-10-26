@@ -5,7 +5,24 @@ import { Calendar, Target, CheckCircle, TrendingUp, Zap } from 'lucide-react'
 export function LaunchPlanSlide() {
   const weeks = [
     {
-      period: 'Weeks 1-4',
+      period: 'Weeks 1-3',
+      phase: 'Phase 0',
+      title: 'Pre-Implementation Audit & Remediation',
+      builds: [
+        'Code quality audit (TypeScript, architecture, testing)',
+        'UI/UX audit (usability testing with 3-5 consultants)',
+        'Functional audit (edge cases, multi-tenant RLS)',
+        'Security audit (penetration testing, privilege escalation)'
+      ],
+      delivers: [
+        'Baseline quality report (0-100 score)',
+        'Go/No-Go decision with remediation plan',
+        'Critical fixes implemented (technical debt, security gaps)'
+      ],
+      color: 'semantic-warning'
+    },
+    {
+      period: 'Weeks 4-7',
       phase: 'Month 1',
       title: 'AEO Readiness Score MVP',
       builds: [
@@ -20,7 +37,7 @@ export function LaunchPlanSlide() {
       color: 'brand-500'
     },
     {
-      period: 'Weeks 5-8',
+      period: 'Weeks 8-11',
       phase: 'Month 2',
       title: 'Intelligence Layer',
       builds: [
@@ -35,7 +52,7 @@ export function LaunchPlanSlide() {
       color: 'semantic-info'
     },
     {
-      period: 'Weeks 9-12',
+      period: 'Weeks 12-15',
       phase: 'Month 3',
       title: 'Service Delivery Foundation',
       builds: [
@@ -50,7 +67,7 @@ export function LaunchPlanSlide() {
       color: 'semantic-success'
     },
     {
-      period: 'Weeks 13-16',
+      period: 'Weeks 16-19',
       phase: 'Month 4',
       title: 'Pilot Support & Polish',
       builds: [
@@ -74,10 +91,10 @@ export function LaunchPlanSlide() {
           Launch Plan
         </div>
         <h1 className="text-display-lg text-text-primary">
-          16-Week Platform Development
+          19-Week Development Timeline
         </h1>
         <p className="text-heading-md text-text-secondary max-w-3xl">
-          Separated from business ramp (consultant training + sales happens in parallel)
+          Phase 0 audit (3 weeks) + 16-week platform development • Business ramp happens in parallel
         </p>
       </div>
 
@@ -183,9 +200,9 @@ export function LaunchPlanSlide() {
         <div className="flex items-start gap-3">
           <Zap className="h-5 w-5 text-semantic-info flex-shrink-0 mt-0.5" />
           <div className="space-y-2">
-            <h3 className="text-heading-sm text-text-primary">Red Team Validation: Timeline Clarity</h3>
+            <h3 className="text-heading-sm text-text-primary">Phase 0: Why Audit First?</h3>
             <p className="text-body-sm text-text-secondary">
-              16-week <span className="text-text-primary font-medium">platform development</span> (this timeline) is separate from Months 4-9 <span className="text-text-primary font-medium">business ramp</span> (consultant training, sales generation). Engineering completes Week 16, then hands off to trained consultants for service delivery.
+              Current prototype built by solo engineer using AI coding agents (Claude Code, Cursor). Professional team requires baseline quality assessment (code, UI/UX, functional, security) to identify technical debt and security vulnerabilities before $108k implementation investment. 19-week total timeline = 3 weeks audit + 16 weeks platform development.
             </p>
           </div>
         </div>
