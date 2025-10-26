@@ -20,7 +20,6 @@ import type {
   EnrichedCitationSource,
   CitationDiversityMetrics,
   SourceRecommendation,
-  AuthorityTier,
 } from '@/types/citation-source';
 
 /**
@@ -38,7 +37,7 @@ function normalizeDomain(domain: string): string {
  * Extract unique domains from query executions
  */
 async function extractDomainsFromQueryExecutions(
-  organizationId: string,
+  _organizationId: string,
   queryIds: string[]
 ): Promise<string[]> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;

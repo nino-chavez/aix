@@ -6,8 +6,8 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
-import { fetchMozMetrics, batchFetchMozMetrics, isMozConfigured } from '@/lib/api/moz-client';
-import { fetchAhrefsMetrics, batchFetchAhrefsMetrics, isAhrefsConfigured } from '@/lib/api/ahrefs-client';
+import { batchFetchMozMetrics, isMozConfigured } from '@/lib/api/moz-client';
+import { batchFetchAhrefsMetrics, isAhrefsConfigured } from '@/lib/api/ahrefs-client';
 import type {
   DomainCitation,
   SourceEnrichmentInput,
