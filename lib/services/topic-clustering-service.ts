@@ -5,6 +5,7 @@
  * Supports k-means, hierarchical, and manual clustering methods.
  */
 
+import 'openai/shims/node';
 import { createClient } from '@/lib/supabase/server';
 import OpenAI from 'openai';
 

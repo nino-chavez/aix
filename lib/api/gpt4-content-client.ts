@@ -5,6 +5,7 @@
  * Fallback content generation using OpenAI GPT-4 when Claude is unavailable.
  */
 
+import 'openai/shims/node';
 import OpenAI from 'openai';
 import type {
   ContentPrompt,
