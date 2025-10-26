@@ -10,13 +10,20 @@
 
 ## Executive Summary
 
-**Goal:** Take AIQ from 80-85% working prototype to production-ready consultant platform in 16 weeks
+**Goal:** Take AIQ from AI-assisted solo development prototype to production-ready consultant platform
 
-**Current State:** Functional multi-LLM platform with core infrastructure (Next.js, TypeScript, Supabase, RLS)
+**Current State:** Functional multi-LLM platform with core infrastructure (Next.js, TypeScript, Supabase, RLS) developed by solo engineer using AI coding agents
 
-**Gap to Production:** 15-20% enhancement needed (AEO Score engine, competitive benchmarking, white-label reporting, enhanced query generation)
+**Critical Context:** AI-assisted development requires **comprehensive baseline audit** before professional team handoff to identify technical debt, usability gaps, and security vulnerabilities
 
-**Resource Requirement:** Cross-functional team spanning 7 SDLC disciplines with appropriate career levels for internal consulting firm deployment
+**Revised Approach:**
+
+- **Phase 0 (NEW):** Pre-Implementation Audit & Remediation (2-4 weeks, $20k-$70k)
+- **Phase 1-5:** Feature Implementation (16 weeks, $108k)
+
+**Gap to Production:** Unknown until audit complete (estimated 15-20% enhancement + unknown remediation work)
+
+**Resource Requirement:** Cross-functional team spanning 7 SDLC disciplines + audit team for baseline assessment
 
 ---
 
@@ -395,7 +402,38 @@
 
 ## Part 4: Total Investment Calculation
 
-### Team Costs (16 Weeks)
+### Phase 0: Pre-Implementation Audit & Remediation (NEW)
+
+**Context:** AI-assisted solo development requires baseline quality assessment before professional team takeover
+
+**Audit Team (2-4 weeks):**
+
+| Role | Hours | Rate | Cost | Purpose |
+|------|-------|------|------|---------|
+| **Senior Engineer (L10)** | 40-120 | $85/hr | $3,400-$10,200 | Code quality audit, architectural remediation |
+| **UX/UI Designer (Contract)** | 40-80 | $45/hr | $1,800-$3,600 | UI/UX audit, usability testing, design fixes |
+| **QA Engineer (Contract)** | 60-80 | $22/hr | $1,320-$1,760 | Functional audit, edge case testing, load testing |
+| **Security Consultant** | 20-40 | $150/hr | $3,000-$6,000 | Security audit, penetration testing, RLS validation |
+| **PHASE 0 TOTAL** | **160-320** | | **$9,520-$21,560** | 2-4 weeks baseline assessment + remediation |
+
+**Expected Outcomes:**
+
+- Baseline Quality Score (0-100) across 4 dimensions (Code, UI/UX, Functional, Security)
+- Prioritized remediation backlog (critical, high, medium, low)
+- Go/No-Go decision (Proceed with Phase 1-5 vs. Restart from scratch)
+
+**Budget Scenarios:**
+
+- **Best Case (90-100 baseline):** $15k remediation (1-2 weeks)
+- **Likely Case (70-89 baseline):** $30k remediation (2-3 weeks)
+- **Worst Case (50-69 baseline):** $50k remediation (3-4 weeks)
+- **Restart (0-49 baseline):** Scrap current code, restart Phase 1 with oversight
+
+**See:** [PRE_IMPLEMENTATION_AUDIT_FRAMEWORK.md](./PRE_IMPLEMENTATION_AUDIT_FRAMEWORK.md) for complete audit methodology
+
+---
+
+### Phase 1-5: Feature Implementation Team Costs (16 Weeks)
 
 | Component | Hours | Rate | Cost | % of Budget |
 |-----------|-------|------|------|-------------|
@@ -416,15 +454,33 @@
 | **Sales Enablement** | $200/hr | 100 hours | $20,000 |
 | **TOTAL ADDITIONAL** | | | **$39,728** |
 
-### **Grand Total Investment (Year 1)**
+### **Grand Total Investment (Year 1) - REVISED WITH PHASE 0**
 
-| Category | Cost |
-|----------|------|
-| Team (16 weeks) | $68,460 |
-| Infrastructure (12 months) | $540 |
-| APIs (12 months) | $19,188 |
-| Sales Enablement | $20,000 |
-| **TOTAL YEAR 1** | **$108,188** |
+**Two-Phase Approach:**
+
+| Phase | Category | Cost | Timeline |
+|-------|----------|------|----------|
+| **PHASE 0** | Audit & Remediation | $20,000-$70,000 | 2-4 weeks |
+| **PHASE 1-5** | Implementation Team (16 weeks) | $68,460 | 16 weeks |
+| **PHASE 1-5** | Infrastructure (12 months) | $540 | Year 1 |
+| **PHASE 1-5** | APIs (12 months) | $19,188 | Year 1 |
+| **PHASE 1-5** | Sales Enablement | $20,000 | 100 hours |
+| | **PHASE 1-5 SUBTOTAL** | **$108,188** | 16 weeks |
+| | **TOTAL YEAR 1 (with Phase 0)** | **$128,188-$178,188** | 18-20 weeks |
+
+**Budget Recommendation:**
+
+- **Approve:** $138k total ($30k Phase 0 + $108k Phase 1-5)
+- **Covers:** Likely Case scenario (70-89 baseline quality)
+- **Contingency:** Request additional $20k-$40k if audit reveals Worst Case or Restart needed
+
+**Revised ROI (with Phase 0 included):**
+
+| Scenario | Investment | Net Profit | ROI |
+|----------|------------|------------|-----|
+| **Conservative** (50% conversion, $500k avg) | $138k | $662k | **4.8x** |
+| **Base Case** (70% conversion, $750k avg) | $138k | $1.54M | **11.2x** |
+| **Aggressive** (80% conversion, $1M avg) | $138k | $2.42M | **17.5x** |
 
 ---
 
