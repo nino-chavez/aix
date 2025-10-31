@@ -10,6 +10,7 @@ let bossInstance: PgBoss | null = null;
 
 /**
  * Get or create pg-boss instance
+ * Ensures required queues exist before returning
  */
 export async function getBoss(): Promise<PgBoss> {
   if (!bossInstance) {
@@ -27,6 +28,18 @@ export async function getBoss(): Promise<PgBoss> {
 
     await bossInstance.start();
     console.log('pg-boss client started');
+
+    // Ensure required queues exist
+    // pg-boss creates queues automatically when workers call work(),
+    // but in production the web app may try to send before worker starts
+    try {
+      await bossInstance.createQueue('batch-execution');
+      console.log('pg-boss queue "batch-execution" ensured');
+    } catch (error) {
+      // Queue might already exist (created by worker), that's ok
+      // Only log as warning, not error
+      console.warn('pg-boss queue creation warning (queue may already exist):', error);
+    }
   }
 
   return bossInstance;
