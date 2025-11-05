@@ -299,7 +299,7 @@ describe('Content Generation API Integration', () => {
     it('should complete content generation within reasonable time', async () => {
       const startTime = Date.now();
 
-      const response = await fetch(`${API_BASE_URL}/api/content/briefs/${testBriefId}/generate`, {
+      await fetch(`${API_BASE_URL}/api/content/briefs/${testBriefId}/generate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -317,7 +317,7 @@ describe('Content Generation API Integration', () => {
     it('should handle auto-save updates quickly', async () => {
       const startTime = Date.now();
 
-      const response = await fetch(`${API_BASE_URL}/api/content/${testGenerationId}`, {
+      await fetch(`${API_BASE_URL}/api/content/${testGenerationId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

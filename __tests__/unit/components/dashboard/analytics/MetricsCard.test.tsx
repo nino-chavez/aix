@@ -2,9 +2,12 @@
  * Tests for MetricsCard component
  */
 
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
+import * as RTL from '@testing-library/react';
 import { MetricsCard } from '@/components/dashboard/analytics/MetricsCard';
 import { BarChart3Icon } from 'lucide-react';
+
+const { screen } = RTL;
 
 describe('MetricsCard', () => {
   it('should render label and value', () => {
@@ -32,7 +35,7 @@ describe('MetricsCard', () => {
   });
 
   it('should render icon when provided', () => {
-    const { container } = render(
+    render(
       <MetricsCard
         label="Total Citations"
         value="2,847"

@@ -200,7 +200,7 @@ test.describe('Content Gap Analysis Workflow', () => {
     });
 
     // Click through tabs
-    await page.click('button[role="tab"]', { hasText: /Short-term/i });
+    await page.locator('button[role="tab"]', { hasText: /Short-term/i }).click();
     await page.waitForTimeout(300);
 
     await page.screenshot({
@@ -208,7 +208,7 @@ test.describe('Content Gap Analysis Workflow', () => {
       fullPage: false,
     });
 
-    await page.click('button[role="tab"]', { hasText: /Long-term/i });
+    await page.locator('button[role="tab"]', { hasText: /Long-term/i }).click();
     await page.waitForTimeout(300);
 
     await page.screenshot({

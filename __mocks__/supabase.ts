@@ -43,6 +43,8 @@ export class MockSupabaseClient {
 class MockQueryBuilder {
   private mockData: Map<string, MockSupabaseQuery>;
   private currentTable: string = '';
+  // selectFields is reserved for future use
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   private selectFields: string = '*';
   private filters: Map<string, any> = new Map();
   private orderColumn: string | null = null;
@@ -138,7 +140,10 @@ class MockQueryBuilder {
   /**
    * Execute the query and return mock data
    */
-  then(resolve: Function, reject?: Function) {
+  then<TResult1 = MockSupabaseQuery, TResult2 = never>(
+    resolve?: ((value: MockSupabaseQuery) => TResult1 | PromiseLike<TResult1>) | null,
+    reject?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | null
+  ): Promise<TResult1 | TResult2> {
     const mockResponse = this.mockData.get(this.currentTable);
 
     if (!mockResponse) {
@@ -174,7 +179,7 @@ class MockQueryBuilder {
       }
     }
 
-    const result = {
+    const result: MockSupabaseQuery = {
       data: this.headOption ? null : data,
       error,
       count: this.countOption ? (Array.isArray(data) ? data.length : 0) : undefined,

@@ -3,7 +3,7 @@
  * Captures screenshots and analyzes page flow
  */
 
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
 import path from 'path';
 
 const SCREENSHOTS_DIR = path.join(__dirname, '../../screenshots/generate-audit');

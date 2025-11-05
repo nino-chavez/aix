@@ -150,7 +150,7 @@ export default async function AssessmentsPage() {
                 <p className="text-body-md text-semantic-error">{benchmarkError}</p>
               ) : !organization.your_domain ? (
                 <p className="text-body-md text-muted-foreground">
-                  Add your organization's domain in Settings to enable competitive benchmarking.
+                  Add your organization&apos;s domain in Settings to enable competitive benchmarking.
                 </p>
               ) : competitorDomains.length === 0 ? (
                 <p className="text-body-md text-muted-foreground">
@@ -165,7 +165,7 @@ export default async function AssessmentsPage() {
       {/* Informational Section */}
       <div className="mt-12 grid gap-6 md:grid-cols-2">
         <div className="rounded-lg border border-border bg-card p-6">
-          <h3 className="text-heading-sm mb-3">How It's Calculated</h3>
+          <h3 className="text-heading-sm mb-3">How It&apos;s Calculated</h3>
           <div className="space-y-2 text-body-sm text-muted-foreground">
             <p>
               <strong className="text-foreground">Visibility (30%):</strong> How often your brand

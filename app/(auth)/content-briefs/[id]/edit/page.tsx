@@ -41,6 +41,7 @@ export default function ContentEditorPage() {
     if (briefId && contentId) {
       fetchData();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [briefId, contentId]);
 
   const fetchData = async () => {
