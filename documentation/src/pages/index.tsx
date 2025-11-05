@@ -3,7 +3,6 @@ import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
-import BrowserOnly from '@docusaurus/BrowserOnly';
 
 // SVG Icon Components
 const RocketIcon = () => (
@@ -36,31 +35,28 @@ const SettingsIcon = () => (
   </svg>
 );
 
-// HomePage component that can use color mode (client-side only)
-function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
+function HomePageContent(): ReactNode {
   return (
     <div style={{
         minHeight: '100vh',
-        background: isDark ? '#000000' : '#FFFFFF',
-        color: isDark ? '#FFFFFF' : '#000000',
+        background: '#FFFFFF',
+        color: '#000000',
         position: 'relative',
         overflowX: 'hidden'
       }}>
-        {/* Vercel-style grid background */}
+        {/* Subtle grid background */}
         <div
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundImage: isDark
-              ? 'linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)'
-              : 'linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px)',
+            backgroundImage: 'linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px)',
             backgroundSize: '50px 50px',
             pointerEvents: 'none',
             zIndex: 0
           }}
         />
 
-        {/* Gradient orbs */}
+        {/* Subtle gradient orbs */}
         <div
           style={{
             position: 'fixed',
@@ -68,7 +64,7 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
             height: '600px',
             borderRadius: '50%',
             filter: 'blur(100px)',
-            opacity: isDark ? 0.15 : 0.08,
+            opacity: 0.08,
             pointerEvents: 'none',
             zIndex: 0,
             background: 'linear-gradient(to bottom right, #3b82f6, #9333ea)',
@@ -83,7 +79,7 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
             height: '600px',
             borderRadius: '50%',
             filter: 'blur(100px)',
-            opacity: isDark ? 0.15 : 0.08,
+            opacity: 0.08,
             pointerEvents: 'none',
             zIndex: 0,
             background: 'linear-gradient(to bottom right, #ec4899, #9333ea)',
@@ -99,13 +95,13 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
               display: 'inline-block',
               marginBottom: '2rem',
               padding: '0.5rem 1.5rem',
-              background: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(91, 124, 255, 0.1)',
-              border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(91, 124, 255, 0.2)',
+              background: 'rgba(91, 124, 255, 0.1)',
+              border: '1px solid rgba(91, 124, 255, 0.2)',
               borderRadius: '9999px',
               fontSize: '0.875rem',
               fontWeight: 600,
               letterSpacing: '0.05em',
-              color: isDark ? 'rgba(255, 255, 255, 0.9)' : '#5B7CFF'
+              color: '#5B7CFF'
             }}>
               AIQ DOCUMENTATION
             </div>
@@ -115,9 +111,7 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
               fontWeight: 700,
               marginBottom: '1.5rem',
               lineHeight: 1.1,
-              background: isDark
-                ? 'linear-gradient(to bottom, #FFFFFF, rgba(255, 255, 255, 0.7))'
-                : 'linear-gradient(to bottom, #000000, rgba(0, 0, 0, 0.7))',
+              background: 'linear-gradient(to bottom, #000000, rgba(0, 0, 0, 0.7))',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text'
@@ -127,7 +121,7 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
 
             <p style={{
               fontSize: '1.5rem',
-              color: isDark ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)',
+              color: 'rgba(0, 0, 0, 0.7)',
               fontWeight: 400,
               maxWidth: '800px',
               margin: '0 auto',
@@ -173,8 +167,8 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
                   textDecoration: 'none',
                   color: 'inherit',
                   borderRadius: '12px',
-                  border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(0, 0, 0, 0.1)',
-                  background: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.02)',
+                  border: '1px solid rgba(0, 0, 0, 0.1)',
+                  background: 'rgba(0, 0, 0, 0.02)',
                   padding: '2rem',
                   transition: 'all 0.3s ease',
                   position: 'relative',
@@ -208,13 +202,13 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
                     fontSize: '1.5rem',
                     fontWeight: 600,
                     marginBottom: '0.75rem',
-                    color: isDark ? '#FFFFFF' : '#000000'
+                    color: '#000000'
                   }}>
                     {item.title}
                   </h3>
                   <p style={{
                     fontSize: '1rem',
-                    color: isDark ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)',
+                    color: 'rgba(0, 0, 0, 0.7)',
                     lineHeight: 1.6,
                     margin: 0
                   }}>
@@ -230,15 +224,15 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
             {/* Workflows */}
             <div style={{
               borderRadius: '12px',
-              border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(0, 0, 0, 0.1)',
-              background: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.02)',
+              border: '1px solid rgba(0, 0, 0, 0.1)',
+              background: 'rgba(0, 0, 0, 0.02)',
               padding: '2.5rem'
             }}>
               <h2 style={{
                 fontSize: '1.75rem',
                 fontWeight: 600,
                 marginBottom: '1.5rem',
-                color: isDark ? '#FFFFFF' : '#000000'
+                color: '#000000'
               }}>
                 End-to-End Workflows
               </h2>
@@ -257,7 +251,7 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
                         padding: '0.75rem',
                         borderRadius: '8px',
                         textDecoration: 'none',
-                        color: isDark ? 'rgba(255, 255, 255, 0.8)' : 'rgba(0, 0, 0, 0.8)',
+                        color: 'rgba(0, 0, 0, 0.8)',
                         fontSize: '1rem',
                         transition: 'all 0.2s ease'
                       }}
@@ -276,15 +270,15 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
             {/* Developer Resources */}
             <div style={{
               borderRadius: '12px',
-              border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(0, 0, 0, 0.1)',
-              background: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.02)',
+              border: '1px solid rgba(0, 0, 0, 0.1)',
+              background: 'rgba(0, 0, 0, 0.02)',
               padding: '2.5rem'
             }}>
               <h2 style={{
                 fontSize: '1.75rem',
                 fontWeight: 600,
                 marginBottom: '1.5rem',
-                color: isDark ? '#FFFFFF' : '#000000'
+                color: '#000000'
               }}>
                 Developer Resources
               </h2>
@@ -304,7 +298,7 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
                         padding: '0.75rem',
                         borderRadius: '8px',
                         textDecoration: 'none',
-                        color: isDark ? 'rgba(255, 255, 255, 0.8)' : 'rgba(0, 0, 0, 0.8)',
+                        color: 'rgba(0, 0, 0, 0.8)',
                         fontSize: '1rem',
                         transition: 'all 0.2s ease'
                       }}
@@ -332,8 +326,8 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
             textAlign: 'center',
             padding: '4rem 2rem',
             borderRadius: '16px',
-            border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(0, 0, 0, 0.1)',
-            background: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.02)',
+            border: '1px solid rgba(0, 0, 0, 0.1)',
+            background: 'rgba(0, 0, 0, 0.02)',
             position: 'relative',
             overflow: 'hidden'
           }}>
@@ -343,22 +337,20 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
               left: 0,
               right: 0,
               height: '1px',
-              background: isDark
-                ? 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent)'
-                : 'linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.2), transparent)'
+              background: 'linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.2), transparent)'
             }} />
 
             <h2 style={{
               fontSize: '2rem',
               fontWeight: 600,
               marginBottom: '1rem',
-              color: isDark ? '#FFFFFF' : '#000000'
+              color: '#000000'
             }}>
               Ready to get started?
             </h2>
             <p style={{
               fontSize: '1.125rem',
-              color: isDark ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)',
+              color: 'rgba(0, 0, 0, 0.7)',
               marginBottom: '2rem',
               maxWidth: '600px',
               margin: '0 auto 2rem'
@@ -399,9 +391,9 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
                   justifyContent: 'center',
                   padding: '1rem 2rem',
                   background: 'transparent',
-                  border: isDark ? '1px solid rgba(255, 255, 255, 0.2)' : '1px solid rgba(0, 0, 0, 0.2)',
+                  border: '1px solid rgba(0, 0, 0, 0.2)',
                   borderRadius: '8px',
-                  color: isDark ? 'rgba(255, 255, 255, 0.9)' : 'rgba(0, 0, 0, 0.9)',
+                  color: 'rgba(0, 0, 0, 0.9)',
                   fontWeight: 600,
                   textDecoration: 'none',
                   fontSize: '1rem',
@@ -418,14 +410,14 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
         {/* Custom hover styles */}
         <style>{`
           .docs-card:hover {
-            background: ${isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)'} !important;
+            background: rgba(0, 0, 0, 0.05) !important;
             border-color: rgba(91, 124, 255, 0.3) !important;
             transform: translateY(-4px);
-            box-shadow: 0 10px 20px -5px ${isDark ? 'rgba(0, 0, 0, 0.4)' : 'rgba(0, 0, 0, 0.1)'};
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
           }
 
           .workflow-link:hover {
-            background: ${isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(91, 124, 255, 0.05)'} !important;
+            background: rgba(91, 124, 255, 0.05) !important;
             color: #5B7CFF !important;
           }
 
@@ -437,8 +429,8 @@ function HomePageContent({isDark}: {isDark: boolean}): ReactNode {
           }
 
           .secondary-button:hover {
-            background: ${isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)'} !important;
-            border-color: ${isDark ? 'rgba(255, 255, 255, 0.3)' : 'rgba(0, 0, 0, 0.3)'} !important;
+            background: rgba(0, 0, 0, 0.05) !important;
+            border-color: rgba(0, 0, 0, 0.3) !important;
             transform: translateY(-2px);
           }
         `}</style>
@@ -453,14 +445,7 @@ export default function Home(): ReactNode {
     <Layout
       title="Documentation"
       description="Comprehensive documentation for AIQ - Answer Intelligence Quotient platform">
-      <BrowserOnly fallback={<HomePageContent isDark={true} />}>
-        {() => {
-          // Import color mode hook only on client side
-          const {useColorMode} = require('@docusaurus/theme-common');
-          const {colorMode} = useColorMode();
-          return <HomePageContent isDark={colorMode === 'dark'} />;
-        }}
-      </BrowserOnly>
+      <HomePageContent />
     </Layout>
   );
 }

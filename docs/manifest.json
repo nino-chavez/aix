@@ -1,0 +1,165 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2025-01-09T00:00:00Z",
+  "gitCommit": "a40e412744c9baad17b2da64ae5f92d71da4b6e9",
+  "files": [
+    {
+      "path": "docs/strategy/00_STRATEGY_KIT_ELEVATOR_PITCH.md",
+      "category": "strategy",
+      "type": "strategy-doc",
+      "status": "active",
+      "lastUpdated": "2025-10-26",
+      "references": [
+        "docs/strategy/INDEX.md",
+        "docs/strategy/03_EXECUTIVE_BRIEFING.md"
+      ],
+      "generated": false,
+      "usedBy": ["app/strategy/page.tsx", "components/strategy/slides/01-elevator-pitch.tsx"]
+    },
+    {
+      "path": "docs/strategy/INDEX.md",
+      "category": "strategy",
+      "type": "index",
+      "status": "active",
+      "lastUpdated": "2025-10-26",
+      "references": [],
+      "generated": false,
+      "description": "Navigation guide for all strategy documents"
+    },
+    {
+      "path": "docs/DOCUMENTATION_AUDIT_REPORT.md",
+      "category": "meta",
+      "type": "audit-report",
+      "status": "active",
+      "lastUpdated": "2025-01-09",
+      "references": [],
+      "generated": true,
+      "description": "Comprehensive documentation audit report"
+    }
+  ],
+  "structure": {
+    "root": ["README.md", "CONTRIBUTING.md", "CLAUDE.md"],
+    "docs": {
+      "strategy": ["00_STRATEGY_KIT_ELEVATOR_PITCH.md", "01_RED_TEAM_STRATEGIC_VALIDATION.md", "02_STRATEGIC_OVERVIEW.md", "03_EXECUTIVE_BRIEFING.md", "04_COMPETITIVE_INTELLIGENCE.md", "05_SALES_PLAYBOOK.md", "06_SERVICE_FRAMEWORK.md", "07_DELIVERY_MODEL.md", "08_PRICING_VALUE.md", "09_PLATFORM_ROADMAP.md", "10_TECHNICAL_ARCHITECTURE.md", "11_FEATURE_PRIORITIES.md", "12_SUCCESS_CRITERIA.md", "13_UAT_FRAMEWORK.md", "14_PILOT_PLAN.md", "INDEX.md", "INTERNAL_RESOURCE_PLANNING.md"],
+      "guides": ["async-batch-architecture.md", "model-configuration.md", "cleanup-seed-data.md"],
+      "setup": ["vercel-deployment-guide.md", "google-oauth-quickstart.md", "google-oauth-setup.md"],
+      "architecture": ["README.md", "ARCHITECTURE.md", "ARCHITECTURE_ENHANCEMENT.md", "ARCHITECTURE_FIX.md"],
+      "api": ["README.md"],
+      "deployment": ["DEPLOYMENT_GUIDE.md", "DEPLOYMENT_CHECKLIST.md", "SUPABASE_SETUP.md", "MONITORING_SETUP.md", "DOCUMENTATION_DEPLOYMENT.md"],
+      "development": ["DEVELOPER_GUIDE.md", "CODE_REVIEW_CHECKLIST.md", "TESTING_CHECKLIST.md", "PERFORMANCE_OPTIMIZATION.md", "SESSION_LOG_PHASE_12.md", "SESSION_LOG_PHASE_2_CODE_REVIEW.md"],
+      "decisions": ["ADR-001-realtime-query-status-updates.md"],
+      "archive": ["fixes/", "plans/", "rebranding/", "phases/", "project-management/", "features/"]
+    },
+    "documentation": {
+      "getting-started": ["installation.md", "configuration.md", "quick-start.md"],
+      "user-guide": ["analytics.md", "audit-logs.md", "budget-management.md", "citation-tracking.md", "competitive-analysis.md", "content-strategy.md", "cost-management.md", "dashboard.md", "organization-settings.md", "query-execution.md", "query-generation.md", "query-library.md", "reports-exports.md", "scheduled-reports.md", "team-management.md"],
+      "concepts": ["aeo-geo.md", "citation-tracking.md", "llm-providers.md", "query-types.md"],
+      "workflows": ["competitive-analysis.md", "content-strategy.md", "query-discovery.md"],
+      "developer-guide": ["scheduled-reports-api.md"],
+      "troubleshooting": ["common-issues.md", "faq.md"]
+    },
+    "project-docs": {
+      "architecture": ["ARCHITECTURE.md", "ARCHITECTURE_ENHANCEMENT.md", "ARCHITECTURE_FIX.md"],
+      "deployment": ["DEPLOYMENT_CHECKLIST.md", "DEPLOYMENT_GUIDE.md", "DOCUMENTATION_DEPLOYMENT.md", "MONITORING_SETUP.md", "SUPABASE_SETUP.md"],
+      "development": ["CODE_REVIEW_CHECKLIST.md", "DEVELOPER_GUIDE.md", "PERFORMANCE_OPTIMIZATION.md", "SESSION_LOG_PHASE_12.md", "SESSION_LOG_PHASE_2_CODE_REVIEW.md", "TESTING_CHECKLIST.md"],
+      "decisions": ["ADR-001-realtime-query-status-updates.md"],
+      "features": ["ACCESSIBILITY_AUDIT.md", "ADMIN_FEATURES_SPEC.md", "DESIGN_IMPLEMENTATION_STARTER.md", "DESIGN_TRANSFORMATION_GUIDE.md", "PHASE_18_SUMMARY.md", "SCHEDULED_REPORTS.md"],
+      "phases": ["00-OVERVIEW.md", "06-TECHNICAL-REFERENCE.md", "BUDGET_ALERTS_SETUP.md", "BUDGET_ENFORCEMENT_FLOW.md", "PHASES_14_15_COMPLETE.md", "PHASE_13_SPRINT_3_COMPLETE.md", "PHASE_14_COMPLETE.md", "PHASE_14_SPRINT_1_PLAN.md", "PHASE_14_SPRINT_2_PLAN.md", "PHASE_14_SPRINT_3_PLAN.md", "PHASE_15_PLAN.md", "PHASE_16_COMPLETE.md", "PHASE_16_PLAN.md", "PHASE_19_PLAN.md", "PHASE_20_PLAN.md", "PHASE_21_PLAN.md", "PHASE_22_23_24_25_OVERVIEW.md", "README.md"],
+      "project-management": ["CURRENT_STATUS.md", "DEVELOPMENT_MILESTONES.md", "DOCUMENTATION_GAP_CLOSURE_REPORT.md", "DOCUMENTATION_PLAN.md", "GAP_ANALYSIS.md", "GATE_3_COMPLETION_REPORT.md", "MILESTONES.md", "PHASE_13_IMPLEMENTATION.md", "PHASE_13_SPRINT_1_COMPLETE.md", "PHASE_13_SPRINT_2_PLAN.md", "PHASE_13_SPRINT_3_PLAN.md", "PHASE_13_TECHNICAL_DEBT.md", "PHASE_19_COMPLETION_REPORT.md", "PHASE_19_SUMMARY.md", "PHASE_1_OPTIMIZATION_RESULTS.md", "PHASE_20_COMPLETE.md", "PHASE_20_SPRINT_1_COMPLETE.md", "PHASE_20_SPRINT_2_COMPLETE.md", "PHASE_20_SPRINT_3_COMPLETE.md", "PHASE_21_COMPLETE.md", "PHASE_21_SPRINT_1_COMPLETE.md", "PHASE_22_PLAN.md", "PHASE_2_COMPLETION_REPORT.md", "PHASE_3B_COMPLETION_REPORT.md", "PHASE_3_COMPLETION_REPORT.md", "PHASE_3_GATE_1_STRATEGIC_APPROVAL.md", "PHASE_4_COMPLETION_REPORT.md", "PHASE_5_COMPLETION_REPORT.md", "PHASE_6_STATUS_REPORT.md", "PHASE_7_COMPLETION_REPORT.md", "PHASE_8_COMPLETION_REPORT.md", "PRODUCT_ROADMAP.md", "PROJECT_STATUS_2025-10-09.md", "PROJECT_STATUS_CURRENT.md"]
+    }
+  },
+  "strategyRouteMapping": {
+    "route": "/strategy",
+    "component": "components/strategy/strategy-deck.tsx",
+    "slides": [
+      {
+        "slideId": "elevator-pitch",
+        "component": "components/strategy/slides/01-elevator-pitch.tsx",
+        "markdownDoc": "docs/strategy/00_STRATEGY_KIT_ELEVATOR_PITCH.md",
+        "status": "documented"
+      },
+      {
+        "slideId": "the-problem",
+        "component": "components/strategy/slides/02-the-problem.tsx",
+        "markdownDoc": "docs/strategy/02_STRATEGIC_OVERVIEW.md",
+        "status": "documented"
+      },
+      {
+        "slideId": "the-opportunity",
+        "component": "components/strategy/slides/03-the-opportunity.tsx",
+        "markdownDoc": "docs/strategy/03_EXECUTIVE_BRIEFING.md",
+        "status": "documented"
+      },
+      {
+        "slideId": "secret-weapon",
+        "component": "components/strategy/slides/04-secret-weapon.tsx",
+        "markdownDoc": "docs/strategy/04_COMPETITIVE_INTELLIGENCE.md",
+        "status": "documented"
+      },
+      {
+        "slideId": "competitive-advantage",
+        "component": "components/strategy/slides/05-competitive-advantage.tsx",
+        "markdownDoc": "docs/strategy/04_COMPETITIVE_INTELLIGENCE.md",
+        "status": "documented"
+      },
+      {
+        "slideId": "business-case",
+        "component": "components/strategy/slides/06-business-case.tsx",
+        "markdownDoc": "docs/strategy/03_EXECUTIVE_BRIEFING.md",
+        "status": "documented"
+      },
+      {
+        "slideId": "service-offering",
+        "component": "components/strategy/slides/07-service-offering.tsx",
+        "markdownDoc": "docs/strategy/06_SERVICE_FRAMEWORK.md",
+        "status": "documented"
+      },
+      {
+        "slideId": "launch-plan",
+        "component": "components/strategy/slides/08-launch-plan.tsx",
+        "markdownDoc": "docs/strategy/09_PLATFORM_ROADMAP.md",
+        "status": "documented"
+      },
+      {
+        "slideId": "success-metrics",
+        "component": "components/strategy/slides/09-success-metrics.tsx",
+        "markdownDoc": "docs/strategy/12_SUCCESS_CRITERIA.md",
+        "status": "documented"
+      },
+      {
+        "slideId": "the-ask",
+        "component": "components/strategy/slides/10-the-ask.tsx",
+        "markdownDoc": "docs/strategy/05_SALES_PLAYBOOK.md",
+        "status": "documented"
+      },
+      {
+        "slideId": "next-steps",
+        "component": "components/strategy/slides/11-next-steps.tsx",
+        "markdownDoc": "docs/strategy/INDEX.md",
+        "status": "documented",
+        "note": "References /docs/strategy/ directory"
+      }
+    ],
+    "status": "✅ All slides have corresponding markdown documentation"
+  },
+  "changes": [
+    {
+      "date": "2025-01-09",
+      "action": "reorganization",
+      "description": "Major documentation reorganization - consolidated project-docs into docs/",
+      "filesMoved": 70,
+      "filesCreated": 6,
+      "referencesUpdated": "all",
+      "status": "completed"
+    },
+    {
+      "date": "2025-01-09",
+      "action": "audit",
+      "description": "Initial documentation audit completed",
+      "filesAudited": 200,
+      "issuesFound": 6,
+      "recommendations": 9
+    }
+  ]
+}
+

@@ -59,12 +59,11 @@ const config: Config = {
   ],
 
   themeConfig: {
-    // Replace with your project's social card
     image: 'img/docusaurus-social-card.jpg',
     colorMode: {
-      defaultMode: 'dark', // Dark mode-first to match main app
-      disableSwitch: false, // Keep light/dark toggle
-      respectPrefersColorScheme: false, // Override with dark default
+      defaultMode: 'light',
+      disableSwitch: true, // Disable dark mode toggle
+      respectPrefersColorScheme: false,
     },
     // Modern 2025 documentation standards
     docs: {
@@ -88,7 +87,7 @@ const config: Config = {
           label: 'Docs',
         },
         {
-          href: isProduction ? 'https://aiq.signalx.studio' : 'https://aiq.vercel.app',
+          href: 'https://aiq.signalx.studio',
           label: 'Launch App',
           position: 'left',
         },
@@ -104,7 +103,7 @@ const config: Config = {
       ],
     },
     footer: {
-      style: 'dark',
+      style: 'light',
       links: [
         {
           title: 'Documentation',
@@ -115,11 +114,11 @@ const config: Config = {
             },
             {
               label: 'User Guide',
-              to: '/docs/category/user-guide',
+              to: '/category/user-guide',
             },
             {
               label: 'Concepts',
-              to: '/docs/category/concepts',
+              to: '/category/concepts',
             },
           ],
         },
@@ -128,11 +127,11 @@ const config: Config = {
           items: [
             {
               label: 'Launch App',
-              href: isProduction ? 'https://aiq.signalx.studio' : 'https://aiq.vercel.app',
+              href: 'https://aiq.signalx.studio',
             },
             {
               label: 'Pricing',
-              href: isProduction ? 'https://aiq.signalx.studio/#pricing' : 'https://aiq.vercel.app/#pricing',
+              href: 'https://aiq.signalx.studio/#pricing',
             },
           ],
         },

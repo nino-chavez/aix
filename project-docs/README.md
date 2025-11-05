@@ -1,45 +1,38 @@
-# Project Documentation
+# Project Documentation (Archived)
 
-This directory contains all project documentation organized by category.
+⚠️ **This directory has been consolidated into `docs/`**
 
-## Directory Structure
+**Migration Date:** 2025-01-09
 
-```
-docs/
-├── architecture/       # System architecture and design docs
-├── deployment/         # Deployment guides and checklists
-├── development/        # Developer guides and workflows
-├── features/          # Feature specifications and summaries
-└── project-management/ # Project status, milestones, and planning
-```
+All active documentation has been moved to the `docs/` directory following Next.js/TypeScript conventions:
 
-## Quick Links
+- **Architecture:** `project-docs/architecture/` → `docs/architecture/`
+- **Deployment:** `project-docs/deployment/` → `docs/deployment/`
+- **Development:** `project-docs/development/` → `docs/development/`
+- **Decisions:** `project-docs/decisions/` → `docs/decisions/`
+- **Phases:** `project-docs/phases/` → `docs/archive/phases/`
+- **Project Management:** `project-docs/project-management/` → `docs/archive/project-management/`
+- **Features:** `project-docs/features/` → `docs/archive/features/`
 
-### Getting Started
-- [Architecture Overview](./architecture/ARCHITECTURE.md)
-- [Developer Guide](./development/DEVELOPER_GUIDE.md)
-- [Deployment Guide](./deployment/DEPLOYMENT_GUIDE.md)
+## New Documentation Locations
 
-### Features
-- [Scheduled Reports](./features/SCHEDULED_REPORTS.md)
-- [Phase 18 Summary](./features/PHASE_18_SUMMARY.md)
+Please update all references to use the new paths:
 
-### Development
-- [Code Review Checklist](./development/CODE_REVIEW_CHECKLIST.md)
-- [Testing Guide](./development/TESTING_GUIDE.md)
+- **Architecture:** [`docs/architecture/`](../../docs/architecture/)
+- **Deployment:** [`docs/deployment/`](../../docs/deployment/)
+- **Development:** [`docs/development/`](../../docs/development/)
+- **Decisions:** [`docs/decisions/`](../../docs/decisions/)
+- **Archived Content:** [`docs/archive/`](../../docs/archive/)
 
-### Deployment
-- [Deployment Checklist](./deployment/DEPLOYMENT_CHECKLIST.md)
-- [Monitoring Setup](./deployment/MONITORING_SETUP.md)
+## Why This Directory Still Exists
 
-## Documentation Guidelines
+This directory is kept temporarily for:
+- Historical reference
+- Git history preservation
+- Gradual migration of any remaining references
 
-1. **Keep it Updated**: Update docs as features change
-2. **Be Specific**: Include code examples and commands
-3. **Link Related Docs**: Cross-reference related documentation
-4. **Use Markdown**: Follow standard markdown formatting
-5. **Version Important Changes**: Note when major changes occur
+**Action Required:** Update any code or documentation that references `project-docs/` to use the new `docs/` paths.
 
-## Contributing
+---
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) for documentation contribution guidelines.
+**See:** [`docs/README.md`](../../docs/README.md) for the new documentation structure.

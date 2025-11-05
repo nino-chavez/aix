@@ -13,9 +13,9 @@ Audit logs provide a complete record of:
 
 ## Feature Status
 
-🚧 **Coming Soon**
+⚠️ **Backend Complete - UI Pending**
 
-This feature is planned for a future release. The infrastructure is in place, but the UI and reporting features are still in development.
+The audit logging infrastructure is fully implemented and tracking all user actions. However, the UI for viewing and filtering audit logs is not yet available. You can access audit logs via the API or database queries.
 
 ## Planned Capabilities
 
