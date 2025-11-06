@@ -7,6 +7,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { getUserOrgContext } from '@/lib/auth/get-user-org';
+import { requireAuth } from '@/lib/auth/server-auth';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import { LLM_PROVIDERS } from '@/lib/constants';
 
@@ -784,6 +785,790 @@ export async function getQueryDetails(queryId: string): Promise<{
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Failed to load query details',
+    };
+  }
+}
+
+/**
+ * Export query details in various formats
+ */
+export async function exportQueryDetails(
+  queryId: string,
+  format: 'csv' | 'json' | 'pdf'
+): Promise<{ success: boolean; data?: string | Uint8Array; filename?: string; error?: string }> {
+  try {
+    await requireAuth();
+    
+    // Get query details
+    const queryResult = await getQueryDetails(queryId);
+    if (!queryResult.success || !queryResult.data) {
+      return {
+        success: false,
+        error: queryResult.error || 'Failed to fetch query details',
+      };
+    }
+
+    const query = queryResult.data;
+
+    // Format data based on export format
+    switch (format) {
+      case 'csv':
+        return exportQueryDetailsToCSV(query);
+      case 'json':
+        return exportQueryDetailsToJSON(query);
+      case 'pdf':
+        return {
+          success: false,
+          error: 'PDF export not yet implemented for query details',
+        };
+      default:
+        return {
+          success: false,
+          error: 'Unsupported export format',
+        };
+    }
+  } catch (error) {
+    console.error('Export query details error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to export query details',
+    };
+  }
+}
+
+/**
+ * Export query details to CSV format
+ */
+function exportQueryDetailsToCSV(query: {
+  id: string;
+  queryText: string;
+  createdAt: string;
+  responses: Array<{
+    id: string;
+    provider: string;
+    model: string;
+    responseText: string;
+    cost: number;
+    tokensInput: number;
+    tokensOutput: number;
+    latencyMs: number;
+    createdAt: string;
+    citations: Array<{
+      id: string;
+      url: string;
+      domain: string;
+      title: string | null;
+      snippet: string | null;
+      position: number;
+      citationType: string | null;
+    }>;
+  }>;
+  totalCost: number;
+  totalCitations: number;
+}): { success: boolean; data: string; filename: string } {
+  // Create CSV rows - one row per response, with citations flattened
+  const rows: string[] = [];
+  
+  // Header row
+  rows.push('Query Text,Query Date,Provider,Model,Response Text,Cost,Tokens Input,Tokens Output,Latency (ms),Citation URL,Citation Domain,Citation Title,Citation Snippet,Citation Position,Citation Type');
+  
+  // Data rows - one row per citation (or one row per response if no citations)
+  for (const response of query.responses) {
+    if (response.citations.length === 0) {
+      // No citations - one row for the response
+      const row = [
+        `"${query.queryText.replace(/"/g, '""')}"`,
+        query.createdAt,
+        response.provider,
+        response.model,
+        `"${response.responseText.replace(/"/g, '""').replace(/\n/g, ' ')}"`,
+        response.cost.toString(),
+        response.tokensInput.toString(),
+        response.tokensOutput.toString(),
+        response.latencyMs.toString(),
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+      ];
+      rows.push(row.join(','));
+    } else {
+      // One row per citation
+      for (const citation of response.citations) {
+        const row = [
+          `"${query.queryText.replace(/"/g, '""')}"`,
+          query.createdAt,
+          response.provider,
+          response.model,
+          `"${response.responseText.replace(/"/g, '""').replace(/\n/g, ' ').substring(0, 500)}"`,
+          response.cost.toString(),
+          response.tokensInput.toString(),
+          response.tokensOutput.toString(),
+          response.latencyMs.toString(),
+          citation.url,
+          citation.domain,
+          citation.title ? `"${citation.title.replace(/"/g, '""')}"` : '',
+          citation.snippet ? `"${citation.snippet.replace(/"/g, '""')}"` : '',
+          citation.position.toString(),
+          citation.citationType || '',
+        ];
+        rows.push(row.join(','));
+      }
+    }
+  }
+  
+  const csv = rows.join('\n');
+  const filename = `query-${query.id.substring(0, 8)}-${new Date().toISOString().split('T')[0]}.csv`;
+  
+  return {
+    success: true,
+    data: csv,
+    filename,
+  };
+}
+
+/**
+ * Export query details to JSON format
+ */
+function exportQueryDetailsToJSON(query: {
+  id: string;
+  queryText: string;
+  createdAt: string;
+  responses: Array<{
+    id: string;
+    provider: string;
+    model: string;
+    responseText: string;
+    cost: number;
+    tokensInput: number;
+    tokensOutput: number;
+    latencyMs: number;
+    createdAt: string;
+    citations: Array<{
+      id: string;
+      url: string;
+      domain: string;
+      title: string | null;
+      snippet: string | null;
+      position: number;
+      citationType: string | null;
+    }>;
+  }>;
+  totalCost: number;
+  totalCitations: number;
+}): { success: boolean; data: string; filename: string } {
+  const exportData = {
+    query: {
+      id: query.id,
+      text: query.queryText,
+      createdAt: query.createdAt,
+      totalCost: query.totalCost,
+      totalCitations: query.totalCitations,
+    },
+    responses: query.responses.map((r) => ({
+      id: r.id,
+      provider: r.provider,
+      model: r.model,
+      responseText: r.responseText,
+      cost: r.cost,
+      tokensInput: r.tokensInput,
+      tokensOutput: r.tokensOutput,
+      latencyMs: r.latencyMs,
+      createdAt: r.createdAt,
+      citations: r.citations.map((c) => ({
+        id: c.id,
+        url: c.url,
+        domain: c.domain,
+        title: c.title,
+        snippet: c.snippet,
+        position: c.position,
+        citationType: c.citationType,
+      })),
+    })),
+    exportedAt: new Date().toISOString(),
+  };
+  
+  const json = JSON.stringify(exportData, null, 2);
+  const filename = `query-${query.id.substring(0, 8)}-${new Date().toISOString().split('T')[0]}.json`;
+  
+  return {
+    success: true,
+    data: json,
+    filename,
+  };
+}
+
+/**
+ * Export multiple queries in batch
+ */
+export async function exportQueriesBatch(
+  queryIds: string[],
+  format: 'csv' | 'json' | 'pdf'
+): Promise<{ success: boolean; data?: string | Uint8Array; filename?: string; error?: string }> {
+  try {
+    await requireAuth();
+
+    if (!queryIds || queryIds.length === 0) {
+      return {
+        success: false,
+        error: 'No queries selected for export',
+      };
+    }
+
+    // Limit batch size to prevent performance issues
+    if (queryIds.length > 100) {
+      return {
+        success: false,
+        error: 'Cannot export more than 100 queries at once. Please select fewer queries.',
+      };
+    }
+
+    // Fetch details for all selected queries
+    const queryDetails = await Promise.all(
+      queryIds.map((queryId) => getQueryDetails(queryId))
+    );
+
+    // Check for errors
+    const errors = queryDetails.filter((q) => !q.success);
+    if (errors.length > 0) {
+      return {
+        success: false,
+        error: `Failed to fetch details for ${errors.length} query/queries`,
+      };
+    }
+
+    const queries = queryDetails
+      .filter((q) => q.success && q.data)
+      .map((q) => q.data!);
+
+    if (queries.length === 0) {
+      return {
+        success: false,
+        error: 'No valid queries found',
+      };
+    }
+
+    // Format data based on export format
+    switch (format) {
+      case 'csv':
+        return exportQueriesBatchToCSV(queries);
+      case 'json':
+        return exportQueriesBatchToJSON(queries);
+      case 'pdf':
+        return {
+          success: false,
+          error: 'PDF export not yet implemented for batch queries',
+        };
+      default:
+        return {
+          success: false,
+          error: 'Unsupported export format',
+        };
+    }
+  } catch (error) {
+    console.error('Export queries batch error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to export queries batch',
+    };
+  }
+}
+
+/**
+ * Export multiple queries to CSV format
+ */
+function exportQueriesBatchToCSV(queries: Array<{
+  id: string;
+  queryText: string;
+  createdAt: string;
+  responses: Array<{
+    id: string;
+    provider: string;
+    model: string;
+    responseText: string;
+    cost: number;
+    tokensInput: number;
+    tokensOutput: number;
+    latencyMs: number;
+    createdAt: string;
+    citations: Array<{
+      id: string;
+      url: string;
+      domain: string;
+      title: string | null;
+      snippet: string | null;
+      position: number;
+      citationType: string | null;
+    }>;
+  }>;
+  totalCost: number;
+  totalCitations: number;
+}>): { success: boolean; data: string; filename: string } {
+  const rows: string[] = [];
+  
+  // Header row
+  rows.push('Query ID,Query Text,Query Date,Provider,Model,Response Text,Cost,Tokens Input,Tokens Output,Latency (ms),Citation URL,Citation Domain,Citation Title,Citation Snippet,Citation Position,Citation Type');
+  
+  // Data rows - one row per citation (or one row per response if no citations)
+  for (const query of queries) {
+    for (const response of query.responses) {
+      if (response.citations.length === 0) {
+        // No citations - one row for the response
+        const row = [
+          query.id,
+          `"${query.queryText.replace(/"/g, '""')}"`,
+          query.createdAt,
+          response.provider,
+          response.model,
+          `"${response.responseText.replace(/"/g, '""').replace(/\n/g, ' ').substring(0, 500)}"`,
+          response.cost.toString(),
+          response.tokensInput.toString(),
+          response.tokensOutput.toString(),
+          response.latencyMs.toString(),
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ];
+        rows.push(row.join(','));
+      } else {
+        // One row per citation
+        for (const citation of response.citations) {
+          const row = [
+            query.id,
+            `"${query.queryText.replace(/"/g, '""')}"`,
+            query.createdAt,
+            response.provider,
+            response.model,
+            `"${response.responseText.replace(/"/g, '""').replace(/\n/g, ' ').substring(0, 500)}"`,
+            response.cost.toString(),
+            response.tokensInput.toString(),
+            response.tokensOutput.toString(),
+            response.latencyMs.toString(),
+            citation.url,
+            citation.domain,
+            citation.title ? `"${citation.title.replace(/"/g, '""')}"` : '',
+            citation.snippet ? `"${citation.snippet.replace(/"/g, '""')}"` : '',
+            citation.position.toString(),
+            citation.citationType || '',
+          ];
+          rows.push(row.join(','));
+        }
+      }
+    }
+  }
+  
+  const csv = rows.join('\n');
+  const filename = `queries-batch-${queries.length}-${new Date().toISOString().split('T')[0]}.csv`;
+  
+  return {
+    success: true,
+    data: csv,
+    filename,
+  };
+}
+
+/**
+ * Export multiple queries to JSON format
+ */
+function exportQueriesBatchToJSON(queries: Array<{
+  id: string;
+  queryText: string;
+  createdAt: string;
+  responses: Array<{
+    id: string;
+    provider: string;
+    model: string;
+    responseText: string;
+    cost: number;
+    tokensInput: number;
+    tokensOutput: number;
+    latencyMs: number;
+    createdAt: string;
+    citations: Array<{
+      id: string;
+      url: string;
+      domain: string;
+      title: string | null;
+      snippet: string | null;
+      position: number;
+      citationType: string | null;
+    }>;
+  }>;
+  totalCost: number;
+  totalCitations: number;
+}>): { success: boolean; data: string; filename: string } {
+  const exportData = {
+    queries: queries.map((query) => ({
+      id: query.id,
+      queryText: query.queryText,
+      createdAt: query.createdAt,
+      totalCost: query.totalCost,
+      totalCitations: query.totalCitations,
+      responses: query.responses.map((r) => ({
+        id: r.id,
+        provider: r.provider,
+        model: r.model,
+        responseText: r.responseText,
+        cost: r.cost,
+        tokensInput: r.tokensInput,
+        tokensOutput: r.tokensOutput,
+        latencyMs: r.latencyMs,
+        createdAt: r.createdAt,
+        citations: r.citations.map((c) => ({
+          id: c.id,
+          url: c.url,
+          domain: c.domain,
+          title: c.title,
+          snippet: c.snippet,
+          position: c.position,
+          citationType: c.citationType,
+        })),
+      })),
+    })),
+    exportedAt: new Date().toISOString(),
+    totalQueries: queries.length,
+  };
+  
+  const json = JSON.stringify(exportData, null, 2);
+  const filename = `queries-batch-${queries.length}-${new Date().toISOString().split('T')[0]}.json`;
+
+  return {
+    success: true,
+    data: json,
+    filename,
+  };
+}
+
+/**
+ * Citation Verification Functions (P0-008)
+ */
+
+export interface CitationVerificationResult {
+  citationId: string;
+  verified: boolean;
+  status: 'valid' | 'invalid' | 'inaccessible' | 'error';
+  statusCode?: number;
+  contentType?: string;
+  error?: string;
+}
+
+/**
+ * Verify a citation by checking its URL validity
+ */
+export async function verifyCitation(citationId: string): Promise<{
+  success: boolean;
+  result?: CitationVerificationResult;
+  error?: string;
+}> {
+  try {
+    const { userId } = await getUserOrgContext();
+    const supabase = await createClient();
+
+    // Get citation and verify user has access
+    const { data: citation, error: citationError } = await supabase
+      .from('citations')
+      .select(`
+        id,
+        url,
+        response:llm_responses!inner(
+          query:llm_queries!inner(
+            id,
+            created_by
+          )
+        )
+      `)
+      .eq('id', citationId)
+      .single();
+
+    if (citationError || !citation) {
+      return {
+        success: false,
+        error: 'Citation not found',
+      };
+    }
+
+    // Check user has access to this citation's query
+    const query = (citation.response as any).query;
+    if (query.created_by !== userId) {
+      return {
+        success: false,
+        error: 'Access denied: You do not have permission to verify this citation',
+      };
+    }
+
+    // Verify the URL
+    const verificationResult = await verifyUrl(citation.url);
+
+    // Store verification result in database
+    await supabase.rpc('verify_citation', {
+      citation_id: citationId,
+      user_id: userId,
+      status: verificationResult.status,
+      error_message: verificationResult.error || null,
+    });
+
+    // Update verification_metadata if we have additional info
+    if (verificationResult.statusCode || verificationResult.contentType) {
+      await supabase
+        .from('citations')
+        .update({
+          verification_metadata: {
+            statusCode: verificationResult.statusCode,
+            contentType: verificationResult.contentType,
+            verifiedAt: new Date().toISOString(),
+          },
+        })
+        .eq('id', citationId);
+    }
+
+    return {
+      success: true,
+      result: {
+        ...verificationResult,
+        citationId,
+      },
+    };
+  } catch (error) {
+    console.error('Citation verification error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to verify citation',
+    };
+  }
+}
+
+/**
+ * Helper function to verify a URL
+ */
+async function verifyUrl(url: string): Promise<{
+  verified: boolean;
+  status: 'valid' | 'invalid' | 'inaccessible' | 'error';
+  statusCode?: number;
+  contentType?: string;
+  error?: string;
+}> {
+  try {
+    // Validate URL format
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(url);
+    } catch {
+      return {
+        verified: false,
+        status: 'invalid',
+        error: 'Invalid URL format',
+      };
+    }
+
+    // Only allow http and https protocols
+    if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+      return {
+        verified: false,
+        status: 'invalid',
+        error: 'URL must use HTTP or HTTPS protocol',
+      };
+    }
+
+    // Attempt to fetch the URL (HEAD request first, then GET if HEAD fails)
+    try {
+      // Try HEAD request first (faster, doesn't download content)
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
+      let response = await fetch(url, {
+        method: 'HEAD',
+        redirect: 'follow',
+        signal: controller.signal,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; AIQ-Bot/1.0; +https://aiq.com/bot)',
+        },
+      });
+
+      clearTimeout(timeoutId);
+
+      // If HEAD fails, try GET
+      if (!response.ok && response.status !== 405) {
+        const controller2 = new AbortController();
+        const timeoutId2 = setTimeout(() => controller2.abort(), 10000);
+
+        response = await fetch(url, {
+          method: 'GET',
+          redirect: 'follow',
+          signal: controller2.signal,
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (compatible; AIQ-Bot/1.0; +https://aiq.com/bot)',
+          },
+        });
+
+        clearTimeout(timeoutId2);
+      }
+
+      const statusCode = response.status;
+      const contentType = response.headers.get('content-type') || undefined;
+
+      if (response.ok) {
+        return {
+          verified: true,
+          status: 'valid',
+          statusCode,
+          contentType,
+        };
+      } else {
+        return {
+          verified: false,
+          status: 'inaccessible',
+          statusCode,
+          contentType,
+          error: `HTTP ${statusCode}: ${response.statusText}`,
+        };
+      }
+    } catch (fetchError) {
+      if (fetchError instanceof Error) {
+        if (fetchError.name === 'AbortError') {
+          return {
+            verified: false,
+            status: 'inaccessible',
+            error: 'Request timeout',
+          };
+        }
+
+        return {
+          verified: false,
+          status: 'inaccessible',
+          error: `Network error: ${fetchError.message}`,
+        };
+      }
+
+      return {
+        verified: false,
+        status: 'error',
+        error: 'Unknown fetch error',
+      };
+    }
+  } catch (error) {
+    console.error('URL verification error:', error);
+    return {
+      verified: false,
+      status: 'error',
+      error: error instanceof Error ? error.message : 'Unknown verification error',
+    };
+  }
+}
+
+/**
+ * Batch verify multiple citations
+ */
+export async function verifyCitationsBatch(citationIds: string[]): Promise<{
+  success: boolean;
+  results?: CitationVerificationResult[];
+  error?: string;
+}> {
+  try {
+    const results: CitationVerificationResult[] = [];
+
+    // Verify citations in sequence (to avoid overwhelming servers)
+    for (const citationId of citationIds) {
+      const result = await verifyCitation(citationId);
+      if (result.success && result.result) {
+        results.push(result.result);
+      } else {
+        results.push({
+          citationId,
+          verified: false,
+          status: 'error',
+          error: result.error || 'Verification failed',
+        });
+      }
+
+      // Add small delay between requests to be respectful
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+
+    return {
+      success: true,
+      results,
+    };
+  } catch (error) {
+    console.error('Batch citation verification error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to verify citations',
+    };
+  }
+}
+
+/**
+ * Get citation verification stats for a query
+ */
+export async function getQueryVerificationStats(queryId: string): Promise<{
+  success: boolean;
+  stats?: {
+    totalCitations: number;
+    verifiedCitations: number;
+    validCitations: number;
+    invalidCitations: number;
+    inaccessibleCitations: number;
+    unverifiedCitations: number;
+    verificationRate: number;
+  };
+  error?: string;
+}> {
+  try {
+    await getUserOrgContext();
+    const supabase = await createClient();
+
+    // Use the database function we created in the migration
+    const { data, error } = await supabase.rpc('get_query_citation_stats', {
+      query_id_param: queryId,
+    });
+
+    if (error) {
+      console.error('Error fetching verification stats:', error);
+      return {
+        success: false,
+        error: 'Failed to fetch verification stats',
+      };
+    }
+
+    if (!data || data.length === 0) {
+      return {
+        success: true,
+        stats: {
+          totalCitations: 0,
+          verifiedCitations: 0,
+          validCitations: 0,
+          invalidCitations: 0,
+          inaccessibleCitations: 0,
+          unverifiedCitations: 0,
+          verificationRate: 0,
+        },
+      };
+    }
+
+    const stats = data[0];
+
+    return {
+      success: true,
+      stats: {
+        totalCitations: Number(stats.total_citations),
+        verifiedCitations: Number(stats.verified_citations),
+        validCitations: Number(stats.valid_citations),
+        invalidCitations: Number(stats.invalid_citations),
+        inaccessibleCitations: Number(stats.inaccessible_citations),
+        unverifiedCitations: Number(stats.unverified_citations),
+        verificationRate: Number(stats.verification_rate),
+      },
+    };
+  } catch (error) {
+    console.error('Get verification stats error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch verification stats',
     };
   }
 }
