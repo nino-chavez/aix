@@ -100,7 +100,7 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
   const [exporting, setExporting] = useState(false);
   const [exportFormat, setExportFormat] = useState<'csv' | 'json'>('csv');
   const [verifyingCitations, setVerifyingCitations] = useState<Set<string>>(new Set());
-  const [qualityScores, setQualityScores] = useState<Map<string, CitationQualityScore>>(new Map());
+  const [qualityScores, setQualityScores] = useState<Record<string, CitationQualityScore>>({});
   const [loadingQuality, setLoadingQuality] = useState(false);
   const { toast } = useToast();
 
@@ -478,10 +478,10 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
                                     {citation.verificationStatus}
                                   </Badge>
                                 )}
-                                {qualityScores.has(citation.id) && (
-                                  <CitationQualityBadge quality={qualityScores.get(citation.id)!} />
+                                {qualityScores[citation.id] && (
+                                  <CitationQualityBadge quality={qualityScores[citation.id]} />
                                 )}
-                                {loadingQuality && !qualityScores.has(citation.id) && (
+                                {loadingQuality && !qualityScores[citation.id] && (
                                   <Badge variant="outline" className="text-xs">
                                     <Loader2 className="h-3 w-3 mr-1 animate-spin" />
                                     Loading...

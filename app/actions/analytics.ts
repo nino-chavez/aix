@@ -1609,7 +1609,7 @@ export async function getCitationQuality(citationId: string): Promise<{
  */
 export async function getBulkCitationQuality(citationIds: string[]): Promise<{
   success: boolean;
-  data?: Map<string, CitationQualityScore>;
+  data?: Record<string, CitationQualityScore>;
   error?: string;
 }> {
   try {
@@ -1618,14 +1618,20 @@ export async function getBulkCitationQuality(citationIds: string[]): Promise<{
     if (!citationIds || citationIds.length === 0) {
       return {
         success: true,
-        data: new Map(),
+        data: {},
       };
     }
 
     const qualityScores = await calculateBulkCitationQuality(citationIds);
+    // Convert Map to plain object for serialization
+    const data: Record<string, CitationQualityScore> = {};
+    qualityScores.forEach((score, id) => {
+      data[id] = score;
+    });
+    
     return {
       success: true,
-      data: qualityScores,
+      data,
     };
   } catch (error) {
     console.error('Get bulk citation quality error:', error);
