@@ -101,7 +101,7 @@ export function RunningBatches({ trackBatchId, showDashboardLink = true }: Runni
           clearInterval(pollingIntervalRef.current);
         }
       }
-    }, 3000);
+    }, 10000); // Poll every 10 seconds - less jarring than 3 seconds
 
     return () => {
       if (pollingIntervalRef.current) {
@@ -286,7 +286,7 @@ export function RunningBatches({ trackBatchId, showDashboardLink = true }: Runni
         <div className="pt-2 border-t border-white/10">
           <p className="text-xs text-white/40 italic">
             These executions are running on the server. You can safely navigate away and check
-            back later - progress updates automatically every 3 seconds.
+            back later - progress updates automatically every 10 seconds.
           </p>
           {showDashboardLink && (
             <div className="mt-2">

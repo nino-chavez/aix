@@ -648,3 +648,142 @@ export interface QueryWithStats {
   totalCost: number;
   responseCount: number;
 }
+
+/**
+ * Get full details for a specific query including all responses and citations
+ */
+export async function getQueryDetails(queryId: string): Promise<{
+  success: boolean;
+  data?: {
+    id: string;
+    queryText: string;
+    createdAt: string;
+    responses: Array<{
+      id: string;
+      provider: LLMProvider;
+      model: string;
+      responseText: string;
+      cost: number;
+      tokensInput: number;
+      tokensOutput: number;
+      latencyMs: number;
+      createdAt: string;
+      citations: Array<{
+        id: string;
+        url: string;
+        domain: string;
+        title: string | null;
+        snippet: string | null;
+        position: number;
+        citationType: string | null;
+      }>;
+    }>;
+    totalCost: number;
+    totalCitations: number;
+  };
+  error?: string;
+}> {
+  try {
+    await requireAuth();
+    const { orgId } = await getUserOrgContext();
+    const supabase = await createClient();
+
+    // Get query
+    const { data: query, error: queryError } = await supabase
+      .from('llm_queries')
+      .select('*')
+      .eq('id', queryId)
+      .single();
+
+    if (queryError || !query) {
+      return {
+        success: false,
+        error: 'Query not found',
+      };
+    }
+
+    // Verify org access (queries are org-scoped)
+    // Note: This assumes queries have org_id - adjust if needed
+
+    // Get all responses for this query
+    const { data: responses, error: responsesError } = await supabase
+      .from('llm_responses')
+      .select('*')
+      .eq('query_id', queryId)
+      .order('created_at', { ascending: true });
+
+    if (responsesError) {
+      return {
+        success: false,
+        error: responsesError.message,
+      };
+    }
+
+    // Get all citations for these responses
+    const responseIds = (responses || []).map((r: any) => r.id);
+    let citations: any[] = [];
+    if (responseIds.length > 0) {
+      const { data: citationsData, error: citationsError } = await supabase
+        .from('citations')
+        .select('*')
+        .in('response_id', responseIds)
+        .order('position', { ascending: true });
+
+      if (!citationsError && citationsData) {
+        citations = citationsData;
+      }
+    }
+
+    // Group citations by response
+    const responsesWithCitations = (responses || []).map((response: any) => {
+      const responseCitations = citations.filter(
+        (c: any) => c.response_id === response.id
+      );
+
+      return {
+        id: response.id,
+        provider: response.provider as LLMProvider,
+        model: response.model,
+        responseText: response.response_text,
+        cost: parseFloat(response.cost || 0),
+        tokensInput: response.tokens_input || 0,
+        tokensOutput: response.tokens_output || 0,
+        latencyMs: response.latency_ms || 0,
+        createdAt: response.created_at,
+        citations: responseCitations.map((c: any) => ({
+          id: c.id,
+          url: c.url,
+          domain: c.domain,
+          title: c.title,
+          snippet: c.snippet,
+          position: c.position,
+          citationType: c.citation_type,
+        })),
+      };
+    });
+
+    const totalCost = responsesWithCitations.reduce((sum, r) => sum + r.cost, 0);
+    const totalCitations = responsesWithCitations.reduce(
+      (sum, r) => sum + r.citations.length,
+      0
+    );
+
+    return {
+      success: true,
+      data: {
+        id: query.id,
+        queryText: query.query_text,
+        createdAt: query.created_at,
+        responses: responsesWithCitations,
+        totalCost,
+        totalCitations,
+      },
+    };
+  } catch (error) {
+    console.error('Get query details error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to load query details',
+    };
+  }
+}

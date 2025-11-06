@@ -23,6 +23,7 @@ import {
   cancelBatchExecution,
   getRunningBatches,
 } from '@/app/actions/queries';
+import { BatchDetailView } from './BatchDetailView';
 import {
   Loader2,
   Clock,
@@ -62,12 +63,13 @@ interface BatchExecutionsDashboardProps {
 }
 
 export function BatchExecutionsDashboard({
-  selectedBatchId,
+  selectedBatchId: initialSelectedBatchId,
   filterStatus,
 }: BatchExecutionsDashboardProps) {
   const [allBatches, setAllBatches] = useState<BatchExecution[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>(filterStatus || 'all');
+  const [selectedBatchId, setSelectedBatchId] = useState<string | null>(initialSelectedBatchId || null);
   const [cancellingBatch, setCancellingBatch] = useState<string | null>(null);
   const [selectedBatch, setSelectedBatch] = useState<BatchExecution | null>(null);
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -111,6 +113,13 @@ export function BatchExecutionsDashboard({
     fetchBatches();
   }, [fetchBatches]);
 
+  // Sync selectedBatchId from URL when it changes
+  useEffect(() => {
+    if (initialSelectedBatchId && initialSelectedBatchId !== selectedBatchId) {
+      setSelectedBatchId(initialSelectedBatchId);
+    }
+  }, [initialSelectedBatchId, selectedBatchId]);
+
   // Poll for updates if there are active batches
   useEffect(() => {
     // Clear existing interval
@@ -141,7 +150,7 @@ export function BatchExecutionsDashboard({
           clearInterval(pollingIntervalRef.current);
         }
       }
-    }, 5000); // Poll every 5 seconds in dashboard
+    }, 15000); // Poll every 15 seconds - less jarring UX
 
     return () => {
       if (pollingIntervalRef.current) {
@@ -235,6 +244,24 @@ export function BatchExecutionsDashboard({
   const completedBatches = allBatches.filter((b) => b.status === 'completed');
   const failedBatches = allBatches.filter((b) => b.status === 'failed');
   const totalCost = allBatches.reduce((sum, b) => sum + (b.total_cost || 0), 0);
+
+  // If a batch is selected, show detailed view
+  if (selectedBatchId && selectedBatch) {
+    return (
+      <BatchDetailView
+        batchId={selectedBatchId}
+        batchName={selectedBatch.name || undefined}
+        onBack={() => {
+          setSelectedBatchId(null);
+          setSelectedBatch(null);
+          // Update URL without batchId
+          const url = new URL(window.location.href);
+          url.searchParams.delete('batchId');
+          window.history.pushState({}, '', url.toString());
+        }}
+      />
+    );
+  }
 
   if (isLoading) {
     return (
@@ -415,11 +442,21 @@ export function BatchExecutionsDashboard({
                             <span className="ml-1">Cancel</span>
                           </Button>
                         )}
-                        <Link href={`/dashboard/batches?batchId=${batch.id}`}>
-                          <Button variant="ghost" size="sm" className="h-7 px-2 text-xs">
-                            View Details
-                          </Button>
-                        </Link>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2 text-xs"
+                          onClick={() => {
+                            setSelectedBatchId(batch.id);
+                            setSelectedBatch(batch);
+                            // Update URL with batchId
+                            const url = new URL(window.location.href);
+                            url.searchParams.set('batchId', batch.id);
+                            window.history.pushState({}, '', url.toString());
+                          }}
+                        >
+                          View Details
+                        </Button>
                       </div>
                     </div>
 
@@ -466,46 +503,6 @@ export function BatchExecutionsDashboard({
         </CardContent>
       </Card>
 
-      {/* Selected Batch Details */}
-      {selectedBatch && (
-        <Card className="border-blue-500/30">
-          <CardHeader>
-            <CardTitle>Batch Details</CardTitle>
-            <CardDescription>Detailed information for batch: {selectedBatch.name || selectedBatch.id}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div>
-                <p className="text-xs text-muted-foreground">Status</p>
-                <p className="text-sm font-medium">{getStatusBadge(selectedBatch.status)}</p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Queries</p>
-                <p className="text-sm font-medium">
-                  {selectedBatch.completed_queries} / {selectedBatch.total_queries}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Cost</p>
-                <p className="text-sm font-medium">${selectedBatch.total_cost.toFixed(4)}</p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Created</p>
-                <p className="text-sm font-medium">
-                  {formatDistanceToNow(new Date(selectedBatch.created_at), { addSuffix: true })}
-                </p>
-              </div>
-            </div>
-            <div className="pt-4 border-t">
-              <Link href="/dashboard/analytics">
-                <Button variant="outline" className="w-full">
-                  View Results in Analytics
-                </Button>
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      )}
     </div>
   );
 }

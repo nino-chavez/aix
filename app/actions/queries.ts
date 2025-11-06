@@ -538,6 +538,146 @@ export async function getAllBatches(params?: {
 }
 
 /**
+ * Get all queries for a specific batch execution
+ */
+export async function getBatchQueries(batchId: string) {
+  try {
+    await requireAuth();
+    const { orgId } = await getUserOrgContext();
+    const supabase = getServerSupabase();
+
+    // First verify the batch belongs to this org
+    const { data: batch, error: batchError } = await supabase
+      .from('batch_executions')
+      .select('id, org_id')
+      .eq('id', batchId)
+      .single();
+
+    if (batchError || !batch) {
+      return {
+        success: false,
+        error: 'Batch not found',
+      };
+    }
+
+    if (batch.org_id !== orgId) {
+      return {
+        success: false,
+        error: 'Unauthorized',
+      };
+    }
+
+    // Get queries for this batch using the junction table
+    const { data: batchQueries, error: queriesError } = await supabase
+      .from('batch_execution_queries')
+      .select(`
+        query_id,
+        created_at,
+        llm_queries (
+          id,
+          query_text,
+          created_at
+        )
+      `)
+      .eq('batch_id', batchId)
+      .order('created_at', { ascending: true });
+
+    if (queriesError) {
+      return {
+        success: false,
+        error: queriesError.message,
+      };
+    }
+
+    // Get query IDs
+    const queryIds = (batchQueries || [])
+      .map((bq: any) => bq.llm_queries?.id)
+      .filter(Boolean);
+
+    if (queryIds.length === 0) {
+      return {
+        success: true,
+        data: [],
+      };
+    }
+
+    // Get responses for all queries
+    const { data: responses, error: responsesError } = await supabase
+      .from('llm_responses')
+      .select('*')
+      .in('query_id', queryIds)
+      .order('created_at', { ascending: true });
+
+    if (responsesError) {
+      return {
+        success: false,
+        error: responsesError.message,
+      };
+    }
+
+    // Get citations for all responses
+    const responseIds = (responses || []).map((r: any) => r.id);
+    let citations: any[] = [];
+    if (responseIds.length > 0) {
+      const { data: citationsData } = await supabase
+        .from('citations')
+        .select('*')
+        .in('response_id', responseIds);
+      citations = citationsData || [];
+    }
+
+    // Group responses and citations by query
+    const queriesWithDetails = (batchQueries || []).map((bq: any) => {
+      const query = bq.llm_queries;
+      if (!query) return null;
+
+      const queryResponses = (responses || []).filter(
+        (r: any) => r.query_id === query.id
+      );
+      const queryCitations = citations.filter((c: any) =>
+        queryResponses.some((r: any) => r.id === c.response_id)
+      );
+
+      const totalCost = queryResponses.reduce(
+        (sum: number, r: any) => sum + parseFloat(r.cost || 0),
+        0
+      );
+
+      return {
+        id: query.id,
+        queryText: query.query_text,
+        createdAt: query.created_at,
+        responses: queryResponses.map((r: any) => ({
+          id: r.id,
+          provider: r.provider,
+          model: r.model,
+          responseText: r.response_text,
+          cost: parseFloat(r.cost || 0),
+          tokensInput: r.tokens_input,
+          tokensOutput: r.tokens_output,
+          latencyMs: r.latency_ms,
+          createdAt: r.created_at,
+          citations: queryCitations.filter((c: any) => c.response_id === r.id),
+        })),
+        totalCost,
+        hasError: queryResponses.length === 0,
+      };
+    }).filter(Boolean);
+
+    return {
+      success: true,
+      data: queriesWithDetails,
+    };
+  } catch (error) {
+    console.error('Error fetching batch queries:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
+    };
+  }
+}
+
+/**
  * Cancel/Complete a stuck batch execution
  * Used to clean up batches that timed out or failed without updating their status
  */

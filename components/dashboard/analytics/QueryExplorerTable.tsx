@@ -146,6 +146,13 @@ export function QueryExplorerTable({
                     <p className="text-xs text-muted-foreground mb-2">Full Query:</p>
                     <p className="text-sm">{query.queryText}</p>
                   </div>
+                  <div className="mt-4 pt-3 border-t">
+                    <Link href={`/dashboard/analytics/queries/${query.id}`}>
+                      <Button variant="outline" size="sm" className="w-full">
+                        View Full Responses & Citations
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
               )}
             </Card>

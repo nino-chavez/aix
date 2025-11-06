@@ -265,6 +265,23 @@ export class LLMDatabaseService {
       }
     }
 
+    // 4. Create junction table entry if batchExecutionId is provided
+    if (batchExecutionId) {
+      try {
+        await this.supabase
+          .from('batch_execution_queries')
+          .insert({
+            batch_id: batchExecutionId,
+            query_id: queryId,
+          })
+          .select()
+          .single();
+      } catch (error) {
+        // Log but don't fail - junction table entry is optional for backwards compatibility
+        console.warn('Failed to create batch_execution_queries entry:', error);
+      }
+    }
+
     return { queryId, responseIds };
   }
 
