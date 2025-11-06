@@ -22,6 +22,7 @@ import {
   Clock,
   LinkIcon,
   Library,
+  Server,
 } from 'lucide-react';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import Link from 'next/link';
@@ -76,6 +77,7 @@ export function QueryExecutionForm({
   const [executionStartTime, setExecutionStartTime] = useState<number | undefined>();
   const [totalQueries, setTotalQueries] = useState<number | undefined>();
   const [completedQueries, setCompletedQueries] = useState<number>(0);
+  const [createdBatchId, setCreatedBatchId] = useState<string | null>(null);
 
   // Load query set if provided
   useEffect(() => {
@@ -265,6 +267,11 @@ export function QueryExecutionForm({
           setCompletedQueries(response.data.completedQueries);
         }
 
+        // Capture batch ID if this is a batch execution
+        if (response.data?.batchId) {
+          setCreatedBatchId(response.data.batchId);
+        }
+
         setResult(response);
       }
 
@@ -293,7 +300,7 @@ export function QueryExecutionForm({
   return (
     <div className="space-y-6">
       {/* Running Batches Monitor */}
-      <RunningBatches />
+      <RunningBatches trackBatchId={createdBatchId || undefined} />
 
       {/* Query Set Loaded Banner */}
       {querySetName && (
@@ -455,8 +462,17 @@ export function QueryExecutionForm({
             <CardTitle className="flex items-center gap-2">
               {result.success ? (
                 <>
-                  <CheckCircle2 className="h-5 w-5 text-green-500" />
-                  Execution Complete
+                  {mode === 'batch' && result.data?.batchId ? (
+                    <>
+                      <Server className="h-5 w-5 text-blue-500" />
+                      Batch Queued
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="h-5 w-5 text-green-500" />
+                      Execution Complete
+                    </>
+                  )}
                 </>
               ) : (
                 <>
@@ -469,24 +485,52 @@ export function QueryExecutionForm({
           <CardContent>
             {result.success && result.data ? (
               <div className="space-y-4">
+                {/* Batch Execution Notice */}
+                {mode === 'batch' && result.data.batchId && (
+                  <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+                    <div className="flex items-start gap-3">
+                      <Server className="h-5 w-5 text-blue-400 mt-0.5" />
+                      <div className="flex-1">
+                        <p className="font-medium text-blue-400 mb-1">Batch Execution Started</p>
+                        <p className="text-sm text-blue-300/80 mb-3">
+                          Your batch has been queued and is processing in the background. 
+                          Monitor progress in the "Active Batch Executions" card above or navigate to the batch dashboard.
+                        </p>
+                        <div className="flex gap-2">
+                          <Link href={`/dashboard/batches?batchId=${result.data.batchId}`}>
+                            <Button variant="outline" size="sm" className="text-xs">
+                              View Batch Details
+                            </Button>
+                          </Link>
+                          <Link href="/dashboard/batches">
+                            <Button variant="ghost" size="sm" className="text-xs">
+                              View All Batches
+                            </Button>
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Summary Stats */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div>
                     <p className="text-xs text-muted-foreground">Responses</p>
                     <p className="text-2xl font-bold">
-                      {result.data.totalResponses || result.data.completedQueries}
+                      {result.data.totalResponses || result.data.completedQueries || 0}
                     </p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Citations</p>
-                    <p className="text-2xl font-bold">{result.data.totalCitations}</p>
+                    <p className="text-2xl font-bold">{result.data.totalCitations || 0}</p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground flex items-center gap-1">
                       <DollarSign className="h-3 w-3" />
                       Total Cost
                     </p>
-                    <p className="text-2xl font-bold">${result.data.totalCost.toFixed(4)}</p>
+                    <p className="text-2xl font-bold">${(result.data.totalCost || 0).toFixed(4)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground flex items-center gap-1">
@@ -494,7 +538,7 @@ export function QueryExecutionForm({
                       Time
                     </p>
                     <p className="text-2xl font-bold">
-                      {(result.data.executionTimeMs / 1000).toFixed(1)}s
+                      {((result.data.executionTimeMs || 0) / 1000).toFixed(1)}s
                     </p>
                   </div>
                 </div>

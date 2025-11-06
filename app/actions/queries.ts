@@ -492,6 +492,52 @@ export async function getBatchStatus(batchId: string) {
 }
 
 /**
+ * Get all batch executions (including completed) for the current organization
+ */
+export async function getAllBatches(params?: {
+  limit?: number;
+  status?: 'pending' | 'running' | 'completed' | 'failed';
+}) {
+  try {
+    await requireAuth();
+    const { orgId } = await getUserOrgContext();
+    const supabase = getServerSupabase();
+
+    let query = supabase
+      .from('batch_executions')
+      .select('*')
+      .eq('org_id', orgId)
+      .order('created_at', { ascending: false });
+
+    if (params?.status) {
+      query = query.eq('status', params.status);
+    }
+
+    if (params?.limit) {
+      query = query.limit(params.limit);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      throw new Error(`Failed to fetch batches: ${error.message}`);
+    }
+
+    return {
+      success: true,
+      data: data || [],
+    };
+  } catch (error) {
+    console.error('Get all batches error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch batches',
+      data: [],
+    };
+  }
+}
+
+/**
  * Cancel/Complete a stuck batch execution
  * Used to clean up batches that timed out or failed without updating their status
  */

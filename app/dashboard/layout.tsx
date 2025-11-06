@@ -22,7 +22,8 @@ import {
   Key,
   TrendingUp,
   Activity,
-  LogOut
+  LogOut,
+  Server,
 } from 'lucide-react';
 import { SignOutButton } from '@/components/auth/SignOutButton';
 import {
@@ -47,6 +48,7 @@ const navItems = [
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/dashboard/generate', label: 'Generate', icon: Sparkles },
   { href: '/dashboard/execute', label: 'Execute', icon: Play },
+  { href: '/dashboard/batches', label: 'Batches', icon: Server },
   { href: '/dashboard/recommendations', label: 'Recommendations', icon: Brain },
   { href: '/dashboard/brands', label: 'Brands', icon: Building2 },
 ];
@@ -70,6 +72,9 @@ export default function DashboardLayout({
     }
     if (href === '/dashboard/brands') {
       return pathname === href || pathname.startsWith('/dashboard/brands/');
+    }
+    if (href === '/dashboard/batches') {
+      return pathname === href || pathname.startsWith('/dashboard/batches');
     }
     if (href === '/dashboard/recommendations') {
       return pathname === href || pathname.startsWith('/dashboard/recommendations');
