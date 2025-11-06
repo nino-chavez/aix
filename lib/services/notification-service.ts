@@ -152,8 +152,6 @@ async function sendNotificationViaChannels(
   channels: NotificationChannel[],
   preferences: NotificationPreferences
 ): Promise<void> {
-  const supabase = await createClient();
-
   const promises: Promise<void>[] = [];
 
   // In-app notification (stored in DB, already done)
@@ -180,7 +178,7 @@ async function sendNotificationViaChannels(
  */
 async function sendEmailNotification(
   notification: any,
-  preferences: NotificationPreferences
+  _preferences: NotificationPreferences // Reserved for future email customization
 ): Promise<void> {
   try {
     // Get user email

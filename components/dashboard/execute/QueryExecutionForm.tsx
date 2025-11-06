@@ -30,6 +30,15 @@ import { ExecutionProgress, type ExecutionStep } from './ExecutionProgress';
 import { RunningBatches } from './RunningBatches';
 import { QueryExamples } from '@/components/execute/QueryExamples';
 import { TemplateSelector } from '@/components/execute/TemplateSelector';
+import { CostEstimate } from '@/components/execute/CostEstimate';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 
 interface QueryExecutionFormProps {
   configuredProviders: LLMProvider[];
@@ -80,6 +89,7 @@ export function QueryExecutionForm({
   const [totalQueries, setTotalQueries] = useState<number | undefined>();
   const [completedQueries, setCompletedQueries] = useState<number>(0);
   const [createdBatchId, setCreatedBatchId] = useState<string | null>(null);
+  const [expectedOutputLength, setExpectedOutputLength] = useState<'short' | 'medium' | 'long'>('medium');
 
   // Load query set if provided
   useEffect(() => {
@@ -467,6 +477,36 @@ export function QueryExecutionForm({
           </div>
         </CardContent>
       </Card>
+
+      {/* Cost Estimation (Single Mode Only) */}
+      {mode === 'single' && !isExecuting && queryText && selectedProviders.length > 0 && (
+        <>
+          <div className="space-y-2">
+            <Label htmlFor="output-length">Expected Response Length</Label>
+            <Select
+              value={expectedOutputLength}
+              onValueChange={(value) => setExpectedOutputLength(value as 'short' | 'medium' | 'long')}
+            >
+              <SelectTrigger id="output-length">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="short">Short (~50-200 tokens)</SelectItem>
+                <SelectItem value="medium">Medium (~200-500 tokens)</SelectItem>
+                <SelectItem value="long">Long (~500-1500 tokens)</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Helps provide more accurate cost estimates
+            </p>
+          </div>
+          <CostEstimate
+            queryText={queryText}
+            providers={selectedProviders}
+            expectedOutputLength={expectedOutputLength}
+          />
+        </>
+      )}
 
       {/* Execute Button */}
       <div className="flex gap-2">

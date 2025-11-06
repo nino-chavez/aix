@@ -18,6 +18,7 @@ import { checkAllBudgetsForAlerts } from '@/lib/services/budget-alert-trigger';
 import { getBrandMentionService } from '@/lib/services/brand-mention-service';
 import { getQueryVolumeService } from '@/lib/services/query-volume-service';
 import { getBoss } from '@/lib/queue/pg-boss-client';
+import { getBrandAlerts, checkBrandAlert } from '@/lib/services/brand-alert-service';
 
 interface ExecuteQueryRequest {
   queryText: string;
@@ -230,6 +231,38 @@ export async function executeQuery(
       })
     ).catch((error) => {
       console.error('Brand mention extraction failed:', error);
+    });
+
+    // Check brand alerts for this query (fire and forget - don't block response)
+    Promise.all([
+      (async () => {
+        try {
+          // Get active alerts for this organization
+          const alerts = await getBrandAlerts(orgId, { activeOnly: true });
+
+          // Check each alert against all provider responses
+          await Promise.all(
+            alerts.flatMap((alert) =>
+              Array.from(result.responses.entries()).map(async ([provider, response]) => {
+                try {
+                  await checkBrandAlert(
+                    alert.id,
+                    queryId,
+                    request.queryText,
+                    response.text
+                  );
+                } catch (error) {
+                  console.error(`Failed to check brand alert ${alert.id} for ${provider}:`, error);
+                }
+              })
+            )
+          );
+        } catch (error) {
+          console.error('Brand alert checking failed:', error);
+        }
+      })(),
+    ]).catch((error) => {
+      console.error('Brand alert processing failed:', error);
     });
 
     // Track costs for each provider response

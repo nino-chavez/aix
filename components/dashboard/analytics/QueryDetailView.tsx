@@ -6,7 +6,7 @@
  * Enhanced with P0-006 (Sharing) and P0-008 (Citation Verification)
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -42,6 +42,11 @@ import { exportQueryDetails, verifyCitation } from '@/app/actions/analytics';
 import { useToast } from '@/hooks/use-toast';
 import { ShareQueryDialog } from './ShareQueryDialog';
 import { ReportGeneratorDialog } from '../reports/ReportGeneratorDialog';
+import { CitationQualityBadge } from '@/components/citations/CitationQualityBadge';
+import {
+  getBulkCitationQuality,
+} from '@/app/actions/analytics';
+import type { CitationQualityScore } from '@/lib/services/citation-quality-service';
 
 interface QueryDetailViewProps {
   query: {
@@ -95,7 +100,31 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
   const [exporting, setExporting] = useState(false);
   const [exportFormat, setExportFormat] = useState<'csv' | 'json'>('csv');
   const [verifyingCitations, setVerifyingCitations] = useState<Set<string>>(new Set());
+  const [qualityScores, setQualityScores] = useState<Map<string, CitationQualityScore>>(new Map());
+  const [loadingQuality, setLoadingQuality] = useState(false);
   const { toast } = useToast();
+
+  // Load quality scores when component mounts
+  useEffect(() => {
+    const loadQualityScores = async () => {
+      const citationIds = query.responses.flatMap((r) => r.citations.map((c) => c.id));
+      if (citationIds.length === 0) return;
+
+      setLoadingQuality(true);
+      try {
+        const result = await getBulkCitationQuality(citationIds);
+        if (result.success && result.data) {
+          setQualityScores(result.data);
+        }
+      } catch (error) {
+        console.error('Failed to load citation quality scores:', error);
+      } finally {
+        setLoadingQuality(false);
+      }
+    };
+
+    loadQualityScores();
+  }, [query]);
 
   const handleExport = async () => {
     setExporting(true);
@@ -447,6 +476,15 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
                                       <AlertTriangle className="h-3 w-3 mr-1" />
                                     )}
                                     {citation.verificationStatus}
+                                  </Badge>
+                                )}
+                                {qualityScores.has(citation.id) && (
+                                  <CitationQualityBadge quality={qualityScores.get(citation.id)!} />
+                                )}
+                                {loadingQuality && !qualityScores.has(citation.id) && (
+                                  <Badge variant="outline" className="text-xs">
+                                    <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                                    Loading...
                                   </Badge>
                                 )}
                               </div>

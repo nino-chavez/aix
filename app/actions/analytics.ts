@@ -10,6 +10,11 @@ import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import { requireAuth } from '@/lib/auth/server-auth';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import { LLM_PROVIDERS } from '@/lib/constants';
+import {
+  calculateCitationQuality,
+  calculateBulkCitationQuality,
+  type CitationQualityScore,
+} from '@/lib/services/citation-quality-service';
 
 // Type definitions for analytics data
 export interface DashboardSummary {
@@ -1569,6 +1574,64 @@ export async function getQueryVerificationStats(queryId: string): Promise<{
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Failed to fetch verification stats',
+    };
+  }
+}
+
+/**
+ * Get citation quality score for a single citation
+ * P1-017: Citation Quality Indicators
+ */
+export async function getCitationQuality(citationId: string): Promise<{
+  success: boolean;
+  data?: CitationQualityScore;
+  error?: string;
+}> {
+  try {
+    await requireAuth();
+    const quality = await calculateCitationQuality(citationId);
+    return {
+      success: true,
+      data: quality,
+    };
+  } catch (error) {
+    console.error('Get citation quality error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to calculate citation quality',
+    };
+  }
+}
+
+/**
+ * Get citation quality scores for multiple citations
+ * P1-017: Citation Quality Indicators
+ */
+export async function getBulkCitationQuality(citationIds: string[]): Promise<{
+  success: boolean;
+  data?: Map<string, CitationQualityScore>;
+  error?: string;
+}> {
+  try {
+    await requireAuth();
+
+    if (!citationIds || citationIds.length === 0) {
+      return {
+        success: true,
+        data: new Map(),
+      };
+    }
+
+    const qualityScores = await calculateBulkCitationQuality(citationIds);
+    return {
+      success: true,
+      data: qualityScores,
+    };
+  } catch (error) {
+    console.error('Get bulk citation quality error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to calculate citation quality',
     };
   }
 }
