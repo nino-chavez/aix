@@ -562,4 +562,4 @@ describe('Cron Endpoint', () => {
 ## Related Documentation
 
 - [User Guide: Scheduled Reports](../user-guide/scheduled-reports.md)
-- [Vercel Deployment](../getting-started/installation.md#deployment) - See installation guide for deployment instructions
+- [Vercel Deployment](../getting-started/installation.md) - See installation guide for deployment instructions

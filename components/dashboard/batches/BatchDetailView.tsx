@@ -284,13 +284,13 @@ export function BatchDetailView({ batchId, batchName, onBack }: BatchDetailViewP
                             </div>
                           </div>
                         )}
-                      </div>
-                      <div className="mt-3 pt-3 border-t">
-                        <Link href={`/dashboard/analytics/queries/${query.id}`}>
-                          <Button variant="outline" size="sm" className="w-full">
-                            View Full Query Details
-                          </Button>
-                        </Link>
+                        <div className="mt-3 pt-3 border-t">
+                          <Link href={`/dashboard/analytics/queries/${query.id}`}>
+                            <Button variant="outline" size="sm" className="w-full">
+                              View Full Query Details
+                            </Button>
+                          </Link>
+                        </div>
                       </div>
                     ))}
                   </div>
