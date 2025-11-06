@@ -43,6 +43,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { NotificationBell } from '@/components/dashboard/NotificationBell';
+import { OnboardingTour } from '@/components/onboarding/OnboardingTour';
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -130,6 +132,9 @@ export default function DashboardLayout({
                   </Link>
                 );
               })}
+
+              {/* Notification Bell */}
+              <NotificationBell />
 
               {/* User Menu */}
               <DropdownMenu>
@@ -329,6 +334,9 @@ export default function DashboardLayout({
       <main className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8">
         {children}
       </main>
+
+      {/* Onboarding Tour */}
+      <OnboardingTour />
     </div>
   );
 }

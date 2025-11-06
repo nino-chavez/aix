@@ -28,6 +28,8 @@ import type { LLMProvider } from '@/lib/api/llm-client-base';
 import Link from 'next/link';
 import { ExecutionProgress, type ExecutionStep } from './ExecutionProgress';
 import { RunningBatches } from './RunningBatches';
+import { QueryExamples } from '@/components/execute/QueryExamples';
+import { TemplateSelector } from '@/components/execute/TemplateSelector';
 
 interface QueryExecutionFormProps {
   configuredProviders: LLMProvider[];
@@ -367,19 +369,59 @@ export function QueryExecutionForm({
         </Card>
       )}
 
+      {/* Query Examples (Single Mode Only) */}
+      {mode === 'single' && !isExecuting && (
+        <QueryExamples
+          onSelectExample={(query) => {
+            setQueryText(query);
+            // Scroll to input after a short delay
+            setTimeout(() => {
+              const input = document.querySelector('[data-onboarding="query-input"]');
+              if (input) {
+                input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }, 100);
+          }}
+        />
+      )}
+
       {/* Query Input */}
       <Card>
         <CardHeader>
-          <CardTitle>{mode === 'single' ? 'Query Text' : 'Batch Queries'}</CardTitle>
-          <CardDescription>
-            {mode === 'single'
-              ? 'Enter a problem-focused query for AEO/GEO analysis'
-              : 'Enter one query per line'}
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>{mode === 'single' ? 'Query Text' : 'Batch Queries'}</CardTitle>
+              <CardDescription>
+                {mode === 'single'
+                  ? 'Enter a problem-focused query for AEO/GEO analysis'
+                  : 'Enter one query per line'}
+              </CardDescription>
+            </div>
+            {mode === 'single' && (
+              <TemplateSelector
+                onSelectTemplate={(query) => {
+                  setQueryText(query);
+                  // Scroll to input after a short delay
+                  setTimeout(() => {
+                    const input = document.querySelector('[data-onboarding="query-input"]');
+                    if (input) {
+                      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                  }, 100);
+                }}
+              >
+                <Button variant="outline" size="sm" disabled={isExecuting}>
+                  <FileText className="h-4 w-4 mr-2" />
+                  Templates
+                </Button>
+              </TemplateSelector>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
           {mode === 'single' ? (
             <Input
+              data-onboarding="query-input"
               placeholder="e.g., How do I fix a leaking faucet?"
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
