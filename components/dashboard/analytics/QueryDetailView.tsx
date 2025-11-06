@@ -41,6 +41,7 @@ import { LLMProvider } from '@/lib/api/llm-client-base';
 import { exportQueryDetails, verifyCitation } from '@/app/actions/analytics';
 import { useToast } from '@/hooks/use-toast';
 import { ShareQueryDialog } from './ShareQueryDialog';
+import { ReportGeneratorDialog } from '../reports/ReportGeneratorDialog';
 
 interface QueryDetailViewProps {
   query: {
@@ -269,6 +270,13 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        <ReportGeneratorDialog queryId={query.id} queryText={query.queryText}>
+          <Button variant="outline" size="sm">
+            <FileText className="h-4 w-4 mr-2" />
+            Generate Report
+          </Button>
+        </ReportGeneratorDialog>
 
         <ShareQueryDialog queryId={query.id}>
           <Button variant="outline" size="sm">

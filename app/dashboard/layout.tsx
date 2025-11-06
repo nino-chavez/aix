@@ -24,6 +24,7 @@ import {
   Activity,
   LogOut,
   Server,
+  Calendar,
 } from 'lucide-react';
 import { SignOutButton } from '@/components/auth/SignOutButton';
 import {
@@ -49,6 +50,7 @@ const navItems = [
   { href: '/dashboard/generate', label: 'Generate', icon: Sparkles },
   { href: '/dashboard/execute', label: 'Execute', icon: Play },
   { href: '/dashboard/batches', label: 'Batches', icon: Server },
+  { href: '/dashboard/schedules', label: 'Schedules', icon: Calendar },
   { href: '/dashboard/recommendations', label: 'Recommendations', icon: Brain },
   { href: '/dashboard/brands', label: 'Brands', icon: Building2 },
 ];
@@ -75,6 +77,9 @@ export default function DashboardLayout({
     }
     if (href === '/dashboard/batches') {
       return pathname === href || pathname.startsWith('/dashboard/batches');
+    }
+    if (href === '/dashboard/schedules') {
+      return pathname === href || pathname.startsWith('/dashboard/schedules');
     }
     if (href === '/dashboard/recommendations') {
       return pathname === href || pathname.startsWith('/dashboard/recommendations');

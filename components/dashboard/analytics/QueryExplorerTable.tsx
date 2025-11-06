@@ -7,12 +7,33 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ChevronRight, ChevronLeft } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import {
+  ChevronDown,
+  ChevronRight,
+  ChevronLeft,
+  Download,
+  Loader2,
+  CheckSquare,
+  Square,
+} from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Checkbox } from '@/components/ui/checkbox';
 import type { QueryWithStats } from '@/app/actions/analytics';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
+import { exportQueriesBatch } from '@/app/actions/analytics';
+import { useToast } from '@/hooks/use-toast';
 
 interface QueryExplorerTableProps {
   data: QueryWithStats[];
@@ -39,7 +60,13 @@ export function QueryExplorerTable({
   total,
   currentPage,
 }: QueryExplorerTableProps) {
+  const router = useRouter();
+  const { toast } = useToast();
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
+  const [selectedQueries, setSelectedQueries] = useState<Set<string>>(new Set());
+  const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportFormat, setExportFormat] = useState<'csv' | 'json'>('csv');
   const totalPages = Math.ceil(total / 20);
 
   const toggleRow = (id: string) => {
@@ -52,6 +79,84 @@ export function QueryExplorerTable({
     setExpandedRows(newExpanded);
   };
 
+  const toggleSelect = (id: string) => {
+    const newSelected = new Set(selectedQueries);
+    if (newSelected.has(id)) {
+      newSelected.delete(id);
+    } else {
+      newSelected.add(id);
+    }
+    setSelectedQueries(newSelected);
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedQueries.size === data.length) {
+      setSelectedQueries(new Set());
+    } else {
+      setSelectedQueries(new Set(data.map((q) => q.id)));
+    }
+  };
+
+  const handleBatchExport = async () => {
+    if (selectedQueries.size === 0) {
+      return;
+    }
+
+    setExporting(true);
+    try {
+      const queryIds = Array.from(selectedQueries);
+      const result = await exportQueriesBatch(queryIds, exportFormat);
+
+      if (!result.success || !result.data) {
+        throw new Error(result.error || 'Export failed');
+      }
+
+      // Create blob and download
+      const blob = new Blob([result.data], {
+        type: exportFormat === 'json' ? 'application/json' : 'text/csv',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = result.filename || `queries-batch.${exportFormat}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      toast({
+        title: 'Export successful',
+        description: `Exported ${selectedQueries.size} quer${selectedQueries.size === 1 ? 'y' : 'ies'} as ${exportFormat.toUpperCase()}`,
+      });
+
+      setExportDialogOpen(false);
+      setSelectedQueries(new Set());
+    } catch (error) {
+      toast({
+        title: 'Export failed',
+        description: error instanceof Error ? error.message : 'Failed to export queries',
+        variant: 'destructive',
+      });
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleCompare = () => {
+    if (selectedQueries.size < 2 || selectedQueries.size > 5) {
+      toast({
+        title: 'Invalid selection',
+        description: 'Please select 2-5 queries to compare',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    const queryIds = Array.from(selectedQueries);
+    const compareUrl = `/dashboard/analytics/queries/compare?${queryIds.map((id, idx) => `q${idx + 1}=${id}`).join('&')}`;
+    router.push(compareUrl);
+  };
+
   if (!data || data.length === 0) {
     return (
       <div className="flex items-center justify-center h-64 text-muted-foreground">
@@ -60,8 +165,118 @@ export function QueryExplorerTable({
     );
   }
 
+  const allSelected = data.length > 0 && selectedQueries.size === data.length;
+  const someSelected = selectedQueries.size > 0 && selectedQueries.size < data.length;
+
   return (
     <div className="space-y-4">
+      {/* Selection Toolbar */}
+      {data.length > 0 && (
+        <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg border">
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                checked={allSelected}
+                onCheckedChange={toggleSelectAll}
+                className={someSelected && !allSelected ? 'opacity-50' : ''}
+              />
+              <span className="text-sm text-muted-foreground">
+                {selectedQueries.size > 0
+                  ? `${selectedQueries.size} selected`
+                  : 'Select queries'}
+              </span>
+            </div>
+            {selectedQueries.size > 0 && (
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelectedQueries(new Set())}
+                >
+                  Clear Selection
+                </Button>
+                {selectedQueries.size >= 2 && selectedQueries.size <= 5 && (
+                  <Button variant="outline" size="sm" onClick={handleCompare}>
+                    Compare ({selectedQueries.size})
+                  </Button>
+                )}
+                <Dialog open={exportDialogOpen} onOpenChange={setExportDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="default" size="sm">
+                      <Download className="h-4 w-4 mr-2" />
+                      Export ({selectedQueries.size})
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Export Selected Queries</DialogTitle>
+                      <DialogDescription>
+                        Export {selectedQueries.size} selected quer{selectedQueries.size === 1 ? 'y' : 'ies'} in your preferred format.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium">Export Format</label>
+                        <div className="flex gap-4">
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="radio"
+                              name="format"
+                              value="csv"
+                              checked={exportFormat === 'csv'}
+                              onChange={(e) => setExportFormat(e.target.value as 'csv')}
+                              className="w-4 h-4"
+                            />
+                            <span>CSV</span>
+                          </label>
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="radio"
+                              name="format"
+                              value="json"
+                              checked={exportFormat === 'json'}
+                              onChange={(e) => setExportFormat(e.target.value as 'json')}
+                              className="w-4 h-4"
+                            />
+                            <span>JSON</span>
+                          </label>
+                        </div>
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        <p>CSV: Spreadsheet-friendly format with flattened data</p>
+                        <p>JSON: Complete structured data with all details</p>
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button
+                        variant="outline"
+                        onClick={() => setExportDialogOpen(false)}
+                        disabled={exporting}
+                      >
+                        Cancel
+                      </Button>
+                      <Button onClick={handleBatchExport} disabled={exporting}>
+                        {exporting ? (
+                          <>
+                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                            Exporting...
+                          </>
+                        ) : (
+                          <>
+                            <Download className="h-4 w-4 mr-2" />
+                            Export
+                          </>
+                        )}
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Query Cards */}
       <div className="space-y-3">
         {data.map((query) => {
@@ -75,7 +290,16 @@ export function QueryExplorerTable({
                 <div className="flex items-start justify-between gap-4">
                   {/* Query Text */}
                   <div className="flex-1 min-w-0 flex items-start gap-3">
-                    <div className="mt-1">
+                    <div className="mt-1 flex items-center gap-2">
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        onMouseDown={(e) => e.stopPropagation()}
+                      >
+                        <Checkbox
+                          checked={selectedQueries.has(query.id)}
+                          onCheckedChange={() => toggleSelect(query.id)}
+                        />
+                      </div>
                       {isExpanded ? (
                         <ChevronDown className="h-4 w-4 text-muted-foreground" />
                       ) : (
