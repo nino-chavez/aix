@@ -3,7 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { ContentGapAnalysis } from '@/components/content-strategy/ContentGapAnalysis';
 import { analyzeContentGaps } from '@/app/actions/content-gaps';
 import type { GapAnalysisSummary } from '@/lib/services/content-gap-analyzer';
@@ -142,7 +142,9 @@ export default function ContentGapsPage() {
 
         {/* Results */}
         {hasAnalyzed ? (
-          <ContentGapAnalysis orgId={orgId} yourDomain={yourDomain} />
+          <Suspense fallback={<ContentGapAnalysisFallback />}>
+            <ContentGapAnalysis orgId={orgId} yourDomain={yourDomain} />
+          </Suspense>
         ) : (
           <div className="bg-white/[0.03] border border-white/10 rounded-xl p-12 text-center backdrop-blur-sm">
             <div className="max-w-md mx-auto">
@@ -251,6 +253,19 @@ function FeatureItem({
       <div>
         <h4 className="text-sm font-semibold text-white">{title}</h4>
         <p className="text-xs text-white/70 mt-0.5">{description}</p>
+      </div>
+    </div>
+  );
+}
+
+function ContentGapAnalysisFallback() {
+  return (
+    <div className="bg-white/[0.03] border border-white/10 rounded-xl p-12 text-center backdrop-blur-sm">
+      <div className="animate-pulse space-y-4">
+        <div className="h-4 bg-white/10 rounded" />
+        <div className="h-4 bg-white/10 rounded w-5/6 mx-auto" />
+        <div className="h-4 bg-white/10 rounded w-2/3 mx-auto" />
+        <div className="h-4 bg-white/10 rounded w-4/5 mx-auto" />
       </div>
     </div>
   );

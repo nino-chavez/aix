@@ -9,7 +9,7 @@ import type { BatchResult } from './llm-batch-processor';
 
 // Supabase types (will be properly typed when @supabase/supabase-js is installed)
 interface SupabaseQueryBuilder {
-  select: (columns: string) => SupabaseQueryBuilder;
+  select: (columns?: string) => SupabaseQueryBuilder;
   insert: (
     data: Record<string, unknown> | Record<string, unknown>[]
   ) => SupabaseQueryBuilder;
