@@ -236,3 +236,237 @@ export async function getReportPreviewData(queryId: string): Promise<{
     };
   }
 }
+
+// =============================================================================
+// Query Report Templates (P1-028)
+// =============================================================================
+
+export interface QueryReportTemplate {
+  id: string;
+  orgId: string;
+  name: string;
+  description: string | null;
+  options: QueryReportOptions;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+function transformQueryReportTemplate(row: any): QueryReportTemplate {
+  return {
+    id: row.id,
+    orgId: row.org_id,
+    name: row.name,
+    description: row.description,
+    options: (row.options || {}) as QueryReportOptions,
+    createdBy: row.created_by,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+/**
+ * Get saved report templates for the current organization.
+ */
+export async function getQueryReportTemplates(): Promise<{
+  success: boolean;
+  data?: QueryReportTemplate[];
+  error?: string;
+}> {
+  try {
+    const { orgId } = await getUserOrgContext();
+    const supabase = await createClient();
+
+    const { data, error } = await supabase
+      .from('query_report_templates')
+      .select('*')
+      .eq('org_id', orgId)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      return {
+        success: false,
+        error: error.message,
+      };
+    }
+
+    return {
+      success: true,
+      data: (data || []).map(transformQueryReportTemplate),
+    };
+  } catch (error) {
+    console.error('Get query report templates error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to load report templates',
+    };
+  }
+}
+
+interface SaveQueryReportTemplateParams {
+  name: string;
+  description?: string;
+  options: QueryReportOptions;
+}
+
+/**
+ * Save a new report template for the organization.
+ */
+export async function createQueryReportTemplate({
+  name,
+  description,
+  options,
+}: SaveQueryReportTemplateParams): Promise<{
+  success: boolean;
+  data?: QueryReportTemplate;
+  error?: string;
+}> {
+  try {
+    const { orgId, userId, role } = await getUserOrgContext();
+    if (!['admin', 'editor'].includes(role)) {
+      return {
+        success: false,
+        error: 'You do not have permission to create report templates',
+      };
+    }
+
+    const supabase = await createClient();
+
+    const { data, error } = await supabase
+      .from('query_report_templates')
+      .insert({
+        org_id: orgId,
+        created_by: userId,
+        name: name.trim(),
+        description: description?.trim() || null,
+        options,
+      })
+      .select()
+      .single();
+
+    if (error || !data) {
+      return {
+        success: false,
+        error: error?.message || 'Failed to create report template',
+      };
+    }
+
+    return {
+      success: true,
+      data: transformQueryReportTemplate(data),
+    };
+  } catch (error) {
+    console.error('Create query report template error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to create report template',
+    };
+  }
+}
+
+interface UpdateQueryReportTemplateParams {
+  templateId: string;
+  name?: string;
+  description?: string | null;
+  options?: QueryReportOptions;
+}
+
+/**
+ * Update an existing report template.
+ */
+export async function updateQueryReportTemplate({
+  templateId,
+  name,
+  description,
+  options,
+}: UpdateQueryReportTemplateParams): Promise<{
+  success: boolean;
+  data?: QueryReportTemplate;
+  error?: string;
+}> {
+  try {
+    const { orgId, role } = await getUserOrgContext();
+    if (!['admin', 'editor'].includes(role)) {
+      return {
+        success: false,
+        error: 'You do not have permission to update report templates',
+      };
+    }
+
+    const supabase = await createClient();
+
+    const updatePayload: Record<string, unknown> = {};
+    if (name !== undefined) updatePayload.name = name.trim();
+    if (description !== undefined) updatePayload.description = description?.trim() || null;
+    if (options !== undefined) updatePayload.options = options;
+
+    const { data, error } = await supabase
+      .from('query_report_templates')
+      .update(updatePayload)
+      .eq('id', templateId)
+      .eq('org_id', orgId)
+      .select()
+      .single();
+
+    if (error || !data) {
+      return {
+        success: false,
+        error: error?.message || 'Failed to update report template',
+      };
+    }
+
+    return {
+      success: true,
+      data: transformQueryReportTemplate(data),
+    };
+  } catch (error) {
+    console.error('Update query report template error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to update report template',
+    };
+  }
+}
+
+/**
+ * Delete a report template.
+ */
+export async function deleteQueryReportTemplate(
+  templateId: string
+): Promise<{
+  success: boolean;
+  error?: string;
+}> {
+  try {
+    const { orgId, role } = await getUserOrgContext();
+    if (!['admin', 'editor'].includes(role)) {
+      return {
+        success: false,
+        error: 'You do not have permission to delete report templates',
+      };
+    }
+
+    const supabase = await createClient();
+
+    const { error } = await supabase
+      .from('query_report_templates')
+      .delete()
+      .eq('id', templateId)
+      .eq('org_id', orgId);
+
+    if (error) {
+      return {
+        success: false,
+        error: error.message,
+      };
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error('Delete query report template error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to delete report template',
+    };
+  }
+}

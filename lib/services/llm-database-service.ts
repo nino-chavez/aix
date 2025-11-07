@@ -156,10 +156,15 @@ export class LLMDatabaseService {
   }
 
   /**
-   * Create a response record
+   * Create a response record (with error tracking support)
    */
   async createResponse(
-    response: Omit<ResponseRecord, 'id' | 'createdAt'>
+    response: Omit<ResponseRecord, 'id' | 'createdAt'> & {
+      errorMessage?: string;
+      errorCode?: string;
+      errorDetails?: Record<string, unknown>;
+      status?: 'success' | 'failed' | 'partial';
+    }
   ): Promise<string> {
     const { data, error } = await this.supabase
       .from('llm_responses')
@@ -167,12 +172,17 @@ export class LLMDatabaseService {
         query_id: response.queryId,
         provider: response.provider,
         model: response.model,
-        response_text: response.responseText,
-        tokens_input: response.tokensInput,
-        tokens_output: response.tokensOutput,
-        cost: response.cost,
-        latency_ms: response.latencyMs,
+        response_text: response.responseText || '', // Allow empty for failed responses
+        tokens_input: response.tokensInput || 0,
+        tokens_output: response.tokensOutput || 0,
+        cost: response.cost || 0,
+        latency_ms: response.latencyMs || 0,
         metadata: response.metadata || {},
+        error_message: (response as any).errorMessage,
+        error_code: (response as any).errorCode,
+        error_details: (response as any).errorDetails || null,
+        status: (response as any).status || 'success',
+        last_error_at: (response as any).errorMessage ? new Date().toISOString() : null,
       })
       .select('id')
       .single();

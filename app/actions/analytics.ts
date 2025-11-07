@@ -605,9 +605,10 @@ export async function getQueries(options?: {
       .select('query_id, provider, cost')
       .in('query_id', queryIds);
 
+    // Fetch citations with response and provider info for sample citations (P1-012)
     const { data: citations } = await supabase
       .from('citations')
-      .select('response_id, llm_responses!inner(query_id)')
+      .select('id, url, domain, title, snippet, response_id, llm_responses!inner(query_id, provider)')
       .in('llm_responses.query_id', queryIds);
 
     // Aggregate stats per query
@@ -615,10 +616,25 @@ export async function getQueries(options?: {
       const queryResponses = (responses || []).filter(r => r.query_id === query.id);
       const queryCitations = (citations || []).filter(
         c => {
-          const llmResponse = c.llm_responses as unknown as { query_id: string };
+          const llmResponse = c.llm_responses as unknown as { query_id: string; provider: LLMProvider };
           return queryResponses.some(r => r.query_id === llmResponse.query_id);
         }
       );
+
+      // Get sample citations (first 3) for preview (P1-012: Citation Context)
+      const sampleCitations = queryCitations
+        .slice(0, 3)
+        .map(c => {
+          const llmResponse = c.llm_responses as unknown as { provider: LLMProvider };
+          return {
+            id: c.id,
+            url: c.url,
+            domain: c.domain,
+            title: c.title,
+            snippet: c.snippet,
+            provider: llmResponse.provider,
+          };
+        });
 
       return {
         id: query.id,
@@ -628,6 +644,7 @@ export async function getQueries(options?: {
         totalCitations: queryCitations.length,
         totalCost: queryResponses.reduce((sum, r) => sum + Number(r.cost), 0),
         responseCount: queryResponses.length,
+        sampleCitations: sampleCitations.length > 0 ? sampleCitations : undefined,
       };
     });
 
@@ -653,6 +670,14 @@ export interface QueryWithStats {
   totalCitations: number;
   totalCost: number;
   responseCount: number;
+  sampleCitations?: Array<{
+    id: string;
+    url: string;
+    domain: string;
+    title: string | null;
+    snippet: string | null;
+    provider: LLMProvider;
+  }>;
 }
 
 /**
@@ -664,26 +689,30 @@ export async function getQueryDetails(queryId: string): Promise<{
     id: string;
     queryText: string;
     createdAt: string;
-    responses: Array<{
-      id: string;
-      provider: LLMProvider;
-      model: string;
-      responseText: string;
-      cost: number;
-      tokensInput: number;
-      tokensOutput: number;
-      latencyMs: number;
-      createdAt: string;
-      citations: Array<{
+      responses: Array<{
         id: string;
-        url: string;
-        domain: string;
-        title: string | null;
-        snippet: string | null;
-        position: number;
-        citationType: string | null;
+        provider: LLMProvider;
+        model: string;
+        responseText: string;
+        cost: number;
+        tokensInput: number;
+        tokensOutput: number;
+        latencyMs: number;
+        createdAt: string;
+        status?: 'success' | 'failed' | 'partial';
+        errorMessage?: string | null;
+        errorCode?: string | null;
+        errorDetails?: Record<string, unknown> | null;
+        citations: Array<{
+          id: string;
+          url: string;
+          domain: string;
+          title: string | null;
+          snippet: string | null;
+          position: number;
+          citationType: string | null;
+        }>;
       }>;
-    }>;
     totalCost: number;
     totalCitations: number;
   };
@@ -691,7 +720,6 @@ export async function getQueryDetails(queryId: string): Promise<{
 }> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
     const supabase = await createClient();
 
     // Get query
@@ -740,7 +768,7 @@ export async function getQueryDetails(queryId: string): Promise<{
       }
     }
 
-    // Group citations by response
+    // Group citations by response and include error info (P1-013)
     const responsesWithCitations = (responses || []).map((response: any) => {
       const responseCitations = citations.filter(
         (c: any) => c.response_id === response.id
@@ -750,12 +778,16 @@ export async function getQueryDetails(queryId: string): Promise<{
         id: response.id,
         provider: response.provider as LLMProvider,
         model: response.model,
-        responseText: response.response_text,
+        responseText: response.response_text || '',
         cost: parseFloat(response.cost || 0),
         tokensInput: response.tokens_input || 0,
         tokensOutput: response.tokens_output || 0,
         latencyMs: response.latency_ms || 0,
         createdAt: response.created_at,
+        status: response.status || 'success',
+        errorMessage: response.error_message,
+        errorCode: response.error_code,
+        errorDetails: response.error_details,
         citations: responseCitations.map((c: any) => ({
           id: c.id,
           url: c.url,

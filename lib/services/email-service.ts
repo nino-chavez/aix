@@ -6,6 +6,17 @@
 import { Resend } from 'resend';
 import type { ReportEmailOptions, EmailDeliveryResult } from '@/lib/types/scheduled-reports';
 
+export interface NotificationEmailOptions {
+  to: string;
+  subject: string;
+  title: string;
+  message: string;
+  actionUrl?: string;
+  actionText?: string;
+  priority?: 'low' | 'medium' | 'high' | 'urgent';
+  metadata?: Record<string, any>;
+}
+
 // ============================================================================
 // Configuration
 // ============================================================================
@@ -101,6 +112,214 @@ export class EmailService {
       failed_to: failedTo,
       error: success ? undefined : lastError,
     };
+  }
+
+  /**
+   * Send a notification email
+   */
+  async sendNotification(options: NotificationEmailOptions): Promise<{ success: boolean; error?: string }> {
+    if (!this.isConfigured()) {
+      console.warn('RESEND_API_KEY not configured - email sending is disabled');
+      return {
+        success: false,
+        error: 'Email service not configured',
+      };
+    }
+
+    try {
+      const html = this.generateNotificationHTML(options);
+
+      await this.resend!.emails.send({
+        from: FROM_EMAIL,
+        to: [options.to],
+        replyTo: REPLY_TO_EMAIL,
+        subject: options.subject,
+        html,
+      });
+
+      console.log(`✉️ Notification email sent to ${options.to}: ${options.subject}`);
+
+      return { success: true };
+    } catch (error) {
+      console.error('Failed to send notification email:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
+   * Generate HTML for notification emails
+   */
+  private generateNotificationHTML(options: NotificationEmailOptions): string {
+    const priorityColors = {
+      low: '#6B7280',
+      medium: '#3B82F6',
+      high: '#F59E0B',
+      urgent: '#EF4444',
+    };
+
+    const priorityColor = priorityColors[options.priority || 'medium'];
+
+    return `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${options.subject}</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: #f9fafb;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background-color: #ffffff;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 32px 24px;
+      text-align: center;
+    }
+    .logo {
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .content {
+      padding: 32px 24px;
+    }
+    .priority-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      background-color: ${priorityColor}20;
+      color: ${priorityColor};
+    }
+    .title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0 0 16px 0;
+      line-height: 1.3;
+    }
+    .message {
+      font-size: 16px;
+      color: #4b5563;
+      line-height: 1.6;
+      margin: 0 0 24px 0;
+      white-space: pre-line;
+    }
+    .button {
+      display: inline-block;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .footer {
+      padding: 24px;
+      text-align: center;
+      border-top: 1px solid #e5e7eb;
+      background-color: #f9fafb;
+    }
+    .footer-text {
+      font-size: 14px;
+      color: #6b7280;
+      margin: 0 0 8px 0;
+    }
+    .footer-link {
+      color: #667eea;
+      text-decoration: none;
+    }
+    .metadata {
+      margin-top: 24px;
+      padding: 16px;
+      background-color: #f9fafb;
+      border-radius: 8px;
+      border-left: 4px solid ${priorityColor};
+    }
+    .metadata-item {
+      font-size: 14px;
+      color: #6b7280;
+      margin: 4px 0;
+    }
+    .metadata-label {
+      font-weight: 600;
+      color: #374151;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1 class="logo">AIQ</h1>
+    </div>
+    <div class="content">
+      ${options.priority && options.priority !== 'medium' ? `
+        <span class="priority-badge">${options.priority} Priority</span>
+      ` : ''}
+      <h2 class="title">${options.title}</h2>
+      <p class="message">${options.message}</p>
+      ${options.actionUrl ? `
+        <a href="${options.actionUrl}" class="button">
+          ${options.actionText || 'View Details'}
+        </a>
+      ` : ''}
+      ${options.metadata && Object.keys(options.metadata).length > 0 ? `
+        <div class="metadata">
+          ${Object.entries(options.metadata)
+            .map(
+              ([key, value]) => `
+            <div class="metadata-item">
+              <span class="metadata-label">${this.formatMetadataKey(key)}:</span> ${value}
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      ` : ''}
+    </div>
+    <div class="footer">
+      <p class="footer-text">
+        You're receiving this email because you have notifications enabled for your AIQ account.
+      </p>
+      <p class="footer-text">
+        <a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://aiq.signalx.studio'}/dashboard/settings" class="footer-link">
+          Manage notification preferences
+        </a>
+      </p>
+      <p class="footer-text" style="margin-top: 16px; color: #9ca3af; font-size: 12px;">
+        © ${new Date().getFullYear()} AIQ - Answer Intelligence Platform
+      </p>
+    </div>
+  </div>
+</body>
+</html>
+    `.trim();
+  }
+
+  /**
+   * Format metadata key for display
+   */
+  private formatMetadataKey(key: string): string {
+    return key
+      .split('_')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
   }
 
   /**

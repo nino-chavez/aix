@@ -26,6 +26,7 @@ import {
   DollarSignIcon,
   ActivityIcon,
 } from 'lucide-react';
+import { AnalyticsExportButton } from '@/components/dashboard/analytics/AnalyticsExportButton';
 
 const analyticsSubNav = [
   { href: '/dashboard/analytics', label: 'Overview' },
@@ -205,7 +206,10 @@ export default function AnalyticsPage() {
 
       <div className="py-6 sm:py-8 space-y-6 sm:space-y-8">
         {/* Page Header */}
-        <AnalyticsHeader />
+        <div className="flex items-start justify-between">
+          <AnalyticsHeader />
+          <AnalyticsExportButton />
+        </div>
 
       {/* Metrics Cards */}
       <Suspense

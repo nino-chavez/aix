@@ -192,22 +192,22 @@ async function sendEmailNotification(
       return;
     }
 
-    // TODO: Integrate with email service (Resend, SendGrid, etc.)
-    // For now, just log
-    console.log('Email notification would be sent to:', user.email);
-    console.log('Title:', notification.title);
-    console.log('Message:', notification.message);
+    // Send email using Resend
+    const { emailService } = await import('./email-service');
 
-    // Example integration with Resend:
-    // await sendEmail({
-    //   to: user.email,
-    //   subject: notification.title,
-    //   html: `
-    //     <h2>${notification.title}</h2>
-    //     <p>${notification.message}</p>
-    //     ${notification.action_url ? `<p><a href="${notification.action_url}">View Details</a></p>` : ''}
-    //   `,
-    // });
+    await emailService.sendNotification({
+      to: user.email,
+      subject: notification.title,
+      title: notification.title,
+      message: notification.message,
+      actionUrl: notification.action_url,
+      actionText: 'View Details',
+      priority: notification.priority,
+      metadata: {
+        type: notification.type,
+        ...notification.metadata,
+      },
+    });
   } catch (error) {
     console.error('Failed to send email notification:', error);
   }

@@ -1,309 +1,334 @@
 /**
- * Bulk Operations Server Actions
- *
- * Server-side API for batch operations including:
- * - Operation creation and management
- * - Progress tracking
- * - Item processing
- * - Status updates
- *
- * Part of Phase 22 Sprint 3: Bulk Operations
+ * Server actions for bulk query operations
+ * P1-015: Enhance Bulk Query Operations
  */
 
 'use server';
 
-import { requireAuth } from '@/lib/auth/server-auth';
+import { createClient } from '@/lib/supabase/server';
 import { getUserOrgContext } from '@/lib/auth/get-user-org';
-import {
-  getBulkOperationsService,
-  type OperationType,
-  type OperationStatus,
-  type TargetTable,
-  type BulkOperation,
-  type BulkOperationItem,
-  type OperationSummary,
-  type ActiveOperation,
-} from '@/lib/services/bulk-operations-service';
-
-// Re-export types for client use
-export type {
-  OperationType,
-  OperationStatus,
-  TargetTable,
-  BulkOperation,
-  BulkOperationItem,
-  OperationSummary,
-} from '@/lib/services/bulk-operations-service';
-
-// ============================================================================
-// RESULT TYPES
-// ============================================================================
-
-type Result<T> =
-  | { success: true; data: T }
-  | { success: false; error: string };
-
-// ============================================================================
-// OPERATION MANAGEMENT
-// ============================================================================
+import { requireAuth } from '@/lib/auth/server-auth';
+import { executeBatch } from './queries';
+import type { LLMProvider } from '@/lib/api/llm-client-base';
 
 /**
- * Create a new bulk operation
+ * Re-execute multiple queries in a batch
  */
-export async function createBulkOperation(params: {
-  operationType: OperationType;
-  targetTable: TargetTable;
-  operationName: string;
-  itemIds: string[];
-  canUndo?: boolean;
-}): Promise<Result<BulkOperation>> {
-  try {
-    const user = await requireAuth();
-    const { orgId } = await getUserOrgContext();
-    const service = getBulkOperationsService();
-
-    const operation = await service.createOperation({
-      organizationId: orgId,
-      createdBy: user.id,
-      operationType: params.operationType,
-      targetTable: params.targetTable,
-      operationName: params.operationName,
-      itemIds: params.itemIds,
-      canUndo: params.canUndo,
-    });
-
-    return { success: true, data: operation };
-  } catch (error) {
-    console.error('Error creating bulk operation:', error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Failed to create operation',
-    };
-  }
-}
-
-/**
- * Get operation by ID
- */
-export async function getBulkOperation(
-  operationId: string
-): Promise<Result<BulkOperation | null>> {
-  try {
-    await requireAuth();
-    const service = getBulkOperationsService();
-
-    const operation = await service.getOperation(operationId);
-    return { success: true, data: operation };
-  } catch (error) {
-    console.error('Error getting bulk operation:', error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Failed to get operation',
-    };
-  }
-}
-
-/**
- * Get all operations
- */
-export async function getBulkOperations(params?: {
-  status?: OperationStatus;
-  operationType?: OperationType;
-  limit?: number;
-}): Promise<Result<BulkOperation[]>> {
+export async function bulkReexecuteQueries(
+  queryIds: string[],
+  providers: LLMProvider[],
+  batchName?: string
+): Promise<{
+  success: boolean;
+  batchId?: string;
+  error?: string;
+}> {
   try {
     await requireAuth();
     const { orgId } = await getUserOrgContext();
-    const service = getBulkOperationsService();
+    const supabase = await createClient();
 
-    const operations = await service.getOperations({
-      organizationId: orgId,
-      ...params,
+    if (!queryIds || queryIds.length === 0) {
+      return {
+        success: false,
+        error: 'No queries selected',
+      };
+    }
+
+    // Fetch query texts
+    const { data: queries, error: queriesError } = await supabase
+      .from('llm_queries')
+      .select('query_text')
+      .in('id', queryIds)
+      .limit(100); // Limit to prevent abuse
+
+    if (queriesError) {
+      return {
+        success: false,
+        error: queriesError.message,
+      };
+    }
+
+    if (!queries || queries.length === 0) {
+      return {
+        success: false,
+        error: 'No valid queries found',
+      };
+    }
+
+    // Extract unique query texts (deduplicate)
+    const uniqueQueries = Array.from(new Set(queries.map((q: any) => q.query_text)));
+
+    // Execute batch
+    const result = await executeBatch({
+      queries: uniqueQueries,
+      providers,
+      batchName: batchName || `Bulk Re-execute - ${new Date().toLocaleDateString()}`,
     });
 
-    return { success: true, data: operations };
+    if (!result.success) {
+      return {
+        success: false,
+        error: result.error || 'Failed to re-execute queries',
+      };
+    }
+
+    return {
+      success: true,
+      batchId: result.data?.batchId,
+    };
   } catch (error) {
-    console.error('Error getting bulk operations:', error);
+    console.error('Bulk re-execute queries error:', error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to get operations',
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 }
 
 /**
- * Get active operations for current user
+ * Delete multiple queries (and their responses/citations)
  */
-export async function getActiveOperations(
-  limit: number = 10
-): Promise<Result<ActiveOperation[]>> {
-  try {
-    const user = await requireAuth();
-    const service = getBulkOperationsService();
-
-    const operations = await service.getActiveOperations(user.id, limit);
-    return { success: true, data: operations };
-  } catch (error) {
-    console.error('Error getting active operations:', error);
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : 'Failed to get active operations',
-    };
-  }
-}
-
-/**
- * Cancel an operation
- */
-export async function cancelBulkOperation(
-  operationId: string
-): Promise<Result<boolean>> {
+export async function bulkDeleteQueries(
+  queryIds: string[]
+): Promise<{
+  success: boolean;
+  deletedCount?: number;
+  error?: string;
+}> {
   try {
     await requireAuth();
-    const service = getBulkOperationsService();
-
-    const cancelled = await service.cancelOperation(operationId);
-    return { success: true, data: cancelled };
-  } catch (error) {
-    console.error('Error cancelling operation:', error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Failed to cancel operation',
-    };
-  }
-}
-
-// ============================================================================
-// ITEM MANAGEMENT
-// ============================================================================
-
-/**
- * Get items for an operation
- */
-export async function getOperationItems(
-  operationId: string
-): Promise<Result<BulkOperationItem[]>> {
-  try {
-    await requireAuth();
-    const service = getBulkOperationsService();
-
-    const items = await service.getOperationItems(operationId);
-    return { success: true, data: items };
-  } catch (error) {
-    console.error('Error getting operation items:', error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Failed to get items',
-    };
-  }
-}
-
-// ============================================================================
-// ANALYTICS
-// ============================================================================
-
-/**
- * Get operation summary
- */
-export async function getOperationSummary(
-  operationId: string
-): Promise<Result<OperationSummary | null>> {
-  try {
-    await requireAuth();
-    const service = getBulkOperationsService();
-
-    const summary = await service.getOperationSummary(operationId);
-    return { success: true, data: summary };
-  } catch (error) {
-    console.error('Error getting operation summary:', error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Failed to get summary',
-    };
-  }
-}
-
-// ============================================================================
-// BULK ACTION HANDLERS
-// ============================================================================
-
-/**
- * Execute bulk delete
- */
-export async function executeBulkDelete(params: {
-  targetTable: TargetTable;
-  itemIds: string[];
-}): Promise<Result<BulkOperation>> {
-  try {
-    const user = await requireAuth();
     const { orgId } = await getUserOrgContext();
-    const service = getBulkOperationsService();
+    const supabase = await createClient();
 
-    // Create operation
-    const operation = await service.createOperation({
-      organizationId: orgId,
-      createdBy: user.id,
-      operationType: 'delete',
-      targetTable: params.targetTable,
-      operationName: `Delete ${params.itemIds.length} items`,
-      itemIds: params.itemIds,
-      canUndo: false,
-    });
+    if (!queryIds || queryIds.length === 0) {
+      return {
+        success: false,
+        error: 'No queries selected',
+      };
+    }
 
-    // Process items (simplified - in production would be async job)
-    await service.addLog(
-      operation.id,
-      'info',
-      `Started deleting ${params.itemIds.length} items`
+    // Limit to prevent abuse
+    if (queryIds.length > 100) {
+      return {
+        success: false,
+        error: 'Cannot delete more than 100 queries at once',
+      };
+    }
+
+    // Verify queries belong to org (via batch_executions or direct org_id if exists)
+    // Note: llm_queries might not have org_id directly, so we'll rely on RLS
+    // First, try to find queries via batch_execution_queries
+    const { data: batchQueries } = await supabase
+      .from('batch_execution_queries')
+      .select('query_id, batch_id, batch_executions!inner(org_id)')
+      .in('query_id', queryIds);
+
+    // Check if all queries belong to this org
+    const batchOrgIds = new Set(
+      (batchQueries || []).map((bq: any) => bq.batch_executions?.org_id).filter(Boolean)
     );
 
-    return { success: true, data: operation };
+    if (batchOrgIds.size > 0 && !batchOrgIds.has(orgId)) {
+      return {
+        success: false,
+        error: 'Some queries do not belong to your organization',
+      };
+    }
+
+    // Delete queries (cascade will handle responses and citations)
+    const { error: deleteError, count } = await supabase
+      .from('llm_queries')
+      .delete()
+      .in('id', queryIds)
+      .select('id', { count: 'exact', head: true });
+
+    if (deleteError) {
+      return {
+        success: false,
+        error: deleteError.message,
+      };
+    }
+
+    return {
+      success: true,
+      deletedCount: count || queryIds.length,
+    };
   } catch (error) {
-    console.error('Error executing bulk delete:', error);
+    console.error('Bulk delete queries error:', error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to execute delete',
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 }
 
 /**
- * Execute bulk export
+ * Add queries to a query set
  */
-export async function executeBulkExport(params: {
-  targetTable: TargetTable;
-  itemIds: string[];
-  format: 'csv' | 'json';
-}): Promise<Result<BulkOperation>> {
+export async function bulkAddQueriesToSet(
+  queryIds: string[],
+  querySetId: string
+): Promise<{
+  success: boolean;
+  addedCount?: number;
+  error?: string;
+}> {
   try {
-    const user = await requireAuth();
+    await requireAuth();
     const { orgId } = await getUserOrgContext();
-    const service = getBulkOperationsService();
+    const supabase = await createClient();
 
-    // Create operation
-    const operation = await service.createOperation({
-      organizationId: orgId,
-      createdBy: user.id,
-      operationType: 'export',
-      targetTable: params.targetTable,
-      operationName: `Export ${params.itemIds.length} items as ${params.format.toUpperCase()}`,
-      itemIds: params.itemIds,
-      canUndo: false,
-    });
+    if (!queryIds || queryIds.length === 0) {
+      return {
+        success: false,
+        error: 'No queries selected',
+      };
+    }
 
-    await service.addLog(
-      operation.id,
-      'info',
-      `Started exporting ${params.itemIds.length} items`
-    );
+    // Verify query set belongs to org
+    const { data: querySet, error: querySetError } = await supabase
+      .from('query_sets')
+      .select('id, queries')
+      .eq('id', querySetId)
+      .single();
 
-    return { success: true, data: operation };
+    if (querySetError || !querySet) {
+      return {
+        success: false,
+        error: 'Query set not found',
+      };
+    }
+
+    // Get query texts
+    const { data: queries, error: queriesError } = await supabase
+      .from('llm_queries')
+      .select('query_text')
+      .in('id', queryIds);
+
+    if (queriesError || !queries) {
+      return {
+        success: false,
+        error: 'Failed to fetch queries',
+      };
+    }
+
+    // Add unique queries to set
+    const existingQueries = (querySet.queries as string[]) || [];
+    const newQueries = queries.map((q: any) => q.query_text);
+    const uniqueNewQueries = newQueries.filter((q) => !existingQueries.includes(q));
+    const updatedQueries = [...existingQueries, ...uniqueNewQueries];
+
+    // Update query set
+    const { error: updateError } = await supabase
+      .from('query_sets')
+      .update({ queries: updatedQueries })
+      .eq('id', querySetId);
+
+    if (updateError) {
+      return {
+        success: false,
+        error: updateError.message,
+      };
+    }
+
+    return {
+      success: true,
+      addedCount: uniqueNewQueries.length,
+    };
   } catch (error) {
-    console.error('Error executing bulk export:', error);
+    console.error('Bulk add queries to set error:', error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to execute export',
+      error: error instanceof Error ? error.message : 'Unknown error',
+    };
+  }
+}
+
+/**
+ * Get statistics for selected queries
+ */
+export async function getBulkQueryStats(
+  queryIds: string[]
+): Promise<{
+  success: boolean;
+  data?: {
+    totalQueries: number;
+    totalResponses: number;
+    totalCitations: number;
+    totalCost: number;
+    providers: LLMProvider[];
+    dateRange: {
+      earliest: string;
+      latest: string;
+    };
+  };
+  error?: string;
+}> {
+  try {
+    await requireAuth();
+    const supabase = await createClient();
+
+    if (!queryIds || queryIds.length === 0) {
+      return {
+        success: false,
+        error: 'No queries selected',
+      };
+    }
+
+    // Get query stats
+    const { data: queries } = await supabase
+      .from('llm_queries')
+      .select('id, created_at')
+      .in('id', queryIds);
+
+    if (!queries || queries.length === 0) {
+      return {
+        success: false,
+        error: 'No queries found',
+      };
+    }
+
+    // Get responses
+    const { data: responses } = await supabase
+      .from('llm_responses')
+      .select('id, provider, cost')
+      .in('query_id', queryIds);
+
+    // Get citations
+    const responseIds = (responses || []).map((r: any) => r.id);
+    const { count: citationCount } = await supabase
+      .from('citations')
+      .select('*', { count: 'exact', head: true })
+      .in('response_id', responseIds);
+
+    // Calculate stats
+    const totalCost = (responses || []).reduce((sum: number, r: any) => sum + parseFloat(r.cost || 0), 0);
+    const providers = Array.from(new Set((responses || []).map((r: any) => r.provider))) as LLMProvider[];
+
+    const dates = queries.map((q: any) => new Date(q.created_at).getTime());
+    const earliest = new Date(Math.min(...dates)).toISOString();
+    const latest = new Date(Math.max(...dates)).toISOString();
+
+    return {
+      success: true,
+      data: {
+        totalQueries: queries.length,
+        totalResponses: responses?.length || 0,
+        totalCitations: citationCount || 0,
+        totalCost,
+        providers,
+        dateRange: {
+          earliest,
+          latest,
+        },
+      },
+    };
+  } catch (error) {
+    console.error('Get bulk query stats error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 }

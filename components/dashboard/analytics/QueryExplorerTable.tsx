@@ -5,7 +5,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -16,6 +16,11 @@ import {
   Loader2,
   CheckSquare,
   Square,
+  ExternalLink,
+  RefreshCw,
+  Trash2,
+  MoreVertical,
+  Play,
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -29,10 +34,30 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import type { QueryWithStats } from '@/app/actions/analytics';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import { exportQueriesBatch } from '@/app/actions/analytics';
+import {
+  bulkReexecuteQueries,
+  bulkDeleteQueries,
+  getBulkQueryStats,
+} from '@/app/actions/bulk-operations';
 import { useToast } from '@/hooks/use-toast';
 
 interface QueryExplorerTableProps {
@@ -67,6 +92,16 @@ export function QueryExplorerTable({
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportFormat, setExportFormat] = useState<'csv' | 'json'>('csv');
+  
+  // Bulk operations state (P1-015)
+  const [reexecuteDialogOpen, setReexecuteDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [reexecuting, setReexecuting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [selectedProviders, setSelectedProviders] = useState<LLMProvider[]>(['claude', 'gpt4', 'gemini', 'perplexity']);
+  const [bulkStats, setBulkStats] = useState<any>(null);
+  const [loadingStats, setLoadingStats] = useState(false);
+  
   const totalPages = Math.ceil(total / 20);
 
   const toggleRow = (id: string) => {
@@ -157,6 +192,111 @@ export function QueryExplorerTable({
     router.push(compareUrl);
   };
 
+  // Load bulk stats when selection changes (P1-015)
+  const loadBulkStats = async () => {
+    if (selectedQueries.size === 0) {
+      setBulkStats(null);
+      return;
+    }
+
+    setLoadingStats(true);
+    try {
+      const result = await getBulkQueryStats(Array.from(selectedQueries));
+      if (result.success && result.data) {
+        setBulkStats(result.data);
+        // Auto-select providers that have responses
+        if (result.data.providers.length > 0) {
+          setSelectedProviders(result.data.providers);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load bulk stats:', error);
+    } finally {
+      setLoadingStats(false);
+    }
+  };
+
+  // Load stats when selection changes
+  useEffect(() => {
+    loadBulkStats();
+  }, [selectedQueries]);
+
+  const handleBulkReexecute = async () => {
+    if (selectedQueries.size === 0) {
+      return;
+    }
+
+    setReexecuting(true);
+    try {
+      const result = await bulkReexecuteQueries(
+        Array.from(selectedQueries),
+        selectedProviders,
+        `Bulk Re-execute - ${selectedQueries.size} queries`
+      );
+
+      if (result.success) {
+        toast({
+          title: 'Queries queued for re-execution',
+          description: `${selectedQueries.size} quer${selectedQueries.size === 1 ? 'y' : 'ies'} added to batch`,
+        });
+        setReexecuteDialogOpen(false);
+        setSelectedQueries(new Set());
+        if (result.batchId) {
+          router.push(`/dashboard/batches?batchId=${result.batchId}`);
+        }
+      } else {
+        toast({
+          title: 'Re-execution failed',
+          description: result.error || 'Failed to re-execute queries',
+          variant: 'destructive',
+        });
+      }
+    } catch (error) {
+      toast({
+        title: 'Re-execution failed',
+        description: 'An error occurred while re-executing queries',
+        variant: 'destructive',
+      });
+    } finally {
+      setReexecuting(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedQueries.size === 0) {
+      return;
+    }
+
+    setDeleting(true);
+    try {
+      const result = await bulkDeleteQueries(Array.from(selectedQueries));
+
+      if (result.success) {
+        toast({
+          title: 'Queries deleted',
+          description: `${result.deletedCount || selectedQueries.size} quer${selectedQueries.size === 1 ? 'y' : 'ies'} deleted`,
+        });
+        setDeleteDialogOpen(false);
+        setSelectedQueries(new Set());
+        router.refresh(); // Refresh to update the list
+      } else {
+        toast({
+          title: 'Delete failed',
+          description: result.error || 'Failed to delete queries',
+          variant: 'destructive',
+        });
+      }
+    } catch (error) {
+      toast({
+        title: 'Delete failed',
+        description: 'An error occurred while deleting queries',
+        variant: 'destructive',
+      });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   if (!data || data.length === 0) {
     return (
       <div className="flex items-center justify-center h-64 text-muted-foreground">
@@ -188,21 +328,71 @@ export function QueryExplorerTable({
             </div>
             {selectedQueries.size > 0 && (
               <div className="flex items-center gap-2">
+                {/* Bulk Stats (P1-015) */}
+                {bulkStats && (
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground px-3 py-1.5 bg-muted/30 rounded">
+                    <span>{bulkStats.totalQueries} queries</span>
+                    <span>•</span>
+                    <span>{bulkStats.totalCitations} citations</span>
+                    <span>•</span>
+                    <span>${bulkStats.totalCost.toFixed(2)}</span>
+                  </div>
+                )}
+                {loadingStats && (
+                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                )}
+                
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setSelectedQueries(new Set())}
+                  onClick={() => {
+                    setSelectedQueries(new Set());
+                    setBulkStats(null);
+                  }}
                 >
-                  Clear Selection
+                  Clear
                 </Button>
-                {selectedQueries.size >= 2 && selectedQueries.size <= 5 && (
-                  <Button variant="outline" size="sm" onClick={handleCompare}>
-                    Compare ({selectedQueries.size})
-                  </Button>
-                )}
+                
+                {/* Bulk Actions Dropdown (P1-015) */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <MoreVertical className="h-4 w-4 mr-2" />
+                      Actions
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {selectedQueries.size >= 2 && selectedQueries.size <= 5 && (
+                      <>
+                        <DropdownMenuItem onClick={handleCompare}>
+                          <ExternalLink className="h-4 w-4 mr-2" />
+                          Compare ({selectedQueries.size})
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                      </>
+                    )}
+                    <DropdownMenuItem onClick={() => setReexecuteDialogOpen(true)}>
+                      <RefreshCw className="h-4 w-4 mr-2" />
+                      Re-execute ({selectedQueries.size})
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setExportDialogOpen(true)}>
+                      <Download className="h-4 w-4 mr-2" />
+                      Export ({selectedQueries.size})
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() => setDeleteDialogOpen(true)}
+                      className="text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Delete ({selectedQueries.size})
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                
                 <Dialog open={exportDialogOpen} onOpenChange={setExportDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button variant="default" size="sm">
+                    <Button variant="default" size="sm" className="hidden">
                       <Download className="h-4 w-4 mr-2" />
                       Export ({selectedQueries.size})
                     </Button>
@@ -349,7 +539,7 @@ export function QueryExplorerTable({
 
               {/* Expanded Details */}
               {isExpanded && (
-                <div className="border-t bg-muted/30 p-4">
+                <div className="border-t bg-muted/30 p-4 space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                     <div>
                       <span className="text-muted-foreground">Total Responses:</span>{' '}
@@ -370,6 +560,61 @@ export function QueryExplorerTable({
                     <p className="text-xs text-muted-foreground mb-2">Full Query:</p>
                     <p className="text-sm">{query.queryText}</p>
                   </div>
+
+                  {/* Citation Context Preview (P1-012) */}
+                  {query.sampleCitations && query.sampleCitations.length > 0 && (
+                    <div className="mt-4 pt-3 border-t">
+                      <p className="text-xs font-semibold text-muted-foreground mb-2">
+                        Sample Citations ({query.sampleCitations.length} of {query.totalCitations}):
+                      </p>
+                      <div className="space-y-2">
+                        {query.sampleCitations.map((citation) => (
+                          <div
+                            key={citation.id}
+                            className="p-2 bg-background/50 rounded border border-border/50 text-xs"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex-1 min-w-0">
+                                {citation.title && (
+                                  <p className="font-medium line-clamp-1 mb-1">
+                                    {citation.title}
+                                  </p>
+                                )}
+                                <a
+                                  href={citation.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 flex items-center gap-1 break-all"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  {citation.domain}
+                                  <ExternalLink className="h-3 w-3 flex-shrink-0" />
+                                </a>
+                                {citation.snippet && (
+                                  <p className="text-muted-foreground line-clamp-1 mt-1">
+                                    {citation.snippet}
+                                  </p>
+                                )}
+                              </div>
+                              <Badge
+                                variant="secondary"
+                                className={`${providerColors[citation.provider]} text-white text-xs`}
+                              >
+                                {providerNames[citation.provider]}
+                              </Badge>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      {query.totalCitations > query.sampleCitations.length && (
+                        <p className="text-xs text-muted-foreground mt-2">
+                          +{query.totalCitations - query.sampleCitations.length} more citation
+                          {query.totalCitations - query.sampleCitations.length !== 1 ? 's' : ''}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
                   <div className="mt-4 pt-3 border-t">
                     <Link href={`/dashboard/analytics/queries/${query.id}`}>
                       <Button variant="outline" size="sm" className="w-full">
@@ -420,6 +665,114 @@ export function QueryExplorerTable({
           </div>
         </div>
       )}
+
+      {/* Bulk Re-execute Dialog (P1-015) */}
+      <Dialog open={reexecuteDialogOpen} onOpenChange={setReexecuteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Re-execute Selected Queries</DialogTitle>
+            <DialogDescription>
+              Re-run {selectedQueries.size} selected quer{selectedQueries.size === 1 ? 'y' : 'ies'} with the specified providers.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Select Providers</Label>
+              <div className="flex flex-wrap gap-2">
+                {(['claude', 'gpt4', 'gemini', 'perplexity'] as LLMProvider[]).map((provider) => (
+                  <label key={provider} className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox
+                      checked={selectedProviders.includes(provider)}
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          setSelectedProviders([...selectedProviders, provider]);
+                        } else {
+                          setSelectedProviders(selectedProviders.filter((p) => p !== provider));
+                        }
+                      }}
+                    />
+                    <span className="text-sm">{providerNames[provider]}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            {bulkStats && (
+              <div className="p-3 bg-muted/30 rounded text-sm space-y-1">
+                <p className="font-semibold">Estimated Cost:</p>
+                <p className="text-muted-foreground">
+                  ~${((bulkStats.totalCost / bulkStats.totalQueries) * selectedProviders.length * selectedQueries.size).toFixed(2)}
+                </p>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setReexecuteDialogOpen(false)}
+              disabled={reexecuting}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleBulkReexecute} disabled={reexecuting || selectedProviders.length === 0}>
+              {reexecuting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Re-executing...
+                </>
+              ) : (
+                <>
+                  <Play className="h-4 w-4 mr-2" />
+                  Re-execute
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Bulk Delete Dialog (P1-015) */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Selected Queries</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete {selectedQueries.size} quer{selectedQueries.size === 1 ? 'y' : 'ies'}? This will also delete all associated responses and citations. This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          {bulkStats && (
+            <div className="p-3 bg-destructive/10 border border-destructive/20 rounded text-sm">
+              <p className="font-semibold text-destructive mb-1">This will delete:</p>
+              <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                <li>{bulkStats.totalQueries} queries</li>
+                <li>{bulkStats.totalResponses} responses</li>
+                <li>{bulkStats.totalCitations} citations</li>
+              </ul>
+            </div>
+          )}
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteDialogOpen(false)}
+              disabled={deleting}
+            >
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleBulkDelete} disabled={deleting}>
+              {deleting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                <>
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

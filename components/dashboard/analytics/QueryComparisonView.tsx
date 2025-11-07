@@ -17,10 +17,24 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import { exportQueryDetails } from '@/app/actions/analytics';
 import { useToast } from '@/hooks/use-toast';
+import {
+  compareQueryResponses,
+  compareMultipleQueries,
+  type ResponseComparison,
+} from '@/lib/services/response-comparison-service';
+import {
+  BarChart3,
+  TrendingUp,
+  TrendingDown,
+  AlertCircle,
+  CheckCircle2,
+  XCircle,
+} from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 // Format date relative to now
 function formatDateRelative(date: string): string {
@@ -85,6 +99,54 @@ const providerNames: Record<LLMProvider, string> = {
 export function QueryComparisonView({ queries }: QueryComparisonViewProps) {
   const { toast } = useToast();
   const [exporting, setExporting] = useState<string | null>(null);
+  const [selectedProvider, setSelectedProvider] = useState<LLMProvider | 'all'>('all');
+
+  // Calculate comparison metrics (P1-011)
+  const comparisons = useMemo(() => {
+    return compareMultipleQueries(queries);
+  }, [queries]);
+
+  // Get all providers
+  const allProviders = useMemo(() => {
+    const providers = new Set<LLMProvider>();
+    queries.forEach((q) => {
+      q.responses.forEach((r) => providers.add(r.provider));
+    });
+    return Array.from(providers);
+  }, [queries]);
+
+  // Calculate overall metrics across all queries
+  const overallMetrics = useMemo(() => {
+    if (comparisons.length === 0) return null;
+
+    const avgSimilarity =
+      comparisons.reduce((sum, c) => sum + c.metrics.similarity, 0) / comparisons.length;
+    const avgCitationOverlap =
+      comparisons.reduce((sum, c) => sum + c.metrics.citationOverlap, 0) / comparisons.length;
+
+    // Aggregate shared citations
+    const sharedCitationCounts = new Map<string, number>();
+    comparisons.forEach((c) => {
+      c.metrics.sharedCitations.forEach((cit) => {
+        sharedCitationCounts.set(cit.url, (sharedCitationCounts.get(cit.url) || 0) + 1);
+      });
+    });
+
+    const mostSharedCitations = Array.from(sharedCitationCounts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([url]) => {
+        const cit = comparisons[0].metrics.sharedCitations.find((c) => c.url === url);
+        return cit || { url, domain: url.split('/')[2] || url };
+      });
+
+    return {
+      avgSimilarity: Math.round(avgSimilarity),
+      avgCitationOverlap: Math.round(avgCitationOverlap),
+      mostSharedCitations,
+      totalComparisons: comparisons.length,
+    };
+  }, [comparisons]);
 
   const handleExportQuery = async (queryId: string, format: 'csv' | 'json') => {
     setExporting(queryId);
@@ -128,21 +190,26 @@ export function QueryComparisonView({ queries }: QueryComparisonViewProps) {
   const totalResponses = queries.reduce((sum, q) => sum + q.responses.length, 0);
   const avgResponses = totalResponses / queries.length;
 
-  // Get all unique providers across all queries
-  const allProviders = new Set<LLMProvider>();
+  // Calculate word counts for each provider
+  const wordCount: Record<LLMProvider, number> = {} as Record<LLMProvider, number>;
   queries.forEach((q) => {
-    q.responses.forEach((r) => allProviders.add(r.provider));
+    q.responses.forEach((r) => {
+      if (!wordCount[r.provider]) {
+        wordCount[r.provider] = 0;
+      }
+      wordCount[r.provider] += r.responseText.split(/\s+/).filter((w) => w.length > 0).length;
+    });
   });
 
   return (
     <div className="space-y-6">
-      {/* Comparison Summary */}
+      {/* Enhanced Comparison Summary (P1-011) */}
       <Card>
         <CardHeader>
           <CardTitle>Comparison Summary</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
             <div>
               <p className="text-sm text-muted-foreground">Queries Compared</p>
               <p className="text-2xl font-bold">{queries.length}</p>
@@ -160,12 +227,94 @@ export function QueryComparisonView({ queries }: QueryComparisonViewProps) {
               <p className="text-2xl font-bold">{Math.round(avgResponses)}</p>
             </div>
           </div>
+          
+          {/* Response Similarity Metrics (P1-011) */}
+          {overallMetrics && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
+              <div className="p-4 bg-muted/30 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-sm font-medium">Response Similarity</p>
+                  <Badge variant={overallMetrics.avgSimilarity > 70 ? 'default' : overallMetrics.avgSimilarity > 50 ? 'secondary' : 'outline'}>
+                    {overallMetrics.avgSimilarity}%
+                  </Badge>
+                </div>
+                <div className="w-full bg-muted rounded-full h-2">
+                  <div
+                    className="bg-primary h-2 rounded-full transition-all"
+                    style={{ width: `${overallMetrics.avgSimilarity}%` }}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Average similarity across all provider responses
+                </p>
+              </div>
+              
+              <div className="p-4 bg-muted/30 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-sm font-medium">Citation Overlap</p>
+                  <Badge variant={overallMetrics.avgCitationOverlap > 50 ? 'default' : 'secondary'}>
+                    {overallMetrics.avgCitationOverlap}%
+                  </Badge>
+                </div>
+                <div className="w-full bg-muted rounded-full h-2">
+                  <div
+                    className="bg-green-500 h-2 rounded-full transition-all"
+                    style={{ width: `${overallMetrics.avgCitationOverlap}%` }}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Percentage of citations shared across providers
+                </p>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
-      {/* Side-by-Side Comparison */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-        {queries.map((query, idx) => (
+      {/* Provider Filter (P1-011) */}
+      {allProviders.length > 1 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Provider Filter</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant={selectedProvider === 'all' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setSelectedProvider('all')}
+              >
+                All Providers
+              </Button>
+              {allProviders.map((provider) => (
+                <Button
+                  key={provider}
+                  variant={selectedProvider === provider ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setSelectedProvider(provider)}
+                  className={selectedProvider === provider ? providerColors[provider] : ''}
+                >
+                  {providerNames[provider]}
+                </Button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Enhanced Side-by-Side Comparison with Provider Focus (P1-011) */}
+      <Tabs defaultValue="overview" className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="responses">Response Comparison</TabsTrigger>
+          <TabsTrigger value="citations">Citation Analysis</TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="overview" className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+            {queries.map((query, idx) => {
+              const comparison = comparisons[idx];
+              return (
           <Card key={query.id} className="flex flex-col">
             <CardHeader>
               <div className="flex items-start justify-between">
@@ -237,7 +386,7 @@ export function QueryComparisonView({ queries }: QueryComparisonViewProps) {
               <div>
                 <p className="text-sm font-medium mb-2">Providers</p>
                 <div className="flex flex-wrap gap-1">
-                  {Array.from(allProviders).map((provider) => {
+                  {allProviders.map((provider) => {
                     const hasProvider = query.responses.some((r) => r.provider === provider);
                     return (
                       <Badge
@@ -252,11 +401,20 @@ export function QueryComparisonView({ queries }: QueryComparisonViewProps) {
                 </div>
               </div>
 
-              {/* Response Summary */}
+              {/* Response Summary with Similarity (P1-011) */}
               <div>
-                <p className="text-sm font-medium mb-2">Responses</p>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-sm font-medium">Responses</p>
+                  {comparison && (
+                    <Badge variant="outline" className="text-xs">
+                      {comparison.metrics.similarity}% similar
+                    </Badge>
+                  )}
+                </div>
                 <div className="space-y-2">
-                  {query.responses.map((response) => (
+                  {query.responses
+                    .filter((r) => selectedProvider === 'all' || r.provider === selectedProvider)
+                    .map((response) => (
                     <div
                       key={response.id}
                       className="p-2 bg-muted/30 rounded border border-border/50"
@@ -270,6 +428,7 @@ export function QueryComparisonView({ queries }: QueryComparisonViewProps) {
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <span>${response.cost.toFixed(4)}</span>
                           <span>{response.latencyMs}ms</span>
+                          <span>{response.responseText.split(/\s+/).filter((w) => w.length > 0).length} words</span>
                         </div>
                       </div>
                       <p className="text-xs text-muted-foreground line-clamp-2">
@@ -280,12 +439,41 @@ export function QueryComparisonView({ queries }: QueryComparisonViewProps) {
                           <LinkIcon className="h-3 w-3" />
                           {response.citations.length} citation
                           {response.citations.length !== 1 ? 's' : ''}
+                          {comparison && comparison.metrics.sharedCitations.some((c) =>
+                            response.citations.some((rc) => rc.url === c.url)
+                          ) && (
+                            <Badge variant="outline" className="ml-1 text-xs">
+                              Shared
+                            </Badge>
+                          )}
                         </div>
                       )}
                     </div>
-                  ))}
+                    ))}
                 </div>
               </div>
+
+              {/* Provider Differences (P1-011) */}
+              {comparison && comparison.metrics.providerDifferences.length > 0 && (
+                <div className="pt-3 border-t">
+                  <p className="text-xs font-medium mb-2">Key Differences</p>
+                  <div className="space-y-2">
+                    {comparison.metrics.providerDifferences.slice(0, 2).map((diff) => (
+                      <div key={diff.provider} className="p-2 bg-blue-500/10 rounded border border-blue-500/20">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Badge className={`${providerColors[diff.provider]} text-white text-xs`}>
+                            {providerNames[diff.provider]}
+                          </Badge>
+                          <span className="text-xs text-muted-foreground">Unique:</span>
+                        </div>
+                        <p className="text-xs text-muted-foreground line-clamp-2">
+                          {diff.uniquePoints[0]}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* View Full Details */}
               <Link href={`/dashboard/analytics/queries/${query.id}`}>
@@ -295,8 +483,183 @@ export function QueryComparisonView({ queries }: QueryComparisonViewProps) {
               </Link>
             </CardContent>
           </Card>
-        ))}
-      </div>
+            );
+            })}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="responses" className="space-y-4">
+          {/* Provider-by-Provider Response Comparison (P1-011) */}
+          {allProviders.map((provider) => {
+            const providerResponses = queries
+              .map((q) => q.responses.find((r) => r.provider === provider))
+              .filter(Boolean);
+
+            if (providerResponses.length === 0) return null;
+
+            return (
+              <Card key={provider}>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Badge className={`${providerColors[provider]} text-white`}>
+                      {providerNames[provider]}
+                    </Badge>
+                    Response Comparison
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {providerResponses.map((response, idx) => (
+                      <div key={response?.id || idx} className="p-4 border rounded-lg">
+                        <div className="flex items-start justify-between mb-2">
+                          <div>
+                            <p className="text-sm font-medium mb-1">Query {idx + 1}</p>
+                            <p className="text-xs text-muted-foreground line-clamp-2">
+                              {queries[idx].queryText}
+                            </p>
+                          </div>
+                          <div className="text-xs text-muted-foreground text-right">
+                            <p>${response?.cost.toFixed(4)}</p>
+                            <p>{response?.latencyMs}ms</p>
+                            <p>{response ? response.responseText.split(/\s+/).filter((w) => w.length > 0).length : 0} words</p>
+                          </div>
+                        </div>
+                        <div className="prose prose-sm max-w-none dark:prose-invert">
+                          <p className="text-sm whitespace-pre-wrap line-clamp-5">
+                            {response?.responseText}
+                          </p>
+                        </div>
+                        {response && response.citations.length > 0 && (
+                          <div className="mt-3 pt-3 border-t">
+                            <p className="text-xs font-medium mb-2">
+                              Citations ({response.citations.length})
+                            </p>
+                            <div className="flex flex-wrap gap-1">
+                              {response.citations.slice(0, 5).map((citation) => (
+                                <Badge key={citation.id} variant="outline" className="text-xs">
+                                  {citation.domain}
+                                </Badge>
+                              ))}
+                              {response.citations.length > 5 && (
+                                <Badge variant="outline" className="text-xs">
+                                  +{response.citations.length - 5} more
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </TabsContent>
+
+        <TabsContent value="citations" className="space-y-4">
+          {/* Citation Overlap Analysis (P1-011) */}
+          {comparisons.map((comparison, idx) => (
+            <Card key={comparison.queryId}>
+              <CardHeader>
+                <CardTitle>Citation Analysis - Query {idx + 1}</CardTitle>
+                <p className="text-sm text-muted-foreground line-clamp-2">
+                  {comparison.queryText}
+                </p>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {/* Shared Citations */}
+                  {comparison.metrics.sharedCitations.length > 0 && (
+                    <div>
+                      <div className="flex items-center gap-2 mb-2">
+                        <CheckCircle2 className="h-4 w-4 text-green-500" />
+                        <p className="text-sm font-medium">
+                          Shared Citations ({comparison.metrics.sharedCitations.length})
+                        </p>
+                      </div>
+                      <div className="space-y-2">
+                        {comparison.metrics.sharedCitations.map((citation) => (
+                          <div
+                            key={citation.url}
+                            className="p-2 bg-green-500/10 border border-green-500/20 rounded text-sm"
+                          >
+                            <a
+                              href={citation.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-400 hover:underline flex items-center gap-1"
+                            >
+                              {citation.domain}
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Unique Citations by Provider */}
+                  {comparison.metrics.uniqueCitations.length > 0 && (
+                    <div>
+                      <div className="flex items-center gap-2 mb-2">
+                        <AlertCircle className="h-4 w-4 text-amber-500" />
+                        <p className="text-sm font-medium">Provider-Specific Citations</p>
+                      </div>
+                      <div className="space-y-3">
+                        {comparison.metrics.uniqueCitations.map((unique) => (
+                          <div key={unique.provider} className="p-3 border rounded-lg">
+                            <Badge className={`${providerColors[unique.provider]} text-white mb-2`}>
+                              {providerNames[unique.provider]} ({unique.citations.length})
+                            </Badge>
+                            <div className="space-y-1 mt-2">
+                              {unique.citations.slice(0, 3).map((citation) => (
+                                <div
+                                  key={citation.url}
+                                  className="text-xs text-muted-foreground flex items-center gap-1"
+                                >
+                                  <LinkIcon className="h-3 w-3" />
+                                  <a
+                                    href={citation.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="hover:underline"
+                                  >
+                                    {citation.domain}
+                                  </a>
+                                </div>
+                              ))}
+                              {unique.citations.length > 3 && (
+                                <p className="text-xs text-muted-foreground">
+                                  +{unique.citations.length - 3} more
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Citation Overlap Percentage */}
+                  <div className="p-3 bg-muted/30 rounded">
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-medium">Citation Overlap</p>
+                      <Badge variant="default">{comparison.metrics.citationOverlap}%</Badge>
+                    </div>
+                    <div className="w-full bg-muted rounded-full h-2 mt-2">
+                      <div
+                        className="bg-green-500 h-2 rounded-full transition-all"
+                        style={{ width: `${comparison.metrics.citationOverlap}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </TabsContent>
+      </Tabs>
 
       {/* Detailed Comparison Table */}
       <Card>
