@@ -18,18 +18,31 @@ import {
 } from '@/components/ui/dialog';
 import { Download, Loader2 } from 'lucide-react';
 import { exportAnalyticsDashboard } from '@/app/actions/analytics-export';
+import {
+  ANALYTICS_PERIOD_OPTIONS,
+  type AnalyticsPeriodKey,
+} from '@/lib/analytics/periods';
 import { useToast } from '@/hooks/use-toast';
 
-export function AnalyticsExportButton() {
+interface AnalyticsExportButtonProps {
+  periodKey: AnalyticsPeriodKey;
+  compare: boolean;
+}
+
+export function AnalyticsExportButton({ periodKey, compare }: AnalyticsExportButtonProps) {
   const [open, setOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportFormat, setExportFormat] = useState<'csv' | 'json'>('json');
   const { toast } = useToast();
+  const periodLabel = ANALYTICS_PERIOD_OPTIONS[periodKey].label;
 
   const handleExport = async () => {
     setExporting(true);
     try {
-      const result = await exportAnalyticsDashboard(exportFormat);
+      const result = await exportAnalyticsDashboard(exportFormat, {
+        periodKey,
+        compare,
+      });
 
       if (result.success && result.data) {
         // Create blob and download
@@ -122,7 +135,8 @@ export function AnalyticsExportButton() {
               <li>Dashboard summary metrics</li>
               <li>Provider performance metrics</li>
               <li>Top domains (up to 100)</li>
-              <li>Citation trends (last 30 days)</li>
+              <li>Citation trends ({periodLabel.toLowerCase()})</li>
+              {compare && <li>Previous-period deltas for key metrics</li>}
             </ul>
           </div>
         </div>

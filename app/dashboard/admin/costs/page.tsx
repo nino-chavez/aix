@@ -19,6 +19,10 @@ import {
   TrendingUp,
   MessageSquare,
   Zap,
+  CalendarRange,
+  CalendarClock,
+  LineChart,
+  Activity,
 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -49,7 +53,27 @@ async function CostDashboardContent({
     );
   }
 
-  const { summary, byProvider, timeSeries, recentCosts } = result.data;
+  const { summary, byProvider, timeSeries, recentCosts, forecast } = result.data;
+
+  const formatCurrency = (value: number, fractionDigits = 2) =>
+    new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+    }).format(value);
+
+  const totalSpendTrend = forecast
+    ? {
+        value: forecast.periodDeltaPercentage,
+        direction:
+          forecast.periodDelta > 0
+            ? 'up'
+            : forecast.periodDelta < 0
+              ? 'down'
+              : 'neutral',
+      }
+    : undefined;
 
   // Prepare historical data for forecast
   const historicalData = timeSeries.map((point) => ({
@@ -64,13 +88,14 @@ async function CostDashboardContent({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <CostMetricCard
           label="Total Spend"
-          value={`$${summary.totalCost.toFixed(2)}`}
-          subtitle={`${summary.totalQueries} queries`}
+          value={formatCurrency(summary.totalCost)}
+          subtitle={
+            forecast
+              ? `Prev: ${formatCurrency(forecast.previousPeriodTotal)}`
+              : `${summary.totalQueries} queries`
+          }
           icon={DollarSign}
-          trend={{
-            value: summary.totalCost,
-            direction: summary.totalCost > 0 ? 'up' : 'neutral',
-          }}
+          trend={totalSpendTrend}
           index={0}
         />
         <CostMetricCard
@@ -96,10 +121,61 @@ async function CostDashboardContent({
         />
       </div>
 
+      {forecast && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <CostMetricCard
+            label="Projected Month-End Spend"
+            value={formatCurrency(forecast.projectedMonthEnd)}
+            subtitle={`Month-to-date: ${formatCurrency(forecast.monthToDateTotal)}`}
+            icon={CalendarRange}
+            trend={{
+              value: forecast.periodDeltaPercentage,
+              direction:
+                forecast.periodDelta > 0
+                  ? 'up'
+                  : forecast.periodDelta < 0
+                    ? 'down'
+                    : 'neutral',
+            }}
+            index={4}
+          />
+          <CostMetricCard
+            label="Next 7 Days (Forecast)"
+            value={formatCurrency(forecast.next7Days)}
+            subtitle={`Daily trend: ${formatCurrency(forecast.trendPerDay, 2)} /day`}
+            icon={CalendarClock}
+            index={5}
+          />
+          <CostMetricCard
+            label="Next 30 Days (Forecast)"
+            value={formatCurrency(forecast.next30Days)}
+            subtitle={`Avg spend: ${formatCurrency(forecast.averageDailySpend)}/day`}
+            icon={LineChart}
+            index={6}
+          />
+          <CostMetricCard
+            label="Period Delta"
+            value={`${forecast.periodDelta >= 0 ? '+' : ''}${formatCurrency(forecast.periodDelta)}`}
+            subtitle={`${forecast.periodDeltaPercentage >= 0 ? '+' : ''}${forecast.periodDeltaPercentage.toFixed(1)}% vs prior`}
+            icon={Activity}
+            trend={{
+              value: forecast.periodDeltaPercentage,
+              direction:
+                forecast.periodDelta > 0
+                  ? 'up'
+                  : forecast.periodDelta < 0
+                    ? 'down'
+                    : 'neutral',
+            }}
+            index={7}
+          />
+        </div>
+      )}
+
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <CostBreakdownChart data={byProvider} />
-        <CostTrendChart data={timeSeries} />
+        <CostTrendChart data={timeSeries} forecastData={forecast?.forecastSeries} />
       </div>
 
       {/* Recent Costs Table */}

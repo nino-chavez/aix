@@ -6,7 +6,7 @@
  * Enhanced with P0-006 (Sharing) and P0-008 (Citation Verification)
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -40,12 +40,11 @@ import {
   Loader2,
   Share2,
   ShieldCheck,
-  ShieldAlert,
-  ShieldX,
   AlertTriangle,
   Lightbulb,
   Filter,
   X,
+  Info,
 } from 'lucide-react';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
@@ -55,6 +54,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ShareQueryDialog } from './ShareQueryDialog';
 import { ReportGeneratorDialog } from '../reports/ReportGeneratorDialog';
 import { CitationQualityBadge } from '@/components/citations/CitationQualityBadge';
+import { CitationVerificationBadge } from '@/components/citations/CitationVerificationBadge';
 import {
   getBulkCitationQuality,
 } from '@/app/actions/analytics';
@@ -75,6 +75,14 @@ interface QueryDetailViewProps {
     id: string;
     queryText: string;
     createdAt: string;
+    personaId?: string | null;
+    journeyStage?: string | null;
+    problemFocused?: boolean | null;
+    metadata?: Record<string, unknown> | null;
+    version?: number | null;
+    versionNotes?: string | null;
+    isLatestVersion?: boolean | null;
+    parentQueryId?: string | null;
     responses: Array<{
       id: string;
       provider: LLMProvider;
@@ -96,6 +104,7 @@ interface QueryDetailViewProps {
         verified?: boolean;
         verificationStatus?: 'valid' | 'invalid' | 'inaccessible' | 'error' | 'unverified';
         verifiedAt?: string;
+        verificationError?: string | null;
       }>;
     }>;
     totalCost: number;
@@ -116,6 +125,23 @@ const providerNames: Record<LLMProvider, string> = {
   gpt4: 'GPT-4',
   perplexity: 'Perplexity',
 };
+
+function formatMetadataValue(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return value.toString();
+  if (Array.isArray(value)) {
+    return value.map(item => formatMetadataValue(item)).filter(Boolean).join(', ');
+  }
+  if (typeof value === 'object') {
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return String(value);
+    }
+  }
+  return String(value);
+}
 
 export function QueryDetailView({ query }: QueryDetailViewProps) {
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
@@ -157,6 +183,17 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
   const [creatingVersion, setCreatingVersion] = useState(false);
   
   const { toast } = useToast();
+
+  const metadataEntries = useMemo(() => {
+    const metadata = query.metadata;
+    if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+      return [] as Array<[string, string]>;
+    }
+
+    return Object.entries(metadata)
+      .map(([key, value]) => [key, formatMetadataValue(value)] as [string, string])
+      .filter(([, value]) => value !== '');
+  }, [query.metadata]);
 
   // Load quality scores when component mounts
   useEffect(() => {
@@ -566,6 +603,81 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
           <p className="text-lg">{query.queryText}</p>
         </CardContent>
       </Card>
+
+      {(query.personaId || query.journeyStage || query.problemFocused !== null || metadataEntries.length > 0 || query.version) && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Info className="h-5 w-5" />
+              Query Metadata
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 text-sm">
+              {query.personaId && (
+                <div>
+                  <p className="text-xs uppercase text-muted-foreground tracking-wide">Persona</p>
+                  <p className="font-medium mt-1">{query.personaId}</p>
+                </div>
+              )}
+              {query.journeyStage && (
+                <div>
+                  <p className="text-xs uppercase text-muted-foreground tracking-wide">Journey Stage</p>
+                  <p className="font-medium mt-1">
+                    {query.journeyStage.charAt(0).toUpperCase() + query.journeyStage.slice(1)}
+                  </p>
+                </div>
+              )}
+              {query.problemFocused !== null && query.problemFocused !== undefined && (
+                <div>
+                  <p className="text-xs uppercase text-muted-foreground tracking-wide">Problem Focus</p>
+                  <p className="font-medium mt-1">
+                    {query.problemFocused ? 'Problem-focused' : 'Exploratory'}
+                  </p>
+                </div>
+              )}
+              {(query.version || query.versionNotes || query.isLatestVersion !== undefined) && (
+                <div>
+                  <p className="text-xs uppercase text-muted-foreground tracking-wide">Version</p>
+                  <div className="flex flex-wrap items-center gap-2 mt-1">
+                    {query.version && (
+                      <Badge variant="outline" className="text-xs">
+                        v{query.version}
+                      </Badge>
+                    )}
+                    {query.isLatestVersion === false && (
+                      <Badge variant="secondary" className="text-xs">
+                        Archived
+                      </Badge>
+                    )}
+                    {query.isLatestVersion && (
+                      <Badge variant="default" className="text-xs">
+                        Latest
+                      </Badge>
+                    )}
+                  </div>
+                  {query.versionNotes && (
+                    <p className="text-xs text-muted-foreground mt-2">{query.versionNotes}</p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {metadataEntries.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs uppercase text-muted-foreground tracking-wide">Custom Metadata</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {metadataEntries.map(([key, value]) => (
+                    <Badge key={key} variant="outline" className="text-xs">
+                      {key}: {value}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Execution History (P1-014) */}
       {showHistory && (
@@ -1399,30 +1511,11 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
                                           {citation.title}
                                         </p>
                                       )}
-                                      {citation.verificationStatus && citation.verificationStatus !== 'unverified' && (
-                                        <Badge
-                                          variant={
-                                            citation.verificationStatus === 'valid'
-                                              ? 'default'
-                                              : 'destructive'
-                                          }
-                                          className="text-xs"
-                                        >
-                                          {citation.verificationStatus === 'valid' && (
-                                            <ShieldCheck className="h-3 w-3 mr-1" />
-                                          )}
-                                          {citation.verificationStatus === 'invalid' && (
-                                            <ShieldX className="h-3 w-3 mr-1" />
-                                          )}
-                                          {citation.verificationStatus === 'inaccessible' && (
-                                            <ShieldAlert className="h-3 w-3 mr-1" />
-                                          )}
-                                          {citation.verificationStatus === 'error' && (
-                                            <AlertTriangle className="h-3 w-3 mr-1" />
-                                          )}
-                                          {citation.verificationStatus}
-                                        </Badge>
-                                      )}
+                                      <CitationVerificationBadge
+                                        status={citation.verificationStatus || 'unverified'}
+                                        verifiedAt={citation.verifiedAt || null}
+                                        verificationError={citation.verificationError || null}
+                                      />
                                       {qualityScores[citation.id] && (
                                         <CitationQualityBadge quality={qualityScores[citation.id]} />
                                       )}

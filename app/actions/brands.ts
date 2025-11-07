@@ -35,6 +35,22 @@ export interface UpdateBrandInput {
   description?: string;
 }
 
+export interface BrandPerformanceMetric {
+  brandId: string;
+  brandName: string;
+  isYourBrand: boolean;
+  isCompetitor: boolean;
+  mentionCount: number;
+  mentionPrevious: number;
+  mentionDelta: number;
+  citationCount: number;
+  citationPrevious: number;
+  citationDelta: number;
+  shareOfVoice: number;
+  avgSentiment: number;
+  alertsOpen: number;
+}
+
 // =====================================================
 // Brand CRUD Actions
 // =====================================================
@@ -432,14 +448,51 @@ export async function getBrandStats() {
       }
     });
 
+    const { data: performanceData } = await supabase.rpc(
+      'get_brand_performance_metrics',
+      {
+        p_org_id: orgId,
+        p_limit: 100,
+      }
+    );
+
+    const performance = Array.isArray(performanceData) ? performanceData : [];
+
+    const totalCurrentMentions = performance.reduce(
+      (sum, item: any) => sum + Number(item.mention_count || 0),
+      0
+    );
+    const totalPreviousMentions = performance.reduce(
+      (sum, item: any) => sum + Number(item.mention_previous || 0),
+      0
+    );
+    const yourShareOfVoice = performance
+      .filter((item: any) => item.is_your_brand)
+      .reduce((sum, item: any) => sum + Number(item.share_of_voice || 0), 0);
+    const competitorShareOfVoice = performance
+      .filter((item: any) => item.is_competitor)
+      .reduce((sum, item: any) => sum + Number(item.share_of_voice || 0), 0);
+    const totalAlertsOpen = performance.reduce(
+      (sum, item: any) => sum + Number(item.alerts_open || 0),
+      0
+    );
+
     return {
       success: true,
       data: {
         total_brands: brandsResult.count || 0,
         total_mentions: mentionsResult.count || 0,
+        mentions_previous: totalPreviousMentions,
         your_brands: yourBrandResult.count || 0,
         competitors: competitorResult.count || 0,
         sentiment_breakdown: sentimentCounts,
+        share_of_voice: {
+          your_brands: Math.round(yourShareOfVoice * 100) / 100,
+          competitors: Math.round(competitorShareOfVoice * 100) / 100,
+        },
+        alerts_open: totalAlertsOpen,
+        performance_sample: performance.slice(0, 5),
+        total_mentions_current_period: totalCurrentMentions,
       },
     };
   } catch (error) {
@@ -447,6 +500,70 @@ export async function getBrandStats() {
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Failed to fetch stats',
+    };
+  }
+}
+
+/**
+ * Get detailed brand performance metrics
+ */
+export async function getBrandPerformanceMetrics(
+  limit = 10,
+  startDate?: Date,
+  endDate?: Date
+): Promise<{ success: boolean; data?: BrandPerformanceMetric[]; error?: string }> {
+  try {
+    const { orgId } = await getUserOrgContext();
+    const supabase = await createClient();
+
+    const { data, error } = await supabase.rpc('get_brand_performance_metrics', {
+      p_org_id: orgId,
+      p_limit: limit,
+      p_start_date: startDate ? startDate.toISOString() : undefined,
+      p_end_date: endDate ? endDate.toISOString() : undefined,
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    const metrics: BrandPerformanceMetric[] = (data || []).map((item: any) => {
+      const mentionCount = Number(item.mention_count || 0);
+      const mentionPrevious = Number(item.mention_previous || 0);
+      const citationCount = Number(item.citation_count || 0);
+      const citationPrevious = Number(item.citation_previous || 0);
+
+      const mentionDelta = mentionPrevious === 0
+        ? (mentionCount > 0 ? 100 : 0)
+        : ((mentionCount - mentionPrevious) / mentionPrevious) * 100;
+      const citationDelta = citationPrevious === 0
+        ? (citationCount > 0 ? 100 : 0)
+        : ((citationCount - citationPrevious) / citationPrevious) * 100;
+
+      return {
+        brandId: item.brand_id,
+        brandName: item.brand_name,
+        isYourBrand: item.is_your_brand,
+        isCompetitor: item.is_competitor,
+        mentionCount,
+        mentionPrevious,
+        mentionDelta,
+        citationCount,
+        citationPrevious,
+        citationDelta,
+        shareOfVoice: Number(item.share_of_voice || 0),
+        avgSentiment: Number(item.avg_sentiment || 0),
+        alertsOpen: Number(item.alerts_open || 0),
+      };
+    });
+
+    return { success: true, data: metrics };
+  } catch (error) {
+    console.error('Error fetching brand performance metrics:', error);
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : 'Failed to fetch brand performance metrics',
     };
   }
 }

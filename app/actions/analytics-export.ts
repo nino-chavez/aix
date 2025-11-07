@@ -12,18 +12,20 @@ import {
   getProviderMetrics,
   getCitationTrends,
 } from './analytics';
+import type {
+  DashboardSummary,
+  DomainChartData,
+  ProviderMetrics,
+  CitationTrendData,
+} from './analytics';
+import {
+  resolveAnalyticsPeriod,
+  ANALYTICS_PERIOD_OPTIONS,
+  type AnalyticsPeriodKey,
+} from '@/lib/analytics/periods';
 
 export interface AnalyticsExportData {
-  summary: {
-    totalCitations: number;
-    totalQueries: number;
-    avgCostPerQuery: number;
-    activeProviders: number;
-    topDomain: string;
-    topDomainCitations: number;
-    citationGrowth: number;
-    costTrend: number;
-  };
+  summary: DashboardSummary;
   providerMetrics: Array<{
     provider: string;
     citationsPerQuery: number;
@@ -33,26 +35,23 @@ export interface AnalyticsExportData {
     totalCitations: number;
     totalCost: number;
   }>;
-  topDomains: Array<{
-    domain: string;
-    citationCount: number;
-    percentage: number;
-    providers: string[];
-  }>;
-  citationTrends: Array<{
-    date: string;
-    claude: number;
-    gemini: number;
-    gpt4: number;
-    perplexity: number;
-  }>;
+  topDomains: Array<DomainChartData>;
+  citationTrends: Array<CitationTrendData>;
   exportedAt: string;
+  periodLabel: string;
+  compare: boolean;
 }
 
 /**
  * Export analytics dashboard data
  */
-export async function exportAnalyticsDashboard(format: 'csv' | 'json' = 'json'): Promise<{
+export async function exportAnalyticsDashboard(
+  format: 'csv' | 'json' = 'json',
+  options?: {
+    periodKey?: AnalyticsPeriodKey;
+    compare?: boolean;
+  }
+): Promise<{
   success: boolean;
   data?: string | Uint8Array;
   filename?: string;
@@ -61,12 +60,16 @@ export async function exportAnalyticsDashboard(format: 'csv' | 'json' = 'json'):
   try {
     await requireAuth();
 
+    const periodOption = resolveAnalyticsPeriod(options?.periodKey);
+    const compare = options?.compare ?? true;
+    const periodDays = ANALYTICS_PERIOD_OPTIONS[periodOption.key].days;
+
     // Fetch all dashboard data
     const [summaryResult, domainsResult, providersResult, trendsResult] = await Promise.all([
-      getDashboardSummary(),
-      getTopDomains(100),
-      getProviderMetrics(),
-      getCitationTrends(30),
+      getDashboardSummary({ periodKey: periodOption.key, compare }),
+      getTopDomains({ limit: 100, periodKey: periodOption.key }),
+      getProviderMetrics({ periodKey: periodOption.key }),
+      getCitationTrends({ periodKey: periodOption.key, days: periodDays }),
     ]);
 
     if (!summaryResult.success || !summaryResult.data) {
@@ -78,29 +81,23 @@ export async function exportAnalyticsDashboard(format: 'csv' | 'json' = 'json'):
 
     const exportData: AnalyticsExportData = {
       summary: summaryResult.data,
-      providerMetrics: providersResult.success && providersResult.data
-        ? providersResult.data.map((p) => ({
-            provider: p.provider,
-            citationsPerQuery: p.citationsPerQuery,
-            costPerCitation: p.costPerCitation,
-            avgLatency: p.avgLatency,
-            uniqueDomains: p.uniqueDomains,
-            totalCitations: p.totalCitations,
-            totalCost: p.totalCost,
-          }))
-        : [],
-      topDomains: domainsResult.success && domainsResult.data
-        ? domainsResult.data.map((d) => ({
-            domain: d.domain,
-            citationCount: d.citationCount,
-            percentage: d.percentage,
-            providers: d.providers,
-          }))
-        : [],
-      citationTrends: trendsResult.success && trendsResult.data
-        ? trendsResult.data
-        : [],
+      providerMetrics:
+        providersResult.success && providersResult.data
+          ? providersResult.data.map((p) => ({
+              provider: p.provider,
+              citationsPerQuery: p.citationsPerQuery,
+              costPerCitation: p.costPerCitation,
+              avgLatency: p.avgLatency,
+              uniqueDomains: p.uniqueDomains,
+              totalCitations: p.totalCitations,
+              totalCost: p.totalCost,
+            }))
+          : [],
+      topDomains: domainsResult.success && domainsResult.data ? domainsResult.data : [],
+      citationTrends: trendsResult.success && trendsResult.data ? trendsResult.data : [],
       exportedAt: new Date().toISOString(),
+      periodLabel: periodOption.label,
+      compare,
     };
 
     if (format === 'json') {
@@ -116,15 +113,65 @@ export async function exportAnalyticsDashboard(format: 'csv' | 'json' = 'json'):
       const csvRows: string[] = [];
       
       // Summary section
+      const formatPercent = (value?: number | null) =>
+        value !== undefined && value !== null ? `${value.toFixed(1)}%` : 'n/a';
+
+      const formatNumber = (value: number, precision: number = 0) =>
+        precision > 0 ? value.toFixed(precision) : value;
+
       csvRows.push('Summary');
-      csvRows.push(`Total Citations,${exportData.summary.totalCitations}`);
-      csvRows.push(`Total Queries,${exportData.summary.totalQueries}`);
-      csvRows.push(`Avg Cost per Query,${exportData.summary.avgCostPerQuery}`);
-      csvRows.push(`Active Providers,${exportData.summary.activeProviders}`);
+      csvRows.push(`Period,${exportData.periodLabel}`);
+      csvRows.push(`Comparison Enabled,${exportData.compare ? 'Yes' : 'No'}`);
+      csvRows.push(`Total Citations (current),${exportData.summary.totalCitations.current}`);
+      if (exportData.compare) {
+        csvRows.push(
+          `Total Citations (previous),${exportData.summary.totalCitations.previous ?? 0}`
+        );
+        csvRows.push(
+          `Total Citations (% delta),${formatPercent(exportData.summary.totalCitations.deltaPercent)}`
+        );
+      }
+      csvRows.push(`Total Queries (current),${exportData.summary.totalQueries.current}`);
+      if (exportData.compare) {
+        csvRows.push(
+          `Total Queries (previous),${exportData.summary.totalQueries.previous ?? 0}`
+        );
+        csvRows.push(
+          `Total Queries (% delta),${formatPercent(exportData.summary.totalQueries.deltaPercent)}`
+        );
+      }
+      csvRows.push(
+        `Avg Cost per Query (current),${formatNumber(exportData.summary.avgCostPerQuery.current, 4)}`
+      );
+      if (exportData.compare) {
+        csvRows.push(
+          `Avg Cost per Query (previous),${formatNumber(exportData.summary.avgCostPerQuery.previous ?? 0, 4)}`
+        );
+        csvRows.push(
+          `Avg Cost per Query (% delta),${formatPercent(exportData.summary.avgCostPerQuery.deltaPercent)}`
+        );
+      }
+      csvRows.push(`Active Providers (current),${exportData.summary.activeProviders.current}`);
+      if (exportData.compare) {
+        csvRows.push(
+          `Active Providers (previous),${exportData.summary.activeProviders.previous ?? 0}`
+        );
+        csvRows.push(
+          `Active Providers (% delta),${formatPercent(exportData.summary.activeProviders.deltaPercent)}`
+        );
+      }
       csvRows.push(`Top Domain,${exportData.summary.topDomain}`);
-      csvRows.push(`Top Domain Citations,${exportData.summary.topDomainCitations}`);
-      csvRows.push(`Citation Growth %,${exportData.summary.citationGrowth.toFixed(2)}`);
-      csvRows.push(`Cost Trend %,${exportData.summary.costTrend.toFixed(2)}`);
+      csvRows.push(
+        `Top Domain Citations (current),${exportData.summary.topDomainCitations.current}`
+      );
+      if (exportData.compare) {
+        csvRows.push(
+          `Top Domain Citations (previous),${exportData.summary.topDomainCitations.previous ?? 0}`
+        );
+        csvRows.push(
+          `Top Domain Citations (% delta),${formatPercent(exportData.summary.topDomainCitations.deltaPercent)}`
+        );
+      }
       csvRows.push('');
       
       // Provider Metrics
@@ -146,7 +193,7 @@ export async function exportAnalyticsDashboard(format: 'csv' | 'json' = 'json'):
       csvRows.push('');
       
       // Citation Trends
-      csvRows.push('Citation Trends (Last 30 Days)');
+      csvRows.push(`Citation Trends (${exportData.periodLabel})`);
       csvRows.push('Date,Claude,Gemini,GPT-4,Perplexity');
       exportData.citationTrends.forEach((t) => {
         csvRows.push(`${t.date},${t.claude},${t.gemini},${t.gpt4},${t.perplexity}`);

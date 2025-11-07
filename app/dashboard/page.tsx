@@ -41,10 +41,13 @@ async function AIQScoreCard() {
 
   // Calculate AIQ Score (0-100)
   // Formula: (citations per query * 10) + (unique domains * 2) + (positive trend bonus)
-  const citationsPerQuery = data.totalQueries > 0 ? data.totalCitations / data.totalQueries : 0;
+  const totalCitations = data.totalCitations.current;
+  const totalQueries = data.totalQueries.current;
+  const citationsPerQuery = totalQueries > 0 ? totalCitations / totalQueries : 0;
   const baseScore = Math.min(citationsPerQuery * 10, 70);
-  const diversityBonus = Math.min(data.topDomainCitations > 0 ? 15 : 0, 15);
-  const trendBonus = data.citationGrowth > 0 ? Math.min(data.citationGrowth / 2, 15) : 0;
+  const diversityBonus = Math.min(data.topDomainCitations.current > 0 ? 15 : 0, 15);
+  const citationsDelta = data.totalCitations.deltaPercent ?? 0;
+  const trendBonus = citationsDelta > 0 ? Math.min(citationsDelta / 2, 15) : 0;
   const aiqScore = Math.round(baseScore + diversityBonus + trendBonus);
 
   const getScoreGrade = (score: number) => {
@@ -78,11 +81,11 @@ async function AIQScoreCard() {
           </div>
 
           <div className="flex items-center justify-center gap-2 text-white/70">
-            {data.citationGrowth > 0 ? (
+            {data.period.compare && citationsDelta > 0 ? (
               <>
                 <TrendingUp className="h-5 w-5 text-green-400" />
-                <span className="text-green-400 font-medium">+{data.citationGrowth.toFixed(1)}%</span>
-                <span>vs last period</span>
+                <span className="text-green-400 font-medium">+{citationsDelta.toFixed(1)}%</span>
+                <span>vs previous period</span>
               </>
             ) : (
               <>
@@ -95,11 +98,11 @@ async function AIQScoreCard() {
 
         <div className="grid grid-cols-3 gap-6 max-w-2xl mx-auto">
           <div className="bg-white/5 border border-white/10 rounded-xl p-4 backdrop-blur-sm">
-            <div className="text-3xl font-bold text-white mb-1">{data.totalCitations.toLocaleString()}</div>
+            <div className="text-3xl font-bold text-white mb-1">{totalCitations.toLocaleString()}</div>
             <div className="text-xs text-white/60">Total Citations</div>
           </div>
           <div className="bg-white/5 border border-white/10 rounded-xl p-4 backdrop-blur-sm">
-            <div className="text-3xl font-bold text-white mb-1">{data.totalQueries.toLocaleString()}</div>
+            <div className="text-3xl font-bold text-white mb-1">{totalQueries.toLocaleString()}</div>
             <div className="text-xs text-white/60">Queries Tested</div>
           </div>
           <div className="bg-white/5 border border-white/10 rounded-xl p-4 backdrop-blur-sm">

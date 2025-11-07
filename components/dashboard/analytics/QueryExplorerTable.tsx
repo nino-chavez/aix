@@ -21,6 +21,8 @@ import {
   Trash2,
   MoreVertical,
   Play,
+  DollarSign,
+  Clock,
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -59,6 +61,7 @@ import {
   getBulkQueryStats,
 } from '@/app/actions/bulk-operations';
 import { useToast } from '@/hooks/use-toast';
+import { CitationVerificationBadge } from '@/components/citations/CitationVerificationBadge';
 
 interface QueryExplorerTableProps {
   data: QueryWithStats[];
@@ -79,6 +82,23 @@ const providerNames: Record<LLMProvider, string> = {
   gpt4: 'GPT-4',
   perplexity: 'Perplexity',
 };
+
+function formatMetadataValue(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return value.toString();
+  if (Array.isArray(value)) {
+    return value.map((item) => formatMetadataValue(item)).filter(Boolean).join(', ');
+  }
+  if (typeof value === 'object') {
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return String(value);
+    }
+  }
+  return String(value);
+}
 
 export function QueryExplorerTable({
   data,
@@ -471,6 +491,13 @@ export function QueryExplorerTable({
       <div className="space-y-3">
         {data.map((query) => {
           const isExpanded = expandedRows.has(query.id);
+          const metadataEntries =
+            query.metadata && typeof query.metadata === 'object' && !Array.isArray(query.metadata)
+              ? Object.entries(query.metadata)
+                  .map(([key, value]) => [key, formatMetadataValue(value)] as [string, string])
+                  .filter(([, value]) => value !== '')
+              : [];
+
           return (
             <Card key={query.id} className="overflow-hidden">
               <button
@@ -509,12 +536,36 @@ export function QueryExplorerTable({
                           minute: '2-digit',
                         })}
                       </p>
+                      {(query.personaId || query.journeyStage || query.problemFocused !== null || query.version) && (
+                        <div className="mt-1 flex flex-wrap gap-2 text-[10px] uppercase tracking-wide text-muted-foreground">
+                          {query.personaId && (
+                            <Badge variant="outline" className="px-2 py-0.5">
+                              Persona: {query.personaId}
+                            </Badge>
+                          )}
+                          {query.journeyStage && (
+                            <Badge variant="outline" className="px-2 py-0.5">
+                              Journey: {query.journeyStage}
+                            </Badge>
+                          )}
+                          {query.problemFocused !== null && query.problemFocused !== undefined && (
+                            <Badge variant="outline" className="px-2 py-0.5">
+                              {query.problemFocused ? 'Problem-Focused' : 'Exploratory'}
+                            </Badge>
+                          )}
+                          {query.version && (
+                            <Badge variant="outline" className="px-2 py-0.5">
+                              v{query.version}
+                            </Badge>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
 
                   {/* Stats */}
                   <div className="flex items-center gap-4 flex-shrink-0">
-                    <div className="flex gap-1">
+                    <div className="flex gap-1 flex-wrap justify-end">
                       {query.providers.map((provider) => (
                         <Badge
                           key={provider}
@@ -525,12 +576,25 @@ export function QueryExplorerTable({
                         </Badge>
                       ))}
                     </div>
-                    <div className="text-right">
+                    <div className="flex flex-col items-end gap-1 min-w-[160px]">
                       <div className="text-sm font-semibold">
-                        {query.totalCitations} citations
+                        {query.totalCitations} citation{query.totalCitations === 1 ? '' : 's'}
                       </div>
-                      <div className="text-xs text-muted-foreground font-mono">
-                        ${query.totalCost.toFixed(4)}
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-xs font-mono gap-1 flex items-center px-2 py-1">
+                          <DollarSign className="h-3 w-3" />
+                          {query.totalCost >= 1
+                            ? `$${query.totalCost.toFixed(2)}`
+                            : `$${query.totalCost.toFixed(4)}`}
+                        </Badge>
+                        <Badge variant="outline" className="text-xs font-mono gap-1 flex items-center px-2 py-1">
+                          <DollarSign className="h-3 w-3" />
+                          Avg {query.avgCost >= 1 ? `$${query.avgCost.toFixed(2)}` : `$${query.avgCost.toFixed(4)}`}
+                        </Badge>
+                      </div>
+                      <div className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        Avg {query.avgLatency}ms
                       </div>
                     </div>
                   </div>
@@ -556,10 +620,55 @@ export function QueryExplorerTable({
                       </span>
                     </div>
                   </div>
+                  {(query.personaId || query.journeyStage || query.problemFocused !== null || query.version) && (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                      {query.personaId && (
+                        <div>
+                          <span className="text-muted-foreground">Persona:</span>{' '}
+                          <span className="font-semibold">{query.personaId}</span>
+                        </div>
+                      )}
+                      {query.journeyStage && (
+                        <div>
+                          <span className="text-muted-foreground">Journey Stage:</span>{' '}
+                          <span className="font-semibold">{query.journeyStage}</span>
+                        </div>
+                      )}
+                      {query.problemFocused !== null && query.problemFocused !== undefined && (
+                        <div>
+                          <span className="text-muted-foreground">Focus Type:</span>{' '}
+                          <span className="font-semibold">
+                            {query.problemFocused ? 'Problem-focused' : 'Exploratory'}
+                          </span>
+                        </div>
+                      )}
+                      {query.version && (
+                        <div>
+                          <span className="text-muted-foreground">Version:</span>{' '}
+                          <span className="font-semibold">v{query.version}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div className="mt-3">
                     <p className="text-xs text-muted-foreground mb-2">Full Query:</p>
                     <p className="text-sm">{query.queryText}</p>
                   </div>
+
+                  {metadataEntries.length > 0 && (
+                    <div className="pt-3 border-t">
+                      <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">
+                        Custom Metadata
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {metadataEntries.map(([key, value]) => (
+                          <Badge key={`${query.id}-${key}`} variant="outline" className="text-xs">
+                            {key}: {value}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Citation Context Preview (P1-012) */}
                   {query.sampleCitations && query.sampleCitations.length > 0 && (
@@ -602,6 +711,13 @@ export function QueryExplorerTable({
                               >
                                 {providerNames[citation.provider]}
                               </Badge>
+                              <CitationVerificationBadge
+                                status={citation.verificationStatus ?? 'unverified'}
+                                verifiedAt={citation.verifiedAt || null}
+                                verificationError={citation.verificationError || null}
+                                compact
+                                className="text-[10px]"
+                              />
                             </div>
                           </div>
                         ))}

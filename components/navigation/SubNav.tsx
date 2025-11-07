@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
 interface SubNavItem {
@@ -12,10 +12,12 @@ interface SubNavItem {
 interface SubNavProps {
   items: SubNavItem[];
   className?: string;
+  preserveQueryKeys?: string[];
 }
 
-export function SubNav({ items, className }: SubNavProps) {
+export function SubNav({ items, className, preserveQueryKeys = [] }: SubNavProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   return (
     <div className={cn('border-b border-white/10 bg-black/40 backdrop-blur-sm', className)}>
@@ -23,10 +25,24 @@ export function SubNav({ items, className }: SubNavProps) {
         <nav className="flex gap-1 overflow-x-auto">
           {items.map((item) => {
             const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+            let href = item.href;
+
+            if (preserveQueryKeys.length > 0 && searchParams) {
+              const params = new URLSearchParams();
+              preserveQueryKeys.forEach((key) => {
+                const value = searchParams.get(key);
+                if (value) {
+                  params.set(key, value);
+                }
+              });
+              const queryString = params.toString();
+              href = queryString ? `${item.href}?${queryString}` : item.href;
+            }
+
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={href}
                 className={cn(
                   'px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-all',
                   isActive

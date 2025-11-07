@@ -22,11 +22,17 @@ interface TimeSeriesDataPoint {
   avgCost: number;
 }
 
-interface CostTrendChartProps {
-  data: TimeSeriesDataPoint[];
+interface ForecastDataPoint {
+  date: string;
+  cost: number;
 }
 
-export function CostTrendChart({ data }: CostTrendChartProps) {
+interface CostTrendChartProps {
+  data: TimeSeriesDataPoint[];
+  forecastData?: ForecastDataPoint[];
+}
+
+export function CostTrendChart({ data, forecastData }: CostTrendChartProps) {
   if (!data || data.length === 0) {
     return (
       <div className="bg-background-secondary border border-border-primary rounded-lg p-6">
@@ -38,14 +44,36 @@ export function CostTrendChart({ data }: CostTrendChartProps) {
     );
   }
 
-  // Format dates for display
-  const chartData = data.map((item) => ({
+  const combined = [
+    ...data.map((item) => ({
+      date: item.date,
+      actual: item.cost,
+      forecast: null as number | null,
+      queryCount: item.queryCount,
+      avgCost: item.avgCost,
+    })),
+    ...(forecastData
+      ? forecastData.map((item) => ({
+          date: item.date,
+          actual: null as number | null,
+          forecast: item.cost,
+          queryCount: 0,
+          avgCost: 0,
+        }))
+      : []),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+
+  const chartData = combined.map((item) => ({
     ...item,
     dateFormatted: new Date(item.date).toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
     }),
   }));
+
+  const summaryGridClass = forecastData
+    ? 'mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'
+    : 'mt-6 grid grid-cols-2 md:grid-cols-3 gap-4';
 
   return (
     <div className="bg-background-secondary border border-border-primary rounded-lg p-6">
@@ -57,6 +85,10 @@ export function CostTrendChart({ data }: CostTrendChartProps) {
             <linearGradient id="costGradient" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="#5B7CFF" stopOpacity={0.3} />
               <stop offset="95%" stopColor="#5B7CFF" stopOpacity={0} />
+            </linearGradient>
+            <linearGradient id="forecastGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.25} />
+              <stop offset="95%" stopColor="#F59E0B" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="#2D2D2D" />
@@ -75,7 +107,13 @@ export function CostTrendChart({ data }: CostTrendChartProps) {
           <Tooltip
             content={({ active, payload }) => {
               if (active && payload && payload.length) {
-                const data = payload[0].payload;
+                const data = payload[0].payload as {
+                  date: string;
+                  actual: number | null;
+                  forecast: number | null;
+                  queryCount: number;
+                  avgCost: number;
+                };
                 return (
                   <div className="bg-background-primary border border-border-primary rounded-lg p-3 shadow-lg">
                     <p className="text-body-sm font-medium text-text-primary mb-1">
@@ -85,15 +123,24 @@ export function CostTrendChart({ data }: CostTrendChartProps) {
                         year: 'numeric',
                       })}
                     </p>
-                    <p className="text-body-sm text-text-secondary">
-                      Total: ${data.cost.toFixed(2)}
-                    </p>
-                    <p className="text-body-sm text-text-secondary">
-                      Queries: {data.queryCount}
-                    </p>
-                    <p className="text-body-sm text-text-secondary">
-                      Avg: ${data.avgCost.toFixed(4)}
-                    </p>
+                    {data.actual !== null ? (
+                      <>
+                        <p className="text-body-sm text-text-secondary">
+                          Actual: ${data.actual.toFixed(2)}
+                        </p>
+                        <p className="text-body-sm text-text-secondary">
+                          Queries: {data.queryCount}
+                        </p>
+                        <p className="text-body-sm text-text-secondary">
+                          Avg: ${data.avgCost.toFixed(4)}
+                        </p>
+                      </>
+                    ) : null}
+                    {data.forecast !== null ? (
+                      <p className="text-body-sm text-text-secondary">
+                        Forecast: ${data.forecast.toFixed(2)}
+                      </p>
+                    ) : null}
                   </div>
                 );
               }
@@ -102,16 +149,28 @@ export function CostTrendChart({ data }: CostTrendChartProps) {
           />
           <Area
             type="monotone"
-            dataKey="cost"
+            dataKey="actual"
             stroke="#5B7CFF"
             strokeWidth={2}
             fill="url(#costGradient)"
+            connectNulls
           />
+          {forecastData && (
+            <Area
+              type="monotone"
+              dataKey="forecast"
+              stroke="#F59E0B"
+              strokeWidth={2}
+              fill="url(#forecastGradient)"
+              strokeDasharray="6 4"
+              connectNulls
+            />
+          )}
         </AreaChart>
       </ResponsiveContainer>
 
       {/* Summary Stats */}
-      <div className="mt-6 grid grid-cols-3 gap-4">
+      <div className={summaryGridClass}>
         <div>
           <p className="text-body-xs text-text-tertiary mb-1">Total Cost</p>
           <p className="text-body-lg font-medium text-text-primary">
@@ -130,6 +189,18 @@ export function CostTrendChart({ data }: CostTrendChartProps) {
             ${(data.reduce((sum, d) => sum + d.cost, 0) / data.length).toFixed(2)}
           </p>
         </div>
+        {forecastData && (
+          <div>
+            <p className="text-body-xs text-text-tertiary mb-1">Forecast (30d)</p>
+            <p className="text-body-lg font-medium text-text-primary">
+              $
+              {forecastData
+                .slice(0, 30)
+                .reduce((sum, d) => sum + d.cost, 0)
+                .toFixed(2)}
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

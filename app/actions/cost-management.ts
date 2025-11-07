@@ -43,6 +43,27 @@ interface TimeSeriesDataPoint {
   avgCost: number;
 }
 
+interface DailyForecastPoint {
+  date: string;
+  cost: number;
+}
+
+interface CostForecastSummary {
+  method: 'linear_trend';
+  generatedAt: string;
+  next7Days: number;
+  next30Days: number;
+  projectedMonthEnd: number;
+  trendPerDay: number;
+  averageDailySpend: number;
+  currentPeriodTotal: number;
+  previousPeriodTotal: number;
+  periodDelta: number;
+  periodDeltaPercentage: number;
+  monthToDateTotal: number;
+  forecastSeries: DailyForecastPoint[];
+}
+
 interface CostDashboardResponse {
   success: boolean;
   data?: {
@@ -56,6 +77,7 @@ interface CostDashboardResponse {
       queryText: string;
       createdAt: string;
     }>;
+    forecast?: CostForecastSummary;
   };
   error?: string;
 }
@@ -73,35 +95,52 @@ export async function getCostDashboard(
     const serviceClient = getEnhancedServiceRoleClient();
     const { startDate, endDate, userId, workspaceId, provider } = params;
 
+    const periodDurationMs = endDate.getTime() - startDate.getTime();
+    const previousPeriodEnd = new Date(startDate.getTime() - 1);
+    const previousPeriodStart = new Date(previousPeriodEnd.getTime() - periodDurationMs);
+
     const result = await serviceClient.executeWithElevatedPrivileges(
       async (supabase) => {
-        // Build query with filters
-        let query = supabase
-          .from('cost_tracking')
-          .select('*')
-          .gte('created_at', startDate.toISOString())
-          .lte('created_at', endDate.toISOString())
-          .order('created_at', { ascending: false });
+        const fetchCosts = async (rangeStart: Date, rangeEnd: Date) => {
+          let query = supabase
+            .from('cost_tracking')
+            .select('*')
+            .gte('created_at', rangeStart.toISOString())
+            .lte('created_at', rangeEnd.toISOString())
+            .order('created_at', { ascending: false });
 
-        if (userId) {
-          query = query.eq('user_id', userId);
+          if (userId) {
+            query = query.eq('user_id', userId);
+          }
+
+          if (workspaceId) {
+            query = query.eq('workspace_id', workspaceId);
+          }
+
+          if (provider) {
+            query = query.eq('provider', provider);
+          }
+
+          return query;
+        };
+
+        const [currentResult, previousResult] = await Promise.all([
+          fetchCosts(startDate, endDate),
+          fetchCosts(previousPeriodStart, previousPeriodEnd),
+        ]);
+
+        if (currentResult.error) {
+          throw new Error(`Database query failed: ${currentResult.error.message}`);
         }
 
-        if (workspaceId) {
-          query = query.eq('workspace_id', workspaceId);
+        if (previousResult.error) {
+          throw new Error(`Previous period query failed: ${previousResult.error.message}`);
         }
 
-        if (provider) {
-          query = query.eq('provider', provider);
-        }
-
-        const { data: costs, error } = await query;
-
-        if (error) {
-          throw new Error(`Database query failed: ${error.message}`);
-        }
-
-        return costs;
+        return {
+          currentCosts: currentResult.data || [],
+          previousCosts: previousResult.data || [],
+        };
       },
       'get_cost_dashboard'
     );
@@ -110,7 +149,7 @@ export async function getCostDashboard(
       throw new Error(result.error || 'Failed to fetch cost data');
     }
 
-    const costs = result.data;
+    const { currentCosts: costs, previousCosts } = result.data;
 
     if (!costs || costs.length === 0) {
       return {
@@ -128,6 +167,21 @@ export async function getCostDashboard(
           byProvider: [],
           timeSeries: [],
           recentCosts: [],
+          forecast: {
+            method: 'linear_trend',
+            generatedAt: new Date().toISOString(),
+            next7Days: 0,
+            next30Days: 0,
+            projectedMonthEnd: 0,
+            trendPerDay: 0,
+            averageDailySpend: 0,
+            currentPeriodTotal: 0,
+            previousPeriodTotal: previousCosts?.reduce((sum: number, c: any) => sum + Number(c.cost_usd), 0) || 0,
+            periodDelta: 0,
+            periodDeltaPercentage: 0,
+            monthToDateTotal: 0,
+            forecastSeries: [],
+          },
         },
       };
     }
@@ -201,6 +255,83 @@ export async function getCostDashboard(
       }))
       .sort((a, b) => a.date.localeCompare(b.date));
 
+    const previousPeriodTotal = previousCosts.reduce((sum: number, cost: any) => sum + Number(cost.cost_usd), 0);
+    const periodDelta = totalCost - previousPeriodTotal;
+    const periodDeltaPercentage = previousPeriodTotal > 0
+      ? (periodDelta / previousPeriodTotal) * 100
+      : 0;
+
+    // Simple trend forecast (linear regression)
+    let forecast: CostForecastSummary | undefined;
+
+    if (timeSeries.length >= 1) {
+      const sortedSeries = timeSeries;
+      const n = sortedSeries.length;
+      const firstDate = new Date(sortedSeries[0].date);
+      const oneDayMs = 24 * 60 * 60 * 1000;
+      const dayOffsets = sortedSeries.map((point) => {
+        const pointDate = new Date(point.date);
+        return Math.floor((pointDate.getTime() - firstDate.getTime()) / oneDayMs);
+      });
+      const lastOffset = dayOffsets[dayOffsets.length - 1];
+      const costsArray = sortedSeries.map((point) => point.cost);
+
+      const sumX = dayOffsets.reduce((sum, value) => sum + value, 0);
+      const sumY = costsArray.reduce((sum, value) => sum + value, 0);
+      const sumXY = dayOffsets.reduce((sum, value, idx) => sum + value * costsArray[idx], 0);
+      const sumX2 = dayOffsets.reduce((sum, value) => sum + value * value, 0);
+
+      const denominator = n * sumX2 - sumX * sumX;
+      const slope = denominator !== 0 ? (n * sumXY - sumX * sumY) / denominator : 0;
+      const intercept = n > 0 ? (sumY - slope * sumX) / n : 0;
+
+      const lastDate = new Date(sortedSeries[n - 1].date);
+      const daysInMonth = new Date(lastDate.getFullYear(), lastDate.getMonth() + 1, 0).getDate();
+      const dayOfMonth = lastDate.getDate();
+      const daysRemainingInMonth = Math.max(daysInMonth - dayOfMonth, 0);
+      const forecastHorizon = Math.max(30, daysRemainingInMonth);
+
+      const forecastSeries: DailyForecastPoint[] = Array.from({ length: forecastHorizon }, (_, idx) => {
+        const futureOffset = lastOffset + idx + 1;
+        const predicted = Math.max(0, intercept + slope * futureOffset);
+        const date = new Date(lastDate);
+        date.setDate(date.getDate() + idx + 1);
+        return {
+          date: date.toISOString().split('T')[0],
+          cost: predicted,
+        };
+      });
+
+      const next7Days = forecastSeries.slice(0, 7).reduce((sum, point) => sum + point.cost, 0);
+      const next30Days = forecastSeries.slice(0, 30).reduce((sum, point) => sum + point.cost, 0);
+
+      const monthForecast = forecastSeries.slice(0, daysRemainingInMonth).reduce((sum, point) => sum + point.cost, 0);
+      const monthStart = new Date(lastDate.getFullYear(), lastDate.getMonth(), 1);
+      const actualMonthToDate = sortedSeries
+        .filter((point) => new Date(point.date) >= monthStart)
+        .reduce((sum, point) => sum + point.cost, 0);
+
+      const projectedMonthEnd = actualMonthToDate + monthForecast;
+      const periodLengthDays = Math.max(lastOffset + 1, 1);
+      const averageDailySpend = totalCost / periodLengthDays;
+
+      forecast = {
+        method: 'linear_trend',
+        generatedAt: new Date().toISOString(),
+        next7Days,
+        next30Days,
+        projectedMonthEnd,
+        trendPerDay: slope,
+        averageDailySpend,
+        currentPeriodTotal: totalCost,
+        previousPeriodTotal,
+        periodDelta,
+        periodDeltaPercentage,
+        monthToDateTotal: actualMonthToDate,
+        forecastSeries,
+      };
+    }
+
     // Recent costs (top 10)
     const recentCosts = costs.slice(0, 10).map((cost) => ({
       id: cost.id,
@@ -225,6 +356,7 @@ export async function getCostDashboard(
         byProvider,
         timeSeries,
         recentCosts,
+        forecast,
       },
     };
   } catch (error) {

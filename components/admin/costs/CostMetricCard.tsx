@@ -75,9 +75,11 @@ export function CostMetricCard({
               {trend.direction === 'down' && '↓'}
               {trend.direction === 'neutral' && '→'}
             </div>
-            <span className="text-body-sm text-text-tertiary">
-              vs. previous period
+            <span className="text-body-sm font-medium text-text-primary">
+              {trend.value > 0 ? '+' : ''}
+              {trend.value.toFixed(1)}%
             </span>
+            <span className="text-body-sm text-text-tertiary">vs. previous period</span>
           </div>
         </div>
       )}

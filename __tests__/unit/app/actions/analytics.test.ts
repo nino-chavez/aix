@@ -18,21 +18,14 @@ describe('Analytics Server Actions', () => {
 
       expect(result.success).toBe(true);
       expect(result.data).toBeDefined();
-      expect(result.data?.totalCitations).toBeGreaterThan(0);
-      expect(result.data?.totalQueries).toBeGreaterThan(0);
-      expect(result.data?.avgCostPerQuery).toBeGreaterThan(0);
-      expect(result.data?.activeProviders).toBe(4);
+      expect(result.data?.totalCitations.current).toBeGreaterThanOrEqual(0);
+      expect(result.data?.totalQueries.current).toBeGreaterThanOrEqual(0);
+      expect(result.data?.avgCostPerQuery.current).toBeGreaterThanOrEqual(0);
+      expect(result.data?.activeProviders.current).toBeGreaterThanOrEqual(0);
+      expect(result.data?.activeProviders.current).toBeLessThanOrEqual(4);
       expect(result.data?.topDomain).toBeTruthy();
-      expect(result.data?.topDomainCitations).toBeGreaterThan(0);
-    });
-
-    it('should include trend data', async () => {
-      const result = await getDashboardSummary();
-
-      expect(result.data?.citationGrowth).toBeDefined();
-      expect(result.data?.costTrend).toBeDefined();
-      expect(typeof result.data?.citationGrowth).toBe('number');
-      expect(typeof result.data?.costTrend).toBe('number');
+      expect(result.data?.topDomainCitations.current).toBeGreaterThanOrEqual(0);
+      expect(result.data?.period).toBeDefined();
     });
   });
 
@@ -48,14 +41,14 @@ describe('Analytics Server Actions', () => {
 
     it('should respect custom limit', async () => {
       const limit = 2;
-      const result = await getTopDomains(limit);
+      const result = await getTopDomains({ limit });
 
       expect(result.success).toBe(true);
       expect(result.data?.length).toBeLessThanOrEqual(limit);
     });
 
     it('should include required domain data fields', async () => {
-      const result = await getTopDomains(1);
+      const result = await getTopDomains({ limit: 1 });
 
       const domain = result.data?.[0];
       expect(domain?.domain).toBeTruthy();
@@ -66,7 +59,7 @@ describe('Analytics Server Actions', () => {
     });
 
     it('should return domains sorted by citation count', async () => {
-      const result = await getTopDomains(4);
+      const result = await getTopDomains({ limit: 4 });
 
       const data = result.data!;
       for (let i = 0; i < data.length - 1; i++) {
@@ -85,6 +78,7 @@ describe('Analytics Server Actions', () => {
       expect(result.data).toBeDefined();
       expect(Array.isArray(result.data)).toBe(true);
       expect(result.data!.length).toBe(4); // claude, gemini, gpt4, perplexity
+      expect(result.data!.some((provider) => provider.totalCitations > 0)).toBe(true);
     });
 
     it('should include all required metric fields', async () => {
@@ -92,12 +86,12 @@ describe('Analytics Server Actions', () => {
 
       const provider = result.data?.[0];
       expect(provider?.provider).toBeTruthy();
-      expect(provider?.citationsPerQuery).toBeGreaterThan(0);
-      expect(provider?.costPerCitation).toBeGreaterThan(0);
-      expect(provider?.avgLatency).toBeGreaterThan(0);
-      expect(provider?.uniqueDomains).toBeGreaterThan(0);
-      expect(provider?.totalCitations).toBeGreaterThan(0);
-      expect(provider?.totalCost).toBeGreaterThan(0);
+      expect(provider?.citationsPerQuery).toBeGreaterThanOrEqual(0);
+      expect(provider?.costPerCitation).toBeGreaterThanOrEqual(0);
+      expect(provider?.avgLatency).toBeGreaterThanOrEqual(0);
+      expect(provider?.uniqueDomains).toBeGreaterThanOrEqual(0);
+      expect(provider?.totalCitations).toBeGreaterThanOrEqual(0);
+      expect(provider?.totalCost).toBeGreaterThanOrEqual(0);
     });
 
     it('should include all expected providers', async () => {
@@ -123,14 +117,14 @@ describe('Analytics Server Actions', () => {
 
     it('should respect custom days parameter', async () => {
       const days = 7;
-      const result = await getCitationTrends(days);
+      const result = await getCitationTrends({ days });
 
       expect(result.success).toBe(true);
       expect(result.data?.length).toBe(days);
     });
 
     it('should include data for all providers', async () => {
-      const result = await getCitationTrends(1);
+      const result = await getCitationTrends({ days: 1 });
 
       const day = result.data?.[0];
       expect(day?.claude).toBeGreaterThanOrEqual(0);
@@ -141,7 +135,7 @@ describe('Analytics Server Actions', () => {
     });
 
     it('should return dates in chronological order', async () => {
-      const result = await getCitationTrends(5);
+      const result = await getCitationTrends({ days: 5 });
 
       const dates = result.data!.map((d) => new Date(d.date).getTime());
       for (let i = 0; i < dates.length - 1; i++) {

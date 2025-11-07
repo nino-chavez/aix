@@ -16,9 +16,22 @@ import Link from 'next/link';
 import { getProviderMetrics } from '@/app/actions/analytics';
 import { ProviderPerformanceMatrix } from '@/components/dashboard/analytics/ProviderPerformanceMatrix';
 import { CostQualityScatterPlot } from '@/components/dashboard/analytics/CostQualityScatterPlot';
+import { AnalyticsPeriodControls } from '@/components/dashboard/analytics/AnalyticsPeriodControls';
+import { resolveAnalyticsPeriod } from '@/lib/analytics/periods';
 
-export default async function ProviderComparisonPage() {
-  const metricsResult = await getProviderMetrics();
+export default async function ProviderComparisonPage({
+  searchParams,
+}: {
+  searchParams?: {
+    period?: string;
+    compare?: string;
+  };
+}) {
+  const periodOption = resolveAnalyticsPeriod(searchParams?.period || null);
+  const periodKey = periodOption.key;
+  const compareParam = searchParams?.compare;
+  const compare = compareParam ? compareParam === 'true' : true;
+  const metricsResult = await getProviderMetrics({ periodKey });
 
   if (!metricsResult.success || !metricsResult.data) {
     return (
@@ -30,11 +43,23 @@ export default async function ProviderComparisonPage() {
     );
   }
 
+  const queryParams = new URLSearchParams();
+  if (periodKey !== '30d') {
+    queryParams.set('period', periodKey);
+  }
+  if (!compare) {
+    queryParams.set('compare', 'false');
+  }
+  const preservedQuery = queryParams.toString();
+  const backHref = preservedQuery
+    ? `/dashboard/analytics?${preservedQuery}`
+    : '/dashboard/analytics';
+
   return (
     <div className="space-y-6 p-6">
       {/* Back Navigation */}
       <Link
-        href="/dashboard/analytics"
+        href={backHref}
         className="inline-flex items-center text-sm text-white/70 hover:text-white"
       >
         <ArrowLeft className="mr-2 h-4 w-4" />
@@ -42,13 +67,19 @@ export default async function ProviderComparisonPage() {
       </Link>
 
       {/* Page Header */}
-      <div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <h1 className="text-3xl font-bold tracking-tight text-white">
           Provider Comparison
         </h1>
-        <p className="text-white/70 mt-1">
-          Detailed performance metrics and cost analysis across all LLM providers
-        </p>
+        <div className="flex flex-col items-start gap-2 sm:items-end sm:text-right">
+          <p className="text-white/70 mt-1">
+            Detailed performance metrics and cost analysis across all LLM providers
+          </p>
+          <p className="text-xs uppercase tracking-wide text-white/50">
+            Viewing {periodOption.label.toLowerCase()}
+          </p>
+          <AnalyticsPeriodControls periodKey={periodKey} compare={compare} />
+        </div>
       </div>
 
       {/* Provider Performance Matrix */}

@@ -4,7 +4,7 @@
  * Display brands ranked by visibility score.
  */
 
-import { getTopBrands } from '@/app/actions/brands';
+import { getBrandPerformanceMetrics } from '@/app/actions/brands';
 import {
   Card,
   CardContent,
@@ -13,39 +13,44 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Trophy, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import {
+  Trophy,
+  ArrowUpRight,
+  ArrowDownRight,
+  Minus,
+  BellRing,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-interface TopBrand {
-  brand_id: string;
-  brand_name: string;
-  is_your_brand: boolean;
-  is_competitor: boolean;
-  visibility_data: {
-    score: number;
-    mention_count: number;
-    citation_count: number;
-    citation_rate: number;
-    avg_sentiment: number;
-    grade: string;
+function formatDelta(delta: number): { label: string; className: string; icon: React.ReactNode } {
+  if (!Number.isFinite(delta) || Math.abs(delta) < 0.0001) {
+    return { label: '0%', className: 'text-muted-foreground', icon: <Minus className="h-3 w-3 text-muted-foreground" /> };
+  }
+
+  if (delta > 0) {
+    return {
+      label: `+${delta.toFixed(1)}%`,
+      className: 'text-green-500',
+      icon: <ArrowUpRight className="h-3 w-3 text-green-500" />,
+    };
+  }
+
+  return {
+    label: `${delta.toFixed(1)}%`,
+    className: 'text-red-500',
+    icon: <ArrowDownRight className="h-3 w-3 text-red-500" />,
   };
 }
 
-function getGradeColor(grade: string): string {
-  if (grade.startsWith('A')) return 'text-green-600';
-  if (grade.startsWith('B')) return 'text-blue-600';
-  if (grade.startsWith('C')) return 'text-yellow-600';
-  if (grade.startsWith('D')) return 'text-orange-600';
-  return 'text-red-600';
-}
-
-function getSentimentIcon(avgSentiment: number) {
-  if (avgSentiment > 0.3) return <TrendingUp className="h-4 w-4 text-green-600" />;
-  if (avgSentiment < -0.3) return <TrendingDown className="h-4 w-4 text-red-600" />;
-  return <Minus className="h-4 w-4 text-gray-600" />;
+function formatSentiment(score: number): string {
+  if (score === 0) return 'Neutral';
+  if (score > 0.25) return 'Positive';
+  if (score < -0.25) return 'Negative';
+  return score > 0 ? 'Slightly Positive' : 'Slightly Negative';
 }
 
 export async function TopBrandsList() {
-  const result = await getTopBrands(10);
+  const result = await getBrandPerformanceMetrics(10);
 
   if (!result.success || !result.data) {
     return (
@@ -92,24 +97,21 @@ export async function TopBrandsList() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Top Brands by Visibility</CardTitle>
+        <CardTitle>Brand Performance</CardTitle>
         <CardDescription>
-          Ranked by mention frequency, citations, and sentiment
+          Mentions, citations, share of voice, and alert status (last 7 days)
         </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {brands.map((brand: TopBrand, index: number) => {
-            const visibilityData = brand.visibility_data;
-            const score = visibilityData.score;
-            const grade = visibilityData.grade;
-            const mentionCount = visibilityData.mention_count;
-            const citationRate = visibilityData.citation_rate;
-            const avgSentiment = visibilityData.avg_sentiment;
+          {brands.map((brand, index: number) => {
+            const mentionDelta = formatDelta(brand.mentionDelta);
+            const citationDelta = formatDelta(brand.citationDelta);
+            const sentimentLabel = formatSentiment(brand.avgSentiment);
 
             return (
               <div
-                key={brand.brand_id}
+                key={brand.brandId}
                 className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0"
               >
                 <div className="flex items-center gap-4">
@@ -121,36 +123,64 @@ export async function TopBrandsList() {
                   {/* Brand Info */}
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="font-semibold">{brand.brand_name}</h3>
-                      {brand.is_your_brand && (
+                      <h3 className="font-semibold">{brand.brandName}</h3>
+                      {brand.isYourBrand && (
                         <Badge variant="default" className="text-xs">
                           Your Brand
                         </Badge>
                       )}
-                      {brand.is_competitor && (
+                      {brand.isCompetitor && (
                         <Badge variant="secondary" className="text-xs">
                           Competitor
                         </Badge>
                       )}
                     </div>
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <span>{mentionCount} mentions</span>
-                      <span>{citationRate}% cited</span>
-                      <span className="flex items-center gap-1">
-                        {getSentimentIcon(avgSentiment)}
-                        Sentiment: {avgSentiment.toFixed(2)}
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                      <span className="flex items-center gap-1 font-medium text-foreground">
+                        {brand.mentionCount} mentions
+                        <span className={cn('flex items-center gap-1 text-xs', mentionDelta.className)}>
+                          {mentionDelta.icon}
+                          {mentionDelta.label}
+                        </span>
                       </span>
+                      <span className="flex items-center gap-1">
+                        {brand.citationCount} citations
+                        <span className={cn('flex items-center gap-1 text-xs', citationDelta.className)}>
+                          {citationDelta.icon}
+                          {citationDelta.label}
+                        </span>
+                      </span>
+                      <span className="text-xs uppercase tracking-wide">
+                        Avg Sentiment: {sentimentLabel} ({brand.avgSentiment.toFixed(2)})
+                      </span>
+                    </div>
+                    <div className="mt-2">
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <span>Share of Voice</span>
+                        <span className="font-semibold text-foreground">{brand.shareOfVoice.toFixed(1)}%</span>
+                      </div>
+                      <div className="mt-1 h-2 rounded-full bg-muted">
+                        <div
+                          className="h-2 rounded-full bg-primary"
+                          style={{ width: `${Math.min(brand.shareOfVoice, 100)}%` }}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Score */}
+                {/* Additional Indicators */}
                 <div className="text-right">
-                  <div className={`text-2xl font-bold ${getGradeColor(grade)}`}>
-                    {grade}
+                  <div className="flex items-center justify-end gap-2 text-sm">
+                    {brand.alertsOpen > 0 && (
+                      <span className="flex items-center gap-1 text-amber-500 font-medium text-xs">
+                        <BellRing className="h-3 w-3" />
+                        {brand.alertsOpen} alert{brand.alertsOpen === 1 ? '' : 's'}
+                      </span>
+                    )}
                   </div>
-                  <div className="text-sm text-muted-foreground">
-                    {score.toFixed(1)}/100
+                  <div className="text-sm text-muted-foreground mt-2">
+                    Previous mentions: {brand.mentionPrevious}
                   </div>
                 </div>
               </div>
