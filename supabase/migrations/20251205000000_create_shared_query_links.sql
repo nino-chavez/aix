@@ -50,7 +50,11 @@ CREATE POLICY "Users can create shared links"
     AND EXISTS (
       SELECT 1 FROM public.llm_queries q
       WHERE q.id = query_id
-      AND q.created_by = auth.uid()
+      AND q.org_id IN (
+        SELECT org_id
+        FROM public.organization_members
+        WHERE user_id = auth.uid()
+      )
     )
   );
 

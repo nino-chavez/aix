@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS structured_data_audits (
   updated_at TIMESTAMPTZ DEFAULT NOW(),
 
   -- Constraints
-  CONSTRAINT unique_org_url UNIQUE(organization_id, url)
+  CONSTRAINT structured_data_audits_org_url_key UNIQUE(organization_id, url)
 );
 
 -- Indexes for performance

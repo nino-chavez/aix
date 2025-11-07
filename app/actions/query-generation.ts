@@ -227,10 +227,26 @@ function parseQueriesFromResponse(responseText: string): GeneratedQuery[] {
     // Remove markdown code blocks if present
     let jsonText = responseText.trim();
     if (jsonText.startsWith('```json')) {
-      jsonText = jsonText.replace(/```json\n?/g, '').replace(/```\n?/g, '');
+      jsonText = jsonText.replace(/```json\s*/gi, '').replace(/```\s*/g, '');
     } else if (jsonText.startsWith('```')) {
-      jsonText = jsonText.replace(/```\n?/g, '');
+      jsonText = jsonText.replace(/```\s*/g, '');
     }
+
+    // Normalize smart quotes and apostrophes that can break JSON parsing
+    jsonText = jsonText.replace(/[“”]/g, '"').replace(/[’]/g, "'");
+
+    // Extract the JSON array portion explicitly (guards against pre/post text)
+    const startIndex = jsonText.indexOf('[');
+    const endIndex = jsonText.lastIndexOf(']');
+
+    if (startIndex === -1 || endIndex === -1 || endIndex <= startIndex) {
+      throw new Error('No JSON array found in response');
+    }
+
+    jsonText = jsonText.slice(startIndex, endIndex + 1);
+
+    // Remove trailing commas before closing braces/brackets
+    jsonText = jsonText.replace(/,\s*([}\]])/g, '$1');
 
     // Parse JSON
     const parsed = JSON.parse(jsonText);

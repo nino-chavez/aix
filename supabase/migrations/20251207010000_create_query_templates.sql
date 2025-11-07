@@ -109,59 +109,70 @@ CREATE TRIGGER update_query_templates_updated_at
 
 -- Insert system query templates
 -- Note: Using a dummy UUID for system org/user - adjust as needed
-INSERT INTO public.query_templates (
-  organization_id,
-  created_by,
-  name,
-  description,
-  template_text,
-  variables,
-  category,
-  is_public,
-  is_system
-) VALUES
-(
-  '00000000-0000-0000-0000-000000000000'::UUID,
-  '00000000-0000-0000-0000-000000000000'::UUID,
-  'Brand Mention Check',
-  'Check if your brand is mentioned for a specific use case or question',
-  'What are the best {product_category} for {use_case}?',
-  '[
-    {"name": "product_category", "label": "Product Category", "placeholder": "e.g., project management tools", "type": "text"},
-    {"name": "use_case", "label": "Use Case", "placeholder": "e.g., remote teams", "type": "text"}
-  ]'::JSONB,
-  'brand-visibility',
-  true,
-  true
-),
-(
-  '00000000-0000-0000-0000-000000000000'::UUID,
-  '00000000-0000-0000-0000-000000000000'::UUID,
-  'Direct Competitor Comparison',
-  'Compare your brand directly against a competitor',
-  'Compare {your_brand} vs {competitor} for {specific_feature}',
-  '[
-    {"name": "your_brand", "label": "Your Brand", "placeholder": "e.g., Slack", "type": "text"},
-    {"name": "competitor", "label": "Competitor", "placeholder": "e.g., Microsoft Teams", "type": "text"},
-    {"name": "specific_feature", "label": "Feature/Use Case", "placeholder": "e.g., enterprise communication", "type": "text"}
-  ]'::JSONB,
-  'competitive-intel',
-  true,
-  true
-),
-(
-  '00000000-0000-0000-0000-000000000000'::UUID,
-  '00000000-0000-0000-0000-000000000000'::UUID,
-  'Problem-Solution Pattern',
-  'See if your brand is positioned as a solution to a specific problem',
-  'How to {problem} for {target_audience}',
-  '[
-    {"name": "problem", "label": "Problem Statement", "placeholder": "e.g., reduce customer churn", "type": "text"},
-    {"name": "target_audience", "label": "Target Audience", "placeholder": "e.g., B2B SaaS companies", "type": "text"}
-  ]'::JSONB,
-  'content-strategy',
-  true,
-  true
-)
-ON CONFLICT DO NOTHING;
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM public.organizations
+    WHERE id = '00000000-0000-0000-0000-000000000000'::UUID
+  ) THEN
+    INSERT INTO public.query_templates (
+      organization_id,
+      created_by,
+      name,
+      description,
+      template_text,
+      variables,
+      category,
+      is_public,
+      is_system
+    )
+    VALUES
+    (
+      '00000000-0000-0000-0000-000000000000'::UUID,
+      '00000000-0000-0000-0000-000000000000'::UUID,
+      'Brand Mention Check',
+      'Check if your brand is mentioned for a specific use case or question',
+      'What are the best {product_category} for {use_case}?',
+      '[
+        {"name": "product_category", "label": "Product Category", "placeholder": "e.g., project management tools", "type": "text"},
+        {"name": "use_case", "label": "Use Case", "placeholder": "e.g., remote teams", "type": "text"}
+      ]'::JSONB,
+      'brand-visibility',
+      true,
+      true
+    ),
+    (
+      '00000000-0000-0000-0000-000000000000'::UUID,
+      '00000000-0000-0000-0000-000000000000'::UUID,
+      'Direct Competitor Comparison',
+      'Compare your brand directly against a competitor',
+      'Compare {your_brand} vs {competitor} for {specific_feature}',
+      '[
+        {"name": "your_brand", "label": "Your Brand", "placeholder": "e.g., Slack", "type": "text"},
+        {"name": "competitor", "label": "Competitor", "placeholder": "e.g., Microsoft Teams", "type": "text"},
+        {"name": "specific_feature", "label": "Feature/Use Case", "placeholder": "e.g., enterprise communication", "type": "text"}
+      ]'::JSONB,
+      'competitive-intel',
+      true,
+      true
+    ),
+    (
+      '00000000-0000-0000-0000-000000000000'::UUID,
+      '00000000-0000-0000-0000-000000000000'::UUID,
+      'Problem-Solution Pattern',
+      'See if your brand is positioned as a solution to a specific problem',
+      'How to {problem} for {target_audience}',
+      '[
+        {"name": "problem", "label": "Problem Statement", "placeholder": "e.g., reduce customer churn", "type": "text"},
+        {"name": "target_audience", "label": "Target Audience", "placeholder": "e.g., B2B SaaS companies", "type": "text"}
+      ]'::JSONB,
+      'content-strategy',
+      true,
+      true
+    )
+    ON CONFLICT DO NOTHING;
+  END IF;
+END;
+$$;
 
