@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { SubNav } from '@/components/navigation/SubNav';
 
 const contentStrategySubNav = [
@@ -13,8 +14,16 @@ export default function ContentStrategyLayout({
 }) {
   return (
     <>
-      <SubNav items={contentStrategySubNav} />
+      <Suspense fallback={<SubNavFallback />}>
+        <SubNav items={contentStrategySubNav} />
+      </Suspense>
       {children}
     </>
+  );
+}
+
+function SubNavFallback() {
+  return (
+    <div className="h-12 w-full animate-pulse bg-white/[0.05]" />
   );
 }
