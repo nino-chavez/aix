@@ -17,7 +17,7 @@ import { PerplexityClient } from './perplexity-client';
 export const DEFAULT_MODELS: Record<LLMProvider, string> = {
   'claude': 'claude-sonnet-4-5-20250929',
   'gemini': 'gemini-2.5-flash',
-  'gpt4': 'gpt-4o',
+  'gpt4': 'gpt-4o-search-preview-2025-03-11', // Use search-enabled model for citations
   'perplexity': 'sonar-pro'
 };
 

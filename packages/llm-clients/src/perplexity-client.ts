@@ -22,6 +22,12 @@ interface PerplexityCitation {
   snippet?: string;
 }
 
+interface PerplexitySearchResult {
+  title?: string;
+  url: string;
+  date?: string;
+}
+
 interface PerplexityResponse {
   id: string;
   model: string;
@@ -37,7 +43,8 @@ interface PerplexityResponse {
     completion_tokens: number;
     total_tokens: number;
   };
-  citations?: PerplexityCitation[];
+  citations?: PerplexityCitation[] | string[]; // Legacy: array of URLs or citation objects
+  search_results?: PerplexitySearchResult[]; // New format (2025)
 }
 
 export class PerplexityClient extends BaseLLMClient {
@@ -103,7 +110,7 @@ export class PerplexityClient extends BaseLLMClient {
           messages,
           max_tokens: options?.maxTokens || 4096,
           temperature: options?.temperature ?? 0.2,
-          return_citations: true, // Perplexity-specific option
+          // Note: return_citations is deprecated. Citations are now returned automatically in search_results field.
         };
 
         // Validate API URL
@@ -148,28 +155,55 @@ export class PerplexityClient extends BaseLLMClient {
     const text = response.choices[0]?.message?.content || '';
 
     // Extract citations (Perplexity returns them natively!)
-    const citations: Citation[] = (response.citations || [])
-      .filter((cite) => cite.url && typeof cite.url === 'string')
-      .map((cite, index) => {
-        try {
-          const url = new URL(cite.url);
-          return {
-            url: cite.url,
-            domain: url.hostname,
-            title: cite.title,
-            snippet: cite.snippet,
-            position: index + 1,
-          } as Citation;
-        } catch (error) {
-          // Skip invalid URLs
-          console.warn(
-            `Skipping invalid citation URL: ${cite.url}`,
-            error
-          );
-          return null;
+    const citations: Citation[] = [];
+    let position = 1;
+
+    // Check for new search_results format (2025+)
+    if (response.search_results && response.search_results.length > 0) {
+      for (const result of response.search_results) {
+        if (result.url) {
+          try {
+            const url = new URL(result.url);
+            citations.push({
+              url: result.url,
+              domain: url.hostname,
+              title: result.title,
+              snippet: result.date ? `Published: ${result.date}` : undefined,
+              position: position++,
+            });
+          } catch (error) {
+            console.warn(`Skipping invalid search result URL: ${result.url}`, error);
+          }
         }
-      })
-      .filter((cite): cite is Citation => cite !== null);
+      }
+    }
+    // Fallback to legacy citations format
+    else if (response.citations && response.citations.length > 0) {
+      for (const cite of response.citations) {
+        try {
+          // Handle both string URLs and citation objects
+          if (typeof cite === 'string') {
+            const url = new URL(cite);
+            citations.push({
+              url: cite,
+              domain: url.hostname,
+              position: position++,
+            });
+          } else if (cite.url) {
+            const url = new URL(cite.url);
+            citations.push({
+              url: cite.url,
+              domain: url.hostname,
+              title: cite.title,
+              snippet: cite.snippet,
+              position: position++,
+            });
+          }
+        } catch (error) {
+          console.warn(`Skipping invalid citation URL: ${typeof cite === 'string' ? cite : cite.url}`, error);
+        }
+      }
+    }
 
     // Calculate cost
     const tokensUsed = {
