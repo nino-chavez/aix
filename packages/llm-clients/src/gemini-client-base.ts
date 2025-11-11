@@ -61,14 +61,9 @@ export class GeminiClient {
     for (let attempt = 0; attempt < this.retryAttempts; attempt++) {
       try {
         // Enable Google Search grounding for citations
-        // Note: googleSearchRetrieval is supported by the API but not fully typed in SDK v0.19.0
+        // Using the new google_search tool (replaces deprecated googleSearchRetrieval)
         const tools: any = [{
-          googleSearchRetrieval: {
-            dynamicRetrievalConfig: {
-              mode: 'MODE_DYNAMIC',
-              dynamicThreshold: 0.7
-            }
-          }
+          googleSearch: {}
         }];
 
         const model = this.client.getGenerativeModel({
@@ -102,9 +97,10 @@ export class GeminiClient {
         const candidate = response.candidates?.[0];
         const groundingMetadata = candidate?.groundingMetadata as any;
 
-        // Note: SDK has typo 'groundingChuncks' instead of 'groundingChunks'
-        if (groundingMetadata?.groundingChuncks) {
-          for (const chunk of groundingMetadata.groundingChuncks) {
+        // Handle both old typo and correct spelling for backwards compatibility
+        const chunks = groundingMetadata?.groundingChunks || groundingMetadata?.groundingChuncks;
+        if (chunks) {
+          for (const chunk of chunks) {
             if (chunk.web?.uri) {
               citations.push({
                 url: chunk.web.uri,
