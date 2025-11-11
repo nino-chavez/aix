@@ -9,6 +9,7 @@ export interface GeminiGenerationConfig {
   maxOutputTokens?: number;
   topP?: number;
   topK?: number;
+  webSearchEnabled?: boolean; // Enable/disable Google Search grounding (default: true)
 }
 
 export interface GeminiResponse {
@@ -60,15 +61,17 @@ export class GeminiClient {
 
     for (let attempt = 0; attempt < this.retryAttempts; attempt++) {
       try {
-        // Enable Google Search grounding for citations
-        // Using the new google_search tool (replaces deprecated googleSearchRetrieval)
-        const tools: any = [{
-          googleSearch: {}
-        }];
+        // Enable Google Search grounding for citations (optional, default: enabled)
+        const webSearchEnabled = config?.webSearchEnabled !== false; // Default true
+        const tools: any = webSearchEnabled
+          ? [{
+              googleSearch: {}
+            }]
+          : undefined;
 
         const model = this.client.getGenerativeModel({
           model: this.model,
-          tools
+          ...(tools && { tools })
         });
 
         const result = await model.generateContent({

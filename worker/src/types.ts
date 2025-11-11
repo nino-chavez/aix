@@ -10,6 +10,12 @@ export interface BatchJobData {
   queries: string[];
   providers: LLMProvider[];
   budgetLimit?: number;
+  persona?: 'consumer' | 'enterprise-buyer' | 'researcher' | 'journalist' | 'default';
+  webSearchConfig?: {
+    claudeEnabled?: boolean;
+    geminiEnabled?: boolean;
+    claudeMaxSearches?: number;
+  };
 }
 
 export interface BatchProgress {

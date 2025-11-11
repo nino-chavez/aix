@@ -18,6 +18,8 @@ export interface QueryOptions {
   systemPrompt?: string;
   stopSequences?: string[];
   persona?: SearchPersona; // Influences search behavior and citation sources
+  webSearchEnabled?: boolean; // Enable/disable web search for citation support (default: true)
+  claudeMaxSearchUses?: number; // Claude-specific: max web searches per query (1-5, default: 5)
 }
 
 export interface BatchOptions extends QueryOptions {

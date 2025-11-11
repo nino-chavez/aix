@@ -42,6 +42,12 @@ export interface BatchProcessorConfig {
   retryFailedQueries?: boolean;
   extractCitations?: boolean;
   onProgress?: (progress: BatchProgress) => void;
+  webSearchConfig?: {
+    claudeEnabled?: boolean;
+    geminiEnabled?: boolean;
+    claudeMaxSearches?: number;
+  };
+  persona?: 'consumer' | 'enterprise-buyer' | 'researcher' | 'journalist' | 'default';
 }
 
 export class LLMBatchProcessor {
@@ -113,7 +119,26 @@ export class LLMBatchProcessor {
     const providerPromises = Array.from(this.clients.entries()).map(
       async ([provider, client]) => {
         try {
-          const response = await client.query(query.text);
+          // Build query options with web search config
+          const queryOptions: any = {
+            persona: this.config.persona,
+          };
+
+          // Add web search configuration per provider
+          if (this.config.webSearchConfig) {
+            // Claude: use webSearchEnabled and claudeMaxSearchUses
+            if (provider === 'claude') {
+              queryOptions.webSearchEnabled = this.config.webSearchConfig.claudeEnabled !== false; // Default true
+              queryOptions.claudeMaxSearchUses = this.config.webSearchConfig.claudeMaxSearches || 5;
+            }
+            // Gemini: use webSearchEnabled
+            else if (provider === 'gemini') {
+              queryOptions.webSearchEnabled = this.config.webSearchConfig.geminiEnabled !== false; // Default true
+            }
+            // GPT-4 and Perplexity: web search always enabled
+          }
+
+          const response = await client.query(query.text, queryOptions);
           responses.set(provider, response);
 
           // Extract citations if enabled

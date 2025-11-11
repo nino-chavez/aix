@@ -26,6 +26,11 @@ interface ExecuteQueryRequest {
   personaId?: string;
   journeyStage?: 'awareness' | 'consideration' | 'decision';
   metadata?: Record<string, unknown>;
+  webSearchConfig?: {
+    claudeEnabled?: boolean;
+    geminiEnabled?: boolean;
+    claudeMaxSearches?: number;
+  };
 }
 
 interface ExecuteQueryResponse {
@@ -53,6 +58,11 @@ interface ExecuteBatchRequest {
   batchName?: string;
   batchDescription?: string;
   persona?: 'consumer' | 'enterprise-buyer' | 'researcher' | 'journalist' | 'default';
+  webSearchConfig?: {
+    claudeEnabled?: boolean;
+    geminiEnabled?: boolean;
+    claudeMaxSearches?: number;
+  };
 }
 
 interface ExecuteBatchResponse {
@@ -176,6 +186,7 @@ export async function executeQuery(
     const processor = new LLMBatchProcessor(clients, {
       providers: request.providers,
       extractCitations: true,
+      webSearchConfig: request.webSearchConfig,
     });
 
     // Create batch query
@@ -430,6 +441,7 @@ export async function executeBatch(
       providers: request.providers,
       budgetLimit: estimatedTotalCost * 2, // Allow 2x estimated cost as safety margin
       persona: request.persona || 'default', // Pass persona for citation influence
+      webSearchConfig: request.webSearchConfig, // Pass web search configuration
     });
 
     console.log('Batch job enqueued', {

@@ -118,7 +118,7 @@ class BatchWorker {
   }
 
   private async processBatch(job: PgBoss.Job<BatchJobData>) {
-    const { batchId, orgId, queries, providers, budgetLimit } = job.data;
+    const { batchId, orgId, queries, providers, budgetLimit, persona, webSearchConfig } = job.data;
     const startTime = Date.now();
 
     logger.info('Processing batch job', {
@@ -167,7 +167,9 @@ class BatchWorker {
       // Create batch processor
       const batchProcessor = new LLMBatchProcessor(clients, {
         providers: providers as LLMProvider[],
-        extractCitations: true
+        extractCitations: true,
+        persona: persona || 'default',
+        webSearchConfig: webSearchConfig
       });
 
       // Parallel processing with concurrency control

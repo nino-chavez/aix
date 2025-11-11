@@ -65,6 +65,7 @@ export class GeminiLLMClient extends BaseLLMClient {
       return await this.gemini.generate(finalPrompt, {
         temperature: options?.temperature ?? 0.7,
         maxOutputTokens: options?.maxTokens || 2048,
+        webSearchEnabled: options?.webSearchEnabled, // Pass through web search toggle
       });
     }, `Gemini query (model: ${this.config.model})`);
 

@@ -139,14 +139,19 @@ export class ClaudeClient extends BaseLLMClient {
           },
         ];
 
-        // Web search tool configuration
-        const tools: WebSearchTool[] = [
-          {
-            type: 'web_search_20250305',
-            name: 'web_search',
-            max_uses: 5, // Limit to 5 searches per query
-          },
-        ];
+        // Web search tool configuration (optional, default: enabled)
+        const webSearchEnabled = options?.webSearchEnabled !== false; // Default true
+        const maxSearchUses = Math.max(1, Math.min(options?.claudeMaxSearchUses || 5, 5)); // Clamp 1-5
+
+        const tools: WebSearchTool[] | undefined = webSearchEnabled
+          ? [
+              {
+                type: 'web_search_20250305',
+                name: 'web_search',
+                max_uses: maxSearchUses,
+              },
+            ]
+          : undefined;
 
         return await this.anthropic!.messages.create({
           model: this.config.model,

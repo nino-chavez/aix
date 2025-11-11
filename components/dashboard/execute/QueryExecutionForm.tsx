@@ -33,6 +33,7 @@ import { QueryExamples } from '@/components/execute/QueryExamples';
 import { TemplateSelector } from '@/components/execute/TemplateSelector';
 import { CostEstimate } from '@/components/execute/CostEstimate';
 import { SearchPersonaSelector } from '@/components/execute/SearchPersonaSelector';
+import { WebSearchConfigPanel, type WebSearchConfig } from '@/components/execute/WebSearchConfigPanel';
 import { inferSearchPersonaFromSet } from '@/lib/utils/persona-mapping';
 import {
   Select,
@@ -66,6 +67,11 @@ export function QueryExecutionForm({
   const [isLoadingQuerySet, setIsLoadingQuerySet] = useState(false);
   const [selectedProviders, setSelectedProviders] = useState<LLMProvider[]>(configuredProviders);
   const [selectedPersona, setSelectedPersona] = useState<SearchPersona>('default');
+  const [webSearchConfig, setWebSearchConfig] = useState<WebSearchConfig>({
+    claudeEnabled: true,
+    geminiEnabled: true,
+    claudeMaxSearches: 5,
+  });
   const [isExecuting, setIsExecuting] = useState(false);
   const [result, setResult] = useState<{
     success: boolean;
@@ -238,6 +244,11 @@ export function QueryExecutionForm({
         const response = await executeQuery({
           queryText,
           providers: selectedProviders,
+          webSearchConfig: {
+            claudeEnabled: webSearchConfig.claudeEnabled,
+            geminiEnabled: webSearchConfig.geminiEnabled,
+            claudeMaxSearches: webSearchConfig.claudeMaxSearches,
+          },
         });
 
         // Step 2: LLM Execution complete
@@ -267,6 +278,11 @@ export function QueryExecutionForm({
           providers: selectedProviders,
           batchName: `Batch Execution - ${new Date().toLocaleDateString()}`,
           persona: selectedPersona,
+          webSearchConfig: {
+            claudeEnabled: webSearchConfig.claudeEnabled,
+            geminiEnabled: webSearchConfig.geminiEnabled,
+            claudeMaxSearches: webSearchConfig.claudeMaxSearches,
+          },
         });
 
         // Step 2: LLM Execution complete
@@ -493,6 +509,17 @@ export function QueryExecutionForm({
         value={selectedPersona}
         onChange={setSelectedPersona}
         disabled={isExecuting}
+      />
+
+      {/* Web Search Configuration */}
+      <WebSearchConfigPanel
+        value={webSearchConfig}
+        onChange={setWebSearchConfig}
+        disabled={isExecuting}
+        queryCount={mode === 'batch'
+          ? batchQueries.split('\n').filter((q) => q.trim()).length
+          : 1
+        }
       />
 
       {/* Cost Estimation (Single Mode Only) */}
