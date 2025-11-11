@@ -91,6 +91,7 @@ export interface CitationContext {
   createdAt: string;
   snippet: string;
   url: string;
+  sourceType?: 'consumer' | 'commercial' | 'academic' | 'marketplace' | 'media' | 'reference' | 'unknown';
 }
 
 /**
@@ -677,7 +678,7 @@ export async function getDomainCitations(
     const { data: citations } = await supabase
       .from('citations')
       .select(
-        'id, url, snippet, position, created_at, llm_responses!inner(provider, llm_queries!inner(query_text))'
+        'id, url, snippet, position, source_type, created_at, llm_responses!inner(provider, llm_queries!inner(query_text))'
       )
       .eq('domain', domain)
       .order('created_at', { ascending: false })
@@ -701,6 +702,7 @@ export async function getDomainCitations(
         createdAt: citation.created_at,
         snippet: citation.snippet || '',
         url: citation.url,
+        sourceType: citation.source_type as CitationContext['sourceType'],
       };
     });
 

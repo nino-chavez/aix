@@ -25,12 +25,14 @@ import {
   Server,
 } from 'lucide-react';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
+import type { SearchPersona } from '@/packages/llm-clients/src/llm-client-base';
 import Link from 'next/link';
 import { ExecutionProgress, type ExecutionStep } from './ExecutionProgress';
 import { RunningBatches } from './RunningBatches';
 import { QueryExamples } from '@/components/execute/QueryExamples';
 import { TemplateSelector } from '@/components/execute/TemplateSelector';
 import { CostEstimate } from '@/components/execute/CostEstimate';
+import { SearchPersonaSelector } from '@/components/execute/SearchPersonaSelector';
 import {
   Select,
   SelectContent,
@@ -62,6 +64,7 @@ export function QueryExecutionForm({
   const [querySetName, setQuerySetName] = useState<string | null>(null);
   const [isLoadingQuerySet, setIsLoadingQuerySet] = useState(false);
   const [selectedProviders, setSelectedProviders] = useState<LLMProvider[]>(configuredProviders);
+  const [selectedPersona, setSelectedPersona] = useState<SearchPersona>('default');
   const [isExecuting, setIsExecuting] = useState(false);
   const [result, setResult] = useState<{
     success: boolean;
@@ -257,6 +260,7 @@ export function QueryExecutionForm({
           queries,
           providers: selectedProviders,
           batchName: `Batch Execution - ${new Date().toLocaleDateString()}`,
+          persona: selectedPersona,
         });
 
         // Step 2: LLM Execution complete
@@ -477,6 +481,13 @@ export function QueryExecutionForm({
           </div>
         </CardContent>
       </Card>
+
+      {/* Search Persona Selection */}
+      <SearchPersonaSelector
+        value={selectedPersona}
+        onChange={setSelectedPersona}
+        disabled={isExecuting}
+      />
 
       {/* Cost Estimation (Single Mode Only) */}
       {mode === 'single' && !isExecuting && queryText && selectedProviders.length > 0 && (

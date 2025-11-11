@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { CitationContext } from '@/app/actions/analytics';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
+import { CitationSourceBadge } from '@/components/citations/CitationSourceBadge';
 
 interface CitationContextTableProps {
   data: CitationContext[];
@@ -64,7 +65,7 @@ export function CitationContextTable({
                     {citation.queryText}
                   </p>
                 </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
+                <div className="flex items-center gap-2 flex-shrink-0 flex-wrap">
                   <Badge
                     variant="secondary"
                     className={`${providerColors[citation.provider]} text-white text-xs`}
@@ -74,6 +75,9 @@ export function CitationContextTable({
                   <Badge variant="outline" className="text-xs">
                     #{citation.position}
                   </Badge>
+                  {citation.sourceType && (
+                    <CitationSourceBadge sourceType={citation.sourceType} showIcon={true} />
+                  )}
                 </div>
               </div>
 
