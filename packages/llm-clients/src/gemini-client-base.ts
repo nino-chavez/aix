@@ -19,6 +19,10 @@ export interface GeminiResponse {
   };
   cost: number;
   latencyMs: number;
+  citations?: Array<{
+    url: string;
+    title?: string;
+  }>;
 }
 
 export class GeminiClient {
@@ -56,7 +60,21 @@ export class GeminiClient {
 
     for (let attempt = 0; attempt < this.retryAttempts; attempt++) {
       try {
-        const model = this.client.getGenerativeModel({ model: this.model });
+        // Enable Google Search grounding for citations
+        // Note: googleSearchRetrieval is supported by the API but not fully typed in SDK v0.19.0
+        const tools: any = [{
+          googleSearchRetrieval: {
+            dynamicRetrievalConfig: {
+              mode: 'MODE_DYNAMIC',
+              dynamicThreshold: 0.7
+            }
+          }
+        }];
+
+        const model = this.client.getGenerativeModel({
+          model: this.model,
+          tools
+        });
 
         const result = await model.generateContent({
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -79,6 +97,23 @@ export class GeminiClient {
         const cost = this.calculateCost(inputTokens, outputTokens);
         const latencyMs = Date.now() - startTime;
 
+        // Extract grounding metadata (citations from Google Search)
+        const citations: Array<{ url: string; title?: string }> = [];
+        const candidate = response.candidates?.[0];
+        const groundingMetadata = candidate?.groundingMetadata as any;
+
+        // Note: SDK has typo 'groundingChuncks' instead of 'groundingChunks'
+        if (groundingMetadata?.groundingChuncks) {
+          for (const chunk of groundingMetadata.groundingChuncks) {
+            if (chunk.web?.uri) {
+              citations.push({
+                url: chunk.web.uri,
+                title: chunk.web.title || undefined
+              });
+            }
+          }
+        }
+
         return {
           text,
           tokensUsed: {
@@ -87,6 +122,7 @@ export class GeminiClient {
           },
           cost,
           latencyMs,
+          citations: citations.length > 0 ? citations : undefined,
         };
       } catch (error) {
         const isLastAttempt = attempt === this.retryAttempts - 1;

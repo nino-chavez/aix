@@ -70,6 +70,17 @@ export class GeminiLLMClient extends BaseLLMClient {
     // Track for rate limiting
     this.trackRequest(tokensUsed.total);
 
+    // Map citations from GeminiResponse to LLMResponse format
+    const citations = response.citations?.map((cite, index) => {
+      const url = new URL(cite.url);
+      return {
+        url: cite.url,
+        domain: url.hostname,
+        title: cite.title,
+        position: index + 1,
+      };
+    });
+
     return {
       provider: 'gemini',
       text: response.text,
@@ -77,6 +88,7 @@ export class GeminiLLMClient extends BaseLLMClient {
       cost: response.cost,
       latencyMs,
       model: this.config.model,
+      citations,
     };
   }
 
