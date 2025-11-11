@@ -10,6 +10,8 @@ import {
   type LLMClientConfig,
 } from './llm-client-base';
 import { GeminiClient } from './gemini-client-base';
+import { categorizeCitation } from './citation-categorizer';
+import { combinePersonaPrompt } from './search-personas';
 
 export class GeminiLLMClient extends BaseLLMClient {
   private gemini: GeminiClient;
@@ -51,8 +53,16 @@ export class GeminiLLMClient extends BaseLLMClient {
 
     const startTime = Date.now();
 
+    // Combine persona instructions with prompt for Gemini
+    // (Gemini doesn't have separate system prompt, so prepend to user prompt)
+    const persona = options?.persona || 'default';
+    const personaPrompt = combinePersonaPrompt(persona, options?.systemPrompt);
+    const finalPrompt = personaPrompt
+      ? `${personaPrompt}\n\n---\n\nUser Query: ${prompt}`
+      : prompt;
+
     const response = await this.retryWithBackoff(async () => {
-      return await this.gemini.generate(prompt, {
+      return await this.gemini.generate(finalPrompt, {
         temperature: options?.temperature ?? 0.7,
         maxOutputTokens: options?.maxTokens || 2048,
       });
@@ -73,11 +83,13 @@ export class GeminiLLMClient extends BaseLLMClient {
     // Map citations from GeminiResponse to LLMResponse format
     const citations = response.citations?.map((cite, index) => {
       const url = new URL(cite.url);
+      const domain = url.hostname;
       return {
         url: cite.url,
-        domain: url.hostname,
+        domain,
         title: cite.title,
         position: index + 1,
+        source_type: categorizeCitation(domain),
       };
     });
 

@@ -8,7 +8,10 @@ import {
   type QueryOptions,
   type LLMResponse,
   type LLMClientConfig,
+  type Citation,
 } from './llm-client-base';
+import { categorizeCitation } from './citation-categorizer';
+import { combinePersonaPrompt } from './search-personas';
 
 // OpenAI SDK types (will be imported when package is installed)
 interface OpenAIMessage {
@@ -134,11 +137,15 @@ export class GPT4Client extends BaseLLMClient {
     const response = await this.retryWithBackoff<OpenAIResponse>(async () => {
       const messages: OpenAIMessage[] = [];
 
-      // Add system prompt if provided
-      if (options?.systemPrompt) {
+      // Combine persona system prompt with custom prompt
+      const persona = options?.persona || 'default';
+      const systemPrompt = combinePersonaPrompt(persona, options?.systemPrompt);
+
+      // Add system prompt if provided or persona set
+      if (systemPrompt) {
         messages.push({
           role: 'system',
-          content: options.systemPrompt,
+          content: systemPrompt,
         });
       }
 
@@ -186,12 +193,7 @@ export class GPT4Client extends BaseLLMClient {
     this.trackRequest(tokensUsed.total);
 
     // Extract citations from OpenAI response (from web_search_preview)
-    const citations: Array<{
-      url: string;
-      domain: string;
-      title?: string;
-      position: number;
-    }> = [];
+    const citations: Citation[] = [];
 
     const seenUrls = new Set<string>();
     let position = 1;
@@ -201,11 +203,13 @@ export class GPT4Client extends BaseLLMClient {
       for (const cite of message.citations) {
         if (cite.url && !seenUrls.has(cite.url)) {
           const url = new URL(cite.url);
+          const domain = url.hostname;
           citations.push({
             url: cite.url,
-            domain: url.hostname,
+            domain,
             title: cite.title,
             position: position++,
+            source_type: categorizeCitation(domain),
           });
           seenUrls.add(cite.url);
         }
@@ -219,11 +223,13 @@ export class GPT4Client extends BaseLLMClient {
           const cite = annotation.url_citation;
           if (cite.url && !seenUrls.has(cite.url)) {
             const url = new URL(cite.url);
+            const domain = url.hostname;
             citations.push({
               url: cite.url,
-              domain: url.hostname,
+              domain,
               title: cite.title,
               position: position++,
+              source_type: categorizeCitation(domain),
             });
             seenUrls.add(cite.url);
           }

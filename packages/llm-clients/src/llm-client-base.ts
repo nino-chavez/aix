@@ -5,11 +5,19 @@
 
 export type LLMProvider = 'claude' | 'gemini' | 'gpt4' | 'perplexity';
 
+export type SearchPersona =
+  | 'consumer'
+  | 'enterprise-buyer'
+  | 'researcher'
+  | 'journalist'
+  | 'default';
+
 export interface QueryOptions {
   temperature?: number;
   maxTokens?: number;
   systemPrompt?: string;
   stopSequences?: string[];
+  persona?: SearchPersona; // Influences search behavior and citation sources
 }
 
 export interface BatchOptions extends QueryOptions {
@@ -35,12 +43,22 @@ export interface LLMResponse {
   metadata?: Record<string, unknown>;
 }
 
+export type CitationSourceType =
+  | 'consumer'        // UGC: Reddit, reviews, forums, social
+  | 'commercial'      // Business: news, blogs, company sites
+  | 'academic'        // Institutional: .edu, .gov, research
+  | 'marketplace'     // E-commerce: Amazon, G2, product listings
+  | 'media'          // News outlets, journalism
+  | 'reference'      // Wikipedia, encyclopedias
+  | 'unknown';
+
 export interface Citation {
   url: string;
   domain: string;
   title?: string;
   snippet?: string;
   position: number;
+  source_type?: CitationSourceType;
 }
 
 export interface RateLimitConfig {
