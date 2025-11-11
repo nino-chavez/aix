@@ -99,7 +99,16 @@ export async function generateQueries(
 
     // Create Claude client using factory (uses org-specific key or env var)
     const client = await createLLMClient('claude');
-    const response = await client.query(prompt);
+
+    // Use higher max_tokens for query generation to prevent truncation
+    // Estimate: ~200 chars per query × count / 4 chars per token = tokens needed
+    // Add 20% buffer for JSON structure
+    const estimatedTokens = Math.ceil((count * 200) / 4 * 1.2);
+    const maxTokens = Math.max(8192, Math.min(estimatedTokens, 16384)); // Between 8K and 16K
+
+    console.log(`[Query Generation] Requesting ${count} queries, max_tokens: ${maxTokens}`);
+
+    const response = await client.query(prompt, { maxTokens });
 
     // Parse JSON response
     const queries = parseQueriesFromResponse(response.text);
@@ -221,6 +230,7 @@ Generate exactly ${count} queries in valid JSON format.`;
 
 /**
  * Parse queries from Claude's response
+ * Handles both complete and truncated responses
  */
 function parseQueriesFromResponse(responseText: string): GeneratedQuery[] {
   try {
@@ -233,17 +243,35 @@ function parseQueriesFromResponse(responseText: string): GeneratedQuery[] {
     }
 
     // Normalize smart quotes and apostrophes that can break JSON parsing
-    jsonText = jsonText.replace(/[“”]/g, '"').replace(/[’]/g, "'");
+    jsonText = jsonText.replace(/[""]/g, '"').replace(/[']/g, "'");
 
     // Extract the JSON array portion explicitly (guards against pre/post text)
     const startIndex = jsonText.indexOf('[');
-    const endIndex = jsonText.lastIndexOf(']');
 
-    if (startIndex === -1 || endIndex === -1 || endIndex <= startIndex) {
-      throw new Error('No JSON array found in response');
+    if (startIndex === -1) {
+      throw new Error('No JSON array opening bracket found in response');
     }
 
-    jsonText = jsonText.slice(startIndex, endIndex + 1);
+    let endIndex = jsonText.lastIndexOf(']');
+
+    // Handle truncated responses - try to repair them
+    if (endIndex === -1 || endIndex <= startIndex) {
+      console.warn('[Query Parser] Response appears truncated - attempting to repair');
+
+      // Find the last complete object by looking for the last '}' before potential truncation
+      const lastClosingBrace = jsonText.lastIndexOf('}');
+
+      if (lastClosingBrace > startIndex) {
+        // Truncate at the last complete object and close the array
+        jsonText = jsonText.slice(startIndex, lastClosingBrace + 1) + '\n]';
+        endIndex = jsonText.length - 1;
+        console.warn('[Query Parser] Repaired truncated response, may have fewer queries than requested');
+      } else {
+        throw new Error('No valid JSON structure found - response may be severely truncated');
+      }
+    } else {
+      jsonText = jsonText.slice(startIndex, endIndex + 1);
+    }
 
     // Remove trailing commas before closing braces/brackets
     jsonText = jsonText.replace(/,\s*([}\]])/g, '$1');
@@ -256,6 +284,13 @@ function parseQueriesFromResponse(responseText: string): GeneratedQuery[] {
       throw new Error('Response is not an array');
     }
 
+    if (parsed.length === 0) {
+      throw new Error('Response array is empty');
+    }
+
+    // Log if we got fewer queries than expected (may indicate truncation)
+    console.log(`[Query Parser] Successfully parsed ${parsed.length} queries`);
+
     // Map to our interface
     return parsed.map((q) => ({
       text: q.text || '',
@@ -266,7 +301,9 @@ function parseQueriesFromResponse(responseText: string): GeneratedQuery[] {
     }));
   } catch (parseError) {
     console.error('Failed to parse queries:', parseError);
-    console.error('Response text:', responseText);
+    console.error('Response length:', responseText.length);
+    console.error('Response preview (first 500 chars):', responseText.slice(0, 500));
+    console.error('Response preview (last 500 chars):', responseText.slice(-500));
     throw new Error('Failed to parse generated queries. Invalid JSON format.');
   }
 }
