@@ -16,12 +16,27 @@ interface OpenAIMessage {
   content: string;
 }
 
+interface OpenAICitation {
+  title?: string;
+  url: string;
+}
+
+interface OpenAIAnnotation {
+  type: string;
+  url_citation?: {
+    title?: string;
+    url: string;
+  };
+}
+
 interface OpenAIResponse {
   id: string;
   choices: Array<{
     message: {
       role: string;
       content: string;
+      citations?: OpenAICitation[];
+      annotations?: OpenAIAnnotation[];
     };
     finish_reason: string;
     index: number;
@@ -43,6 +58,8 @@ interface OpenAIClient {
         max_tokens?: number;
         temperature?: number;
         stop?: string[];
+        tools?: Array<{ type: string }>;
+        tool_choice?: string;
       }) => Promise<OpenAIResponse>;
     };
   };
@@ -61,7 +78,21 @@ export class GPT4Client extends BaseLLMClient {
       input: 0.15, // $0.15 per 1M input tokens
       output: 0.6, // $0.60 per 1M output tokens
     },
+    'gpt-4o-search-preview-2025-03-11': {
+      input: 2.5,
+      output: 10.0,
+    },
+    'gpt-4o-mini-search-preview-2025-03-11': {
+      input: 0.15,
+      output: 0.6,
+    },
   };
+
+  // Models that support web search
+  private static readonly WEB_SEARCH_MODELS = [
+    'gpt-4o-search-preview-2025-03-11',
+    'gpt-4o-mini-search-preview-2025-03-11',
+  ];
 
   constructor(apiKey: string, model: string = 'gpt-4o') {
     const config: LLMClientConfig = {
@@ -116,19 +147,31 @@ export class GPT4Client extends BaseLLMClient {
         content: prompt,
       });
 
-      return await this.openai!.chat.completions.create({
+      // Check if model supports web search
+      const supportsWebSearch = GPT4Client.WEB_SEARCH_MODELS.includes(this.config.model);
+
+      const payload: any = {
         model: this.config.model,
         messages,
         max_tokens: options?.maxTokens || 4096,
         temperature: options?.temperature ?? 0.7,
         stop: options?.stopSequences,
-      });
+      };
+
+      // Enable web search for supported models
+      if (supportsWebSearch) {
+        payload.tools = [{ type: 'web_search_preview' }];
+        payload.tool_choice = 'auto';
+      }
+
+      return await this.openai!.chat.completions.create(payload);
     }, `GPT-4 query (model: ${this.config.model})`);
 
     const latencyMs = Date.now() - startTime;
 
     // Extract text from response
-    const text = response.choices[0]?.message?.content || '';
+    const message = response.choices[0]?.message;
+    const text = message?.content || '';
 
     // Calculate cost
     const tokensUsed = {
@@ -142,6 +185,52 @@ export class GPT4Client extends BaseLLMClient {
     // Track for rate limiting
     this.trackRequest(tokensUsed.total);
 
+    // Extract citations from OpenAI response (from web_search_preview)
+    const citations: Array<{
+      url: string;
+      domain: string;
+      title?: string;
+      position: number;
+    }> = [];
+
+    const seenUrls = new Set<string>();
+    let position = 1;
+
+    // Extract from message.citations
+    if (message?.citations) {
+      for (const cite of message.citations) {
+        if (cite.url && !seenUrls.has(cite.url)) {
+          const url = new URL(cite.url);
+          citations.push({
+            url: cite.url,
+            domain: url.hostname,
+            title: cite.title,
+            position: position++,
+          });
+          seenUrls.add(cite.url);
+        }
+      }
+    }
+
+    // Extract from annotations
+    if (message?.annotations) {
+      for (const annotation of message.annotations) {
+        if (annotation.type === 'url_citation' && annotation.url_citation) {
+          const cite = annotation.url_citation;
+          if (cite.url && !seenUrls.has(cite.url)) {
+            const url = new URL(cite.url);
+            citations.push({
+              url: cite.url,
+              domain: url.hostname,
+              title: cite.title,
+              position: position++,
+            });
+            seenUrls.add(cite.url);
+          }
+        }
+      }
+    }
+
     return {
       provider: 'gpt4',
       text,
@@ -149,6 +238,7 @@ export class GPT4Client extends BaseLLMClient {
       cost,
       latencyMs,
       model: this.config.model,
+      citations: citations.length > 0 ? citations : undefined,
       metadata: {
         id: response.id,
         finishReason: response.choices[0]?.finish_reason,
