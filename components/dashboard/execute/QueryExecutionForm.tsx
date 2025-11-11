@@ -33,6 +33,7 @@ import { QueryExamples } from '@/components/execute/QueryExamples';
 import { TemplateSelector } from '@/components/execute/TemplateSelector';
 import { CostEstimate } from '@/components/execute/CostEstimate';
 import { SearchPersonaSelector } from '@/components/execute/SearchPersonaSelector';
+import { inferSearchPersonaFromSet } from '@/lib/utils/persona-mapping';
 import {
   Select,
   SelectContent,
@@ -106,6 +107,11 @@ export function QueryExecutionForm({
             setBatchQueries(queryTexts);
             setQuerySetName(querySet.name);
             setMode('batch');
+
+            // Infer search persona from generation personas
+            const generationPersonas = queries.map((q) => q.persona);
+            const inferredPersona = inferSearchPersonaFromSet(generationPersonas);
+            setSelectedPersona(inferredPersona);
           }
         })
         .finally(() => {
