@@ -1,6 +1,6 @@
 /**
  * Claude LLM client (Anthropic)
- * Uses Claude 3.5 Sonnet for high-quality responses
+ * Uses Claude 3.5 Sonnet for high-quality responses with web search
  */
 
 import {
@@ -8,7 +8,10 @@ import {
   type QueryOptions,
   type LLMResponse,
   type LLMClientConfig,
+  type Citation,
 } from './llm-client-base';
+import { categorizeCitation } from './citation-categorizer';
+import { combinePersonaPrompt } from './search-personas';
 
 // Anthropic SDK types (will be imported when package is installed)
 interface AnthropicMessage {
@@ -16,9 +19,26 @@ interface AnthropicMessage {
   content: string;
 }
 
+interface WebSearchCitation {
+  type: 'web_search_result_location';
+  url: string;
+  title: string;
+  encrypted_index: string;
+  cited_text: string;
+}
+
 interface AnthropicContentBlock {
   text?: string;
   type: string;
+  citations?: WebSearchCitation[];
+}
+
+interface WebSearchTool {
+  type: 'web_search_20250305';
+  name: 'web_search';
+  max_uses?: number;
+  allowed_domains?: string[];
+  blocked_domains?: string[];
 }
 
 interface AnthropicResponse {
@@ -42,20 +62,25 @@ interface AnthropicClient {
       system?: string;
       stop_sequences?: string[];
       messages: Array<{ role: string; content: string }>;
+      tools?: WebSearchTool[];
     }) => Promise<AnthropicResponse>;
   };
+  defaultHeaders?: Record<string, string>;
 }
 
 export class ClaudeClient extends BaseLLMClient {
   private anthropic: AnthropicClient | null = null;
 
   // Pricing per 1M tokens (as of Oct 2025)
+  // Note: Web search costs $10 per 1,000 searches ($0.01 per search) in addition to token costs
   private static readonly PRICING = {
     'claude-sonnet-4-5-20250929': {
       input: 3.0, // $3 per 1M input tokens
       output: 15.0, // $15 per 1M output tokens
     },
   };
+
+  private static readonly WEB_SEARCH_COST_PER_SEARCH = 0.01; // $0.01 per search
 
   constructor(apiKey: string, model: string = 'claude-sonnet-4-5-20250929') {
     const config: LLMClientConfig = {
@@ -74,7 +99,12 @@ export class ClaudeClient extends BaseLLMClient {
     try {
       // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
       const Anthropic = require('@anthropic-ai/sdk');
-      this.anthropic = new Anthropic({ apiKey });
+      this.anthropic = new Anthropic({
+        apiKey,
+        defaultHeaders: {
+          'anthropic-beta': 'web-search-2025-03-05', // Enable web search
+        },
+      });
     } catch {
       throw new Error(
         'Anthropic SDK not installed. Run: npm install @anthropic-ai/sdk'
@@ -83,7 +113,7 @@ export class ClaudeClient extends BaseLLMClient {
   }
 
   /**
-   * Execute a query using Claude
+   * Execute a query using Claude with web search
    */
   async query(prompt: string, options?: QueryOptions): Promise<LLMResponse> {
     if (!this.anthropic) {
@@ -96,6 +126,10 @@ export class ClaudeClient extends BaseLLMClient {
 
     const startTime = Date.now();
 
+    // Combine persona system prompt with custom prompt
+    const persona = options?.persona || 'default';
+    const systemPrompt = combinePersonaPrompt(persona, options?.systemPrompt);
+
     const response = await this.retryWithBackoff<AnthropicResponse>(
       async () => {
         const messages: AnthropicMessage[] = [
@@ -105,13 +139,23 @@ export class ClaudeClient extends BaseLLMClient {
           },
         ];
 
+        // Web search tool configuration
+        const tools: WebSearchTool[] = [
+          {
+            type: 'web_search_20250305',
+            name: 'web_search',
+            max_uses: 5, // Limit to 5 searches per query
+          },
+        ];
+
         return await this.anthropic!.messages.create({
           model: this.config.model,
           max_tokens: options?.maxTokens || 4096,
           temperature: options?.temperature ?? 0.7,
-          system: options?.systemPrompt,
+          system: systemPrompt,
           stop_sequences: options?.stopSequences,
           messages,
+          tools,
         });
       },
       `Claude query (model: ${this.config.model})`
@@ -127,6 +171,36 @@ export class ClaudeClient extends BaseLLMClient {
       )
       .map((block) => block.text)
       .join('\n');
+
+    // Extract citations from web search results
+    const citations: Citation[] = [];
+    const seenUrls = new Set<string>();
+    let position = 1;
+
+    for (const block of response.content) {
+      if (block.type === 'text' && block.citations) {
+        for (const cite of block.citations) {
+          if (cite.type === 'web_search_result_location' && !seenUrls.has(cite.url)) {
+            try {
+              const url = new URL(cite.url);
+              const domain = url.hostname;
+              citations.push({
+                url: cite.url,
+                domain,
+                title: cite.title,
+                snippet: cite.cited_text,
+                position: position++,
+                source_type: categorizeCitation(domain),
+              });
+              seenUrls.add(cite.url);
+            } catch (error) {
+              // Skip invalid URLs
+              console.warn(`Invalid citation URL: ${cite.url}`, error);
+            }
+          }
+        }
+      }
+    }
 
     // Calculate cost
     const tokensUsed = {
@@ -147,6 +221,7 @@ export class ClaudeClient extends BaseLLMClient {
       cost,
       latencyMs,
       model: this.config.model,
+      citations: citations.length > 0 ? citations : undefined,
       metadata: {
         id: response.id,
         stopReason: response.stop_reason,
@@ -195,9 +270,9 @@ export class ClaudeClient extends BaseLLMClient {
     systemPrompt: string;
   } {
     return {
-      systemPrompt: `You are a helpful assistant that provides detailed, accurate answers with citations.
-When you reference information, include the source URL in markdown format [text](url).
-Focus on providing authoritative sources and recent information.`,
+      systemPrompt: `You are a helpful assistant that provides detailed, accurate answers with citations from the web.
+Use web search to find current, authoritative information and cite your sources.
+Focus on providing recent information from reliable sources.`,
       prompt: query,
     };
   }
