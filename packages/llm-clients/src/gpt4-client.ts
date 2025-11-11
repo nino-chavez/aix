@@ -161,9 +161,14 @@ export class GPT4Client extends BaseLLMClient {
         model: this.config.model,
         messages,
         max_tokens: options?.maxTokens || 4096,
-        temperature: options?.temperature ?? 0.7,
-        stop: options?.stopSequences,
       };
+
+      // Search-preview models don't support temperature, stop sequences, or other parameters
+      // Only add these for non-search models
+      if (!supportsWebSearch) {
+        payload.temperature = options?.temperature ?? 0.7;
+        payload.stop = options?.stopSequences;
+      }
 
       // Enable web search for supported models
       // See: https://platform.openai.com/docs/models/gpt-4o-search-preview
