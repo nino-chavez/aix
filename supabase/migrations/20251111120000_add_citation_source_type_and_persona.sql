@@ -70,7 +70,7 @@ COMMENT ON VIEW citation_source_stats IS 'Citation statistics by provider and so
 CREATE OR REPLACE VIEW persona_effectiveness AS
 SELECT
   be.persona,
-  be.provider,
+  lr.provider,
   COUNT(DISTINCT be.id) as batch_count,
   COUNT(DISTINCT lr.id) as total_responses,
   COUNT(c.id) as total_citations,
@@ -83,10 +83,12 @@ SELECT
     2
   ) as consumer_percentage
 FROM batch_executions be
-LEFT JOIN llm_responses lr ON lr.batch_id = be.id
+LEFT JOIN batch_execution_queries beq ON beq.batch_id = be.id
+LEFT JOIN llm_queries lq ON lq.id = beq.query_id
+LEFT JOIN llm_responses lr ON lr.query_id = lq.id
 LEFT JOIN citations c ON c.response_id = lr.id
 WHERE be.persona IS NOT NULL
-GROUP BY be.persona, be.provider
+GROUP BY be.persona, lr.provider
 ORDER BY be.persona, batch_count DESC;
 
 -- Add comment
