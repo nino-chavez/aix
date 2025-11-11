@@ -23,6 +23,7 @@ export interface GeminiResponse {
   citations?: Array<{
     url: string;
     title?: string;
+    snippet?: string;
   }>;
 }
 
@@ -96,7 +97,7 @@ export class GeminiClient {
         const latencyMs = Date.now() - startTime;
 
         // Extract grounding metadata (citations from Google Search)
-        const citations: Array<{ url: string; title?: string }> = [];
+        const citations: Array<{ url: string; title?: string; snippet?: string }> = [];
         const candidate = response.candidates?.[0];
         const groundingMetadata = candidate?.groundingMetadata as any;
 
@@ -107,8 +108,31 @@ export class GeminiClient {
             if (chunk.web?.uri) {
               citations.push({
                 url: chunk.web.uri,
-                title: chunk.web.title || undefined
+                title: chunk.web.title || undefined,
+                snippet: chunk.web.snippet || chunk.web.text || undefined
               });
+            }
+          }
+        }
+
+        // Also check groundingSupports for more detailed information
+        const supports = groundingMetadata?.groundingSupports;
+        if (supports && citations.length === 0) {
+          for (const support of supports) {
+            if (support.segment?.text && support.groundingChunkIndices) {
+              // This contains the actual text segment and references to chunks
+              // We can extract snippet from the segment
+              const segmentText = support.segment.text;
+
+              // Try to match with chunks to get URLs
+              for (const chunkIndex of support.groundingChunkIndices) {
+                if (chunks && chunks[chunkIndex]?.web?.uri) {
+                  const existingCitation = citations.find(c => c.url === chunks[chunkIndex].web.uri);
+                  if (existingCitation && !existingCitation.snippet) {
+                    existingCitation.snippet = segmentText;
+                  }
+                }
+              }
             }
           }
         }

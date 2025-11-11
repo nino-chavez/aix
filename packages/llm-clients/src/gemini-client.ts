@@ -89,6 +89,7 @@ export class GeminiLLMClient extends BaseLLMClient {
         url: cite.url,
         domain,
         title: cite.title,
+        snippet: cite.snippet,
         position: index + 1,
         source_type: categorizeCitation(domain),
       };
