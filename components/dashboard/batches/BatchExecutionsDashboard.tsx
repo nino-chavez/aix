@@ -3,6 +3,7 @@
 /**
  * Batch Executions Dashboard Component
  * Shows all batch executions with filtering, status tracking, and detailed views
+ * Uses Supabase Realtime for live updates without polling
  */
 
 import { useEffect, useState, useCallback, useRef } from 'react';
@@ -21,7 +22,6 @@ import {
   getAllBatches,
   getBatchStatus,
   cancelBatchExecution,
-  getRunningBatches,
 } from '@/app/actions/queries';
 import { BatchDetailView } from './BatchDetailView';
 import {
@@ -33,14 +33,13 @@ import {
   XCircle,
   RefreshCw,
   Play,
-  Pause,
   Filter,
   Calendar,
   DollarSign,
-  TrendingUp,
 } from 'lucide-react';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
+import { createClient } from '@/lib/supabase/client';
 
 interface BatchExecution {
   id: string;
@@ -72,15 +71,20 @@ export function BatchExecutionsDashboard({
   const [selectedBatchId, setSelectedBatchId] = useState<string | null>(initialSelectedBatchId || null);
   const [cancellingBatch, setCancellingBatch] = useState<string | null>(null);
   const [selectedBatch, setSelectedBatch] = useState<BatchExecution | null>(null);
-  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const isPollingRef = useRef(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const supabaseChannelRef = useRef<ReturnType<ReturnType<typeof createClient>['channel']> | null>(null);
 
-  // Fetch all batches
-  const fetchBatches = useCallback(async () => {
-    setIsLoading(true);
-    const params: { status?: string; limit?: number } = {};
+  // Fetch all batches (only sets loading on initial fetch)
+  const fetchBatches = useCallback(async (showLoading = false) => {
+    if (showLoading) {
+      setIsLoading(true);
+    } else {
+      setIsRefreshing(true);
+    }
+
+    const params: { status?: 'pending' | 'running' | 'completed' | 'failed'; limit?: number } = {};
     if (statusFilter !== 'all') {
-      params.status = statusFilter as any;
+      params.status = statusFilter as 'pending' | 'running' | 'completed' | 'failed';
     }
     // Show more batches in the dashboard
     params.limit = 100;
@@ -104,13 +108,18 @@ export function BatchExecutionsDashboard({
         }
       }
     }
-    setIsLoading(false);
+
+    if (showLoading) {
+      setIsLoading(false);
+    } else {
+      setIsRefreshing(false);
+    }
     return response.success ? (response.data as BatchExecution[]) : [];
   }, [statusFilter, selectedBatchId]);
 
-  // Initial fetch
+  // Initial fetch (show loading state)
   useEffect(() => {
-    fetchBatches();
+    fetchBatches(true);
   }, [fetchBatches]);
 
   // Sync selectedBatchId from URL when it changes
@@ -120,45 +129,60 @@ export function BatchExecutionsDashboard({
     }
   }, [initialSelectedBatchId, selectedBatchId]);
 
-  // Poll for updates if there are active batches
+  // Supabase Realtime subscription for live updates
   useEffect(() => {
-    // Clear existing interval
-    if (pollingIntervalRef.current) {
-      clearInterval(pollingIntervalRef.current);
-    }
+    const supabase = createClient();
 
-    // Check if we have any active batches
-    const hasActiveBatches = allBatches.some(
-      (b) => b.status === 'pending' || b.status === 'running'
-    );
+    // Subscribe to changes on batch_executions table
+    const channel = supabase
+      .channel('batch_executions_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*', // Listen to all events (INSERT, UPDATE, DELETE)
+          schema: 'public',
+          table: 'batch_executions',
+        },
+        (payload: any) => {
+          console.log('[Batch Dashboard] Realtime update:', payload.eventType, payload.new);
 
-    if (!hasActiveBatches && !selectedBatchId) return;
+          // Update the batches list based on the event
+          setAllBatches((current) => {
+            const newBatch = payload.new as BatchExecution;
+            const oldBatch = payload.old as BatchExecution;
 
-    // Prevent multiple polling loops
-    if (isPollingRef.current) return;
-    isPollingRef.current = true;
+            if (payload.eventType === 'INSERT') {
+              // Add new batch to the list
+              return [newBatch, ...current];
+            } else if (payload.eventType === 'UPDATE') {
+              // Update existing batch
+              return current.map((batch) =>
+                batch.id === newBatch.id ? newBatch : batch
+              );
+            } else if (payload.eventType === 'DELETE') {
+              // Remove deleted batch
+              return current.filter((batch) => batch.id !== oldBatch.id);
+            }
+            return current;
+          });
 
-    pollingIntervalRef.current = setInterval(async () => {
-      const updatedBatches = await fetchBatches();
-      // Check if we still have active batches
-      const stillActive = updatedBatches.some(
-        (b) => b.status === 'pending' || b.status === 'running'
-      );
-      if (!stillActive && !selectedBatchId) {
-        isPollingRef.current = false;
-        if (pollingIntervalRef.current) {
-          clearInterval(pollingIntervalRef.current);
+          // If the updated batch is the selected one, update selected batch too
+          if (payload.eventType === 'UPDATE' && selectedBatchId === (payload.new as BatchExecution).id) {
+            setSelectedBatch(payload.new as BatchExecution);
+          }
         }
-      }
-    }, 15000); // Poll every 15 seconds - less jarring UX
+      )
+      .subscribe();
 
+    supabaseChannelRef.current = channel;
+
+    // Cleanup on unmount
     return () => {
-      if (pollingIntervalRef.current) {
-        clearInterval(pollingIntervalRef.current);
+      if (supabaseChannelRef.current) {
+        supabase.removeChannel(supabaseChannelRef.current);
       }
-      isPollingRef.current = false;
     };
-  }, [allBatches, selectedBatchId, fetchBatches]);
+  }, [selectedBatchId]);
 
   const handleCancelBatch = async (batchId: string) => {
     if (
@@ -348,8 +372,13 @@ export function BatchExecutionsDashboard({
                   <SelectItem value="failed">Failed</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="sm" onClick={fetchBatches}>
-                <RefreshCw className="h-4 w-4 mr-2" />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fetchBatches(false)}
+                disabled={isRefreshing}
+              >
+                <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
                 Refresh
               </Button>
               <Link href="/dashboard/execute">
