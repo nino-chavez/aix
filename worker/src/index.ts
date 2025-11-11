@@ -8,6 +8,7 @@
 import PgBoss from 'pg-boss';
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
+import pLimit from 'p-limit';
 import {
   createMultiProviderClients,
   LLMBatchProcessor,
@@ -169,91 +170,112 @@ class BatchWorker {
         extractCitations: true
       });
 
-      for (let i = 0; i < queries.length; i++) {
-        // Check for cancellation
-        const { data: batchStatus } = await supabase
-          .from('batch_executions')
-          .select('status')
-          .eq('id', batchId)
-          .single();
+      // Parallel processing with concurrency control
+      const limit = pLimit(WORKER_CONCURRENCY);
+      let processedCount = 0;
+      let lastProgressUpdate = Date.now();
 
-        if (batchStatus?.status === 'cancelled') {
-          logger.info('Batch cancelled by user', { batch_id: batchId });
-          throw new Error('Batch cancelled by user');
-        }
+      logger.info('Starting parallel query processing', {
+        batch_id: batchId,
+        total_queries: queries.length,
+        concurrency: WORKER_CONCURRENCY
+      });
 
-        // Check budget limit
-        if (budgetLimit && totalCost >= budgetLimit) {
-          logger.info('Budget limit exceeded', {
-            batch_id: batchId,
-            total_cost: totalCost,
-            budget_limit: budgetLimit
-          });
-          throw new Error(`Budget limit exceeded: $${totalCost.toFixed(4)} >= $${budgetLimit}`);
-        }
-
-        const query = queries[i];
-
-        try {
-          logger.info('Processing query', {
-            batch_id: batchId,
-            query_index: i + 1,
-            total_queries: queries.length,
-            query: query.substring(0, 100)
-          });
-
-          // Process query across all providers using batch processor
-          const batchQueries = [{
-            id: `${batchId}-query-${i}`,
-            text: query,
-            metadata: { batchId, queryIndex: i }
-          }];
-
-          const results = await batchProcessor.processBatch(batchQueries);
-          const result = results[0];
-
-          // Save result to database using the batch result method
-          const { queryId, responseIds } = await dbService.saveBatchResult(result, orgId, batchId);
-
-          totalCost += result.totalCost;
-
-          logger.info('Saved query execution', {
-            batch_id: batchId,
-            query_id: queryId,
-            total_cost: result.totalCost,
-            response_count: responseIds.size,
-            providers: result.responses.size
-          });
-
-          completedQueries++;
-        } catch (error) {
-          logger.error('Query processing failed', error as Error, {
-            batch_id: batchId,
-            query_index: i + 1
-          });
-          failedQueries++;
-        }
-
-        // Update progress every 5 queries or on last query
-        if ((i + 1) % 5 === 0 || i === queries.length - 1) {
-          await supabase
+      // Process all queries in parallel with concurrency limit
+      const processPromises = queries.map((query, i) =>
+        limit(async () => {
+          // Check for cancellation before processing each query
+          const { data: batchStatus } = await supabase
             .from('batch_executions')
-            .update({
-              completed_queries: completedQueries,
-              failed_queries: failedQueries,
-              total_cost: totalCost
-            })
-            .eq('id', batchId);
+            .select('status')
+            .eq('id', batchId)
+            .single();
 
-          logger.info('Progress update', {
-            batch_id: batchId,
-            completed: completedQueries,
-            failed: failedQueries,
-            total: queries.length,
-            cost: totalCost
-          });
-        }
-      }
+          if (batchStatus?.status === 'cancelled') {
+            logger.info('Batch cancelled by user', { batch_id: batchId });
+            throw new Error('Batch cancelled by user');
+          }
+
+          // Check budget limit
+          if (budgetLimit && totalCost >= budgetLimit) {
+            logger.info('Budget limit exceeded', {
+              batch_id: batchId,
+              total_cost: totalCost,
+              budget_limit: budgetLimit
+            });
+            throw new Error(`Budget limit exceeded: $${totalCost.toFixed(4)} >= $${budgetLimit}`);
+          }
+
+          try {
+            logger.info('Processing query', {
+              batch_id: batchId,
+              query_index: i + 1,
+              total_queries: queries.length,
+              query: query.substring(0, 100)
+            });
+
+            // Process query across all providers using batch processor
+            const batchQueries = [{
+              id: `${batchId}-query-${i}`,
+              text: query,
+              metadata: { batchId, queryIndex: i }
+            }];
+
+            const results = await batchProcessor.processBatch(batchQueries);
+            const result = results[0];
+
+            // Save result to database using the batch result method
+            const { queryId, responseIds } = await dbService.saveBatchResult(result, orgId, batchId);
+
+            totalCost += result.totalCost;
+
+            logger.info('Saved query execution', {
+              batch_id: batchId,
+              query_id: queryId,
+              total_cost: result.totalCost,
+              response_count: responseIds.size,
+              providers: result.responses.size
+            });
+
+            completedQueries++;
+          } catch (error) {
+            logger.error('Query processing failed', error as Error, {
+              batch_id: batchId,
+              query_index: i + 1
+            });
+            failedQueries++;
+          }
+
+          // Update progress every 5 queries or every 10 seconds
+          processedCount++;
+          const timeSinceLastUpdate = Date.now() - lastProgressUpdate;
+
+          if (processedCount % 5 === 0 || timeSinceLastUpdate > 10000 || processedCount === queries.length) {
+            await supabase
+              .from('batch_executions')
+              .update({
+                completed_queries: completedQueries,
+                failed_queries: failedQueries,
+                total_cost: totalCost
+              })
+              .eq('id', batchId);
+
+            lastProgressUpdate = Date.now();
+
+            logger.info('Progress update', {
+              batch_id: batchId,
+              completed: completedQueries,
+              failed: failedQueries,
+              total: queries.length,
+              cost: totalCost,
+              percent: Math.round((processedCount / queries.length) * 100)
+            });
+          }
+        })
+      );
+
+      // Wait for all queries to complete
+      await Promise.all(processPromises);
 
       // Mark batch as completed
       await supabase
