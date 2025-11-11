@@ -101,10 +101,11 @@ export async function generateQueries(
     const client = await createLLMClient('claude');
 
     // Use higher max_tokens for query generation to prevent truncation
-    // Estimate: ~200 chars per query × count / 4 chars per token = tokens needed
-    // Add 20% buffer for JSON structure
-    const estimatedTokens = Math.ceil((count * 200) / 4 * 1.2);
-    const maxTokens = Math.max(8192, Math.min(estimatedTokens, 16384)); // Between 8K and 16K
+    // Estimate: ~300 chars per query (including JSON structure) × count / 4 chars per token
+    // Add 30% buffer for formatting and safety margin
+    const estimatedTokens = Math.ceil((count * 300) / 4 * 1.3);
+    // Cap between 8K and 20K to handle up to ~100 queries comfortably
+    const maxTokens = Math.max(8192, Math.min(estimatedTokens, 20480));
 
     console.log(`[Query Generation] Requesting ${count} queries, max_tokens: ${maxTokens}`);
 
@@ -112,6 +113,12 @@ export async function generateQueries(
 
     // Parse JSON response
     const queries = parseQueriesFromResponse(response.text);
+
+    // Warn if we got fewer queries than requested
+    if (queries.length < count) {
+      console.warn(`[Query Generation] Generated ${queries.length} queries but ${count} were requested. Response may have been truncated.`);
+      console.warn(`[Query Generation] Response length: ${response.text.length} chars, tokens used: ${response.tokensUsed.output}`);
+    }
 
     return {
       success: true,
@@ -153,7 +160,9 @@ function buildQueryGenerationPrompt(
 ${urlContent}
 === END OF URL CONTENT ===
 
-**Task**: Analyze the above content deeply and generate ${count} realistic consumer queries that people would ask AI assistants when searching for the services, solutions, or information offered by this company/organization.
+**Task**: Analyze the above content deeply and generate EXACTLY ${count} realistic consumer queries that people would ask AI assistants when searching for the services, solutions, or information offered by this company/organization.
+
+**CRITICAL**: You MUST generate exactly ${count} queries. Do not stop early. Count your queries as you generate them to ensure you reach exactly ${count}.
 
 Requirements:
 1. **ANALYZE THE CONTENT**: Identify the company's services, solutions, industries served, value propositions, and key topics
@@ -198,7 +207,9 @@ Generate exactly ${count} queries based on the URL content above.`;
 
   return `You are an expert in consumer search behavior and query generation for AEO (Answer Engine Optimization) analysis.
 
-Generate ${count} realistic consumer queries that people would ask AI assistants about ${industry}. ${focusText}
+Generate EXACTLY ${count} realistic consumer queries that people would ask AI assistants about ${industry}. ${focusText}
+
+**CRITICAL**: You MUST generate exactly ${count} queries. Do not stop early. Count your queries as you generate them to ensure you reach exactly ${count}.
 
 Requirements:
 1. Queries should be natural, conversational questions real people would ask
