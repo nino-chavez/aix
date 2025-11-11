@@ -166,9 +166,13 @@ export class GPT4Client extends BaseLLMClient {
       };
 
       // Enable web search for supported models
+      // See: https://platform.openai.com/docs/models/gpt-4o-search-preview
       if (supportsWebSearch) {
-        payload.tools = [{ type: 'web_search_preview' }];
-        payload.tool_choice = 'auto';
+        payload.web_search_options = {
+          // Optional: search_context_size can be 'high', 'medium', or 'low'
+          // Higher = better answers but slower/costlier, lower = faster/cheaper
+          // Default: medium
+        };
       }
 
       return await this.openai!.chat.completions.create(payload);
