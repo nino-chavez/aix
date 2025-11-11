@@ -52,6 +52,7 @@ interface ExecuteBatchRequest {
   providers: LLMProvider[];
   batchName?: string;
   batchDescription?: string;
+  persona?: 'consumer' | 'enterprise-buyer' | 'researcher' | 'journalist' | 'default';
 }
 
 interface ExecuteBatchResponse {
@@ -414,6 +415,7 @@ export async function executeBatch(
       totalCost: 0,
       status: 'pending',
       startedAt: new Date(),
+      persona: request.persona || 'default',
     });
 
     // Calculate budget limit (aggregate across all user budgets)
@@ -427,6 +429,7 @@ export async function executeBatch(
       queries: request.queries,
       providers: request.providers,
       budgetLimit: estimatedTotalCost * 2, // Allow 2x estimated cost as safety margin
+      persona: request.persona || 'default', // Pass persona for citation influence
     });
 
     console.log('Batch job enqueued', {

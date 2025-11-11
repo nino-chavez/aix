@@ -87,6 +87,7 @@ export interface BatchExecutionRecord {
   status: 'pending' | 'running' | 'completed' | 'failed';
   startedAt?: Date;
   completedAt?: Date;
+  persona?: 'consumer' | 'enterprise-buyer' | 'researcher' | 'journalist' | 'default';
   metadata?: Record<string, unknown>;
 }
 
