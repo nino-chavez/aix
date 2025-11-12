@@ -16,6 +16,12 @@ export interface QuerySet {
   industry: string;
   focus?: string;
   brandId?: string;
+  brand?: {
+    id: string;
+    name: string;
+    logo_url?: string;
+    primary_color?: string;
+  };
   totalQueries: number;
   createdAt: string;
   updatedAt: string;
@@ -34,6 +40,12 @@ interface QuerySetRow {
   created_at: string;
   updated_at: string;
   query_set_tags?: Array<{ tag: string }>;
+  brand_definitions?: {
+    id: string;
+    brand_name: string;
+    logo_url: string | null;
+    primary_color: string | null;
+  } | null;
 }
 
 interface SavedQueryRow {
@@ -170,7 +182,11 @@ export async function getQuerySets(filters?: {
 
     let query = supabase
       .from('query_sets')
-      .select('*, query_set_tags(tag)')
+      .select(`
+        *,
+        query_set_tags(tag),
+        brand_definitions(id, brand_name, logo_url, primary_color)
+      `)
       .order('created_at', { ascending: false });
 
     // Apply filters
@@ -200,6 +216,12 @@ export async function getQuerySets(filters?: {
       industry: qs.industry,
       focus: qs.focus ?? undefined,
       brandId: qs.brand_id ?? undefined,
+      brand: qs.brand_definitions ? {
+        id: qs.brand_definitions.id,
+        name: qs.brand_definitions.brand_name,
+        logo_url: qs.brand_definitions.logo_url ?? undefined,
+        primary_color: qs.brand_definitions.primary_color ?? undefined,
+      } : undefined,
       totalQueries: qs.total_queries,
       createdAt: qs.created_at,
       updatedAt: qs.updated_at,
@@ -244,7 +266,11 @@ export async function getQueriesFromSet(
     // Get query set details
     const { data: querySetData, error: querySetError } = await supabase
       .from('query_sets')
-      .select('*, query_set_tags(tag)')
+      .select(`
+        *,
+        query_set_tags(tag),
+        brand_definitions(id, brand_name, logo_url, primary_color)
+      `)
       .eq('id', querySetId)
       .single();
 
@@ -270,6 +296,12 @@ export async function getQueriesFromSet(
       industry: querySetData.industry,
       focus: querySetData.focus ?? undefined,
       brandId: querySetData.brand_id ?? undefined,
+      brand: querySetData.brand_definitions ? {
+        id: querySetData.brand_definitions.id,
+        name: querySetData.brand_definitions.brand_name,
+        logo_url: querySetData.brand_definitions.logo_url ?? undefined,
+        primary_color: querySetData.brand_definitions.primary_color ?? undefined,
+      } : undefined,
       totalQueries: querySetData.total_queries,
       createdAt: querySetData.created_at,
       updatedAt: querySetData.updated_at,

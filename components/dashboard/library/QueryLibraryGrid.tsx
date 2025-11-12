@@ -25,11 +25,44 @@ export function QueryLibraryGrid({ querySets }: QueryLibraryGridProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {querySets.map((querySet) => (
-        <Card key={querySet.id} className="hover:shadow-lg transition-shadow">
+        <Card
+          key={querySet.id}
+          className="hover:shadow-lg transition-shadow relative overflow-hidden"
+          style={{
+            borderLeft: querySet.brand?.primary_color
+              ? `4px solid ${querySet.brand.primary_color}`
+              : undefined
+          }}
+        >
           <CardHeader>
-            <CardTitle className="text-lg">{querySet.name}</CardTitle>
-            {querySet.description && (
-              <CardDescription>{querySet.description}</CardDescription>
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex-1">
+                <CardTitle className="text-lg">{querySet.name}</CardTitle>
+                {querySet.description && (
+                  <CardDescription>{querySet.description}</CardDescription>
+                )}
+              </div>
+              {querySet.brand?.logo_url && (
+                <img
+                  src={querySet.brand.logo_url}
+                  alt={querySet.brand.name}
+                  className="h-8 w-8 object-contain rounded"
+                />
+              )}
+            </div>
+            {querySet.brand && (
+              <Badge
+                variant="secondary"
+                className="mt-2 w-fit"
+                style={{
+                  backgroundColor: querySet.brand.primary_color
+                    ? `${querySet.brand.primary_color}20`
+                    : undefined,
+                  borderColor: querySet.brand.primary_color || undefined,
+                }}
+              >
+                {querySet.brand.name}
+              </Badge>
             )}
           </CardHeader>
           <CardContent className="space-y-4">
