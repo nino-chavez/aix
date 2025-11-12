@@ -48,22 +48,15 @@ export async function POST(request: NextRequest) {
 }
 
 /**
- * GET /api/content/briefs?organizationId=xxx
- * Get all content briefs for organization
+ * GET /api/content/briefs
+ * Get all content briefs for organization (uses authenticated user's org)
  */
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const organizationId = searchParams.get('organizationId');
+    const { getUserOrgContext } = await import('@/lib/auth/get-user-org');
+    const { orgId } = await getUserOrgContext();
 
-    if (!organizationId) {
-      return NextResponse.json(
-        { error: 'organizationId query parameter is required' },
-        { status: 400 }
-      );
-    }
-
-    const briefs = await getContentBriefs(organizationId);
+    const briefs = await getContentBriefs(orgId);
 
     return NextResponse.json({
       success: true,
