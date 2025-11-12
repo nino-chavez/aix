@@ -7,6 +7,7 @@
 export const dynamic = 'force-dynamic';
 
 import { GeneratePageContent } from '@/components/dashboard/generate/GeneratePageContent';
+import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
 
 export const metadata = {
   title: 'Generate Queries | AIQ',
@@ -16,6 +17,9 @@ export const metadata = {
 export default async function GenerateQueriesPage() {
   return (
     <div className="space-y-6 p-6">
+      {/* Brand Context Indicator */}
+      <BrandContextIndicator showDismiss />
+
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold tracking-tight text-white">Generate Queries</h1>

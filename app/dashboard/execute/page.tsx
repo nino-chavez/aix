@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 
 import { QueryExecutionForm } from '@/components/dashboard/execute/QueryExecutionForm';
 import { ApiKeyStatus } from '@/components/dashboard/execute/ApiKeyStatus';
+import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
 import { validateApiKeys } from '@/app/actions/queries';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -32,6 +33,9 @@ export default async function ExecuteQueryPage({ searchParams }: PageProps) {
 
   return (
     <div className="space-y-6 p-6">
+      {/* Brand Context Indicator */}
+      <BrandContextIndicator showDismiss />
+
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold tracking-tight text-white">Execute Query</h1>

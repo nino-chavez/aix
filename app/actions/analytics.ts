@@ -423,6 +423,7 @@ export async function getTopDomains(options?: {
  */
 export async function getProviderMetrics(options?: {
   periodKey?: AnalyticsPeriodKey;
+  brandId?: string | null; // Brand filter for multi-brand support
 }): Promise<{
   success: boolean;
   data?: ProviderMetrics[];
@@ -433,27 +434,43 @@ export async function getProviderMetrics(options?: {
     const periodRange = computeAnalyticsPeriodRange(periodOption.key);
     const currentStartIso = periodRange.start.toISOString();
     const currentEndIso = periodRange.end.toISOString();
+    const brandId = options?.brandId;
 
     const supabase = await createClient();
 
     // Single query with join to get all data at once (fixes N+1 problem)
-    const { data: responses, error } = await supabase
+    // Include llm_queries join for brand filtering
+    let responsesQuery = supabase
       .from('llm_responses')
-      .select('id, query_id, provider, cost, latency_ms')
+      .select('id, query_id, provider, cost, latency_ms, llm_queries!inner(brand_id)')
       .gte('created_at', currentStartIso)
       .lte('created_at', currentEndIso);
+
+    // Apply brand filter if provided
+    if (brandId) {
+      responsesQuery = responsesQuery.eq('llm_queries.brand_id', brandId);
+    }
+
+    const { data: responses, error } = await responsesQuery;
 
     if (error) throw error;
     if (!responses || responses.length === 0) {
       return { success: true, data: [] };
     }
 
-    // Get all citations in a single query
-    const { data: allCitations } = await supabase
+    // Get all citations in a single query with brand filter
+    let citationsQuery = supabase
       .from('citations')
-      .select('domain, response_id')
+      .select('domain, response_id, llm_responses!inner(query_id, llm_queries!inner(brand_id))')
       .gte('created_at', currentStartIso)
       .lte('created_at', currentEndIso);
+
+    // Apply brand filter to citations if provided
+    if (brandId) {
+      citationsQuery = citationsQuery.eq('llm_responses.llm_queries.brand_id', brandId);
+    }
+
+    const { data: allCitations } = await citationsQuery;
 
     // Create a map of response_id -> citations for quick lookup
     const citationsByResponse = new Map<string, Array<{ domain: string }>>();
@@ -754,6 +771,7 @@ export async function getQueries(options?: {
   provider?: LLMProvider;
   page?: number;
   limit?: number;
+  brandId?: string | null; // Brand filter for multi-brand support
 }): Promise<{
   success: boolean;
   data?: QueryWithStats[];
@@ -775,17 +793,29 @@ export async function getQueries(options?: {
       query = query.ilike('query_text', `%${options.search}%`);
     }
 
+    // Apply brand filter
+    if (options?.brandId) {
+      query = query.eq('brand_id', options.brandId);
+    }
+
     // Get total count
     const { count } = await query;
 
     // Get paginated results
     const offset = (page - 1) * limit;
-    const { data: queries } = await supabase
+    let paginatedQuery = supabase
       .from('llm_queries')
       .select('*')
       .ilike('query_text', options?.search ? `%${options.search}%` : '%')
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1);
+
+    // Apply brand filter to paginated query
+    if (options?.brandId) {
+      paginatedQuery = paginatedQuery.eq('brand_id', options.brandId);
+    }
+
+    const { data: queries } = await paginatedQuery;
 
     if (!queries) {
       return { success: true, data: [], total: count || 0 };

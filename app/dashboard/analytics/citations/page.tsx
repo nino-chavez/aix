@@ -8,6 +8,7 @@ import { useSearchParams } from 'next/navigation';
 import { CitationChangesTimeline } from '@/components/analytics/CitationChangesTimeline';
 import { CitationVolatilityChart } from '@/components/analytics/CitationVolatilityChart';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 
 // ============================================================================
@@ -35,6 +36,9 @@ function CitationTrackingPageContent() {
 
   return (
     <div className="space-y-6 py-6">
+      {/* Brand Context Indicator */}
+      <BrandContextIndicator showDismiss />
+
       {/* Breadcrumbs */}
       <Breadcrumbs items={[
         { label: 'Analytics', href: '/dashboard/analytics' },

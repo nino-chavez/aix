@@ -17,21 +17,26 @@ import { getProviderMetrics } from '@/app/actions/analytics';
 import { ProviderPerformanceMatrix } from '@/components/dashboard/analytics/ProviderPerformanceMatrix';
 import { CostQualityScatterPlot } from '@/components/dashboard/analytics/CostQualityScatterPlot';
 import { AnalyticsPeriodControls } from '@/components/dashboard/analytics/AnalyticsPeriodControls';
+import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
 import { resolveAnalyticsPeriod } from '@/lib/analytics/periods';
 
 export default async function ProviderComparisonPage({
   searchParams,
 }: {
-  searchParams?: {
+  searchParams: Promise<{
     period?: string;
     compare?: string;
-  };
+    brand?: string;
+  }>;
 }) {
-  const periodOption = resolveAnalyticsPeriod(searchParams?.period || null);
+  const params = await searchParams;
+  const periodOption = resolveAnalyticsPeriod(params?.period || null);
   const periodKey = periodOption.key;
-  const compareParam = searchParams?.compare;
+  const compareParam = params?.compare;
   const compare = compareParam ? compareParam === 'true' : true;
-  const metricsResult = await getProviderMetrics({ periodKey });
+  const brandId = params?.brand;
+
+  const metricsResult = await getProviderMetrics({ periodKey, brandId: brandId || undefined });
 
   if (!metricsResult.success || !metricsResult.data) {
     return (
@@ -50,6 +55,9 @@ export default async function ProviderComparisonPage({
   if (!compare) {
     queryParams.set('compare', 'false');
   }
+  if (brandId) {
+    queryParams.set('brand', brandId);
+  }
   const preservedQuery = queryParams.toString();
   const backHref = preservedQuery
     ? `/dashboard/analytics?${preservedQuery}`
@@ -57,6 +65,9 @@ export default async function ProviderComparisonPage({
 
   return (
     <div className="space-y-6 p-6">
+      {/* Brand Context Indicator */}
+      <BrandContextIndicator showDismiss />
+
       {/* Back Navigation */}
       <Link
         href={backHref}

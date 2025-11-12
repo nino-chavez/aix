@@ -16,26 +16,32 @@ import Link from 'next/link';
 import { getQueries } from '@/app/actions/analytics';
 import { QueryExplorerTable } from '@/components/dashboard/analytics/QueryExplorerTable';
 import { QuerySearchBar } from '@/components/dashboard/analytics/QuerySearchBar';
+import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
 
 interface PageProps {
   searchParams: Promise<{
     search?: string;
     page?: string;
+    brand?: string;
   }>;
 }
 
 export default async function QueryExplorerPage({ searchParams }: PageProps) {
-  const { search, page: pageParam } = await searchParams;
+  const { search, page: pageParam, brand: brandId } = await searchParams;
   const currentPage = Number(pageParam) || 1;
 
   const queriesResult = await getQueries({
     search: search || undefined,
     page: currentPage,
     limit: 20,
+    brandId: brandId || undefined,
   });
 
   return (
     <div className="space-y-6 p-6">
+      {/* Brand Context Indicator */}
+      <BrandContextIndicator showDismiss />
+
       {/* Back Navigation */}
       <Link
         href="/dashboard/analytics"
