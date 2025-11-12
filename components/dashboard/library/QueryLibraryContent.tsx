@@ -10,21 +10,40 @@ import { QueryLibrarySearch } from './QueryLibrarySearch';
 import { QueryLibraryGrid } from './QueryLibraryGrid';
 import { QueryLibraryFilters, type QuerySetFilters } from './QueryLibraryFilters';
 import { SortAndViewOptions, type ViewLayout } from '@/components/dashboard/SortAndViewOptions';
+import { BulkSelectionProvider, useBulkSelection } from '@/contexts/BulkSelectionContext';
+import { BulkSelectionToolbar } from '@/components/dashboard/BulkSelectionToolbar';
+import { BulkDeleteConfirmDialog } from '@/components/dashboard/BulkDeleteConfirmDialog';
+import { BulkTagDialog } from '@/components/dashboard/BulkTagDialog';
+import { BulkChangeBrandDialog } from '@/components/dashboard/BulkChangeBrandDialog';
 import type { QuerySet } from '@/app/actions/query-library';
 import { Library } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
+import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
+import {
+  bulkDeleteQuerySets,
+  bulkTagQuerySets,
+  bulkUpdateQuerySetBrand,
+} from '@/app/actions/bulk-operations';
 
 interface QueryLibraryContentProps {
   initialQuerySets: QuerySet[];
 }
 
-export function QueryLibraryContent({ initialQuerySets }: QueryLibraryContentProps) {
+function QueryLibraryContentInner({ initialQuerySets }: QueryLibraryContentProps) {
+  const router = useRouter();
+  const { selectedIds, clearSelection } = useBulkSelection();
   const [searchResults, setSearchResults] = useState<QuerySet[] | null>(null);
   const [filters, setFilters] = useState<QuerySetFilters>({});
   const [sortBy, setSortBy] = useState('created-desc');
   const [viewLayout, setViewLayout] = useState<ViewLayout>('grid');
+
+  // Dialog states
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [tagDialogOpen, setTagDialogOpen] = useState(false);
+  const [brandDialogOpen, setBrandDialogOpen] = useState(false);
 
   const baseQuerySets = searchResults !== null ? searchResults : initialQuerySets;
   const isSearching = searchResults !== null;
@@ -42,21 +61,25 @@ export function QueryLibraryContent({ initialQuerySets }: QueryLibraryContentPro
   const { availableIndustries, availableTags, availableBrands } = useMemo(() => {
     const industries = new Set<string>();
     const tags = new Set<string>();
-    const brands = new Map<string, string>();
+    const brandsMap = new Map<string, any>();
 
     initialQuerySets.forEach((qs) => {
       industries.add(qs.industry);
       qs.tags?.forEach((tag) => tags.add(tag));
       if (qs.brand) {
-        brands.set(qs.brand.id, qs.brand.name);
+        brandsMap.set(qs.brand.id, {
+          id: qs.brand.id,
+          name: qs.brand.name,
+          logo_url: qs.brand.logo_url,
+          primary_color: qs.brand.primary_color,
+        });
       }
     });
 
     return {
       availableIndustries: Array.from(industries).sort(),
       availableTags: Array.from(tags).sort(),
-      availableBrands: Array.from(brands.entries())
-        .map(([id, name]) => ({ id, name }))
+      availableBrands: Array.from(brandsMap.values())
         .sort((a, b) => a.name.localeCompare(b.name)),
     };
   }, [initialQuerySets]);
@@ -123,6 +146,61 @@ export function QueryLibraryContent({ initialQuerySets }: QueryLibraryContentPro
     return sorted;
   }, [baseQuerySets, filters, sortBy]);
 
+  // Bulk action handlers
+  const handleBulkDelete = () => {
+    if (selectedIds.size === 0) return;
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmBulkDelete = async () => {
+    const ids = Array.from(selectedIds);
+    const result = await bulkDeleteQuerySets(ids);
+
+    if (result.success) {
+      toast.success(`Deleted ${result.successCount} query set${result.successCount > 1 ? 's' : ''}`);
+      clearSelection();
+      router.refresh();
+    } else {
+      toast.error(result.errors?.[0] || 'Failed to delete query sets');
+    }
+  };
+
+  const handleBulkTag = () => {
+    if (selectedIds.size === 0) return;
+    setTagDialogOpen(true);
+  };
+
+  const confirmBulkTag = async (tags: string[]) => {
+    const ids = Array.from(selectedIds);
+    const result = await bulkTagQuerySets(ids, tags);
+
+    if (result.success) {
+      toast.success(`Tagged ${result.successCount} query set${result.successCount > 1 ? 's' : ''}`);
+      clearSelection();
+      router.refresh();
+    } else {
+      toast.error(result.errors?.[0] || 'Failed to tag query sets');
+    }
+  };
+
+  const handleBulkChangeBrand = () => {
+    if (selectedIds.size === 0) return;
+    setBrandDialogOpen(true);
+  };
+
+  const confirmBulkChangeBrand = async (brandId: string | null) => {
+    const ids = Array.from(selectedIds);
+    const result = await bulkUpdateQuerySetBrand(ids, brandId);
+
+    if (result.success) {
+      toast.success(`Updated brand for ${result.successCount} query set${result.successCount > 1 ? 's' : ''}`);
+      clearSelection();
+      router.refresh();
+    } else {
+      toast.error(result.errors?.[0] || 'Failed to update brand');
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Search Bar */}
@@ -138,6 +216,14 @@ export function QueryLibraryContent({ initialQuerySets }: QueryLibraryContentPro
         viewLayout={viewLayout}
         onViewLayoutChange={setViewLayout}
         resultCount={(isSearching || Object.keys(filters).length > 0) ? querySets.length : undefined}
+      />
+
+      {/* Bulk Selection Toolbar */}
+      <BulkSelectionToolbar
+        allItemIds={querySets.map(qs => qs.id)}
+        onBulkDelete={handleBulkDelete}
+        onBulkTag={handleBulkTag}
+        onBulkChangeBrand={handleBulkChangeBrand}
       />
 
       {/* Content Grid with Sidebar */}
@@ -179,6 +265,39 @@ export function QueryLibraryContent({ initialQuerySets }: QueryLibraryContentPro
       )}
         </div>
       </div>
+
+      {/* Confirmation Dialogs */}
+      <BulkDeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        itemCount={selectedIds.size}
+        itemType="query set"
+        onConfirm={confirmBulkDelete}
+      />
+      <BulkTagDialog
+        open={tagDialogOpen}
+        onOpenChange={setTagDialogOpen}
+        itemCount={selectedIds.size}
+        itemType="query set"
+        onConfirm={confirmBulkTag}
+      />
+      <BulkChangeBrandDialog
+        open={brandDialogOpen}
+        onOpenChange={setBrandDialogOpen}
+        itemCount={selectedIds.size}
+        itemType="query set"
+        availableBrands={availableBrands}
+        onConfirm={confirmBulkChangeBrand}
+      />
     </div>
+  );
+}
+
+// Wrap with BulkSelectionProvider
+export function QueryLibraryContent({ initialQuerySets }: QueryLibraryContentProps) {
+  return (
+    <BulkSelectionProvider>
+      <QueryLibraryContentInner initialQuerySets={initialQuerySets} />
+    </BulkSelectionProvider>
   );
 }

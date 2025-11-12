@@ -8,37 +8,68 @@
 import { useState, useMemo } from 'react';
 import { PromptLibrarySearch } from './PromptLibrarySearch';
 import { PromptLibraryFilters, type PromptFilters } from './PromptLibraryFilters';
+import { BulkSelectionProvider, useBulkSelection } from '@/contexts/BulkSelectionContext';
+import { BulkSelectionToolbar } from '@/components/dashboard/BulkSelectionToolbar';
+import { BulkDeleteConfirmDialog } from '@/components/dashboard/BulkDeleteConfirmDialog';
+import { BulkTagDialog } from '@/components/dashboard/BulkTagDialog';
+import { BulkChangeBrandDialog } from '@/components/dashboard/BulkChangeBrandDialog';
+import { SelectableCard } from '@/components/dashboard/SelectableCard';
 import type { PromptTemplate } from '@/lib/services/prompt-template-service';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Clock, TrendingUp, Play } from 'lucide-react';
 import Link from 'next/link';
 import { CopyButton } from '@/components/ui/copy-button';
+import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
+import {
+  bulkDeleteTemplates,
+  bulkTagTemplates,
+  bulkUpdateTemplateBrand,
+} from '@/app/actions/bulk-operations';
 
 interface PromptLibraryContentProps {
   initialTemplates: PromptTemplate[];
 }
 
-export function PromptLibraryContent({ initialTemplates }: PromptLibraryContentProps) {
+function PromptLibraryContentInner({ initialTemplates }: PromptLibraryContentProps) {
+  const router = useRouter();
+  const { selectedIds, clearSelection } = useBulkSelection();
   const [searchResults, setSearchResults] = useState<PromptTemplate[] | null>(null);
   const [filters, setFilters] = useState<PromptFilters>({});
+
+  // Dialog states
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [tagDialogOpen, setTagDialogOpen] = useState(false);
+  const [brandDialogOpen, setBrandDialogOpen] = useState(false);
 
   const baseTemplates = searchResults !== null ? searchResults : initialTemplates;
   const isSearching = searchResults !== null;
 
   // Extract available filter options
-  const { availableCategories, availableTags } = useMemo(() => {
+  const { availableCategories, availableTags, availableBrands } = useMemo(() => {
     const categories = new Set<string>();
     const tags = new Set<string>();
+    const brandsMap = new Map<string, any>();
 
     initialTemplates.forEach((template) => {
       if (template.category) categories.add(template.category);
       template.tags.forEach((tag) => tags.add(tag));
+      if (template.brand) {
+        brandsMap.set(template.brand.id, {
+          id: template.brand.id,
+          name: template.brand.name,
+          logo_url: template.brand.logo_url,
+          primary_color: template.brand.primary_color,
+        });
+      }
     });
 
     return {
       availableCategories: Array.from(categories).sort(),
       availableTags: Array.from(tags).sort(),
+      availableBrands: Array.from(brandsMap.values())
+        .sort((a, b) => a.name.localeCompare(b.name)),
     };
   }, [initialTemplates]);
 
@@ -86,6 +117,61 @@ export function PromptLibraryContent({ initialTemplates }: PromptLibraryContentP
     return filtered;
   }, [baseTemplates, filters]);
 
+  // Bulk action handlers
+  const handleBulkDelete = () => {
+    if (selectedIds.size === 0) return;
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmBulkDelete = async () => {
+    const ids = Array.from(selectedIds);
+    const result = await bulkDeleteTemplates(ids);
+
+    if (result.success) {
+      toast.success(`Deleted ${result.successCount} template${result.successCount > 1 ? 's' : ''}`);
+      clearSelection();
+      router.refresh();
+    } else {
+      toast.error(result.errors?.[0] || 'Failed to delete templates');
+    }
+  };
+
+  const handleBulkTag = () => {
+    if (selectedIds.size === 0) return;
+    setTagDialogOpen(true);
+  };
+
+  const confirmBulkTag = async (tags: string[]) => {
+    const ids = Array.from(selectedIds);
+    const result = await bulkTagTemplates(ids, tags);
+
+    if (result.success) {
+      toast.success(`Tagged ${result.successCount} template${result.successCount > 1 ? 's' : ''}`);
+      clearSelection();
+      router.refresh();
+    } else {
+      toast.error(result.errors?.[0] || 'Failed to tag templates');
+    }
+  };
+
+  const handleBulkChangeBrand = () => {
+    if (selectedIds.size === 0) return;
+    setBrandDialogOpen(true);
+  };
+
+  const confirmBulkChangeBrand = async (brandId: string | null) => {
+    const ids = Array.from(selectedIds);
+    const result = await bulkUpdateTemplateBrand(ids, brandId);
+
+    if (result.success) {
+      toast.success(`Updated brand for ${result.successCount} template${result.successCount > 1 ? 's' : ''}`);
+      clearSelection();
+      router.refresh();
+    } else {
+      toast.error(result.errors?.[0] || 'Failed to update brand');
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Search Bar */}
@@ -97,6 +183,14 @@ export function PromptLibraryContent({ initialTemplates }: PromptLibraryContentP
           </span>
         )}
       </div>
+
+      {/* Bulk Selection Toolbar */}
+      <BulkSelectionToolbar
+        allItemIds={templates.map(t => t.id)}
+        onBulkDelete={handleBulkDelete}
+        onBulkTag={handleBulkTag}
+        onBulkChangeBrand={handleBulkChangeBrand}
+      />
 
       {/* Content Grid with Sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -140,10 +234,10 @@ export function PromptLibraryContent({ initialTemplates }: PromptLibraryContentP
       ) : (
         <div className="space-y-4">
           {templates.map((template) => (
-            <div
-              key={template.id}
-              className="group rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-all backdrop-blur-sm"
-            >
+            <SelectableCard key={template.id} id={template.id}>
+              <div
+                className="group rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-all backdrop-blur-sm"
+              >
               <Link href={`/dashboard/prompts/${template.id}`} className="block p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
@@ -212,12 +306,46 @@ export function PromptLibraryContent({ initialTemplates }: PromptLibraryContentP
                   </Button>
                 </Link>
               </div>
-            </div>
+              </div>
+            </SelectableCard>
           ))}
         </div>
       )}
         </div>
       </div>
+
+      {/* Confirmation Dialogs */}
+      <BulkDeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        itemCount={selectedIds.size}
+        itemType="template"
+        onConfirm={confirmBulkDelete}
+      />
+      <BulkTagDialog
+        open={tagDialogOpen}
+        onOpenChange={setTagDialogOpen}
+        itemCount={selectedIds.size}
+        itemType="template"
+        onConfirm={confirmBulkTag}
+      />
+      <BulkChangeBrandDialog
+        open={brandDialogOpen}
+        onOpenChange={setBrandDialogOpen}
+        itemCount={selectedIds.size}
+        itemType="template"
+        availableBrands={availableBrands}
+        onConfirm={confirmBulkChangeBrand}
+      />
     </div>
+  );
+}
+
+// Wrap with BulkSelectionProvider
+export function PromptLibraryContent({ initialTemplates }: PromptLibraryContentProps) {
+  return (
+    <BulkSelectionProvider>
+      <PromptLibraryContentInner initialTemplates={initialTemplates} />
+    </BulkSelectionProvider>
   );
 }

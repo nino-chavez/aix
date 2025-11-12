@@ -332,3 +332,448 @@ export async function getBulkQueryStats(
     };
   }
 }
+
+// ============================================================================
+// Library-Specific Bulk Operations
+// ============================================================================
+
+export interface BulkOperationResult {
+  success: boolean;
+  successCount: number;
+  failedCount: number;
+  errors?: string[];
+  data?: any;
+}
+
+/**
+ * Delete multiple query sets (and their junction records)
+ */
+export async function bulkDeleteQuerySets(
+  ids: string[]
+): Promise<BulkOperationResult> {
+  try {
+    await requireAuth();
+    const { orgId } = await getUserOrgContext();
+    const supabase = await createClient();
+
+    if (!ids || ids.length === 0) {
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: 0,
+        errors: ['No query sets selected'],
+      };
+    }
+
+    // Limit to prevent abuse
+    if (ids.length > 100) {
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: ids.length,
+        errors: ['Cannot delete more than 100 items at once'],
+      };
+    }
+
+    // Delete query sets (cascade will handle junction tables)
+    const { error, count } = await supabase
+      .from('query_sets')
+      .delete()
+      .in('id', ids);
+
+    if (error) {
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: ids.length,
+        errors: [error.message],
+      };
+    }
+
+    return {
+      success: true,
+      successCount: count || ids.length,
+      failedCount: 0,
+    };
+  } catch (error) {
+    console.error('Bulk delete query sets error:', error);
+    return {
+      success: false,
+      successCount: 0,
+      failedCount: ids.length,
+      errors: [error instanceof Error ? error.message : 'Unknown error'],
+    };
+  }
+}
+
+/**
+ * Delete multiple prompt templates
+ */
+export async function bulkDeleteTemplates(
+  ids: string[]
+): Promise<BulkOperationResult> {
+  try {
+    await requireAuth();
+    const { orgId } = await getUserOrgContext();
+    const supabase = await createClient();
+
+    if (!ids || ids.length === 0) {
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: 0,
+        errors: ['No templates selected'],
+      };
+    }
+
+    if (ids.length > 100) {
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: ids.length,
+        errors: ['Cannot delete more than 100 items at once'],
+      };
+    }
+
+    const { error, count } = await supabase
+      .from('prompt_templates')
+      .delete()
+      .in('id', ids);
+
+    if (error) {
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: ids.length,
+        errors: [error.message],
+      };
+    }
+
+    return {
+      success: true,
+      successCount: count || ids.length,
+      failedCount: 0,
+    };
+  } catch (error) {
+    console.error('Bulk delete templates error:', error);
+    return {
+      success: false,
+      successCount: 0,
+      failedCount: ids.length,
+      errors: [error instanceof Error ? error.message : 'Unknown error'],
+    };
+  }
+}
+
+/**
+ * Add tags to multiple query sets
+ */
+export async function bulkTagQuerySets(
+  ids: string[],
+  tags: string[]
+): Promise<BulkOperationResult> {
+  try {
+    await requireAuth();
+    const { orgId } = await getUserOrgContext();
+    const supabase = await createClient();
+
+    if (!ids || ids.length === 0) {
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: 0,
+        errors: ['No query sets selected'],
+      };
+    }
+
+    if (!tags || tags.length === 0) {
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: ids.length,
+        errors: ['No tags provided'],
+      };
+    }
+
+    let successCount = 0;
+    let failedCount = 0;
+    const errors: string[] = [];
+
+    // Process each query set
+    for (const id of ids) {
+      try {
+        // Get existing tags
+        const { data: querySet } = await supabase
+          .from('query_sets')
+          .select('tags')
+          .eq('id', id)
+          .single();
+
+        if (!querySet) {
+          failedCount++;
+          errors.push(`Query set ${id} not found`);
+          continue;
+        }
+
+        // Merge tags (deduplicate)
+        const existingTags = (querySet.tags as string[]) || [];
+        const uniqueTags = Array.from(new Set([...existingTags, ...tags]));
+
+        // Update query set
+        const { error } = await supabase
+          .from('query_sets')
+          .update({ tags: uniqueTags })
+          .eq('id', id);
+
+        if (error) {
+          failedCount++;
+          errors.push(`Failed to tag query set ${id}: ${error.message}`);
+        } else {
+          successCount++;
+        }
+      } catch (err) {
+        failedCount++;
+        errors.push(`Error processing query set ${id}: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      }
+    }
+
+    return {
+      success: successCount > 0,
+      successCount,
+      failedCount,
+      errors: errors.length > 0 ? errors : undefined,
+    };
+  } catch (error) {
+    console.error('Bulk tag query sets error:', error);
+    return {
+      success: false,
+      successCount: 0,
+      failedCount: ids.length,
+      errors: [error instanceof Error ? error.message : 'Unknown error'],
+    };
+  }
+}
+
+/**
+ * Add tags to multiple prompt templates
+ */
+export async function bulkTagTemplates(
+  ids: string[],
+  tags: string[]
+): Promise<BulkOperationResult> {
+  try {
+    await requireAuth();
+    const { orgId } = await getUserOrgContext();
+    const supabase = await createClient();
+
+    if (!ids || ids.length === 0) {
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: 0,
+        errors: ['No templates selected'],
+      };
+    }
+
+    if (!tags || tags.length === 0) {
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: ids.length,
+        errors: ['No tags provided'],
+      };
+    }
+
+    let successCount = 0;
+    let failedCount = 0;
+    const errors: string[] = [];
+
+    for (const id of ids) {
+      try {
+        const { data: template } = await supabase
+          .from('prompt_templates')
+          .select('tags')
+          .eq('id', id)
+          .single();
+
+        if (!template) {
+          failedCount++;
+          errors.push(`Template ${id} not found`);
+          continue;
+        }
+
+        const existingTags = (template.tags as string[]) || [];
+        const uniqueTags = Array.from(new Set([...existingTags, ...tags]));
+
+        const { error } = await supabase
+          .from('prompt_templates')
+          .update({ tags: uniqueTags })
+          .eq('id', id);
+
+        if (error) {
+          failedCount++;
+          errors.push(`Failed to tag template ${id}: ${error.message}`);
+        } else {
+          successCount++;
+        }
+      } catch (err) {
+        failedCount++;
+        errors.push(`Error processing template ${id}: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      }
+    }
+
+    return {
+      success: successCount > 0,
+      successCount,
+      failedCount,
+      errors: errors.length > 0 ? errors : undefined,
+    };
+  } catch (error) {
+    console.error('Bulk tag templates error:', error);
+    return {
+      success: false,
+      successCount: 0,
+      failedCount: ids.length,
+      errors: [error instanceof Error ? error.message : 'Unknown error'],
+    };
+  }
+}
+
+/**
+ * Update brand for multiple query sets
+ */
+export async function bulkUpdateQuerySetBrand(
+  ids: string[],
+  brandId: string | null
+): Promise<BulkOperationResult> {
+  try {
+    await requireAuth();
+    const { orgId } = await getUserOrgContext();
+    const supabase = await createClient();
+
+    if (!ids || ids.length === 0) {
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: 0,
+        errors: ['No query sets selected'],
+      };
+    }
+
+    // If brandId is provided, verify it belongs to org
+    if (brandId) {
+      const { data: brand } = await supabase
+        .from('brands')
+        .select('id')
+        .eq('id', brandId)
+        .eq('organization_id', orgId)
+        .single();
+
+      if (!brand) {
+        return {
+          success: false,
+          successCount: 0,
+          failedCount: ids.length,
+          errors: ['Brand not found or does not belong to your organization'],
+        };
+      }
+    }
+
+    const { error, count } = await supabase
+      .from('query_sets')
+      .update({ brand_id: brandId })
+      .in('id', ids);
+
+    if (error) {
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: ids.length,
+        errors: [error.message],
+      };
+    }
+
+    return {
+      success: true,
+      successCount: count || ids.length,
+      failedCount: 0,
+    };
+  } catch (error) {
+    console.error('Bulk update query set brand error:', error);
+    return {
+      success: false,
+      successCount: 0,
+      failedCount: ids.length,
+      errors: [error instanceof Error ? error.message : 'Unknown error'],
+    };
+  }
+}
+
+/**
+ * Update brand for multiple prompt templates
+ */
+export async function bulkUpdateTemplateBrand(
+  ids: string[],
+  brandId: string | null
+): Promise<BulkOperationResult> {
+  try {
+    await requireAuth();
+    const { orgId } = await getUserOrgContext();
+    const supabase = await createClient();
+
+    if (!ids || ids.length === 0) {
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: 0,
+        errors: ['No templates selected'],
+      };
+    }
+
+    if (brandId) {
+      const { data: brand } = await supabase
+        .from('brands')
+        .select('id')
+        .eq('id', brandId)
+        .eq('organization_id', orgId)
+        .single();
+
+      if (!brand) {
+        return {
+          success: false,
+          successCount: 0,
+          failedCount: ids.length,
+          errors: ['Brand not found or does not belong to your organization'],
+        };
+      }
+    }
+
+    const { error, count } = await supabase
+      .from('prompt_templates')
+      .update({ brand_id: brandId })
+      .in('id', ids);
+
+    if (error) {
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: ids.length,
+        errors: [error.message],
+      };
+    }
+
+    return {
+      success: true,
+      successCount: count || ids.length,
+      failedCount: 0,
+    };
+  } catch (error) {
+    console.error('Bulk update template brand error:', error);
+    return {
+      success: false,
+      successCount: 0,
+      failedCount: ids.length,
+      errors: [error instanceof Error ? error.message : 'Unknown error'],
+    };
+  }
+}

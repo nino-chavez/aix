@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { QuerySetExportButton } from './QuerySetExportButton';
+import { SelectableCard } from '@/components/dashboard/SelectableCard';
 import type { QuerySet } from '@/app/actions/query-library';
 import { Calendar, Tag, FileText } from 'lucide-react';
 import Link from 'next/link';
@@ -25,15 +26,15 @@ export function QueryLibraryGrid({ querySets }: QueryLibraryGridProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {querySets.map((querySet) => (
-        <Card
-          key={querySet.id}
-          className="group hover:shadow-2xl hover:shadow-brand-500/10 transition-all duration-200 relative overflow-hidden bg-white/[0.02] border-white/10 hover:border-white/20"
-          style={{
-            borderLeft: querySet.brand?.primary_color
-              ? `6px solid ${querySet.brand.primary_color}`
-              : undefined
-          }}
-        >
+        <SelectableCard key={querySet.id} id={querySet.id}>
+          <Card
+            className="group hover:shadow-2xl hover:shadow-brand-500/10 transition-all duration-200 relative overflow-hidden bg-white/[0.02] border-white/10 hover:border-white/20"
+            style={{
+              borderLeft: querySet.brand?.primary_color
+                ? `6px solid ${querySet.brand.primary_color}`
+                : undefined
+            }}
+          >
           <CardHeader className="pb-3">
             {/* Brand Identity Row */}
             <div className="flex items-start justify-between gap-3 mb-3">
@@ -160,7 +161,8 @@ export function QueryLibraryGrid({ querySets }: QueryLibraryGridProps) {
               />
             </div>
           </CardContent>
-        </Card>
+          </Card>
+        </SelectableCard>
       ))}
     </div>
   );
