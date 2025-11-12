@@ -180,16 +180,28 @@ async function cleanup() {
 
     for (const del of deletions) {
       try {
+        // Check if table exists first
+        const tableCheck = await client.query(`
+          SELECT EXISTS (
+            SELECT FROM information_schema.tables
+            WHERE table_schema = 'public'
+            AND table_name = '${del.table}'
+          )
+        `);
+
+        if (!tableCheck.rows[0].exists) {
+          process.stdout.write(`   Deleting ${del.name}...`);
+          console.log(` ⚠️  (table not found)`);
+          continue;
+        }
+
         process.stdout.write(`   Deleting ${del.name}...`);
         const result = await client.query(`DELETE FROM ${del.table}`);
         console.log(` ✅ (${result.rowCount} rows)`);
       } catch (error: any) {
-        if (error.code === '42P01') {
-          console.log(` ⚠️  (table not found)`);
-        } else {
-          console.log(` ❌ ERROR: ${error.message}`);
-          throw error;
-        }
+        console.log(` ❌ ERROR: ${error.message}`);
+        // Don't throw - continue with other deletions
+        console.log(`   ⚠️  Skipping ${del.name} and continuing...`);
       }
     }
 
