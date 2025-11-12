@@ -371,19 +371,30 @@ export async function getQueriesFromSet(
 
     const supabase = await createClient();
 
-    // Get query set details
+    // Get query set details (without brand join to avoid potential schema issues)
     const { data: querySetData, error: querySetError } = await supabase
       .from('query_sets')
       .select(`
         *,
-        query_set_tags(tag),
-        brand_definitions(id, brand_name, domain)
+        query_set_tags(tag)
       `)
       .eq('id', querySetId)
       .single();
 
     if (querySetError || !querySetData) {
-      throw new Error('Query set not found');
+      console.error('Query set fetch error:', querySetError);
+      throw new Error(querySetError?.message || 'Query set not found');
+    }
+
+    // Fetch brand separately if brand_id exists
+    let brandData = null;
+    if (querySetData.brand_id) {
+      const { data } = await supabase
+        .from('brand_definitions')
+        .select('id, brand_name, domain')
+        .eq('id', querySetData.brand_id)
+        .single();
+      brandData = data;
     }
 
     // Get queries
@@ -404,10 +415,10 @@ export async function getQueriesFromSet(
       industry: querySetData.industry,
       focus: querySetData.focus ?? undefined,
       brandId: querySetData.brand_id ?? undefined,
-      brand: querySetData.brand_definitions ? {
-        id: querySetData.brand_definitions.id,
-        name: querySetData.brand_definitions.brand_name,
-        domain: querySetData.brand_definitions.domain ?? undefined,
+      brand: brandData ? {
+        id: brandData.id,
+        name: brandData.brand_name,
+        domain: brandData.domain ?? undefined,
       } : undefined,
       totalQueries: querySetData.total_queries,
       createdAt: querySetData.created_at,
