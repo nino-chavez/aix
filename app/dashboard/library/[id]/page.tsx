@@ -6,12 +6,12 @@
 // Force dynamic rendering
 export const dynamic = 'force-dynamic';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { getQueriesFromSet } from '@/app/actions/query-library';
-import { QuerySetTable } from '@/components/dashboard/library/QuerySetTable';
-import { ArrowLeft, Play, Calendar, Tag, FileText } from 'lucide-react';
+import { QuerySetDetailTabs } from '@/components/dashboard/library/QuerySetDetailTabs';
+import { ArrowLeft, Play, Calendar, Tag, FileText, Share2 } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -55,6 +55,10 @@ export default async function QuerySetDetailPage({ params }: PageProps) {
 
         {/* Actions */}
         <div className="flex gap-2">
+          <Button variant="outline">
+            <Share2 className="h-4 w-4 mr-2" />
+            Share
+          </Button>
           <Link href={`/dashboard/execute?setId=${querySet.id}`}>
             <Button>
               <Play className="h-4 w-4 mr-2" />
@@ -123,18 +127,8 @@ export default async function QuerySetDetailPage({ params }: PageProps) {
         </CardContent>
       </Card>
 
-      {/* Queries Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Queries ({queries.length})</CardTitle>
-          <CardDescription>
-            All queries in this set, ready for batch execution
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <QuerySetTable queries={queries} />
-        </CardContent>
-      </Card>
+      {/* Tabbed Interface */}
+      <QuerySetDetailTabs querySetId={querySet.id} queries={queries} />
     </div>
   );
 }

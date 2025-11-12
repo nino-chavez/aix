@@ -11,7 +11,6 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
   getPromptTemplate,
-  getTemplateVersionHistory,
 } from '@/app/actions/prompt-templates';
 import {
   Card,
@@ -31,8 +30,10 @@ import {
   Clock,
   TrendingUp,
   GitBranch,
+  Share2,
 } from 'lucide-react';
 import Link from 'next/link';
+import { PromptTemplateDetailTabs } from '@/components/dashboard/prompts/PromptTemplateDetailTabs';
 
 export const metadata: Metadata = {
   title: 'Template Details | AIQ',
@@ -78,6 +79,10 @@ async function TemplateDetails({ templateId }: { templateId: string }) {
               <Edit className="mr-2 h-4 w-4" />
               Edit
             </Link>
+          </Button>
+          <Button variant="outline" size="sm">
+            <Share2 className="mr-2 h-4 w-4" />
+            Share
           </Button>
           <Button variant="outline" size="sm">
             <Star className="mr-2 h-4 w-4" />
@@ -152,59 +157,16 @@ async function TemplateDetails({ templateId }: { templateId: string }) {
         </Card>
       </div>
 
-      {/* Template Content */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Template</CardTitle>
-          <CardDescription>
-            Use variables in {'{'}curly braces{'}'} for dynamic content
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="rounded-lg bg-muted p-4">
-            <pre className="whitespace-pre-wrap font-mono text-sm">
-              {template.template}
-            </pre>
-          </div>
-
-          {/* Variables */}
-          {Array.isArray(template.variables) && template.variables.length > 0 && (
-            <div className="mt-4">
-              <h4 className="text-sm font-semibold mb-2">Variables:</h4>
-              <div className="flex flex-wrap gap-2">
-                {template.variables.map((variable) => (
-                  <Badge key={variable} variant="secondary">
-                    {'{'}
-                    {variable}
-                    {'}'}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Tags */}
-          {template.tags && template.tags.length > 0 && (
-            <div className="mt-4">
-              <h4 className="text-sm font-semibold mb-2">Tags:</h4>
-              <div className="flex flex-wrap gap-2">
-                {template.tags.map((tag) => (
-                  <Badge key={tag} variant="outline">
-                    {tag}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Version History */}
-      <Suspense
-        fallback={<div className="h-64 animate-pulse rounded-lg bg-muted" />}
-      >
-        <VersionHistory templateId={templateId} />
-      </Suspense>
+      {/* Tabbed Interface */}
+      <PromptTemplateDetailTabs
+        templateId={templateId}
+        template={{
+          template: template.template,
+          variables: template.variables,
+          tags: template.tags,
+          description: template.description,
+        }}
+      />
 
       {/* Danger Zone */}
       <Card className="border-destructive">
@@ -222,86 +184,6 @@ async function TemplateDetails({ templateId }: { templateId: string }) {
         </CardContent>
       </Card>
     </div>
-  );
-}
-
-async function VersionHistory({ templateId }: { templateId: string }) {
-  const result = await getTemplateVersionHistory(templateId);
-
-  if (!result.success || !result.data || result.data.length === 0) {
-    return null;
-  }
-
-  const versions = result.data;
-
-  return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle>Version History</CardTitle>
-            <CardDescription>
-              {versions.length} version{versions.length !== 1 ? 's' : ''}
-            </CardDescription>
-          </div>
-          <Button variant="outline" size="sm" asChild>
-            <Link href={`/dashboard/prompts/${templateId}/new-version`}>
-              <GitBranch className="mr-2 h-4 w-4" />
-              New Version
-            </Link>
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {versions.map((version) => (
-            <div
-              key={version.id}
-              className="rounded-lg border p-4 hover:bg-muted/50 transition-colors"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <h4 className="font-semibold">{version.name}</h4>
-                    <Badge variant={version.is_latest ? 'default' : 'secondary'}>
-                      v{version.version}
-                    </Badge>
-                    {version.is_latest && (
-                      <Badge variant="outline" className="text-xs">
-                        Latest
-                      </Badge>
-                    )}
-                  </div>
-                  {version.description && (
-                    <p className="text-sm text-muted-foreground mb-2">
-                      {version.description}
-                    </p>
-                  )}
-                  <p className="text-sm font-mono bg-muted/50 p-2 rounded">
-                    {version.template.length > 150
-                      ? `${version.template.substring(0, 150)}...`
-                      : version.template}
-                  </p>
-                  <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
-                    <Clock className="h-3 w-3" />
-                    {new Date(version.created_at).toLocaleString()}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  {!version.is_latest && (
-                    <Button variant="outline" size="sm" asChild>
-                      <Link href={`/dashboard/prompts/${version.id}`}>
-                        View
-                      </Link>
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 
