@@ -8,6 +8,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { QuerySetExportButton } from './QuerySetExportButton';
 import type { QuerySet } from '@/app/actions/query-library';
 import { Calendar, Tag, FileText } from 'lucide-react';
 import Link from 'next/link';
@@ -62,6 +63,12 @@ export function QueryLibraryGrid({ querySets }: QueryLibraryGridProps) {
                   View Details
                 </Button>
               </Link>
+              <QuerySetExportButton
+                querySetId={querySet.id}
+                querySetName={querySet.name}
+                variant="outline"
+                size="sm"
+              />
               <Link href={`/dashboard/execute?setId=${querySet.id}`}>
                 <Button size="sm">Execute</Button>
               </Link>

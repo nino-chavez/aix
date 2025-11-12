@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getQuerySets } from '@/app/actions/query-library';
 import { QueryLibraryGrid } from '@/components/dashboard/library/QueryLibraryGrid';
+import { QueryLibraryExportButton } from '@/components/dashboard/library/QueryLibraryExportButton';
 import { Library, Sparkles, Play } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -31,12 +32,15 @@ export default async function QueryLibraryPage() {
             Browse, manage, and execute saved query sets
           </p>
         </div>
-        <Link href="/dashboard/generate">
-          <Button className="bg-white/10 border border-white/20 hover:bg-white/15 hover:border-white/30 text-white">
-            <Sparkles className="h-4 w-4 mr-2" />
-            Generate New Queries
-          </Button>
-        </Link>
+        <div className="flex gap-2">
+          <QueryLibraryExportButton />
+          <Link href="/dashboard/generate">
+            <Button className="bg-white/10 border border-white/20 hover:bg-white/15 hover:border-white/30 text-white">
+              <Sparkles className="h-4 w-4 mr-2" />
+              Generate New Queries
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Quick Stats */}

@@ -351,3 +351,225 @@ export async function recordQueryExecution(
     return { success: false };
   }
 }
+
+/**
+ * Export a query set as CSV
+ */
+export async function exportQuerySetCSV(
+  querySetId: string
+): Promise<{
+  success: boolean;
+  data?: { content: string; filename: string; contentType: string };
+  error?: string;
+}> {
+  try {
+    const result = await getQueriesFromSet(querySetId);
+
+    if (!result.success || !result.data) {
+      throw new Error(result.error || 'Failed to load query set');
+    }
+
+    const { querySet, queries } = result.data;
+
+    // Build CSV content
+    const headers = [
+      'Query Text',
+      'Persona',
+      'Journey Stage',
+      'Category',
+      'Intent',
+      'Execution Count',
+      'Last Executed',
+    ].join(',');
+
+    const escapeCSV = (value: any) => {
+      if (value === null || value === undefined) return '';
+      const str = String(value);
+      if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    };
+
+    const rows = queries.map((q) =>
+      [
+        escapeCSV(q.queryText),
+        escapeCSV(q.persona || ''),
+        escapeCSV(q.journeyStage || ''),
+        escapeCSV(q.category || ''),
+        escapeCSV(q.intent || ''),
+        escapeCSV(q.executionCount),
+        escapeCSV(
+          q.lastExecutedAt ? new Date(q.lastExecutedAt).toLocaleDateString() : ''
+        ),
+      ].join(',')
+    );
+
+    const csv = [
+      `# ${querySet.name}`,
+      querySet.description ? `# ${querySet.description}` : '',
+      `# Industry: ${querySet.industry}`,
+      `# Total Queries: ${queries.length}`,
+      '',
+      headers,
+      ...rows,
+    ]
+      .filter((line) => line !== '')
+      .join('\n');
+
+    return {
+      success: true,
+      data: {
+        content: csv,
+        filename: `query-set-${querySet.name
+          .toLowerCase()
+          .replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.csv`,
+        contentType: 'text/csv',
+      },
+    };
+  } catch (error) {
+    console.error('Export query set CSV error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to export query set',
+    };
+  }
+}
+
+/**
+ * Export a query set as JSON
+ */
+export async function exportQuerySetJSON(
+  querySetId: string
+): Promise<{
+  success: boolean;
+  data?: { content: string; filename: string; contentType: string };
+  error?: string;
+}> {
+  try {
+    const result = await getQueriesFromSet(querySetId);
+
+    if (!result.success || !result.data) {
+      throw new Error(result.error || 'Failed to load query set');
+    }
+
+    const { querySet, queries } = result.data;
+
+    // Build JSON with metadata
+    const exportData = {
+      exportDate: new Date().toISOString(),
+      querySet: {
+        id: querySet.id,
+        name: querySet.name,
+        description: querySet.description,
+        industry: querySet.industry,
+        focus: querySet.focus,
+        tags: querySet.tags,
+        totalQueries: querySet.totalQueries,
+        createdAt: querySet.createdAt,
+      },
+      queries: queries.map((q) => ({
+        queryText: q.queryText,
+        persona: q.persona,
+        journeyStage: q.journeyStage,
+        category: q.category,
+        intent: q.intent,
+        executionCount: q.executionCount,
+        lastExecutedAt: q.lastExecutedAt,
+      })),
+    };
+
+    return {
+      success: true,
+      data: {
+        content: JSON.stringify(exportData, null, 2),
+        filename: `query-set-${querySet.name
+          .toLowerCase()
+          .replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.json`,
+        contentType: 'application/json',
+      },
+    };
+  } catch (error) {
+    console.error('Export query set JSON error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to export query set',
+    };
+  }
+}
+
+/**
+ * Export all query sets as JSON (bulk export)
+ */
+export async function exportAllQuerySetsJSON(): Promise<{
+  success: boolean;
+  data?: { content: string; filename: string; contentType: string };
+  error?: string;
+}> {
+  try {
+    const { orgId } = await getUserOrgContext();
+    const querySetsResult = await getQuerySets();
+
+    if (!querySetsResult.success || !querySetsResult.data) {
+      throw new Error('Failed to load query sets');
+    }
+
+    const querySets = querySetsResult.data;
+
+    // Load all queries for each query set
+    const querySetsWithQueries = await Promise.all(
+      querySets.map(async (qs) => {
+        const result = await getQueriesFromSet(qs.id);
+        return result.success && result.data
+          ? { querySet: result.data.querySet, queries: result.data.queries }
+          : null;
+      })
+    );
+
+    const validQuerySets = querySetsWithQueries.filter((qs) => qs !== null);
+
+    // Build comprehensive export
+    const exportData = {
+      exportDate: new Date().toISOString(),
+      organizationId: orgId,
+      totalQuerySets: validQuerySets.length,
+      totalQueries: validQuerySets.reduce((sum, qs) => sum + (qs?.queries.length || 0), 0),
+      querySets: validQuerySets.map((qs) => ({
+        querySet: {
+          id: qs!.querySet.id,
+          name: qs!.querySet.name,
+          description: qs!.querySet.description,
+          industry: qs!.querySet.industry,
+          focus: qs!.querySet.focus,
+          tags: qs!.querySet.tags,
+          totalQueries: qs!.querySet.totalQueries,
+          createdAt: qs!.querySet.createdAt,
+        },
+        queries: qs!.queries.map((q) => ({
+          queryText: q.queryText,
+          persona: q.persona,
+          journeyStage: q.journeyStage,
+          category: q.category,
+          intent: q.intent,
+          executionCount: q.executionCount,
+          lastExecutedAt: q.lastExecutedAt,
+        })),
+      })),
+    };
+
+    return {
+      success: true,
+      data: {
+        content: JSON.stringify(exportData, null, 2),
+        filename: `all-query-sets-${new Date().toISOString().split('T')[0]}.json`,
+        contentType: 'application/json',
+      },
+    };
+  } catch (error) {
+    console.error('Export all query sets error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to export query sets',
+    };
+  }
+}

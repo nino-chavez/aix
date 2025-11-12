@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Star, Clock, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
+import { PromptLibraryExportButton } from '@/components/dashboard/prompts/PromptLibraryExportButton';
 
 export const metadata: Metadata = {
   title: 'Prompt Library | AIQ',
@@ -217,11 +218,22 @@ export default function PromptsPage() {
   return (
     <div className="space-y-8 p-6">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-white">Prompt Library</h1>
-        <p className="mt-2 text-white/70">
-          Create, version, and reuse prompt templates for systematic prompt engineering
-        </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-white">Prompt Library</h1>
+          <p className="mt-2 text-white/70">
+            Create, version, and reuse prompt templates for systematic prompt engineering
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <PromptLibraryExportButton latestOnly={true} />
+          <Button asChild>
+            <Link href="/dashboard/prompts/new">
+              <Plus className="mr-2 h-4 w-4" />
+              New Template
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* Layout */}
