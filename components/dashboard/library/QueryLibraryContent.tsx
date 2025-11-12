@@ -9,6 +9,7 @@ import { useState, useMemo } from 'react';
 import { QueryLibrarySearch } from './QueryLibrarySearch';
 import { QueryLibraryGrid } from './QueryLibraryGrid';
 import { QueryLibraryFilters, type QuerySetFilters } from './QueryLibraryFilters';
+import { SortAndViewOptions, type ViewLayout } from '@/components/dashboard/SortAndViewOptions';
 import type { QuerySet } from '@/app/actions/query-library';
 import { Library } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -22,9 +23,20 @@ interface QueryLibraryContentProps {
 export function QueryLibraryContent({ initialQuerySets }: QueryLibraryContentProps) {
   const [searchResults, setSearchResults] = useState<QuerySet[] | null>(null);
   const [filters, setFilters] = useState<QuerySetFilters>({});
+  const [sortBy, setSortBy] = useState('created-desc');
+  const [viewLayout, setViewLayout] = useState<ViewLayout>('grid');
 
   const baseQuerySets = searchResults !== null ? searchResults : initialQuerySets;
   const isSearching = searchResults !== null;
+
+  const sortOptions = [
+    { value: 'created-desc', label: 'Newest first' },
+    { value: 'created-asc', label: 'Oldest first' },
+    { value: 'name-asc', label: 'Name A-Z' },
+    { value: 'name-desc', label: 'Name Z-A' },
+    { value: 'queries-desc', label: 'Most queries' },
+    { value: 'queries-asc', label: 'Fewest queries' },
+  ];
 
   // Extract available filter options
   const { availableIndustries, availableTags, availableBrands } = useMemo(() => {
@@ -49,7 +61,7 @@ export function QueryLibraryContent({ initialQuerySets }: QueryLibraryContentPro
     };
   }, [initialQuerySets]);
 
-  // Apply filters to query sets
+  // Apply filters and sorting to query sets
   const querySets = useMemo(() => {
     let filtered = baseQuerySets;
 
@@ -85,20 +97,48 @@ export function QueryLibraryContent({ initialQuerySets }: QueryLibraryContentPro
       filtered = filtered.filter((qs) => new Date(qs.createdAt) <= toDate);
     }
 
-    return filtered;
-  }, [baseQuerySets, filters]);
+    // Apply sorting
+    const sorted = [...filtered];
+    switch (sortBy) {
+      case 'created-desc':
+        sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        break;
+      case 'created-asc':
+        sorted.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+        break;
+      case 'name-asc':
+        sorted.sort((a, b) => a.name.localeCompare(b.name));
+        break;
+      case 'name-desc':
+        sorted.sort((a, b) => b.name.localeCompare(a.name));
+        break;
+      case 'queries-desc':
+        sorted.sort((a, b) => b.totalQueries - a.totalQueries);
+        break;
+      case 'queries-asc':
+        sorted.sort((a, b) => a.totalQueries - b.totalQueries);
+        break;
+    }
+
+    return sorted;
+  }, [baseQuerySets, filters, sortBy]);
 
   return (
     <div className="space-y-6">
       {/* Search Bar */}
       <div className="flex items-center gap-4">
         <QueryLibrarySearch onResultsChange={setSearchResults} />
-        {(isSearching || Object.keys(filters).length > 0) && (
-          <span className="text-sm text-white/60">
-            {querySets.length} result{querySets.length !== 1 ? 's' : ''}
-          </span>
-        )}
       </div>
+
+      {/* Sort and View Options */}
+      <SortAndViewOptions
+        sortOptions={sortOptions}
+        currentSort={sortBy}
+        onSortChange={setSortBy}
+        viewLayout={viewLayout}
+        onViewLayoutChange={setViewLayout}
+        resultCount={(isSearching || Object.keys(filters).length > 0) ? querySets.length : undefined}
+      />
 
       {/* Content Grid with Sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">

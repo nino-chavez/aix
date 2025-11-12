@@ -10,8 +10,10 @@ import { PromptLibrarySearch } from './PromptLibrarySearch';
 import { PromptLibraryFilters, type PromptFilters } from './PromptLibraryFilters';
 import type { PromptTemplate } from '@/lib/services/prompt-template-service';
 import { Badge } from '@/components/ui/badge';
-import { Clock, TrendingUp } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Clock, TrendingUp, Play } from 'lucide-react';
 import Link from 'next/link';
+import { CopyButton } from '@/components/ui/copy-button';
 
 interface PromptLibraryContentProps {
   initialTemplates: PromptTemplate[];
@@ -138,16 +140,17 @@ export function PromptLibraryContent({ initialTemplates }: PromptLibraryContentP
       ) : (
         <div className="space-y-4">
           {templates.map((template) => (
-            <Link
+            <div
               key={template.id}
-              href={`/dashboard/prompts/${template.id}`}
-              className="block"
+              className="group rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-all backdrop-blur-sm"
             >
-              <div className="rounded-lg border border-white/10 bg-white/[0.03] p-4 hover:bg-white/[0.05] transition-colors backdrop-blur-sm">
+              <Link href={`/dashboard/prompts/${template.id}`} className="block p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <h3 className="font-semibold text-white">{template.name}</h3>
+                      <h3 className="font-semibold text-white group-hover:text-brand-400 transition-colors">
+                        {template.name}
+                      </h3>
                       {template.category && (
                         <Badge variant="outline" className="text-xs border-white/20 text-white/70">
                           {template.category}
@@ -189,8 +192,27 @@ export function PromptLibraryContent({ initialTemplates }: PromptLibraryContentP
                     </div>
                   </div>
                 </div>
+              </Link>
+
+              {/* Quick Actions */}
+              <div className="flex items-center gap-2 px-4 pb-3 pt-0 border-t border-white/5">
+                <CopyButton
+                  value={template.template}
+                  label="Copy Template"
+                  className="text-white/60 hover:text-white"
+                />
+                <Link href={`/dashboard/execute?templateId=${template.id}`}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="gap-1.5 text-white/60 hover:text-white hover:bg-white/5"
+                  >
+                    <Play className="h-3.5 w-3.5" />
+                    <span className="text-xs">Use Template</span>
+                  </Button>
+                </Link>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       )}
