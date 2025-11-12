@@ -5,8 +5,9 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { PromptLibrarySearch } from './PromptLibrarySearch';
+import { PromptLibraryFilters, type PromptFilters } from './PromptLibraryFilters';
 import type { PromptTemplate } from '@/lib/services/prompt-template-service';
 import { Badge } from '@/components/ui/badge';
 import { Clock, TrendingUp } from 'lucide-react';
@@ -18,23 +19,96 @@ interface PromptLibraryContentProps {
 
 export function PromptLibraryContent({ initialTemplates }: PromptLibraryContentProps) {
   const [searchResults, setSearchResults] = useState<PromptTemplate[] | null>(null);
+  const [filters, setFilters] = useState<PromptFilters>({});
 
-  const templates = searchResults !== null ? searchResults : initialTemplates;
+  const baseTemplates = searchResults !== null ? searchResults : initialTemplates;
   const isSearching = searchResults !== null;
+
+  // Extract available filter options
+  const { availableCategories, availableTags } = useMemo(() => {
+    const categories = new Set<string>();
+    const tags = new Set<string>();
+
+    initialTemplates.forEach((template) => {
+      if (template.category) categories.add(template.category);
+      template.tags.forEach((tag) => tags.add(tag));
+    });
+
+    return {
+      availableCategories: Array.from(categories).sort(),
+      availableTags: Array.from(tags).sort(),
+    };
+  }, [initialTemplates]);
+
+  // Apply filters to templates
+  const templates = useMemo(() => {
+    let filtered = baseTemplates;
+
+    // Category filter
+    if (filters.category) {
+      filtered = filtered.filter((t) => t.category === filters.category);
+    }
+
+    // Tags filter
+    if (filters.tags && filters.tags.length > 0) {
+      filtered = filtered.filter((t) =>
+        filters.tags!.some((tag) => t.tags.includes(tag))
+      );
+    }
+
+    // Min usage filter
+    if (filters.minUsage !== undefined) {
+      filtered = filtered.filter((t) => t.usage_count >= filters.minUsage!);
+    }
+
+    // Date range filter
+    if (filters.dateFrom) {
+      const fromDate = new Date(filters.dateFrom);
+      filtered = filtered.filter((t) => new Date(t.created_at) >= fromDate);
+    }
+    if (filters.dateTo) {
+      const toDate = new Date(filters.dateTo);
+      filtered = filtered.filter((t) => new Date(t.created_at) <= toDate);
+    }
+
+    // Shared only filter
+    if (filters.sharedOnly) {
+      filtered = filtered.filter((t) => t.is_shared || t.shared_with_team);
+    }
+
+    // Latest version only filter
+    if (filters.latestOnly) {
+      filtered = filtered.filter((t) => t.is_latest);
+    }
+
+    return filtered;
+  }, [baseTemplates, filters]);
 
   return (
     <div className="space-y-6">
       {/* Search Bar */}
       <div className="flex items-center gap-4">
         <PromptLibrarySearch onResultsChange={setSearchResults} />
-        {isSearching && (
+        {(isSearching || Object.keys(filters).length > 0) && (
           <span className="text-sm text-white/60">
             {templates.length} result{templates.length !== 1 ? 's' : ''}
           </span>
         )}
       </div>
 
-      {/* Templates List */}
+      {/* Content Grid with Sidebar */}
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        {/* Filters Sidebar */}
+        <div className="lg:col-span-1">
+          <PromptLibraryFilters
+            onFiltersChange={setFilters}
+            availableCategories={availableCategories}
+            availableTags={availableTags}
+          />
+        </div>
+
+        {/* Templates List */}
+        <div className="lg:col-span-3">
       {templates.length === 0 ? (
         <div className="bg-white/[0.03] border border-white/10 rounded-xl p-12 backdrop-blur-sm text-center">
           <div className="mx-auto h-12 w-12 text-white/40 mb-4">
@@ -120,6 +194,8 @@ export function PromptLibraryContent({ initialTemplates }: PromptLibraryContentP
           ))}
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }
