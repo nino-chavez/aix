@@ -103,16 +103,16 @@ export function PromptLibraryFilters({
             <div className="space-y-2">
               <Label className="text-sm text-white/70">Category</Label>
               <Select
-                value={filters.category || ''}
+                value={filters.category || 'all'}
                 onValueChange={(value) =>
-                  setFilters((prev) => ({ ...prev, category: value || undefined }))
+                  setFilters((prev) => ({ ...prev, category: value === 'all' ? undefined : value }))
                 }
               >
                 <SelectTrigger className="bg-white/5 border-white/10 text-white">
                   <SelectValue placeholder="All categories" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All categories</SelectItem>
+                  <SelectItem value="all">All categories</SelectItem>
                   {availableCategories.map((cat) => (
                     <SelectItem key={cat} value={cat}>
                       {cat}

@@ -104,16 +104,16 @@ export function QueryLibraryFilters({
             <div className="space-y-2">
               <Label className="text-sm text-white/70">Brand</Label>
               <Select
-                value={filters.brandId || ''}
+                value={filters.brandId || 'all'}
                 onValueChange={(value) =>
-                  setFilters((prev) => ({ ...prev, brandId: value || undefined }))
+                  setFilters((prev) => ({ ...prev, brandId: value === 'all' ? undefined : value }))
                 }
               >
                 <SelectTrigger className="bg-white/5 border-white/10 text-white">
                   <SelectValue placeholder="All brands" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All brands</SelectItem>
+                  <SelectItem value="all">All brands</SelectItem>
                   {availableBrands.map((brand) => (
                     <SelectItem key={brand.id} value={brand.id}>
                       {brand.name}
@@ -129,16 +129,16 @@ export function QueryLibraryFilters({
             <div className="space-y-2">
               <Label className="text-sm text-white/70">Industry</Label>
               <Select
-                value={filters.industry || ''}
+                value={filters.industry || 'all'}
                 onValueChange={(value) =>
-                  setFilters((prev) => ({ ...prev, industry: value || undefined }))
+                  setFilters((prev) => ({ ...prev, industry: value === 'all' ? undefined : value }))
                 }
               >
                 <SelectTrigger className="bg-white/5 border-white/10 text-white">
                   <SelectValue placeholder="All industries" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All industries</SelectItem>
+                  <SelectItem value="all">All industries</SelectItem>
                   {availableIndustries.map((industry) => (
                     <SelectItem key={industry} value={industry}>
                       {industry}
