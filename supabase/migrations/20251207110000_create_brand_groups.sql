@@ -49,7 +49,7 @@ CREATE POLICY brand_groups_view_policy ON brand_groups
   FOR SELECT
   USING (
     org_id IN (
-      SELECT organization_id FROM organization_members
+      SELECT org_id FROM organization_members
       WHERE user_id = auth.uid()
     )
   );
@@ -59,7 +59,7 @@ CREATE POLICY brand_groups_insert_policy ON brand_groups
   FOR INSERT
   WITH CHECK (
     org_id IN (
-      SELECT organization_id FROM organization_members
+      SELECT org_id FROM organization_members
       WHERE user_id = auth.uid()
       AND role IN ('admin', 'editor')
     )
@@ -70,7 +70,7 @@ CREATE POLICY brand_groups_update_policy ON brand_groups
   FOR UPDATE
   USING (
     org_id IN (
-      SELECT organization_id FROM organization_members
+      SELECT org_id FROM organization_members
       WHERE user_id = auth.uid()
       AND role IN ('admin', 'editor')
     )
@@ -81,7 +81,7 @@ CREATE POLICY brand_groups_delete_policy ON brand_groups
   FOR DELETE
   USING (
     org_id IN (
-      SELECT organization_id FROM organization_members
+      SELECT org_id FROM organization_members
       WHERE user_id = auth.uid()
       AND role = 'admin'
     )
@@ -94,7 +94,7 @@ CREATE POLICY brand_group_members_view_policy ON brand_group_members
     brand_group_id IN (
       SELECT id FROM brand_groups
       WHERE org_id IN (
-        SELECT organization_id FROM organization_members
+        SELECT org_id FROM organization_members
         WHERE user_id = auth.uid()
       )
     )
@@ -107,7 +107,7 @@ CREATE POLICY brand_group_members_insert_policy ON brand_group_members
     brand_group_id IN (
       SELECT id FROM brand_groups
       WHERE org_id IN (
-        SELECT organization_id FROM organization_members
+        SELECT org_id FROM organization_members
         WHERE user_id = auth.uid()
         AND role IN ('admin', 'editor')
       )
@@ -120,7 +120,7 @@ CREATE POLICY brand_group_members_delete_policy ON brand_group_members
     brand_group_id IN (
       SELECT id FROM brand_groups
       WHERE org_id IN (
-        SELECT organization_id FROM organization_members
+        SELECT org_id FROM organization_members
         WHERE user_id = auth.uid()
         AND role IN ('admin', 'editor')
       )

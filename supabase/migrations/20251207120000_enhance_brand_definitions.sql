@@ -11,9 +11,6 @@ ADD COLUMN logo_url TEXT, -- Optional brand logo for UI
 ADD COLUMN website_url TEXT, -- Primary website
 ADD COLUMN notes TEXT; -- Internal notes about the brand/client
 
--- Update metadata column comment
-COMMENT ON COLUMN brand_definitions.metadata IS 'Flexible JSONB storage for custom client data (e.g., contract details, account manager, engagement dates)';
-
 -- Add indexes for common queries
 CREATE INDEX idx_brand_definitions_industry_category ON brand_definitions(org_id, industry_category) WHERE industry_category IS NOT NULL;
 CREATE INDEX idx_brand_definitions_client_type ON brand_definitions(org_id, client_type) WHERE client_type IS NOT NULL;
