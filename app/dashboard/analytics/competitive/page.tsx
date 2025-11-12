@@ -3,7 +3,8 @@
 export const dynamic = 'force-dynamic';
 
 
-import { useState } from 'react';
+import { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { MarketShareChart } from '@/components/analytics/MarketShareChart';
 import { DomainPerformanceTable } from '@/components/analytics/DomainPerformanceTable';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -13,10 +14,24 @@ import type { LLMProvider } from '@/lib/api/llm-client-base';
 // Component
 // ============================================================================
 
-export default function CompetitiveIntelligencePage() {
+function CompetitiveIntelligencePageContent() {
+  const searchParams = useSearchParams();
   const [selectedQueryId, setSelectedQueryId] = useState<string>('');
   const [selectedProvider, setSelectedProvider] = useState<LLMProvider>('perplexity');
   const [activeTab, setActiveTab] = useState<'market-share' | 'performance'>('market-share');
+
+  // Initialize from URL parameters
+  useEffect(() => {
+    const queryId = searchParams.get('queryId');
+    const provider = searchParams.get('provider') as LLMProvider | null;
+
+    if (queryId) {
+      setSelectedQueryId(queryId);
+    }
+    if (provider && ['claude', 'gemini', 'gpt4', 'perplexity'].includes(provider)) {
+      setSelectedProvider(provider);
+    }
+  }, [searchParams]);
 
   return (
     <div className="space-y-6 py-6">
@@ -220,6 +235,14 @@ export default function CompetitiveIntelligencePage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function CompetitiveIntelligencePage() {
+  return (
+    <Suspense fallback={<div className="space-y-6 py-6"><div className="text-white">Loading...</div></div>}>
+      <CompetitiveIntelligencePageContent />
+    </Suspense>
   );
 }
 

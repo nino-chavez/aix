@@ -3,7 +3,8 @@
 export const dynamic = 'force-dynamic';
 
 
-import { useState } from 'react';
+import { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { CitationChangesTimeline } from '@/components/analytics/CitationChangesTimeline';
 import { CitationVolatilityChart } from '@/components/analytics/CitationVolatilityChart';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -13,10 +14,24 @@ import type { LLMProvider } from '@/lib/api/llm-client-base';
 // Component
 // ============================================================================
 
-export default function CitationTrackingPage() {
+function CitationTrackingPageContent() {
+  const searchParams = useSearchParams();
   const [selectedQueryId, setSelectedQueryId] = useState<string>('');
   const [selectedProvider, setSelectedProvider] = useState<LLMProvider>('perplexity');
   const [activeTab, setActiveTab] = useState<'changes' | 'volatility'>('changes');
+
+  // Initialize from URL parameters
+  useEffect(() => {
+    const queryId = searchParams.get('queryId');
+    const provider = searchParams.get('provider') as LLMProvider | null;
+
+    if (queryId) {
+      setSelectedQueryId(queryId);
+    }
+    if (provider && ['claude', 'gemini', 'gpt4', 'perplexity'].includes(provider)) {
+      setSelectedProvider(provider);
+    }
+  }, [searchParams]);
 
   return (
     <div className="space-y-6 py-6">
@@ -210,6 +225,14 @@ export default function CitationTrackingPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function CitationTrackingPage() {
+  return (
+    <Suspense fallback={<div className="space-y-6 py-6"><div className="text-white">Loading...</div></div>}>
+      <CitationTrackingPageContent />
+    </Suspense>
   );
 }
 

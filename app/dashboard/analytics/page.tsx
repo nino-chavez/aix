@@ -360,6 +360,79 @@ export default function AnalyticsPage({
           </Suspense>
         </div>
 
+        {/* Deep Dive Analysis Section */}
+        <div className="space-y-3">
+          <h3 className="text-lg font-semibold text-foreground">Deep Dive Analysis</h3>
+          <p className="text-sm text-muted-foreground">
+            Track citation changes, analyze competitive positioning, and monitor query performance
+          </p>
+          <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
+            <Link
+              href="/dashboard/analytics/citations"
+              className="group rounded-lg border bg-card p-6 hover:bg-accent/50 transition-colors"
+            >
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0">
+                  <div className="h-12 w-12 rounded-lg bg-blue-500/10 flex items-center justify-center text-2xl">
+                    📊
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <h4 className="text-base font-semibold mb-1 group-hover:text-primary transition-colors">
+                    Citation Tracking
+                  </h4>
+                  <p className="text-sm text-muted-foreground">
+                    Monitor citation changes, volatility, and search result positioning over time
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1">
+                      ✅ Change detection
+                    </span>
+                    <span className="flex items-center gap-1">
+                      📈 Volatility scoring
+                    </span>
+                    <span className="flex items-center gap-1">
+                      🎯 Severity classification
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </Link>
+
+            <Link
+              href="/dashboard/analytics/competitive"
+              className="group rounded-lg border bg-card p-6 hover:bg-accent/50 transition-colors"
+            >
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0">
+                  <div className="h-12 w-12 rounded-lg bg-purple-500/10 flex items-center justify-center text-2xl">
+                    🎯
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <h4 className="text-base font-semibold mb-1 group-hover:text-primary transition-colors">
+                    Competitive Intelligence
+                  </h4>
+                  <p className="text-sm text-muted-foreground">
+                    Analyze market share, domain performance, and competitive positioning
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1">
+                      📊 Market share analysis
+                    </span>
+                    <span className="flex items-center gap-1">
+                      🎯 HHI concentration
+                    </span>
+                    <span className="flex items-center gap-1">
+                      🏆 Domain rankings
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          </div>
+        </div>
+
         {/* Quick Actions Card */}
         <div className="rounded-lg border bg-green-500/10 border-green-500/20 p-6">
           <div className="flex items-start gap-4">

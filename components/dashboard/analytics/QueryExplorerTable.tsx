@@ -732,11 +732,23 @@ export function QueryExplorerTable({
                   )}
 
                   <div className="mt-4 pt-3 border-t">
-                    <Link href={`/dashboard/analytics/queries/${query.id}`}>
-                      <Button variant="outline" size="sm" className="w-full">
-                        View Full Responses & Citations
-                      </Button>
-                    </Link>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                      <Link href={`/dashboard/analytics/queries/${query.id}`}>
+                        <Button variant="outline" size="sm" className="w-full">
+                          View Details
+                        </Button>
+                      </Link>
+                      <Link href={`/dashboard/analytics/citations?queryId=${query.id}&provider=${query.providers[0] || 'perplexity'}`}>
+                        <Button variant="outline" size="sm" className="w-full">
+                          📊 Citations
+                        </Button>
+                      </Link>
+                      <Link href={`/dashboard/analytics/competitive?queryId=${query.id}&provider=${query.providers[0] || 'perplexity'}`}>
+                        <Button variant="outline" size="sm" className="w-full">
+                          🎯 Competitive
+                        </Button>
+                      </Link>
+                    </div>
                   </div>
                 </div>
               )}
