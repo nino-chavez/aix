@@ -19,6 +19,7 @@ import {
   Brain,
 } from 'lucide-react';
 import { getDashboardSummary } from '@/app/actions/analytics';
+import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
 
 export const metadata = {
   title: 'Dashboard | AIQ',
@@ -26,8 +27,8 @@ export const metadata = {
 };
 
 // AIQ Score Component
-async function AIQScoreCard() {
-  const result = await getDashboardSummary();
+async function AIQScoreCard({ brandId }: { brandId?: string | null }) {
+  const result = await getDashboardSummary({ brandId });
 
   if (!result.success || !result.data) {
     return (
@@ -231,9 +232,18 @@ function HowItWorks() {
 }
 
 // Main Page
-export default function DashboardHomePage() {
+export default async function DashboardHomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ brand?: string }>;
+}) {
+  const { brand: brandId } = await searchParams;
+
   return (
     <div className="space-y-8 py-8">
+      {/* Brand Context Indicator */}
+      <BrandContextIndicator showDismiss />
+
       {/* Header */}
       <div>
         <h1 className="text-4xl font-bold text-white mb-2">Welcome to AIQ</h1>
@@ -253,7 +263,7 @@ export default function DashboardHomePage() {
           </div>
         }
       >
-        <AIQScoreCard />
+        <AIQScoreCard brandId={brandId} />
       </Suspense>
 
       {/* Quick Actions */}

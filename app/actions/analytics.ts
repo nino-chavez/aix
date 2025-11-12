@@ -138,6 +138,7 @@ function createComparison(
 export async function getDashboardSummary(options?: {
   periodKey?: AnalyticsPeriodKey;
   compare?: boolean;
+  brandId?: string | null; // Brand filter for multi-brand support
 }): Promise<{
   success: boolean;
   data?: DashboardSummary;
@@ -151,6 +152,7 @@ export async function getDashboardSummary(options?: {
     const periodOption = resolveAnalyticsPeriod(options?.periodKey);
     const periodRange = computeAnalyticsPeriodRange(periodOption.key);
     const compare = options?.compare ?? true;
+    const brandId = options?.brandId;
 
     const currentStartIso = periodRange.start.toISOString();
     const currentEndIso = periodRange.end.toISOString();
@@ -173,37 +175,61 @@ export async function getDashboardSummary(options?: {
       periodMeta.previousEnd = previousEndIso;
     }
 
-    // Get total citations for current period
-    const { count: currentCitations } = await supabase
+    // Get total citations for current period (with optional brand filter)
+    let currentCitationsQuery = supabase
       .from('citations')
-      .select('*', { count: 'exact', head: true })
+      .select('*, llm_responses!inner(query_id, llm_queries!inner(brand_id))', { count: 'exact', head: true })
       .gte('created_at', currentStartIso)
       .lte('created_at', currentEndIso);
 
+    if (brandId) {
+      currentCitationsQuery = currentCitationsQuery.eq('llm_responses.llm_queries.brand_id', brandId);
+    }
+
+    const { count: currentCitations } = await currentCitationsQuery;
+
     let previousCitations: number | null = null;
     if (compare && previousStartIso && previousEndIso) {
-      const { count } = await supabase
+      let previousCitationsQuery = supabase
         .from('citations')
-        .select('*', { count: 'exact', head: true })
+        .select('*, llm_responses!inner(query_id, llm_queries!inner(brand_id))', { count: 'exact', head: true })
         .gte('created_at', previousStartIso)
         .lt('created_at', currentStartIso);
+
+      if (brandId) {
+        previousCitationsQuery = previousCitationsQuery.eq('llm_responses.llm_queries.brand_id', brandId);
+      }
+
+      const { count } = await previousCitationsQuery;
       previousCitations = count ?? 0;
     }
 
-    // Get total queries
-    const { count: currentQueries } = await supabase
+    // Get total queries (with optional brand filter)
+    let currentQueriesQuery = supabase
       .from('llm_queries')
       .select('*', { count: 'exact', head: true })
       .gte('created_at', currentStartIso)
       .lte('created_at', currentEndIso);
 
+    if (brandId) {
+      currentQueriesQuery = currentQueriesQuery.eq('brand_id', brandId);
+    }
+
+    const { count: currentQueries } = await currentQueriesQuery;
+
     let previousQueries: number | null = null;
     if (compare && previousStartIso && previousEndIso) {
-      const { count } = await supabase
+      let previousQueriesQuery = supabase
         .from('llm_queries')
         .select('*', { count: 'exact', head: true })
         .gte('created_at', previousStartIso)
         .lt('created_at', currentStartIso);
+
+      if (brandId) {
+        previousQueriesQuery = previousQueriesQuery.eq('brand_id', brandId);
+      }
+
+      const { count } = await previousQueriesQuery;
       previousQueries = count ?? 0;
     }
 
