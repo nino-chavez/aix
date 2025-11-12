@@ -17,11 +17,15 @@ export const metadata = {
 };
 
 interface PageProps {
-  searchParams: Promise<{ setId?: string }>;
+  searchParams: Promise<{
+    setId?: string;
+    query?: string;
+    providers?: string; // Comma-separated list: "claude,gpt4,gemini"
+  }>;
 }
 
 export default async function ExecuteQueryPage({ searchParams }: PageProps) {
-  const { setId } = await searchParams;
+  const { setId, query, providers } = await searchParams;
 
   // Check API key status
   const apiKeyResult = await validateApiKeys();
@@ -44,6 +48,8 @@ export default async function ExecuteQueryPage({ searchParams }: PageProps) {
         <QueryExecutionForm
           configuredProviders={apiKeyResult.data.configured}
           querySetId={setId}
+          initialQuery={query}
+          initialProviders={providers}
         />
       ) : (
         <div className="bg-white/[0.03] border border-white/10 rounded-xl p-8 backdrop-blur-sm">

@@ -47,6 +47,8 @@ import { Label } from '@/components/ui/label';
 interface QueryExecutionFormProps {
   configuredProviders: LLMProvider[];
   querySetId?: string;
+  initialQuery?: string;
+  initialProviders?: string; // Comma-separated list: "claude,gpt4,gemini"
 }
 
 const PROVIDER_LABELS: Record<LLMProvider, string> = {
@@ -59,13 +61,29 @@ const PROVIDER_LABELS: Record<LLMProvider, string> = {
 export function QueryExecutionForm({
   configuredProviders,
   querySetId,
+  initialQuery,
+  initialProviders,
 }: QueryExecutionFormProps) {
   const [mode, setMode] = useState<'single' | 'batch'>(querySetId ? 'batch' : 'single');
-  const [queryText, setQueryText] = useState('');
+  const [queryText, setQueryText] = useState(initialQuery || '');
   const [batchQueries, setBatchQueries] = useState('');
   const [querySetName, setQuerySetName] = useState<string | null>(null);
   const [isLoadingQuerySet, setIsLoadingQuerySet] = useState(false);
-  const [selectedProviders, setSelectedProviders] = useState<LLMProvider[]>(configuredProviders);
+
+  // Parse initial providers from URL parameter
+  const getInitialProviders = (): LLMProvider[] => {
+    if (initialProviders) {
+      const providerList = initialProviders.split(',').filter(p =>
+        ['claude', 'gemini', 'gpt4', 'perplexity'].includes(p)
+      ) as LLMProvider[];
+
+      // Only use providers that are actually configured
+      return providerList.filter(p => configuredProviders.includes(p));
+    }
+    return configuredProviders;
+  };
+
+  const [selectedProviders, setSelectedProviders] = useState<LLMProvider[]>(getInitialProviders());
   const [selectedPersona, setSelectedPersona] = useState<SearchPersona>('default');
   const [webSearchConfig, setWebSearchConfig] = useState<WebSearchConfig>({
     claudeEnabled: true,

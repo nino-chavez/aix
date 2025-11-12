@@ -7,6 +7,7 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,7 +20,17 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { generateQueries, type GeneratedQuery } from '@/app/actions/query-generation';
 import { saveQuerySet } from '@/app/actions/query-library';
-import { Loader2, Sparkles, Save, Download, Play, Link2, AlertTriangle, ChevronDown } from 'lucide-react';
+import {
+  Loader2,
+  Sparkles,
+  Save,
+  Download,
+  Play,
+  Link2,
+  AlertTriangle,
+  ChevronDown,
+  BarChart3,
+} from 'lucide-react';
 import { estimateCrawlCost, type CrawlConfig } from '@/lib/utils/url-crawler';
 import { GenerationProgress, type GenerationStep } from './GenerationProgress';
 
@@ -640,6 +651,107 @@ export function QueryGeneratorForm() {
           estimatedTime={url && crawlEnabled ? 120 : 60}
           startTime={generationStartTime}
         />
+      )}
+
+      {/* Next Steps Guidance */}
+      {generatedQueries.length > 0 && (
+        <Card className="border-blue-200 bg-blue-50">
+          <CardHeader>
+            <CardTitle className="text-blue-900 flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-blue-600" />
+              What's Next?
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Step 1: Save */}
+              {!saveSuccess && (
+                <div className="flex gap-3">
+                  <div className="flex items-center justify-center h-8 w-8 rounded-full bg-blue-600 text-white font-semibold text-sm flex-shrink-0">
+                    1
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-semibold text-blue-900 mb-1">Save to Library</h4>
+                    <p className="text-xs text-blue-700 mb-2">
+                      Save these queries for future use and tracking
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleSave}
+                      disabled={isSaving}
+                      className="text-xs"
+                    >
+                      {isSaving ? (
+                        <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                      ) : (
+                        <Save className="h-3 w-3 mr-1" />
+                      )}
+                      Save Now
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 2: Execute */}
+              <div className="flex gap-3">
+                <div className="flex items-center justify-center h-8 w-8 rounded-full bg-blue-600 text-white font-semibold text-sm flex-shrink-0">
+                  {saveSuccess ? '1' : '2'}
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold text-blue-900 mb-1">Execute Queries</h4>
+                  <p className="text-xs text-blue-700 mb-2">
+                    Run these queries across multiple LLM providers
+                  </p>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button size="sm" disabled={isSaving} className="text-xs">
+                        <Play className="h-3 w-3 mr-1" />
+                        Execute
+                        <ChevronDown className="h-3 w-3 ml-1" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start">
+                      <DropdownMenuItem onClick={handleExecuteNow}>
+                        <Play className="h-4 w-4 mr-2" />
+                        Execute Now
+                        <span className="ml-2 text-xs text-muted-foreground">(No save)</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={handleSaveAndExecute} disabled={isSaving}>
+                        {isSaving ? (
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <Save className="h-4 w-4 mr-2" />
+                        )}
+                        Save & Execute
+                        <span className="ml-2 text-xs text-muted-foreground">(Recommended)</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </div>
+
+              {/* Step 3: Analyze */}
+              <div className="flex gap-3">
+                <div className="flex items-center justify-center h-8 w-8 rounded-full bg-blue-600 text-white font-semibold text-sm flex-shrink-0">
+                  {saveSuccess ? '2' : '3'}
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold text-blue-900 mb-1">View Results</h4>
+                  <p className="text-xs text-blue-700 mb-2">
+                    Analyze citations and competitive intelligence
+                  </p>
+                  <Link href="/dashboard/analytics">
+                    <Button variant="ghost" size="sm" className="text-xs">
+                      <BarChart3 className="h-3 w-3 mr-1" />
+                      Analytics
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Generated Queries */}
