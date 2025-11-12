@@ -298,7 +298,7 @@ export async function getQuerySets(filters?: {
       .select(`
         *,
         query_set_tags(tag),
-        brand_definitions(id, brand_name, logo_url, primary_color)
+        brand_definitions(id, brand_name, domain)
       `)
       .order('created_at', { ascending: false });
 
@@ -377,7 +377,7 @@ export async function getQueriesFromSet(
       .select(`
         *,
         query_set_tags(tag),
-        brand_definitions(id, brand_name, logo_url, primary_color)
+        brand_definitions(id, brand_name, domain)
       `)
       .eq('id', querySetId)
       .single();
