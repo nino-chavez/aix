@@ -34,7 +34,7 @@ export default function ContentBriefsPage() {
       }
 
       const data = await response.json();
-      setBriefs(data);
+      setBriefs(data.briefs || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load content briefs');
     } finally {
@@ -60,7 +60,7 @@ export default function ContentBriefsPage() {
       }
 
       const data = await response.json();
-      setBriefs(data);
+      setBriefs(data.briefs || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to generate content briefs');
     } finally {
