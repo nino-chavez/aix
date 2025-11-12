@@ -83,10 +83,30 @@ export class GeminiLLMClient extends BaseLLMClient {
 
     // Map citations from GeminiResponse to LLMResponse format
     const citations = response.citations?.map((cite, index) => {
-      const url = new URL(cite.url);
-      const domain = url.hostname;
+      // Gemini returns redirect URLs through vertexaisearch.cloud.google.com
+      // The actual source domain is in the title field (e.g., "wikipedia.org", "nytimes.com")
+      // Extract domain from title if it looks like a domain, otherwise use URL hostname
+      let domain = cite.title || '';
+      let actualUrl = cite.url;
+
+      // Check if title looks like a domain (contains . and no spaces)
+      if (cite.title && cite.title.includes('.') && !cite.title.includes(' ')) {
+        // Title is likely the actual domain
+        domain = cite.title;
+        // Construct a proper URL from the domain
+        actualUrl = domain.startsWith('http') ? domain : `https://${domain}`;
+      } else {
+        // Fall back to extracting from URL
+        try {
+          const url = new URL(cite.url);
+          domain = url.hostname;
+        } catch (error) {
+          domain = cite.title || 'unknown';
+        }
+      }
+
       return {
-        url: cite.url,
+        url: actualUrl,
         domain,
         title: cite.title,
         snippet: cite.snippet,
