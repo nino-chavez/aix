@@ -48,7 +48,7 @@ export async function getQueryPerformanceMetrics(queryId: string, days: number =
 }> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
+    const { orgId: _orgId } = await getUserOrgContext();
     const supabase = await createClient();
 
     // Get the query

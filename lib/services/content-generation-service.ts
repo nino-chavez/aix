@@ -8,27 +8,23 @@
 import { createClient } from '@/lib/supabase/server';
 import * as claudeClient from '@/lib/api/claude-content-client';
 import * as gpt4Client from '@/lib/api/gpt4-content-client';
-import type { ContentBrief } from '@/types/content-brief';
 import type {
   ContentGeneration,
   GenerateContentInput,
   BulkGenerateContentInput,
   ContentPrompt,
   LLMModel,
-  LLMContentRequest,
   LLMContentResponse,
   LLMContentError,
   AEOReadinessEstimate,
 } from '@/types/content-generation';
-import { calculateCost, estimatePromptTokens, estimateOutputTokens } from '@/types/content-generation';
+import { calculateCost, estimatePromptTokens } from '@/types/content-generation';
 
 /**
  * Generate content from a brief
  */
 export async function generateContent(input: GenerateContentInput): Promise<ContentGeneration> {
   const { briefId, organizationId, model = 'claude-sonnet-4-5', customInstructions } = input;
-
-  const startTime = Date.now();
 
   // 1. Fetch content brief
   const supabase = await createClient();
@@ -121,8 +117,6 @@ export async function generateContent(input: GenerateContentInput): Promise<Cont
     .from('content_briefs')
     .update({ status: 'content_generated', updated_at: new Date().toISOString() })
     .eq('id', briefId);
-
-  const generationTimeMs = Date.now() - startTime;
 
   return mapDatabaseRowToGeneration(savedGeneration);
 }
@@ -257,7 +251,7 @@ function countWords(content: string): number {
 export async function bulkGenerateContent(
   input: BulkGenerateContentInput
 ): Promise<ContentGeneration[]> {
-  const { briefIds, organizationId, model = 'claude-sonnet-4-5', maxConcurrent = 1 } = input;
+  const { briefIds, organizationId, model = 'claude-sonnet-4-5' } = input;
 
   const results: ContentGeneration[] = [];
 

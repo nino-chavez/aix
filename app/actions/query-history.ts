@@ -39,7 +39,7 @@ export async function getQueryExecutionHistory(queryText: string, options?: {
 }> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
+    const { orgId: _orgId } = await getUserOrgContext();
     const supabase = await createClient();
 
     const limit = options?.limit || 50;

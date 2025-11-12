@@ -234,7 +234,7 @@ function createMissingContentOpportunity(
     sourceType: 'query',
     sourceId: queryId,
     relatedQueryText: queryText,
-    ourRanking: null,
+    ourRanking: undefined,
     competitorRankings: {},
     targetRanking: 1,
     recommendedActions: [

@@ -96,7 +96,7 @@ export function calculateDateRange(type: ReportDateRangeType, customRange?: { st
 export class ReportDataAggregator {
   constructor(
     private orgId: string,
-    private dateRange: { start_date: string; end_date: string }
+    private dateRange: { start_date: string; end_date: string; label?: string }
   ) {}
 
   /**
@@ -218,7 +218,7 @@ export class ReportDataAggregator {
     const items =
       data?.map((row, index) => ({
         query: row.query_text,
-        citations: row.citations || 0,
+        citations: Array.isArray(row.citations) ? (row.citations[0]?.count || 0) : 0,
         change: 0, // TODO: Calculate change from previous period
         rank: index + 1,
       })) || [];

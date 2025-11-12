@@ -12,7 +12,7 @@ import {
   generateQueryReportFilename,
   type QueryReportData,
   type QueryReportOptions,
-} from '@/lib/services/query-report-service.tsx';
+} from '@/lib/services/query-report-service';
 
 /**
  * Generate PDF report from query data

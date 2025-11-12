@@ -12,6 +12,9 @@ import {
   type ResponseQualityScore,
 } from '@/lib/services/response-quality-service';
 
+// Re-export type for components
+export type { ResponseQualityScore };
+
 /**
  * Get response quality score for a single response
  */

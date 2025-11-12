@@ -317,7 +317,7 @@ export class ScheduledReportsService {
           report.date_range_type
         );
 
-        htmlContent = result.html;
+        htmlContent = result.html ?? null;
         reportData = result.data as unknown as Record<string, unknown>;
         executionStatus = 'success';
 
@@ -328,7 +328,7 @@ export class ScheduledReportsService {
 
           try {
             const { emailService } = await import('./email-service');
-            const dateRangeLabel = reportData?.date_range?.label || 'Report';
+            const dateRangeLabel = (reportData?.date_range as { label?: string })?.label || 'Report';
 
             const emailResult = await emailService.sendReport({
               to: report.recipients,

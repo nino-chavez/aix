@@ -285,7 +285,7 @@ export class LLMDatabaseService {
             batch_id: batchExecutionId,
             query_id: queryId,
           })
-          .select()
+          .select('*')
           .single();
       } catch (error) {
         // Log but don't fail - junction table entry is optional for backwards compatibility

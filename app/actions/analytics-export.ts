@@ -15,7 +15,6 @@ import {
 import type {
   DashboardSummary,
   DomainChartData,
-  ProviderMetrics,
   CitationTrendData,
 } from './analytics';
 import {
@@ -102,7 +101,6 @@ export async function exportAnalyticsDashboard(
 
     if (format === 'json') {
       const json = JSON.stringify(exportData, null, 2);
-      const blob = new Blob([json], { type: 'application/json' });
       return {
         success: true,
         data: json,

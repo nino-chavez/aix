@@ -4,11 +4,28 @@
  */
 
 import { createClient } from '@/lib/supabase/server';
-import type { Database } from '@/types/supabase';
 
-type LibraryItemVersion = Database['public']['Tables']['library_item_versions']['Row'];
 type ItemType = 'query_set' | 'prompt_template';
 type ChangeType = 'create' | 'update' | 'restore' | 'auto_save';
+
+interface LibraryItemVersion {
+  id: string;
+  organization_id: string;
+  item_type: ItemType;
+  item_id: string;
+  version_number: number;
+  name: string;
+  description?: string;
+  content: Record<string, any>;
+  tags?: string[];
+  metadata?: Record<string, any>;
+  change_summary?: string;
+  changed_by?: string;
+  change_type: ChangeType;
+  is_current: boolean;
+  parent_version_id?: string;
+  created_at: string;
+}
 
 // ============================================================================
 // Version Creation
@@ -244,8 +261,6 @@ export async function compareVersions(
   toVersionId: string
 ): Promise<{ success: boolean; diffs?: VersionDiff[]; error?: string }> {
   try {
-    const supabase = await createClient();
-
     // Get both versions
     const [fromResult, toResult] = await Promise.all([
       getLibraryItemVersion(fromVersionId),

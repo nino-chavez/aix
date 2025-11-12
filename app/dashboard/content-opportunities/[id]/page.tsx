@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getAllOpportunities, getOpportunityTasks, createOpportunityTasks } from '@/app/actions/content-opportunities';
+import { getAllOpportunities, getOpportunityTasks } from '@/app/actions/content-opportunities';
 import { TaskList } from '@/components/content-strategy/TaskList';
 import { CreateBriefButton } from '@/components/content-strategy/CreateBriefButton';
 import { CreateTasksButton } from '@/components/content-strategy/CreateTasksButton';

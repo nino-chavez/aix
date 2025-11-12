@@ -25,7 +25,7 @@ export async function bulkReexecuteQueries(
 }> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
+    const { orgId: _orgId } = await getUserOrgContext();
     const supabase = await createClient();
 
     if (!queryIds || queryIds.length === 0) {
@@ -98,7 +98,7 @@ export async function bulkDeleteQueries(
 }> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
+    const { orgId: _orgId } = await getUserOrgContext();
     const supabase = await createClient();
 
     if (!queryIds || queryIds.length === 0) {
@@ -129,7 +129,7 @@ export async function bulkDeleteQueries(
       (batchQueries || []).map((bq: any) => bq.batch_executions?.org_id).filter(Boolean)
     );
 
-    if (batchOrgIds.size > 0 && !batchOrgIds.has(orgId)) {
+    if (batchOrgIds.size > 0 && !batchOrgIds.has(_orgId)) {
       return {
         success: false,
         error: 'Some queries do not belong to your organization',
@@ -139,9 +139,8 @@ export async function bulkDeleteQueries(
     // Delete queries (cascade will handle responses and citations)
     const { error: deleteError, count } = await supabase
       .from('llm_queries')
-      .delete()
-      .in('id', queryIds)
-      .select('id', { count: 'exact', head: true });
+      .delete({ count: 'exact' })
+      .in('id', queryIds);
 
     if (deleteError) {
       return {
@@ -176,7 +175,7 @@ export async function bulkAddQueriesToSet(
 }> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
+    const { orgId: _orgId } = await getUserOrgContext();
     const supabase = await createClient();
 
     if (!queryIds || queryIds.length === 0) {
@@ -353,7 +352,7 @@ export async function bulkDeleteQuerySets(
 ): Promise<BulkOperationResult> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
+    const { orgId: _orgId } = await getUserOrgContext();
     const supabase = await createClient();
 
     if (!ids || ids.length === 0) {
@@ -414,7 +413,7 @@ export async function bulkDeleteTemplates(
 ): Promise<BulkOperationResult> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
+    const { orgId: _orgId } = await getUserOrgContext();
     const supabase = await createClient();
 
     if (!ids || ids.length === 0) {
@@ -474,7 +473,7 @@ export async function bulkTagQuerySets(
 ): Promise<BulkOperationResult> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
+    const { orgId: _orgId } = await getUserOrgContext();
     const supabase = await createClient();
 
     if (!ids || ids.length === 0) {
@@ -563,7 +562,7 @@ export async function bulkTagTemplates(
 ): Promise<BulkOperationResult> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
+    const { orgId: _orgId } = await getUserOrgContext();
     const supabase = await createClient();
 
     if (!ids || ids.length === 0) {
@@ -776,4 +775,83 @@ export async function bulkUpdateTemplateBrand(
       errors: [error instanceof Error ? error.message : 'Unknown error'],
     };
   }
+}
+
+
+// Type definitions and wrapper functions for components
+export type TargetTable = 'queries' | 'query_sets' | 'templates';
+
+export async function executeBulkDelete(
+  _targetTable: TargetTable,
+  ids: string[]
+): Promise<BulkOperationResult> {
+  switch (_targetTable) {
+    case 'queries': {
+      const result = await bulkDeleteQueries(ids);
+      return {
+        success: result.success,
+        successCount: result.deletedCount || 0,
+        failedCount: result.success ? 0 : ids.length,
+        errors: result.error ? [result.error] : undefined,
+      };
+    }
+    case 'query_sets':
+      return bulkDeleteQuerySets(ids);
+    case 'templates':
+      return bulkDeleteTemplates(ids);
+    default:
+      return {
+        success: false,
+        successCount: 0,
+        failedCount: ids.length,
+        errors: [`Unknown target table: ${_targetTable}`],
+      };
+  }
+}
+
+export async function executeBulkExport(
+  _targetTable: TargetTable,
+  _ids: string[]
+): Promise<{ success: boolean; data?: unknown; error?: string }> {
+  // Placeholder for export functionality
+  return {
+    success: false,
+    error: 'Export functionality not yet implemented',
+  };
+}
+
+export interface BulkOperation {
+  id: string;
+  targetTable: TargetTable;
+  operation: 'delete' | 'export' | 'tag' | 'update';
+  totalItems: number;
+  processedItems: number;
+  status: 'pending' | 'in_progress' | 'completed' | 'failed';
+  createdAt: string;
+}
+
+export interface OperationSummary {
+  successCount: number;
+  failedCount: number;
+  errors?: string[];
+}
+
+export async function getBulkOperation(
+  _operationId: string
+): Promise<{ success: boolean; data?: BulkOperation; error?: string }> {
+  // Placeholder for getting operation status
+  return {
+    success: false,
+    error: 'Operation tracking not yet implemented',
+  };
+}
+
+export async function getOperationSummary(
+  _operationId: string
+): Promise<{ success: boolean; data?: OperationSummary; error?: string }> {
+  // Placeholder for getting operation summary
+  return {
+    success: false,
+    error: 'Operation summary not yet implemented',
+  };
 }

@@ -90,10 +90,10 @@ export interface UpdateScheduleRequest {
 function calculateNextRun(
   frequency: 'daily' | 'weekly' | 'monthly' | 'custom',
   timeOfDay: string,
-  timezone: string,
+  _timezone: string,
   dayOfWeek?: number | null,
   dayOfMonth?: number | null,
-  cronExpression?: string | null
+  _cronExpression?: string | null
 ): Date {
   const now = new Date();
   const [hours, minutes] = timeOfDay.split(':').map(Number);
@@ -378,7 +378,7 @@ export async function updateSchedule(
 }> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
+    const { orgId: _orgId } = await getUserOrgContext();
     const supabase = getServerSupabase();
 
     // Verify schedule belongs to org
@@ -386,7 +386,7 @@ export async function updateSchedule(
       .from('query_schedules')
       .select('frequency, time_of_day, timezone, day_of_week, day_of_month, cron_expression')
       .eq('id', request.id)
-      .eq('org_id', orgId)
+      .eq('org_id', _orgId)
       .single();
 
     if (!existing) {
@@ -434,7 +434,7 @@ export async function updateSchedule(
       .from('query_schedules')
       .update(updateData)
       .eq('id', request.id)
-      .eq('org_id', orgId)
+      .eq('org_id', _orgId)
       .select()
       .single();
 
@@ -592,7 +592,7 @@ export async function executeSchedule(scheduleId: string): Promise<{
 }> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
+    const { orgId: _orgId } = await getUserOrgContext();
     const supabase = getServerSupabase();
 
     // Get schedule
@@ -651,9 +651,9 @@ export async function executeSchedule(scheduleId: string): Promise<{
 
       // Execute batch
       const batchResult = await executeBatch({
-        queries: queries.map((q) => ({ text: q })),
+        queries: queries,
         providers: schedule.providers,
-        name: `Scheduled: ${schedule.name}`,
+        batchName: `Scheduled: ${schedule.name}`,
       });
 
       if (!batchResult.success || !batchResult.data) {

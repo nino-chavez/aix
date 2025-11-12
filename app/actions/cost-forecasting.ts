@@ -7,6 +7,7 @@
 
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import { requireAuth } from '@/lib/auth/server-auth';
+import { createClient } from '@/lib/supabase/server';
 import {
   linearRegressionForecast,
   exponentialSmoothingForecast,
@@ -45,7 +46,7 @@ export async function getForecast(
     // Require authentication
     await requireAuth();
 
-    const supabase = getServerSupabase();
+    const supabase = await createClient();
     const { startDate, endDate, method, horizon, provider } = params;
 
     // Fetch historical cost data
@@ -76,7 +77,7 @@ export async function getForecast(
     // Aggregate by date (sum costs per day)
     const dailyCosts = new Map<string, number>();
 
-    costs.forEach((cost) => {
+    costs.forEach((cost: { created_at: string; cost_usd: number }) => {
       const date = new Date(cost.created_at).toISOString().split('T')[0];
       const current = dailyCosts.get(date) || 0;
       dailyCosts.set(date, current + Number(cost.cost_usd));
@@ -170,7 +171,7 @@ export async function compareForecastMethods(
     // Require authentication
     await requireAuth();
 
-    const supabase = getServerSupabase();
+    const supabase = await createClient();
     const { startDate, endDate, horizon, provider } = params;
 
     let query = supabase
@@ -200,7 +201,7 @@ export async function compareForecastMethods(
     // Aggregate by date
     const dailyCosts = new Map<string, number>();
 
-    costs.forEach((cost) => {
+    costs.forEach((cost: { created_at: string; cost_usd: number }) => {
       const date = new Date(cost.created_at).toISOString().split('T')[0];
       const current = dailyCosts.get(date) || 0;
       dailyCosts.set(date, current + Number(cost.cost_usd));

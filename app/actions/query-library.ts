@@ -19,8 +19,7 @@ export interface QuerySet {
   brand?: {
     id: string;
     name: string;
-    logo_url?: string;
-    primary_color?: string;
+    domain?: string;
   };
   totalQueries: number;
   createdAt: string;
@@ -43,8 +42,7 @@ interface QuerySetRow {
   brand_definitions?: {
     id: string;
     brand_name: string;
-    logo_url: string | null;
-    primary_color: string | null;
+    domain: string | null;
   } | null;
 }
 
@@ -190,7 +188,7 @@ export async function getQuerySets(filters?: {
         .select(`
           *,
           query_set_tags(tag),
-          brand_definitions(id, brand_name, logo_url, primary_color)
+          brand_definitions(id, brand_name, domain)
         `)
         .or(`name.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%`)
         .order('created_at', { ascending: false });
@@ -234,7 +232,7 @@ export async function getQuerySets(filters?: {
           .select(`
             *,
             query_set_tags(tag),
-            brand_definitions(id, brand_name, logo_url, primary_color)
+            brand_definitions(id, brand_name, domain)
           `)
           .in('id', Array.from(queryTextSetIds))
           .order('created_at', { ascending: false });
@@ -271,8 +269,7 @@ export async function getQuerySets(filters?: {
         brand: qs.brand_definitions ? {
           id: qs.brand_definitions.id,
           name: qs.brand_definitions.brand_name,
-          logo_url: qs.brand_definitions.logo_url ?? undefined,
-          primary_color: qs.brand_definitions.primary_color ?? undefined,
+          domain: qs.brand_definitions.domain ?? undefined,
         } : undefined,
         totalQueries: qs.total_queries,
         createdAt: qs.created_at,
@@ -331,8 +328,7 @@ export async function getQuerySets(filters?: {
       brand: qs.brand_definitions ? {
         id: qs.brand_definitions.id,
         name: qs.brand_definitions.brand_name,
-        logo_url: qs.brand_definitions.logo_url ?? undefined,
-        primary_color: qs.brand_definitions.primary_color ?? undefined,
+        domain: qs.brand_definitions.domain ?? undefined,
       } : undefined,
       totalQueries: qs.total_queries,
       createdAt: qs.created_at,
@@ -411,8 +407,7 @@ export async function getQueriesFromSet(
       brand: querySetData.brand_definitions ? {
         id: querySetData.brand_definitions.id,
         name: querySetData.brand_definitions.brand_name,
-        logo_url: querySetData.brand_definitions.logo_url ?? undefined,
-        primary_color: querySetData.brand_definitions.primary_color ?? undefined,
+        domain: querySetData.brand_definitions.domain ?? undefined,
       } : undefined,
       totalQueries: querySetData.total_queries,
       createdAt: querySetData.created_at,

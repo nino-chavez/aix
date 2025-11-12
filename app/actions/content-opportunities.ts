@@ -16,6 +16,8 @@ import {
   type ContentOpportunity,
   type ContentTask,
 } from '@/lib/services/content-opportunity-service';
+import { getUserOrgContext } from '@/lib/auth/get-user-org';
+import { createClient } from '@/lib/supabase/server';
 
 /**
  * Detect opportunities from a query

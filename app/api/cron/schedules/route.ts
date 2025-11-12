@@ -22,7 +22,7 @@ const CRON_SECRET = process.env.CRON_SECRET;
 function calculateNextRun(
   frequency: string,
   timeOfDay: string,
-  timezone: string,
+  _timezone: string,
   dayOfWeek?: number | null,
   dayOfMonth?: number | null
 ): Date {

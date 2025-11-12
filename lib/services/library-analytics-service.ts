@@ -4,15 +4,65 @@
  */
 
 import { createClient } from '@/lib/supabase/server';
-import type { Database } from '@/types/supabase';
-
-type LibraryUsageEvent = Database['public']['Tables']['library_usage_events']['Insert'];
-type LibraryDailyMetrics = Database['public']['Tables']['library_daily_metrics']['Row'];
-type LibraryPerformanceTrends = Database['public']['Tables']['library_performance_trends']['Row'];
 
 export type ItemType = 'query_set' | 'prompt_template';
 export type EventType = 'view' | 'execute' | 'export' | 'share' | 'copy';
 export type PeriodType = 'daily' | 'weekly' | 'monthly';
+
+interface LibraryUsageEvent {
+  organization_id: string;
+  item_type: ItemType;
+  item_id: string;
+  item_name: string;
+  event_type: EventType;
+  user_id: string | null;
+  execution_id: string | null;
+  provider: string | null;
+  success: boolean;
+  error_message: string | null;
+  duration_ms: number | null;
+  token_count: number | null;
+  cost_usd: number | null;
+  metadata: Record<string, any>;
+}
+
+interface LibraryDailyMetrics {
+  id: string;
+  organization_id: string;
+  metric_date: string;
+  item_type: ItemType;
+  item_id: string;
+  item_name: string;
+  view_count: number;
+  execute_count: number;
+  export_count: number;
+  share_count: number;
+  copy_count: number;
+  total_executions: number;
+  successful_executions: number;
+  failed_executions: number;
+  avg_duration_ms: number | null;
+  total_token_count: number;
+  total_cost_usd: number;
+  unique_users: number;
+  user_ids: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+interface LibraryPerformanceTrends {
+  id: string;
+  organization_id: string;
+  period_type: PeriodType;
+  period_start: string;
+  period_end: string;
+  item_type: ItemType;
+  item_id: string;
+  total_usage: number;
+  trend_direction: 'up' | 'down' | 'stable';
+  percent_change?: number;
+  created_at: string;
+}
 
 // ============================================================================
 // Usage Event Tracking
@@ -236,7 +286,7 @@ export async function getLibraryPerformanceTrends(
 // Top Performers & Rankings
 // ============================================================================
 
-interface TopPerformer {
+export interface TopPerformer {
   id: string;
   name: string;
   itemType: ItemType;

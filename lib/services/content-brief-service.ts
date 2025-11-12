@@ -6,7 +6,6 @@
  */
 
 import { createClient } from '@/lib/supabase/server';
-import type { CompetitiveBenchmark } from '@/types/competitive-benchmark';
 import type {
   ContentBrief,
   GenerateContentBriefsInput,

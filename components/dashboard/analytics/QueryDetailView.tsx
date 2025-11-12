@@ -93,6 +93,10 @@ interface QueryDetailViewProps {
       tokensOutput: number;
       latencyMs: number;
       createdAt: string;
+      status?: 'success' | 'failed' | 'partial' | 'error';
+      errorMessage?: string | null;
+      errorCode?: string | null;
+      errorDetails?: unknown | null;
       citations: Array<{
         id: string;
         url: string;
@@ -370,7 +374,7 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
       }
 
       // Create blob and download
-      const blob = new Blob([result.data], {
+      const blob = new Blob([result.data as BlobPart], {
         type: exportFormat === 'json' ? 'application/json' : 'text/csv',
       });
       const url = URL.createObjectURL(blob);

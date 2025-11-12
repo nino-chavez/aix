@@ -7,10 +7,9 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import type { LibraryDailyMetrics } from '@/lib/services/library-analytics-service';
 
 interface LibraryUsageTrendsChartProps {
-  data: any[]; // LibraryDailyMetrics[] but formatted for charts
+  data: any[]; // Daily metrics formatted for charts
   loading?: boolean;
 }
 

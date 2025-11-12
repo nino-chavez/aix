@@ -146,7 +146,7 @@ export async function getCostDashboard(
     );
 
     if (!result.success) {
-      throw new Error(result.error || 'Failed to fetch cost data');
+      throw new Error(result.error.message || 'Failed to fetch cost data');
     }
 
     const { currentCosts: costs, previousCosts } = result.data;
@@ -476,7 +476,7 @@ export async function exportCostData(params: {
     );
 
     if (!result.success) {
-      throw new Error(result.error || 'Failed to fetch cost data');
+      throw new Error(result.error.message || 'Failed to fetch cost data');
     }
 
     const costs = result.data;
@@ -610,7 +610,7 @@ export async function getCostBreakdown(params: {
     );
 
     if (!queryResult.success) {
-      throw new Error(queryResult.error || 'Failed to fetch query type breakdown');
+      throw new Error(queryResult.error.message || 'Failed to fetch query type breakdown');
     }
 
     const costs = queryResult.data;

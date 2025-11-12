@@ -29,7 +29,7 @@ export async function exportData(options: ExportOptions): Promise<{
 
     // Fetch data based on type
     if (options.dataType === 'domains') {
-      const result = await getTopDomains(options.limit || 100);
+      const result = await getTopDomains({ limit: options.limit || 100 });
       if (!result.success || !result.data) {
         throw new Error('Failed to fetch domain data');
       }
@@ -45,7 +45,7 @@ export async function exportData(options: ExportOptions): Promise<{
     } else {
       // Export all data
       const [domains, providers] = await Promise.all([
-        getTopDomains(options.limit || 100),
+        getTopDomains({ limit: options.limit || 100 }),
         getProviderMetrics(),
       ]);
 

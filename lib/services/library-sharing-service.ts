@@ -4,15 +4,45 @@
  */
 
 import { createClient } from '@/lib/supabase/server';
-import type { Database } from '@/types/supabase';
-
-type LibraryShareLink = Database['public']['Tables']['library_share_links']['Row'];
-type LibrarySharePermissions = Database['public']['Tables']['library_share_permissions']['Row'];
-type LibraryShareAccessLog = Database['public']['Tables']['library_share_access_log']['Row'];
 
 type ItemType = 'query_set' | 'prompt_template';
 type PermissionLevel = 'view' | 'execute' | 'copy';
 type ShareAction = 'view' | 'execute' | 'copy' | 'download';
+
+interface LibraryShareLink {
+  id: string;
+  organization_id: string;
+  item_type: ItemType;
+  item_id: string;
+  share_token: string;
+  created_by: string;
+  title?: string;
+  description?: string;
+  permission_level: PermissionLevel;
+  is_active: boolean;
+  expires_at?: string;
+  access_count: number;
+  max_access_count?: number;
+  last_accessed_at?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+interface LibraryShareAccessLog {
+  id: string;
+  share_link_id: string;
+  accessed_by?: string;
+  access_email?: string;
+  action: ShareAction;
+  ip_address?: string;
+  user_agent?: string;
+  referrer?: string;
+  country_code?: string;
+  accessed_at: string;
+  success: boolean;
+  error_message?: string;
+  metadata?: Record<string, any>;
+}
 
 // ============================================================================
 // Share Link Creation

@@ -38,14 +38,14 @@ export async function getQueryErrors(queryId: string): Promise<{
 }> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
+    const { orgId: _orgId } = await getUserOrgContext();
     const supabase = await createClient();
 
     const { data, error } = await supabase
       .from('query_execution_errors')
       .select('*')
       .eq('query_id', queryId)
-      .eq('org_id', orgId)
+      .eq('org_id', _orgId)
       .order('occurred_at', { ascending: false });
 
     if (error) {
@@ -101,7 +101,7 @@ export async function getAllErrors(options?: {
 }> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
+    const { orgId: _orgId } = await getUserOrgContext();
     const supabase = await createClient();
 
     const page = options?.page || 1;
@@ -111,7 +111,7 @@ export async function getAllErrors(options?: {
     let query = supabase
       .from('query_execution_errors')
       .select('*', { count: 'exact' })
-      .eq('org_id', orgId)
+      .eq('org_id', _orgId)
       .order('occurred_at', { ascending: false });
 
     if (options?.errorType) {
@@ -175,7 +175,7 @@ export async function retryFailedQuery(queryId: string, providers?: LLMProvider[
 }> {
   try {
     await requireAuth();
-    const { orgId } = await getUserOrgContext();
+    const { orgId: _orgId } = await getUserOrgContext();
     
     // Get the original query
     const supabase = await createClient();

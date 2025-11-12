@@ -66,12 +66,13 @@ async function CostDashboardContent({
   const totalSpendTrend = forecast
     ? {
         value: forecast.periodDeltaPercentage,
-        direction:
+        direction: (
           forecast.periodDelta > 0
             ? 'up'
             : forecast.periodDelta < 0
               ? 'down'
-              : 'neutral',
+              : 'neutral'
+        ) as 'up' | 'down' | 'neutral',
       }
     : undefined;
 

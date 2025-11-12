@@ -75,9 +75,9 @@ export async function calculateResponseQuality(
   const citationCount = Array.isArray(response.citations) ? response.citations.length : 0;
 
   // Calculate metrics
-  const wordCount = responseText.split(/\s+/).filter((w) => w.length > 0).length;
-  const sentenceCount = responseText.split(/[.!?]+/).filter((s) => s.trim().length > 0).length;
-  const paragraphs = responseText.split(/\n\s*\n/).filter((p) => p.trim().length > 0);
+  const wordCount = responseText.split(/\s+/).filter((w: string) => w.length > 0).length;
+  const sentenceCount = responseText.split(/[.!?]+/).filter((s: string) => s.trim().length > 0).length;
+  const paragraphs = responseText.split(/\n\s*\n/).filter((p: string) => p.trim().length > 0);
   const paragraphCount = paragraphs.length;
 
   // Check for introduction and conclusion (heuristic)
@@ -98,11 +98,11 @@ export async function calculateResponseQuality(
   const queryKeywords = queryText
     .toLowerCase()
     .split(/\s+/)
-    .filter((w) => w.length > 3)
-    .filter((w) => !['what', 'how', 'why', 'when', 'where', 'which', 'the', 'and', 'or', 'but'].includes(w));
-  
+    .filter((w: string) => w.length > 3)
+    .filter((w: string) => !['what', 'how', 'why', 'when', 'where', 'which', 'the', 'and', 'or', 'but'].includes(w));
+
   const responseLower = responseText.toLowerCase();
-  const matchedKeywords = queryKeywords.filter((kw) => responseLower.includes(kw));
+  const matchedKeywords = queryKeywords.filter((kw: string) => responseLower.includes(kw));
   const keywordDensity = queryKeywords.length > 0
     ? (matchedKeywords.length / queryKeywords.length) * 100
     : 0;

@@ -92,7 +92,7 @@ export function estimateQueryCost(
   providers.forEach((provider) => {
     const providerCosts = MODEL_COSTS[provider];
     const model = options?.models?.[provider] || getDefaultModel(provider);
-    const modelCost = providerCosts[model as keyof typeof providerCosts];
+    const modelCost = providerCosts[model as keyof typeof providerCosts] as { input: number; output: number } | undefined;
 
     if (!modelCost) {
       notes.push(`Unknown model cost for ${provider}:${model}, using default`);

@@ -162,7 +162,12 @@ export async function getCustomMetricsWithValues(): Promise<GetCustomMetricsResu
       return {
         success: true,
         data: [],
-        contexts: {},
+        contexts: {
+          '7d': { ...EMPTY_BASE_METRIC_CONTEXT },
+          '30d': { ...EMPTY_BASE_METRIC_CONTEXT },
+          '90d': { ...EMPTY_BASE_METRIC_CONTEXT },
+          all_time: { ...EMPTY_BASE_METRIC_CONTEXT },
+        },
         availableVariables: CUSTOM_METRIC_VARIABLES,
       };
     }
