@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { NotificationBell } from '@/components/dashboard/NotificationBell';
 import { OnboardingTour } from '@/components/onboarding/OnboardingTour';
+import { BrandProvider } from '@/lib/context/BrandContext';
 import { cn } from '@/lib/utils';
 
 const COLLAPSED_KEY = 'sidebar-collapsed';
@@ -56,14 +57,15 @@ export default function DashboardLayout({
   }, []);
 
   return (
-    <div className="min-h-screen bg-black text-white relative overflow-x-hidden">
-      {/* Vercel-style grid background */}
-      <div className="fixed inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:50px_50px] pointer-events-none z-0" />
+    <BrandProvider>
+      <div className="min-h-screen bg-black text-white relative overflow-x-hidden">
+        {/* Vercel-style grid background */}
+        <div className="fixed inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:50px_50px] pointer-events-none z-0" />
 
-      {/* Sidebar Navigation (Desktop) */}
-      <div className="hidden md:block">
-        <NavigationSidebar userRole="admin" />
-      </div>
+        {/* Sidebar Navigation (Desktop) */}
+        <div className="hidden md:block">
+          <NavigationSidebar userRole="admin" />
+        </div>
 
       {/* Main Content Area */}
       <div
@@ -161,8 +163,9 @@ export default function DashboardLayout({
         </main>
       </div>
 
-      {/* Onboarding Tour */}
-      <OnboardingTour />
-    </div>
+        {/* Onboarding Tour */}
+        <OnboardingTour />
+      </div>
+    </BrandProvider>
   );
 }

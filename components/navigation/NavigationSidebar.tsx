@@ -8,6 +8,7 @@
 import { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { NavSection } from './NavSection';
+import { BrandSelector } from './BrandSelector';
 import { cn } from '@/lib/utils';
 import { navigationConfig, filterNavigationByRole, type UserRole } from '@/lib/navigation/nav-config';
 
@@ -95,6 +96,11 @@ export function NavigationSidebar({ userRole = 'admin', className }: NavigationS
             <ChevronLeft className="h-4 w-4" />
           )}
         </button>
+      </div>
+
+      {/* Brand Selector */}
+      <div className="border-b border-white/10 px-3 py-3">
+        <BrandSelector collapsed={collapsed} />
       </div>
 
       {/* Primary Navigation */}
