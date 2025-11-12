@@ -14,6 +14,7 @@ import { createClient } from '@/lib/supabase/server';
 export interface PromptTemplate {
   id: string;
   org_id: string;
+  brand_id?: string;
   name: string;
   description?: string;
   category?: string;
@@ -41,6 +42,7 @@ export interface PromptTemplateInput {
   variables?: string[];
   is_shared?: boolean;
   shared_with_team?: boolean;
+  brand_id?: string;
 }
 
 export interface TemplateInstantiationParams {
@@ -111,6 +113,7 @@ export class PromptTemplateService {
       .from('prompt_templates')
       .insert({
         org_id: orgId,
+        brand_id: input.brand_id || null,
         name: input.name,
         description: input.description,
         category: input.category,
@@ -159,6 +162,7 @@ export class PromptTemplateService {
     orgId: string,
     options?: {
       category?: string;
+      brandId?: string;
       latestOnly?: boolean;
       limit?: number;
       offset?: number;
@@ -172,6 +176,10 @@ export class PromptTemplateService {
 
     if (options?.category) {
       query = query.eq('category', options.category);
+    }
+
+    if (options?.brandId) {
+      query = query.eq('brand_id', options.brandId);
     }
 
     if (options?.latestOnly !== false) {
@@ -350,13 +358,15 @@ export class PromptTemplateService {
     orgId: string,
     searchTerm?: string,
     category?: string,
-    limit = 20
+    limit = 20,
+    brandId?: string
   ): Promise<PromptTemplate[]> {
     const supabase = await this.getSupabase();
     const { data, error } = await supabase.rpc('search_templates', {
       p_org_id: orgId,
       p_search_term: searchTerm || null,
       p_category: category || null,
+      p_brand_id: brandId || null,
       p_limit: limit,
     });
 

@@ -15,6 +15,7 @@ export interface QuerySet {
   description?: string;
   industry: string;
   focus?: string;
+  brandId?: string;
   totalQueries: number;
   createdAt: string;
   updatedAt: string;
@@ -28,6 +29,7 @@ interface QuerySetRow {
   description: string | null;
   industry: string;
   focus: string | null;
+  brand_id: string | null;
   total_queries: number;
   created_at: string;
   updated_at: string;
@@ -68,6 +70,7 @@ export async function saveQuerySet(data: {
   description?: string;
   industry: string;
   focus?: string;
+  brandId?: string;
   queries: GeneratedQuery[];
   tags?: string[];
 }): Promise<{
@@ -89,6 +92,7 @@ export async function saveQuerySet(data: {
         description: data.description,
         industry: data.industry,
         focus: data.focus,
+        brand_id: data.brandId || null,
         total_queries: 0, // Will be updated by trigger
         org_id: orgId, // Include org_id for RLS
       })
@@ -150,6 +154,7 @@ export async function saveQuerySet(data: {
  */
 export async function getQuerySets(filters?: {
   industry?: string;
+  brandId?: string;
   tag?: string;
   search?: string;
 }): Promise<{
@@ -173,6 +178,10 @@ export async function getQuerySets(filters?: {
       query = query.eq('industry', filters.industry);
     }
 
+    if (filters?.brandId) {
+      query = query.eq('brand_id', filters.brandId);
+    }
+
     if (filters?.search) {
       query = query.or(`name.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
     }
@@ -190,6 +199,7 @@ export async function getQuerySets(filters?: {
       description: qs.description ?? undefined,
       industry: qs.industry,
       focus: qs.focus ?? undefined,
+      brandId: qs.brand_id ?? undefined,
       totalQueries: qs.total_queries,
       createdAt: qs.created_at,
       updatedAt: qs.updated_at,
@@ -259,6 +269,7 @@ export async function getQueriesFromSet(
       description: querySetData.description ?? undefined,
       industry: querySetData.industry,
       focus: querySetData.focus ?? undefined,
+      brandId: querySetData.brand_id ?? undefined,
       totalQueries: querySetData.total_queries,
       createdAt: querySetData.created_at,
       updatedAt: querySetData.updated_at,

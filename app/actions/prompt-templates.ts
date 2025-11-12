@@ -58,6 +58,7 @@ export async function getPromptTemplate(templateId: string) {
  */
 export async function listPromptTemplates(options?: {
   category?: string;
+  brandId?: string;
   latestOnly?: boolean;
   limit?: number;
   offset?: number;
@@ -196,13 +197,14 @@ export async function instantiateTemplate(
 export async function searchPromptTemplates(
   searchTerm?: string,
   category?: string,
-  limit = 20
+  limit = 20,
+  brandId?: string
 ) {
   try {
     const { orgId } = await getUserOrgContext();
     const service = getPromptTemplateService();
 
-    const templates = await service.searchTemplates(orgId, searchTerm, category, limit);
+    const templates = await service.searchTemplates(orgId, searchTerm, category, limit, brandId);
 
     return { success: true, data: templates };
   } catch (error) {
