@@ -1,0 +1,125 @@
+/**
+ * Prompt Library Content Component
+ * Client component for managing search state and template display
+ */
+
+'use client';
+
+import { useState } from 'react';
+import { PromptLibrarySearch } from './PromptLibrarySearch';
+import type { PromptTemplate } from '@/lib/services/prompt-template-service';
+import { Badge } from '@/components/ui/badge';
+import { Clock, TrendingUp } from 'lucide-react';
+import Link from 'next/link';
+
+interface PromptLibraryContentProps {
+  initialTemplates: PromptTemplate[];
+}
+
+export function PromptLibraryContent({ initialTemplates }: PromptLibraryContentProps) {
+  const [searchResults, setSearchResults] = useState<PromptTemplate[] | null>(null);
+
+  const templates = searchResults !== null ? searchResults : initialTemplates;
+  const isSearching = searchResults !== null;
+
+  return (
+    <div className="space-y-6">
+      {/* Search Bar */}
+      <div className="flex items-center gap-4">
+        <PromptLibrarySearch onResultsChange={setSearchResults} />
+        {isSearching && (
+          <span className="text-sm text-white/60">
+            {templates.length} result{templates.length !== 1 ? 's' : ''}
+          </span>
+        )}
+      </div>
+
+      {/* Templates List */}
+      {templates.length === 0 ? (
+        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-12 backdrop-blur-sm text-center">
+          <div className="mx-auto h-12 w-12 text-white/40 mb-4">
+            <svg
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
+            </svg>
+          </div>
+          <h3 className="text-lg font-semibold mb-2 text-white">
+            {isSearching ? 'No templates found' : 'No templates yet'}
+          </h3>
+          <p className="text-sm text-white/60">
+            {isSearching
+              ? 'Try adjusting your search terms'
+              : 'Create your first prompt template to get started'}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {templates.map((template) => (
+            <Link
+              key={template.id}
+              href={`/dashboard/prompts/${template.id}`}
+              className="block"
+            >
+              <div className="rounded-lg border border-white/10 bg-white/[0.03] p-4 hover:bg-white/[0.05] transition-colors backdrop-blur-sm">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <h3 className="font-semibold text-white">{template.name}</h3>
+                      {template.category && (
+                        <Badge variant="outline" className="text-xs border-white/20 text-white/70">
+                          {template.category}
+                        </Badge>
+                      )}
+                      {template.version > 1 && (
+                        <Badge variant="secondary" className="text-xs bg-white/10 text-white/80">
+                          v{template.version}
+                        </Badge>
+                      )}
+                    </div>
+                    {template.description && (
+                      <p className="text-sm text-white/60 mb-2">
+                        {template.description}
+                      </p>
+                    )}
+                    <p className="text-sm font-mono bg-black/20 text-white/70 p-2 rounded border border-white/5">
+                      {template.template.length > 100
+                        ? `${template.template.substring(0, 100)}...`
+                        : template.template}
+                    </p>
+                    <div className="flex items-center gap-4 mt-3 text-xs text-white/50">
+                      {template.usage_count > 0 && (
+                        <span className="flex items-center gap-1">
+                          <TrendingUp className="h-3 w-3" />
+                          {template.usage_count} uses
+                        </span>
+                      )}
+                      {Array.isArray(template.variables) && template.variables.length > 0 && (
+                        <span>
+                          {template.variables.length} variable
+                          {template.variables.length !== 1 ? 's' : ''}
+                        </span>
+                      )}
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        {new Date(template.created_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -6,9 +6,8 @@
 // Force dynamic rendering
 export const dynamic = 'force-dynamic';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getQuerySets } from '@/app/actions/query-library';
-import { QueryLibraryGrid } from '@/components/dashboard/library/QueryLibraryGrid';
+import { QueryLibraryContent } from '@/components/dashboard/library/QueryLibraryContent';
 import { QueryLibraryExportButton } from '@/components/dashboard/library/QueryLibraryExportButton';
 import { Library, Sparkles, Play } from 'lucide-react';
 import Link from 'next/link';
@@ -73,31 +72,15 @@ export default async function QueryLibraryPage() {
         </div>
       )}
 
-      {/* Query Sets Grid */}
+      {/* Query Sets Content with Search */}
       {querySetsResult.success && querySetsResult.data ? (
-        <QueryLibraryGrid querySets={querySetsResult.data} />
-      ) : (
-        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-12 backdrop-blur-sm text-center">
-          <Library className="h-12 w-12 mx-auto text-white/40 mb-4" />
-          <h3 className="text-lg font-semibold mb-2 text-white">No Query Sets Yet</h3>
-          <p className="text-sm text-white/60 mb-6">
-            Generate your first query set to get started
-          </p>
-          <Link href="/dashboard/generate">
-            <Button className="bg-white/10 border border-white/20 hover:bg-white/15 hover:border-white/30 text-white">
-              <Sparkles className="h-4 w-4 mr-2" />
-              Generate Queries
-            </Button>
-          </Link>
-        </div>
-      )}
-
-      {querySetsResult.error && (
+        <QueryLibraryContent initialQuerySets={querySetsResult.data} />
+      ) : querySetsResult.error ? (
         <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-8 backdrop-blur-sm">
           <h3 className="text-lg font-semibold text-red-400 mb-2">Error Loading Library</h3>
           <p className="text-sm text-red-200">{querySetsResult.error}</p>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

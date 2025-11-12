@@ -180,6 +180,122 @@ export async function getQuerySets(filters?: {
 
     const supabase = await createClient();
 
+    // If searching, we need to search across query text as well
+    if (filters?.search && filters.search.trim().length > 0) {
+      const searchTerm = filters.search.trim();
+
+      // First, find query sets that match by name or description
+      let nameDescQuery = supabase
+        .from('query_sets')
+        .select(`
+          *,
+          query_set_tags(tag),
+          brand_definitions(id, brand_name, logo_url, primary_color)
+        `)
+        .or(`name.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%`)
+        .order('created_at', { ascending: false });
+
+      // Apply other filters to name/desc search
+      if (filters.industry) {
+        nameDescQuery = nameDescQuery.eq('industry', filters.industry);
+      }
+      if (filters.brandId) {
+        nameDescQuery = nameDescQuery.eq('brand_id', filters.brandId);
+      }
+
+      // Second, find query sets that have matching query text
+      let queryTextSearch = supabase
+        .from('saved_queries')
+        .select('query_set_id')
+        .ilike('query_text', `%${searchTerm}%`);
+
+      const [nameDescResult, queryTextResult] = await Promise.all([
+        nameDescQuery,
+        queryTextSearch,
+      ]);
+
+      if (nameDescResult.error) {
+        throw new Error(nameDescResult.error.message);
+      }
+      if (queryTextResult.error) {
+        throw new Error(queryTextResult.error.message);
+      }
+
+      // Get unique query set IDs from query text matches
+      const queryTextSetIds = new Set(
+        (queryTextResult.data || []).map((q) => q.query_set_id)
+      );
+
+      // If we found matches in query text, fetch those query sets
+      let queryTextSets: any[] = [];
+      if (queryTextSetIds.size > 0) {
+        let queryTextSetsQuery = supabase
+          .from('query_sets')
+          .select(`
+            *,
+            query_set_tags(tag),
+            brand_definitions(id, brand_name, logo_url, primary_color)
+          `)
+          .in('id', Array.from(queryTextSetIds))
+          .order('created_at', { ascending: false });
+
+        // Apply other filters
+        if (filters.industry) {
+          queryTextSetsQuery = queryTextSetsQuery.eq('industry', filters.industry);
+        }
+        if (filters.brandId) {
+          queryTextSetsQuery = queryTextSetsQuery.eq('brand_id', filters.brandId);
+        }
+
+        const result = await queryTextSetsQuery;
+        if (result.error) {
+          throw new Error(result.error.message);
+        }
+        queryTextSets = result.data || [];
+      }
+
+      // Combine results and deduplicate by ID
+      const allSets = new Map<string, any>();
+      [...(nameDescResult.data || []), ...queryTextSets].forEach((qs) => {
+        allSets.set(qs.id, qs);
+      });
+
+      // Transform combined data
+      const querySets: QuerySet[] = Array.from(allSets.values()).map((qs: QuerySetRow) => ({
+        id: qs.id,
+        name: qs.name,
+        description: qs.description ?? undefined,
+        industry: qs.industry,
+        focus: qs.focus ?? undefined,
+        brandId: qs.brand_id ?? undefined,
+        brand: qs.brand_definitions ? {
+          id: qs.brand_definitions.id,
+          name: qs.brand_definitions.brand_name,
+          logo_url: qs.brand_definitions.logo_url ?? undefined,
+          primary_color: qs.brand_definitions.primary_color ?? undefined,
+        } : undefined,
+        totalQueries: qs.total_queries,
+        createdAt: qs.created_at,
+        updatedAt: qs.updated_at,
+        tags: qs.query_set_tags?.map((t) => t.tag) || [],
+      }));
+
+      // Filter by tag if needed (post-query filter)
+      let filteredSets = querySets;
+      if (filters.tag) {
+        filteredSets = querySets.filter((qs) => qs.tags?.includes(filters.tag!.toLowerCase()));
+      }
+
+      // Sort by created_at descending (since we combined results)
+      filteredSets.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+      return {
+        success: true,
+        data: filteredSets,
+      };
+    }
+
+    // Non-search path (original logic)
     let query = supabase
       .from('query_sets')
       .select(`
@@ -196,10 +312,6 @@ export async function getQuerySets(filters?: {
 
     if (filters?.brandId) {
       query = query.eq('brand_id', filters.brandId);
-    }
-
-    if (filters?.search) {
-      query = query.or(`name.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
     }
 
     const { data, error } = await query;
