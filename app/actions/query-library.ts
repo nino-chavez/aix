@@ -371,30 +371,25 @@ export async function getQueriesFromSet(
 
     const supabase = await createClient();
 
-    // Get query set details (without brand join to avoid potential schema issues)
+    // Get query set details with brand join
     const { data: querySetData, error: querySetError } = await supabase
       .from('query_sets')
       .select(`
         *,
-        query_set_tags(tag)
+        query_set_tags(tag),
+        brand_definitions(id, brand_name, domain)
       `)
       .eq('id', querySetId)
       .single();
 
     if (querySetError || !querySetData) {
-      console.error('Query set fetch error:', querySetError);
+      console.error('[getQueriesFromSet] Query set fetch error:');
+      console.error('  Query set ID:', querySetId);
+      console.error('  Error message:', querySetError?.message);
+      console.error('  Error code:', querySetError?.code);
+      console.error('  Error details:', querySetError?.details);
+      console.error('  Full error:', JSON.stringify(querySetError, null, 2));
       throw new Error(querySetError?.message || 'Query set not found');
-    }
-
-    // Fetch brand separately if brand_id exists
-    let brandData = null;
-    if (querySetData.brand_id) {
-      const { data } = await supabase
-        .from('brand_definitions')
-        .select('id, brand_name, domain')
-        .eq('id', querySetData.brand_id)
-        .single();
-      brandData = data;
     }
 
     // Get queries
@@ -415,10 +410,10 @@ export async function getQueriesFromSet(
       industry: querySetData.industry,
       focus: querySetData.focus ?? undefined,
       brandId: querySetData.brand_id ?? undefined,
-      brand: brandData ? {
-        id: brandData.id,
-        name: brandData.brand_name,
-        domain: brandData.domain ?? undefined,
+      brand: querySetData.brand_definitions ? {
+        id: querySetData.brand_definitions.id,
+        name: querySetData.brand_definitions.brand_name,
+        domain: querySetData.brand_definitions.domain ?? undefined,
       } : undefined,
       totalQueries: querySetData.total_queries,
       createdAt: querySetData.created_at,
