@@ -124,7 +124,7 @@ export function VersionHistoryTimeline({
           {/* Timeline line */}
           <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-white/10" />
 
-          {versions.map((version, index) => (
+          {versions.map((version) => (
             <div
               key={version.versionId}
               className={cn(

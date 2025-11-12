@@ -27,21 +27,35 @@ interface PromptTemplateDetailTabsProps {
     tags?: string[];
     description?: string | null;
   };
+  versions?: any[];
+  shareLinks?: any[];
+  accessLogs?: any[];
+  loadingVersions?: boolean;
+  loadingShares?: boolean;
+  onRestoreVersion?: (versionId: string) => Promise<void>;
+  onToggleShareActive?: (linkId: string, isActive: boolean) => Promise<void>;
+  onDeleteShare?: (linkId: string) => Promise<void>;
 }
 
-export function PromptTemplateDetailTabs({ template }: PromptTemplateDetailTabsProps) {
+export function PromptTemplateDetailTabs({
+  template,
+  versions = [],
+  shareLinks = [],
+  accessLogs = [],
+  loadingVersions = false,
+  loadingShares = false,
+  onRestoreVersion,
+  onToggleShareActive,
+  onDeleteShare,
+}: PromptTemplateDetailTabsProps) {
   const [activeTab, setActiveTab] = useState('template');
   const [viewingVersionId, setViewingVersionId] = useState<string | null>(null);
   const [comparingVersions, setComparingVersions] = useState<{ fromId: string; toId: string } | null>(null);
 
-  // TODO: Load real data from services
-  const versions: any[] = [];
-  const shareLinks: any[] = [];
-  const accessLogs: any[] = [];
-
   const handleRestoreVersion = async (versionId: string) => {
-    // TODO: Implement version restore
-    console.log('Restoring version:', versionId);
+    if (onRestoreVersion) {
+      await onRestoreVersion(versionId);
+    }
   };
 
   const handleCompareVersions = (fromId: string, toId: string) => {
@@ -144,7 +158,7 @@ export function PromptTemplateDetailTabs({ template }: PromptTemplateDetailTabsP
               onRestore={handleRestoreVersion}
               onCompare={handleCompareVersions}
               onView={handleViewVersion}
-              loading={false}
+              loading={loadingVersions}
             />
           )}
         </TabsContent>
@@ -155,12 +169,20 @@ export function PromptTemplateDetailTabs({ template }: PromptTemplateDetailTabsP
             onCopy={(url) => console.log('Copied:', url)}
             onViewAnalytics={(linkId) => console.log('View analytics:', linkId)}
             onEdit={(linkId) => console.log('Edit:', linkId)}
-            onToggleActive={(linkId, isActive) => console.log('Toggle:', linkId, isActive)}
-            onDelete={(linkId) => console.log('Delete:', linkId)}
-            loading={false}
+            onToggleActive={(linkId, isActive) => {
+              if (onToggleShareActive) {
+                onToggleShareActive(linkId, isActive);
+              }
+            }}
+            onDelete={(linkId) => {
+              if (onDeleteShare) {
+                onDeleteShare(linkId);
+              }
+            }}
+            loading={loadingShares}
           />
 
-          <ShareAccessAuditLog accessLogs={accessLogs} loading={false} limit={50} />
+          <ShareAccessAuditLog accessLogs={accessLogs} loading={loadingShares} limit={50} />
         </TabsContent>
 
         <TabsContent value="analytics" className="space-y-4">

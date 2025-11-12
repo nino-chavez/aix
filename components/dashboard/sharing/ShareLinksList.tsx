@@ -71,7 +71,7 @@ export function ShareLinksList({
   onDelete,
   loading,
 }: ShareLinksListProps) {
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [_copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleCopy = async (link: ShareLink) => {
     try {

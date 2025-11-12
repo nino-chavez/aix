@@ -12,6 +12,7 @@ import type { Metadata } from 'next';
 import {
   getPromptTemplate,
 } from '@/app/actions/prompt-templates';
+import { createClient } from '@/lib/supabase/server';
 import {
   Card,
   CardContent,
@@ -30,10 +31,9 @@ import {
   Clock,
   TrendingUp,
   GitBranch,
-  Share2,
 } from 'lucide-react';
 import Link from 'next/link';
-import { PromptTemplateDetailTabs } from '@/components/dashboard/prompts/PromptTemplateDetailTabs';
+import { PromptTemplateDetailContainer } from '@/components/dashboard/prompts/PromptTemplateDetailContainer';
 
 export const metadata: Metadata = {
   title: 'Template Details | AIQ',
@@ -54,6 +54,26 @@ async function TemplateDetails({ templateId }: { templateId: string }) {
   }
 
   const template = result.data;
+
+  // Get user and organization info
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    notFound();
+  }
+
+  const { data: userOrg } = await supabase
+    .from('user_organizations')
+    .select('organization_id')
+    .eq('user_id', user.id)
+    .single();
+
+  if (!userOrg) {
+    notFound();
+  }
 
   return (
     <div className="space-y-6">
@@ -79,10 +99,6 @@ async function TemplateDetails({ templateId }: { templateId: string }) {
               <Edit className="mr-2 h-4 w-4" />
               Edit
             </Link>
-          </Button>
-          <Button variant="outline" size="sm">
-            <Share2 className="mr-2 h-4 w-4" />
-            Share
           </Button>
           <Button variant="outline" size="sm">
             <Star className="mr-2 h-4 w-4" />
@@ -157,8 +173,8 @@ async function TemplateDetails({ templateId }: { templateId: string }) {
         </Card>
       </div>
 
-      {/* Tabbed Interface */}
-      <PromptTemplateDetailTabs
+      {/* Tabbed Interface with Data Loading */}
+      <PromptTemplateDetailContainer
         templateId={templateId}
         template={{
           template: template.template,
@@ -166,6 +182,9 @@ async function TemplateDetails({ templateId }: { templateId: string }) {
           tags: template.tags,
           description: template.description,
         }}
+        templateName={template.name}
+        organizationId={userOrg.organization_id}
+        userId={user.id}
       />
 
       {/* Danger Zone */}

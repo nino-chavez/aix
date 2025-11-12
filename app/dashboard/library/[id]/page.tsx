@@ -10,10 +10,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { getQueriesFromSet } from '@/app/actions/query-library';
-import { QuerySetDetailTabs } from '@/components/dashboard/library/QuerySetDetailTabs';
-import { ArrowLeft, Play, Calendar, Tag, FileText, Share2 } from 'lucide-react';
+import { QuerySetDetailContainer } from '@/components/dashboard/library/QuerySetDetailContainer';
+import { ArrowLeft, Play, Calendar, Tag, FileText } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
 
 export const metadata = {
   title: 'Query Set Details | AIQ',
@@ -33,6 +34,26 @@ export default async function QuerySetDetailPage({ params }: PageProps) {
   }
 
   const { querySet, queries } = result.data;
+
+  // Get user and organization info
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    notFound();
+  }
+
+  const { data: userOrg } = await supabase
+    .from('user_organizations')
+    .select('organization_id')
+    .eq('user_id', user.id)
+    .single();
+
+  if (!userOrg) {
+    notFound();
+  }
 
   return (
     <div className="space-y-6 p-6">
@@ -55,10 +76,6 @@ export default async function QuerySetDetailPage({ params }: PageProps) {
 
         {/* Actions */}
         <div className="flex gap-2">
-          <Button variant="outline">
-            <Share2 className="h-4 w-4 mr-2" />
-            Share
-          </Button>
           <Link href={`/dashboard/execute?setId=${querySet.id}`}>
             <Button>
               <Play className="h-4 w-4 mr-2" />
@@ -127,8 +144,14 @@ export default async function QuerySetDetailPage({ params }: PageProps) {
         </CardContent>
       </Card>
 
-      {/* Tabbed Interface */}
-      <QuerySetDetailTabs querySetId={querySet.id} queries={queries} />
+      {/* Tabbed Interface with Data Loading */}
+      <QuerySetDetailContainer
+        querySetId={querySet.id}
+        queries={queries}
+        organizationId={userOrg.organization_id}
+        userId={user.id}
+        querySetName={querySet.name}
+      />
     </div>
   );
 }

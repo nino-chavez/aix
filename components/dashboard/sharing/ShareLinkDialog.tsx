@@ -13,7 +13,6 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { Badge } from '@/components/ui/badge';
 import { Link2, Copy, Check, Eye, Play, FileDown, Lock, Calendar, Users, Hash } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -30,8 +29,8 @@ interface ShareLinkDialogProps {
 export function ShareLinkDialog({
   open,
   onOpenChange,
-  itemType,
-  itemId,
+  itemType: _itemType,
+  itemId: _itemId,
   itemName,
   onShareLinkCreated,
 }: ShareLinkDialogProps) {
