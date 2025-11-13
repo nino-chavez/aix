@@ -90,5 +90,7 @@ export async function cleanupTestData(testIds: {
  * Generate unique test identifier
  */
 export function generateTestId(prefix: string = 'test'): string {
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+  const timestamp = Date.now();
+  const random = Math.random().toString(36).substring(2, 10);
+  return `${prefix}-${timestamp}-${random}`;
 }

@@ -29,7 +29,11 @@ export interface TestOrgMember {
 export async function createTestUser(
   emailPrefix?: string
 ): Promise<TestUser> {
-  const email = `${emailPrefix || generateTestId('user')}@test.example.com`;
+  // Always make emails unique by appending timestamp and random string
+  const uniquePrefix = emailPrefix
+    ? `${emailPrefix}-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`
+    : generateTestId('user');
+  const email = `${uniquePrefix}@test.example.com`;
 
   const { data, error } = await serviceClient.auth.admin.createUser({
     email,
@@ -63,11 +67,15 @@ export async function createTestOrganization(
     userId = user.id;
   }
 
-  const { data, error } = await serviceClient
+  // Generate unique slug with timestamp to avoid collisions
+  const baseSlug = orgName.toLowerCase().replace(/\s+/g, '-');
+  const uniqueSlug = `${baseSlug}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+
+  const { data, error} = await serviceClient
     .from('organizations')
     .insert({
       name: orgName,
-      created_by: userId,
+      slug: uniqueSlug,
     })
     .select()
     .single();

@@ -3,8 +3,8 @@
 // Extend Jest timeout for database operations
 jest.setTimeout(30000);
 
-// Load environment variables
-require('dotenv').config({ path: '.env.local' });
+// Load test environment variables (remote Supabase)
+require('dotenv').config({ path: '.env.test' });
 
 // Verify required environment variables
 const requiredEnvVars = [
