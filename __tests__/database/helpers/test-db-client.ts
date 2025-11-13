@@ -26,33 +26,44 @@ export const serviceClient = createClient(supabaseUrl, supabaseServiceKey, {
 
 /**
  * Create a client for a specific user (enforces RLS)
+ * @param userIdOrEmail - Either the user ID or the email address of the user
  */
-export async function createUserClient(userId: string): Promise<SupabaseClient> {
-  // Get user's auth token from service client
-  const { data: { session }, error } = await serviceClient.auth.admin.generateLink({
-    type: 'magiclink',
-    email: `test-${userId}@example.com`,
-  });
+export async function createUserClient(userIdOrEmail: string): Promise<SupabaseClient> {
+  // Determine if we were passed an email or user ID
+  const isEmail = userIdOrEmail.includes('@');
 
-  if (error || !session) {
-    throw new Error(`Failed to create user session: ${error?.message}`);
+  let userEmail: string;
+
+  if (isEmail) {
+    userEmail = userIdOrEmail;
+  } else {
+    // Look up user's email from auth
+    const { data: userData, error: userError } = await serviceClient.auth.admin.getUserById(userIdOrEmail);
+
+    if (userError || !userData || !userData.user) {
+      throw new Error(`Failed to get user: ${userError?.message}`);
+    }
+
+    userEmail = userData.user.email!;
   }
 
-  // Create client with user's session
+  // Create a new client for this user
   const client = createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
     },
-    global: {
-      headers: {
-        Authorization: `Bearer ${session.access_token}`,
-      },
-    },
   });
 
-  // Set the session
-  await client.auth.setSession(session);
+  // Sign in with email and password (all test users use same password)
+  const { data: authData, error: signInError } = await client.auth.signInWithPassword({
+    email: userEmail,
+    password: 'test-password-123', // Standard test password from createTestUser
+  });
+
+  if (signInError || !authData.session) {
+    throw new Error(`Failed to sign in: ${signInError?.message}`);
+  }
 
   return client;
 }
