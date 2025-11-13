@@ -19,7 +19,9 @@
     "test:e2e:ui": "playwright test --ui",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
-    "seed:users": "psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f scripts/seed-users.sql"
+    "seed:users": "psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f scripts/seed-users.sql",
+    "cleanup:deleted": "npx tsx scripts/cleanup-deleted-records.ts",
+    "check:backups": "npx tsx scripts/check-backup-status.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.27.0",

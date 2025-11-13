@@ -1,0 +1,44 @@
+name: Database Backup Monitor
+
+on:
+  schedule:
+    # Run daily at 9 AM UTC (1 AM PST, 4 AM EST)
+    # Adjust cron schedule based on your timezone preference
+    - cron: '0 9 * * *'
+  workflow_dispatch: # Allow manual trigger from GitHub Actions UI
+
+jobs:
+  check-backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check backup status
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npm run check:backups
+
+      - name: Send notification on failure
+        if: failure()
+        run: |
+          echo "⚠️ Database backup check failed!"
+          echo "Please review the logs and verify Supabase backup status immediately."
+          echo "Dashboard: https://supabase.com/dashboard"
+          # TODO: Add Slack/email notification integration here if desired
+          # Example Slack webhook:
+          # curl -X POST -H 'Content-type: application/json' \
+          #   --data '{"text":"⚠️ AIQ Database Backup Check Failed"}' \
+          #   ${{ secrets.SLACK_WEBHOOK_URL }}
