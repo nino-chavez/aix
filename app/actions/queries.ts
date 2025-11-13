@@ -131,6 +131,23 @@ export async function executeQuery(
     // Require authentication
     const user = await requireAuth();
 
+    // Check rate limit for query execution
+    const { checkRateLimit, formatRateLimitError } = await import('@/lib/database/rate-limit');
+    try {
+      const rateLimitResult = await checkRateLimit(user.id, 'query_execution');
+
+      if (!rateLimitResult.allowed) {
+        const errorMessage = formatRateLimitError(rateLimitResult, 'query_execution');
+        return {
+          success: false,
+          error: errorMessage,
+        };
+      }
+    } catch (rateLimitError) {
+      console.error('Rate limit check error:', rateLimitError);
+      // Fail open - continue if rate limit check fails
+    }
+
     // Estimate cost before execution (rough estimate: 1000 input tokens + 500 output tokens per provider)
     const estimatedCostPerProvider = calculateCost({
       provider: 'claude', // Use Claude as baseline
@@ -366,6 +383,23 @@ export async function executeBatch(
   try {
     // Require authentication
     const user = await requireAuth();
+
+    // Check rate limit for query execution
+    const { checkRateLimit, formatRateLimitError } = await import('@/lib/database/rate-limit');
+    try {
+      const rateLimitResult = await checkRateLimit(user.id, 'query_execution');
+
+      if (!rateLimitResult.allowed) {
+        const errorMessage = formatRateLimitError(rateLimitResult, 'query_execution');
+        return {
+          success: false,
+          error: errorMessage,
+        };
+      }
+    } catch (rateLimitError) {
+      console.error('Rate limit check error:', rateLimitError);
+      // Fail open - continue if rate limit check fails
+    }
 
     // Estimate cost for batch (rough estimate per query)
     const estimatedCostPerQuery = calculateCost({

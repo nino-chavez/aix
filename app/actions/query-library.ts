@@ -450,7 +450,7 @@ export async function getQueriesFromSet(
 }
 
 /**
- * Delete a query set
+ * Delete a query set (soft delete)
  */
 export async function deleteQuerySet(
   querySetId: string
@@ -459,12 +459,15 @@ export async function deleteQuerySet(
     // Verify authentication - RLS will filter by org
     await getUserOrgContext();
 
-    const supabase = await createClient();
+    // Use soft delete instead of hard delete
+    const { softDelete } = await import('@/lib/database/soft-delete');
+    const deleted = await softDelete('query_sets', querySetId);
 
-    const { error } = await supabase.from('query_sets').delete().eq('id', querySetId);
-
-    if (error) {
-      throw new Error(error.message);
+    if (!deleted) {
+      return {
+        success: false,
+        error: 'Query set not found or already deleted',
+      };
     }
 
     return { success: true };

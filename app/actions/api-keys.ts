@@ -183,6 +183,23 @@ export async function saveApiKey(
       };
     }
 
+    // Check rate limit for API key creation
+    const { checkRateLimit, formatRateLimitError } = await import('@/lib/database/rate-limit');
+    try {
+      const rateLimitResult = await checkRateLimit(userId, 'api_key_creation');
+
+      if (!rateLimitResult.allowed) {
+        const errorMessage = formatRateLimitError(rateLimitResult, 'api_key_creation');
+        return {
+          success: false,
+          error: errorMessage,
+        };
+      }
+    } catch (rateLimitError) {
+      console.error('Rate limit check error:', rateLimitError);
+      // Fail open - continue if rate limit check fails
+    }
+
     // Validate API key format (basic check)
     if (!apiKey || apiKey.trim().length < 10) {
       return {
@@ -245,7 +262,7 @@ export async function saveApiKey(
 }
 
 /**
- * Delete an API key
+ * Delete an API key (soft delete)
  */
 export async function deleteApiKey(keyId: string): Promise<{
   success: boolean;
@@ -262,16 +279,31 @@ export async function deleteApiKey(keyId: string): Promise<{
       };
     }
 
+    // Verify the key belongs to the organization before soft deleting
     const supabase = await createClient();
-
-    const { error } = await supabase
+    const { data: key, error: checkError } = await supabase
       .from('api_keys')
-      .delete()
+      .select('id')
       .eq('id', keyId)
-      .eq('org_id', orgId);
+      .eq('org_id', orgId)
+      .single();
 
-    if (error) {
-      return { success: false, error: error.message };
+    if (checkError || !key) {
+      return {
+        success: false,
+        error: 'API key not found or access denied',
+      };
+    }
+
+    // Use soft delete instead of hard delete
+    const { softDelete } = await import('@/lib/database/soft-delete');
+    const deleted = await softDelete('api_keys', keyId);
+
+    if (!deleted) {
+      return {
+        success: false,
+        error: 'API key not found or already deleted',
+      };
     }
 
     revalidatePath('/dashboard/settings/api-keys');
