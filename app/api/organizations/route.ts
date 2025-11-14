@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { checkRateLimit, formatRateLimitError } from '@/lib/database/rate-limit';
 
 /**
  * POST /api/organizations
@@ -48,6 +49,62 @@ export async function POST(request: Request) {
     if (authError || !user) {
       console.error('Auth failed:', authError);
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    // Check rate limit BEFORE parsing request body
+    // Extract IP and user agent for tracking
+    const ipAddress = request.headers.get('x-forwarded-for')?.split(',')[0] ||
+                      request.headers.get('x-real-ip') ||
+                      'unknown';
+    const userAgent = request.headers.get('user-agent') || 'unknown';
+
+    try {
+      const rateLimitResult = await checkRateLimit(
+        user.id,
+        'org_creation',
+        ipAddress,
+        userAgent
+      );
+
+      if (!rateLimitResult.allowed) {
+        const errorMessage = formatRateLimitError(rateLimitResult, 'org_creation');
+        console.warn('Rate limit exceeded:', {
+          userId: user.id,
+          action: 'org_creation',
+          hourlyCount: rateLimitResult.currentHourlyCount,
+          dailyCount: rateLimitResult.currentDailyCount,
+          retryAfter: rateLimitResult.retryAfterSeconds,
+        });
+
+        return NextResponse.json(
+          {
+            error: errorMessage,
+            retryAfter: rateLimitResult.retryAfterSeconds,
+            currentHourlyCount: rateLimitResult.currentHourlyCount,
+            currentDailyCount: rateLimitResult.currentDailyCount,
+          },
+          {
+            status: 429,
+            headers: {
+              'Retry-After': rateLimitResult.retryAfterSeconds.toString(),
+              'X-RateLimit-Limit-Hourly': '3',
+              'X-RateLimit-Limit-Daily': '10',
+              'X-RateLimit-Remaining-Hourly': Math.max(0, 3 - rateLimitResult.currentHourlyCount).toString(),
+              'X-RateLimit-Remaining-Daily': Math.max(0, 10 - rateLimitResult.currentDailyCount).toString(),
+            }
+          }
+        );
+      }
+
+      console.log('Rate limit check passed:', {
+        userId: user.id,
+        hourlyCount: rateLimitResult.currentHourlyCount,
+        dailyCount: rateLimitResult.currentDailyCount,
+      });
+    } catch (rateLimitError) {
+      console.error('Rate limit check error:', rateLimitError);
+      // On rate limit check error, log but continue (fail open)
+      // This prevents rate limit system issues from blocking all org creation
     }
 
     // Parse request body
