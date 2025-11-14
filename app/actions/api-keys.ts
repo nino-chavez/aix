@@ -49,9 +49,11 @@ function getEncryptionKey(orgId: string): Buffer {
 }
 
 /**
- * Encrypt an API key
+ * Encrypt an API key and extract last 4 characters
+ * Returns both encrypted key and last 4 chars for storage
+ * SECURITY: Storing last 4 chars avoids decryption for display purposes
  */
-function encryptApiKey(plaintext: string, orgId: string): string {
+function encryptApiKey(plaintext: string, orgId: string): { encrypted: string; lastFour: string } {
   const key = getEncryptionKey(orgId);
   const iv = crypto.randomBytes(IV_LENGTH);
 
@@ -63,7 +65,15 @@ function encryptApiKey(plaintext: string, orgId: string): string {
   const authTag = cipher.getAuthTag();
 
   // Combine iv + authTag + encrypted as hex string
-  return iv.toString('hex') + authTag.toString('hex') + encrypted;
+  const encryptedKey = iv.toString('hex') + authTag.toString('hex') + encrypted;
+
+  // Extract last 4 characters for display (before encryption)
+  const lastFour = plaintext.length >= 4 ? plaintext.slice(-4) : plaintext;
+
+  return {
+    encrypted: encryptedKey,
+    lastFour,
+  };
 }
 
 /**
@@ -101,6 +111,7 @@ function maskApiKey(apiKey: string): string {
 
 /**
  * Get all API keys for the current organization
+ * SECURITY: Uses stored last_four_chars to avoid decrypting keys for display
  */
 export async function getApiKeys(): Promise<{
   success: boolean;
@@ -113,7 +124,7 @@ export async function getApiKeys(): Promise<{
 
     const { data, error } = await supabase
       .from('api_keys')
-      .select('id, org_id, provider, key_name, is_active, created_at, created_by, last_used_at, encrypted_key')
+      .select('id, org_id, provider, key_name, is_active, created_at, created_by, last_used_at, last_four_chars')
       .eq('org_id', orgId)
       .order('created_at', { ascending: false });
 
@@ -121,36 +132,19 @@ export async function getApiKeys(): Promise<{
       return { success: false, error: error.message };
     }
 
-    // Decrypt keys and mask them for display
-    const maskedKeys = (data || []).map((key) => {
-      try {
-        const decryptedKey = decryptApiKey(key.encrypted_key, orgId);
-        return {
-          id: key.id,
-          org_id: key.org_id,
-          provider: key.provider as Provider,
-          key_name: key.key_name,
-          is_active: key.is_active,
-          created_at: key.created_at,
-          created_by: key.created_by,
-          last_used_at: key.last_used_at,
-          masked_key: maskApiKey(decryptedKey),
-        };
-      } catch {
-        // If decryption fails, still show the key exists
-        return {
-          id: key.id,
-          org_id: key.org_id,
-          provider: key.provider as Provider,
-          key_name: key.key_name,
-          is_active: key.is_active,
-          created_at: key.created_at,
-          created_by: key.created_by,
-          last_used_at: key.last_used_at,
-          masked_key: '••••[error]',
-        };
-      }
-    });
+    // Build masked keys using stored last_four_chars (no decryption needed)
+    const maskedKeys = (data || []).map((key) => ({
+      id: key.id,
+      org_id: key.org_id,
+      provider: key.provider as Provider,
+      key_name: key.key_name,
+      is_active: key.is_active,
+      created_at: key.created_at,
+      created_by: key.created_by,
+      last_used_at: key.last_used_at,
+      // Use stored last 4 chars, no decryption required
+      masked_key: key.last_four_chars ? `••••••${key.last_four_chars}` : '••••••••',
+    }));
 
     return { success: true, data: maskedKeys };
   } catch (error) {
@@ -210,8 +204,8 @@ export async function saveApiKey(
 
     const supabase = await createClient();
 
-    // Encrypt the API key
-    const encryptedKey = encryptApiKey(apiKey.trim(), orgId);
+    // Encrypt the API key and extract last 4 chars
+    const { encrypted: encryptedKey, lastFour } = encryptApiKey(apiKey.trim(), orgId);
 
     // Check if key already exists for this provider
     const { data: existingKey } = await supabase
@@ -229,6 +223,7 @@ export async function saveApiKey(
         .update({
           encrypted_key: encryptedKey,
           key_name: keyName || null,
+          last_four_chars: lastFour,
         })
         .eq('id', existingKey.id);
 
@@ -242,6 +237,7 @@ export async function saveApiKey(
         provider,
         encrypted_key: encryptedKey,
         key_name: keyName || null,
+        last_four_chars: lastFour,
         is_active: true,
         created_by: userId,
       });

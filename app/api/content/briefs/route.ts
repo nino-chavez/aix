@@ -16,10 +16,29 @@ import type { GenerateContentBriefsInput } from '@/types/content-brief';
  */
 export async function POST(request: NextRequest) {
   try {
+    // SECURITY: Authenticate user and get organization context
+    const { getUserOrgContext } = await import('@/lib/auth/get-user-org');
+    const { orgId, role } = await getUserOrgContext();
+
+    // SECURITY: Require editor or admin role
+    if (role !== 'admin' && role !== 'editor') {
+      return NextResponse.json(
+        { error: 'Insufficient permissions. This operation requires editor or admin role.' },
+        { status: 403 }
+      );
+    }
+
     const body = (await request.json()) as GenerateContentBriefsInput;
 
-    // Validate input
-    const validation = validateGenerateContentBriefsInput(body);
+    // SECURITY: Override organizationId with authenticated user's org
+    // This prevents users from generating briefs for other organizations
+    const validatedInput: GenerateContentBriefsInput = {
+      ...body,
+      organizationId: orgId,  // Use authenticated org, ignore request body
+    };
+
+    // Validate other input fields
+    const validation = validateGenerateContentBriefsInput(validatedInput);
     if (!validation.valid) {
       return NextResponse.json(
         { error: 'Validation failed', details: validation.errors },
@@ -27,8 +46,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Generate briefs
-    const briefs = await generateContentBriefs(body);
+    // Generate briefs with validated input
+    const briefs = await generateContentBriefs(validatedInput);
 
     return NextResponse.json({
       success: true,
@@ -37,6 +56,15 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('Failed to generate content briefs:', error);
+
+    // Handle authentication errors
+    if (error instanceof Error && error.message.includes('Authentication required')) {
+      return NextResponse.json(
+        { error: 'Unauthorized. Please sign in to access this resource.' },
+        { status: 401 }
+      );
+    }
+
     return NextResponse.json(
       {
         error: 'Failed to generate content briefs',

@@ -36,6 +36,34 @@ export async function GET(
 ) {
   const { queryId } = await params;
 
+  // SECURITY: Authenticate user and get organization context
+  let orgId: string;
+  let userId: string;
+  try {
+    const { getUserOrgContext } = await import('@/lib/auth/get-user-org');
+    const context = await getUserOrgContext();
+    orgId = context.orgId;
+    userId = context.userId;
+  } catch (error) {
+    return new Response('Unauthorized. Please sign in to access this resource.', {
+      status: 401
+    });
+  }
+
+  // SECURITY: Rate limiting for SSE connections
+  try {
+    const { checkRateLimit, formatRateLimitError } = await import('@/lib/database/rate-limit');
+    const rateLimitResult = await checkRateLimit(userId, 'sse_connection');
+
+    if (!rateLimitResult.allowed) {
+      const errorMessage = formatRateLimitError(rateLimitResult, 'sse_connection');
+      return new Response(errorMessage, { status: 429 });
+    }
+  } catch (rateLimitError) {
+    console.error('Rate limit check error:', rateLimitError);
+    // Fail open - continue if rate limit check fails
+  }
+
   // Validate queryId format
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!uuidRegex.test(queryId)) {
@@ -68,6 +96,7 @@ export async function GET(
 
       // Fetch initial query status
       try {
+        // SECURITY: Filter by org_id to prevent cross-tenant access
         const { data: query, error } = await supabase
           .from('llm_queries')
           .select(`
@@ -83,14 +112,15 @@ export async function GET(
             )
           `)
           .eq('id', queryId)
+          .eq('org_id', orgId)
           .single();
 
         if (error || !query) {
           const errorEvent: QueryStatusEvent = {
             queryId,
             status: QueryStatus.FAILED,
-            message: 'Query not found',
-            error: error?.message || 'Query not found',
+            message: 'Query not found or access denied',
+            error: error?.message || 'Query not found or access denied',
           };
           const data = `data: ${JSON.stringify(errorEvent)}\n\n`;
           controller.enqueue(encoder.encode(data));
@@ -127,6 +157,7 @@ export async function GET(
           },
           async () => {
             // Fetch full query with responses on update
+            // SECURITY: Filter by org_id
             const { data: query } = await supabase
               .from('llm_queries')
               .select(`
@@ -142,6 +173,7 @@ export async function GET(
                 )
               `)
               .eq('id', queryId)
+              .eq('org_id', orgId)
               .single();
 
             if (query) {
@@ -164,6 +196,7 @@ export async function GET(
           },
           async () => {
             // Fetch full query with responses on response update
+            // SECURITY: Filter by org_id
             const { data: query } = await supabase
               .from('llm_queries')
               .select(`
@@ -179,6 +212,7 @@ export async function GET(
                 )
               `)
               .eq('id', queryId)
+              .eq('org_id', orgId)
               .single();
 
             if (query) {

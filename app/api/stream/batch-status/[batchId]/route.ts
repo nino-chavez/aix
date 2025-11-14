@@ -47,6 +47,34 @@ export async function GET(
 ) {
   const { batchId } = await params;
 
+  // SECURITY: Authenticate user and get organization context
+  let orgId: string;
+  let userId: string;
+  try {
+    const { getUserOrgContext } = await import('@/lib/auth/get-user-org');
+    const context = await getUserOrgContext();
+    orgId = context.orgId;
+    userId = context.userId;
+  } catch (error) {
+    return new Response('Unauthorized. Please sign in to access this resource.', {
+      status: 401
+    });
+  }
+
+  // SECURITY: Rate limiting for SSE connections
+  try {
+    const { checkRateLimit, formatRateLimitError } = await import('@/lib/database/rate-limit');
+    const rateLimitResult = await checkRateLimit(userId, 'sse_connection');
+
+    if (!rateLimitResult.allowed) {
+      const errorMessage = formatRateLimitError(rateLimitResult, 'sse_connection');
+      return new Response(errorMessage, { status: 429 });
+    }
+  } catch (rateLimitError) {
+    console.error('Rate limit check error:', rateLimitError);
+    // Fail open - continue if rate limit check fails
+  }
+
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
@@ -77,6 +105,7 @@ export async function GET(
       const sendBatchUpdate = async () => {
         try {
           // Fetch all queries in batch
+          // SECURITY: Filter by org_id to prevent cross-tenant access
           const { data: queries, error } = await supabase
             .from('llm_queries')
             .select(`
@@ -91,7 +120,8 @@ export async function GET(
                 tokens_used
               )
             `)
-            .in('id', queryIds);
+            .in('id', queryIds)
+            .eq('org_id', orgId);
 
           if (error) {
             console.error('Error fetching batch queries:', error);
