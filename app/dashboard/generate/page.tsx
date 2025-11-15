@@ -8,11 +8,11 @@ export const dynamic = 'force-dynamic';
 
 import { Suspense } from 'react';
 import dynamicImport from 'next/dynamic';
-import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
 
-// Dynamically import client component to avoid initialization order issues
-// This helps prevent "Cannot access before initialization" errors in production builds
+// Dynamically import ALL client components to avoid initialization order issues
+// This prevents "Cannot access before initialization" errors in production builds
 // Fixed: Changed from incorrect 'nextDynamic' to 'dynamicImport' to avoid naming conflict
+// Also dynamically importing BrandContextIndicator to prevent Server/Client Component conflicts
 const GeneratePageContent = dynamicImport(
   () => import('@/components/dashboard/generate/GeneratePageContent'),
   { 
@@ -28,6 +28,13 @@ const GeneratePageContent = dynamicImport(
   }
 );
 
+const BrandContextIndicator = dynamicImport(
+  () => import('@/components/navigation/BrandContextIndicator').then(mod => ({ default: mod.BrandContextIndicator })),
+  {
+    ssr: true,
+  }
+);
+
 export const metadata = {
   title: 'Generate Queries | AIQ',
   description: 'AI-powered generation of realistic consumer queries for testing',
@@ -36,7 +43,7 @@ export const metadata = {
 export default async function GenerateQueriesPage() {
   return (
     <div className="space-y-6 p-6">
-      {/* Brand Context Indicator */}
+      {/* Brand Context Indicator - Dynamically imported to avoid initialization order issues */}
       <BrandContextIndicator showDismiss />
 
       {/* Header */}
