@@ -122,7 +122,8 @@ export function QueryGeneratorForm() {
     setIsLoadingPreview(true);
     try {
       const result = await generateQueries({
-        industry: customIndustry || industry || 'general',
+        // If URL is provided, let it auto-detect industry. Otherwise use selected industry or 'general'
+        industry: url ? '' : (customIndustry || industry || 'general'),
         focus: focus || undefined,
         personas: selectedPersonas.length > 0 ? selectedPersonas : undefined,
         journeyStages: selectedStages.length > 0 ? selectedStages : undefined,
