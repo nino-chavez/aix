@@ -209,4 +209,3 @@ function GeneratePageContent() {
 }
 
 export default GeneratePageContent;
-export { GeneratePageContent };

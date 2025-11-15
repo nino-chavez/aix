@@ -7,15 +7,16 @@
 export const dynamic = 'force-dynamic';
 
 import { Suspense } from 'react';
-import nextDynamic from 'next/dynamic';
+import dynamicImport from 'next/dynamic';
 import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
 
 // Dynamically import client component to avoid initialization order issues
 // This helps prevent "Cannot access before initialization" errors in production builds
-const GeneratePageContent = nextDynamic(
+// Using ssr: false since this is a client component with hooks
+const GeneratePageContent = dynamicImport(
   () => import('@/components/dashboard/generate/GeneratePageContent'),
   { 
-    ssr: true,
+    ssr: false,
     loading: () => (
       <div className="bg-white/[0.03] border border-white/10 rounded-xl p-8 backdrop-blur-sm">
         <div className="animate-pulse space-y-4">
