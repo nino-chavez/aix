@@ -35,6 +35,7 @@ import { CostEstimate } from '@/components/execute/CostEstimate';
 import { SearchPersonaSelector } from '@/components/execute/SearchPersonaSelector';
 import { WebSearchConfigPanel, type WebSearchConfig } from '@/components/execute/WebSearchConfigPanel';
 import { InlineCostCalculator } from './InlineCostCalculator';
+import { ProviderSelector } from './ProviderSelector';
 import { StickyExecuteButton } from './StickyExecuteButton';
 import { QueryWizard } from './QueryWizard';
 import { inferSearchPersonaFromSet } from '@/lib/utils/persona-mapping';
@@ -694,50 +695,35 @@ export function QueryExecutionForm({
         </CardContent>
       </Card>
 
-      {/* Provider Selection */}
-      <Card>
-        <CardHeader>
-          <CardTitle>LLM Providers</CardTitle>
-          <CardDescription className="text-sm text-gray-300">Select which providers to query (at least one required)</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {configuredProviders.map((provider) => (
-              <Badge
-                key={provider}
-                variant={selectedProviders.includes(provider) ? 'default' : 'outline'}
-                className="cursor-pointer"
-                onClick={() => handleProviderToggle(provider)}
-              >
-                {PROVIDER_LABELS[provider]}
-                {selectedProviders.includes(provider) && ' ✓'}
-              </Badge>
-            ))}
-          </div>
+      {/* Unified Provider Selector */}
+      <ProviderSelector
+        configuredProviders={configuredProviders}
+        selectedProviders={selectedProviders}
+        onToggleProvider={handleProviderToggle}
+        disabled={isExecuting}
+      />
 
-          {/* Inline Cost Calculator */}
-          {mode === 'single' && queryText && selectedProviders.length > 0 && (
-            <InlineCostCalculator
-              queryText={queryText}
-              providers={selectedProviders}
-              webSearchConfig={webSearchConfig}
-              expectedOutputLength={expectedOutputLength}
-              queryCount={1}
-            />
-          )}
+      {/* Inline Cost Calculator */}
+      {mode === 'single' && queryText && selectedProviders.length > 0 && (
+        <InlineCostCalculator
+          queryText={queryText}
+          providers={selectedProviders}
+          webSearchConfig={webSearchConfig}
+          expectedOutputLength={expectedOutputLength}
+          queryCount={1}
+        />
+      )}
 
-          {/* Batch Cost Calculator */}
-          {mode === 'batch' && batchQueries.trim() && selectedProviders.length > 0 && (
-            <InlineCostCalculator
-              queryText={batchQueries.split('\n').filter(q => q.trim())[0] || ''}
-              providers={selectedProviders}
-              webSearchConfig={webSearchConfig}
-              expectedOutputLength={expectedOutputLength}
-              queryCount={batchQueries.split('\n').filter(q => q.trim()).length}
-            />
-          )}
-        </CardContent>
-      </Card>
+      {/* Batch Cost Calculator */}
+      {mode === 'batch' && batchQueries.trim() && selectedProviders.length > 0 && (
+        <InlineCostCalculator
+          queryText={batchQueries.split('\n').filter(q => q.trim())[0] || ''}
+          providers={selectedProviders}
+          webSearchConfig={webSearchConfig}
+          expectedOutputLength={expectedOutputLength}
+          queryCount={batchQueries.split('\n').filter(q => q.trim()).length}
+        />
+      )}
 
       {/* Phase 4: Query Generation Mode Selection */}
       <QueryModeSelector

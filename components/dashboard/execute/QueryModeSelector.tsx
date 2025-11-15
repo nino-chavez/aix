@@ -141,9 +141,9 @@ export function QueryModeSelector({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-semibold text-white">Query Generation Mode</h3>
-          <p className="text-sm text-white/60">
-            Choose how your queries are validated and executed
+          <h3 className="text-lg font-semibold text-white">Query Validation Mode</h3>
+          <p className="text-sm text-gray-300">
+            Control how queries are validated and processed before execution
           </p>
         </div>
         <Dialog open={showDetails} onOpenChange={setShowDetails}>

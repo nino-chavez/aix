@@ -8,9 +8,9 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { Settings, FileText, List, FileText as FileTextIcon } from 'lucide-react';
 import { InlineCostCalculator } from './InlineCostCalculator';
+import { ProviderSelector } from './ProviderSelector';
 import { TemplateSelector } from '@/components/execute/TemplateSelector';
 import {
   Dialog,
@@ -194,63 +194,52 @@ export function WizardStep1({
         </CardContent>
       </Card>
 
-      {/* Provider Selection with Inline Cost */}
-      <Card>
-        <CardHeader>
-          <CardTitle>LLM Providers</CardTitle>
-          <CardDescription className="text-sm text-gray-300">
-            Select which providers to query (at least one required)
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {configuredProviders.map((provider) => (
-              <Badge
-                key={provider}
-                variant={selectedProviders.includes(provider) ? 'default' : 'outline'}
-                className="cursor-pointer"
-                onClick={() => !disabled && handleProviderToggle(provider)}
-              >
-                {PROVIDER_LABELS[provider]}
-                {selectedProviders.includes(provider) && ' ✓'}
-              </Badge>
-            ))}
-          </div>
+      {/* Unified Provider Selector */}
+      <ProviderSelector
+        configuredProviders={configuredProviders}
+        selectedProviders={selectedProviders}
+        onToggleProvider={handleProviderToggle}
+        disabled={disabled || isExecuting}
+      />
 
-          {/* Inline Cost Calculator */}
-          {mode === 'single' && queryText && selectedProviders.length > 0 && (
-            <InlineCostCalculator
-              queryText={queryText}
-              providers={selectedProviders}
-              webSearchConfig={webSearchConfig}
-              expectedOutputLength={expectedOutputLength}
-              queryCount={1}
-            />
-          )}
+      {/* Inline Cost Calculator - shown below provider selector */}
+      <div className="space-y-4">
 
-          {mode === 'batch' && batchQueries.trim() && selectedProviders.length > 0 && (
-            <InlineCostCalculator
-              queryText={batchQueries.split('\n').filter(q => q.trim())[0] || ''}
-              providers={selectedProviders}
-              webSearchConfig={webSearchConfig}
-              expectedOutputLength={expectedOutputLength}
-              queryCount={batchQueries.split('\n').filter(q => q.trim()).length}
-            />
-          )}
-        </CardContent>
-      </Card>
+        {mode === 'single' && queryText && selectedProviders.length > 0 && (
+          <InlineCostCalculator
+            queryText={queryText}
+            providers={selectedProviders}
+            webSearchConfig={webSearchConfig}
+            expectedOutputLength={expectedOutputLength}
+            queryCount={1}
+          />
+        )}
+
+        {mode === 'batch' && batchQueries.trim() && selectedProviders.length > 0 && (
+          <InlineCostCalculator
+            queryText={batchQueries.split('\n').filter(q => q.trim())[0] || ''}
+            providers={selectedProviders}
+            webSearchConfig={webSearchConfig}
+            expectedOutputLength={expectedOutputLength}
+            queryCount={batchQueries.split('\n').filter(q => q.trim()).length}
+          />
+        )}
+      </div>
 
       {/* Advanced Settings Button */}
-      <div className="flex items-center justify-center">
+      <div className="flex items-center justify-center pt-2">
         <Button
           variant="ghost"
           onClick={onShowAdvanced}
           disabled={isExecuting || disabled}
-          className="text-gray-300 hover:text-white"
+          className="text-gray-400 hover:text-white text-sm"
         >
           <Settings className="h-4 w-4 mr-2" />
-          Advanced Settings (persona, mode, web search)
+          Advanced Options
         </Button>
+        <span className="text-xs text-gray-500 ml-2">
+          (Query validation mode, search persona, web search)
+        </span>
       </div>
     </div>
   );

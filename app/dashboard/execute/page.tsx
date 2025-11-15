@@ -9,8 +9,6 @@ export const dynamic = 'force-dynamic';
 import { QueryExecutionForm } from '@/components/dashboard/execute/QueryExecutionForm';
 import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
 import { validateApiKeys } from '@/app/actions/queries';
-import { Badge } from '@/components/ui/badge';
-import { CheckCircle2, AlertCircle } from 'lucide-react';
 
 export const metadata = {
   title: 'Execute Query | AIQ',
@@ -44,28 +42,6 @@ export default async function ExecuteQueryPage({ searchParams }: PageProps) {
         </p>
       </div>
 
-      {/* API Key Status - Compact Indicator */}
-      {apiKeyResult.success && apiKeyResult.data && (
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-sm text-gray-300">API Keys:</span>
-          {apiKeyResult.data.configured.map((provider) => (
-            <Badge key={provider} variant="outline" className="bg-green-500/20 border-green-500/50 text-green-400">
-              <CheckCircle2 className="h-3 w-3 mr-1" />
-              {provider === 'claude' ? 'Claude' : provider === 'gemini' ? 'Gemini' : provider === 'gpt4' ? 'GPT-4' : 'Perplexity'}
-            </Badge>
-          ))}
-          {apiKeyResult.data.missing.length > 0 && (
-            <>
-              {apiKeyResult.data.missing.map((provider) => (
-                <Badge key={provider} variant="outline" className="bg-yellow-500/20 border-yellow-500/50 text-yellow-400">
-                  <AlertCircle className="h-3 w-3 mr-1" />
-                  {provider === 'claude' ? 'Claude' : provider === 'gemini' ? 'Gemini' : provider === 'gpt4' ? 'GPT-4' : 'Perplexity'}
-                </Badge>
-              ))}
-            </>
-          )}
-        </div>
-      )}
 
       {/* Query Execution Form */}
       {apiKeyResult.success && apiKeyResult.data && apiKeyResult.data.configured.length > 0 ? (
@@ -100,32 +76,6 @@ PERPLEXITY_API_KEY=pplx-...`}
         </div>
       )}
 
-      {/* Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6 backdrop-blur-sm">
-          <h3 className="text-sm font-semibold text-white mb-3">Query Types</h3>
-          <p className="text-xs text-white/60">
-            Problem-focused queries work best for citation analysis. Focus on user problems,
-            solutions, and decision-making queries.
-          </p>
-        </div>
-
-        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6 backdrop-blur-sm">
-          <h3 className="text-sm font-semibold text-white mb-3">Batch Execution</h3>
-          <p className="text-xs text-white/60">
-            Run multiple queries at once to build comprehensive datasets. Results are
-            automatically saved to the database.
-          </p>
-        </div>
-
-        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6 backdrop-blur-sm">
-          <h3 className="text-sm font-semibold text-white mb-3">Cost Estimation</h3>
-          <p className="text-xs text-white/60">
-            Typical cost per query: $0.01-0.05 depending on provider and response length. Batch
-            queries are executed in parallel for speed.
-          </p>
-        </div>
-      </div>
     </div>
   );
 }

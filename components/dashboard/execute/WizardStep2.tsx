@@ -57,9 +57,9 @@ export function WizardStep2({
       {/* Advanced Settings Sections */}
       <Card>
         <CardHeader>
-          <CardTitle>Query Generation Mode</CardTitle>
+          <CardTitle>Query Validation Mode</CardTitle>
           <CardDescription className="text-sm text-gray-300">
-            Choose how your queries are validated and executed
+            Choose how queries are validated before execution. Default mode works for most use cases.
           </CardDescription>
         </CardHeader>
         <CardContent>
