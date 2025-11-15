@@ -28,70 +28,143 @@ export function BrandProvider({ children, initialBrands = [], initialGroups = []
   const [selectedBrand, setSelectedBrandState] = useState<Brand | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const supabase = createClient();
+  // Lazy-load Supabase client only when needed and only in browser
+  const getSupabaseClient = React.useCallback(() => {
+    if (typeof window === 'undefined') {
+      throw new Error('Supabase client can only be created in browser environment');
+    }
+    return createClient();
+  }, []);
 
   // Load brands from database
   const loadBrands = useCallback(async () => {
     try {
       setIsLoading(true);
 
+      // Check if we're in a browser environment
+      if (typeof window === 'undefined') {
+        return initialBrands;
+      }
+
       // Check cache first
-      const cachedData = localStorage.getItem(BRAND_CACHE_KEY);
-      if (cachedData) {
-        const { brands: cachedBrands, timestamp } = JSON.parse(cachedData);
-        if (Date.now() - timestamp < CACHE_DURATION) {
-          setBrands(cachedBrands);
-          return cachedBrands;
+      try {
+        const cachedData = localStorage.getItem(BRAND_CACHE_KEY);
+        if (cachedData) {
+          const { brands: cachedBrands, timestamp } = JSON.parse(cachedData);
+          if (Date.now() - timestamp < CACHE_DURATION) {
+            setBrands(cachedBrands);
+            return cachedBrands;
+          }
         }
+      } catch (cacheError) {
+        // Ignore cache errors
+        console.warn('Cache read error:', cacheError);
+      }
+
+      // Get Supabase client (lazy-loaded)
+      const supabase = getSupabaseClient();
+
+      // Check authentication first
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        console.warn('No session found, skipping brand load');
+        return [];
       }
 
       // Fetch from database
+      // RLS policies will automatically filter by org_id
       const { data: brandsData, error: brandsError } = await supabase
         .from('brand_definitions')
         .select('*')
         .eq('is_active', true)
         .order('brand_name', { ascending: true });
 
-      if (brandsError) throw brandsError;
+      if (brandsError) {
+        // Log detailed error for debugging
+        console.error('Error loading brands:', {
+          message: brandsError.message,
+          details: brandsError.details,
+          hint: brandsError.hint,
+          code: brandsError.code,
+        });
+        throw brandsError;
+      }
 
       const fetchedBrands = brandsData || [];
       setBrands(fetchedBrands);
 
       // Update cache
-      localStorage.setItem(BRAND_CACHE_KEY, JSON.stringify({
-        brands: fetchedBrands,
-        timestamp: Date.now(),
-      }));
+      try {
+        localStorage.setItem(BRAND_CACHE_KEY, JSON.stringify({
+          brands: fetchedBrands,
+          timestamp: Date.now(),
+        }));
+      } catch (cacheError) {
+        // Ignore cache write errors
+        console.warn('Cache write error:', cacheError);
+      }
 
       return fetchedBrands;
     } catch (error) {
       console.error('Error loading brands:', error);
+      // Return empty array on error to prevent breaking the UI
       return [];
     } finally {
       setIsLoading(false);
     }
-  }, [supabase]);
+  }, [getSupabaseClient, initialBrands]);
 
   // Load groups from database
   const loadGroups = useCallback(async () => {
     try {
+      // Check if we're in a browser environment
+      if (typeof window === 'undefined') {
+        return;
+      }
+
+      // Get Supabase client (lazy-loaded)
+      const supabase = getSupabaseClient();
+
+      // Check authentication first
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        console.warn('No session found, skipping brand groups load');
+        return;
+      }
+
       const { data: groupsData, error: groupsError } = await supabase
         .from('brand_groups')
         .select('*')
         .order('name', { ascending: true });
 
-      if (groupsError) throw groupsError;
+      if (groupsError) {
+        console.error('Error loading brand groups:', {
+          message: groupsError.message,
+          details: groupsError.details,
+          hint: groupsError.hint,
+          code: groupsError.code,
+        });
+        throw groupsError;
+      }
 
       setGroups(groupsData || []);
     } catch (error) {
       console.error('Error loading brand groups:', error);
+      // Don't throw - allow UI to continue without groups
     }
-  }, [supabase]);
+  }, [getSupabaseClient]);
 
   // Refresh brands (clear cache and reload)
   const refreshBrands = useCallback(async () => {
-    localStorage.removeItem(BRAND_CACHE_KEY);
-    await Promise.all([loadBrands(), loadGroups()]);
+    if (typeof window === 'undefined') {
+      return;
+    }
+    try {
+      localStorage.removeItem(BRAND_CACHE_KEY);
+      await Promise.all([loadBrands(), loadGroups()]);
+    } catch (error) {
+      console.error('Error refreshing brands:', error);
+    }
   }, [loadBrands, loadGroups]);
 
   // Set selected brand and persist to localStorage + URL
@@ -127,22 +200,31 @@ export function BrandProvider({ children, initialBrands = [], initialGroups = []
 
   // Initialize: Load brands and restore selected brand
   useEffect(() => {
+    // Only run in browser
+    if (typeof window === 'undefined') {
+      return;
+    }
+
     const initialize = async () => {
-      // Load brands and groups
-      const loadedBrands = await loadBrands();
-      await loadGroups();
+      try {
+        // Load brands and groups
+        const loadedBrands = await loadBrands();
+        await loadGroups();
 
-      // Restore selected brand from URL or localStorage
-      const urlParams = new URLSearchParams(window.location.search);
-      const urlBrandId = urlParams.get('brand');
-      const storedBrandId = localStorage.getItem(SELECTED_BRAND_KEY);
-      const brandIdToRestore = urlBrandId || storedBrandId;
+        // Restore selected brand from URL or localStorage
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlBrandId = urlParams.get('brand');
+        const storedBrandId = localStorage.getItem(SELECTED_BRAND_KEY);
+        const brandIdToRestore = urlBrandId || storedBrandId;
 
-      if (brandIdToRestore && loadedBrands.length > 0) {
-        const brandToSelect = loadedBrands.find(b => b.id === brandIdToRestore);
-        if (brandToSelect) {
-          setSelectedBrandState(brandToSelect);
+        if (brandIdToRestore && loadedBrands.length > 0) {
+          const brandToSelect = loadedBrands.find(b => b.id === brandIdToRestore);
+          if (brandToSelect) {
+            setSelectedBrandState(brandToSelect);
+          }
         }
+      } catch (error) {
+        console.error('Error initializing brand context:', error);
       }
     };
 
