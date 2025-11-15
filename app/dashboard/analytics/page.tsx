@@ -544,6 +544,5 @@ export default async function AnalyticsPage({
           </div>
         </div>
       </div>
-    </>
   );
 }
