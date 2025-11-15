@@ -63,7 +63,7 @@ export default async function ExecuteQueryPage({ searchParams }: PageProps) {
                 </Badge>
               ))}
             </>
-          ))}
+          )}
         </div>
       )}
 
