@@ -24,7 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import { X } from 'lucide-react';
 import { createBrandAlertAction, updateBrandAlertAction } from '@/app/actions/brand-alerts';
 import type { BrandAlert } from '@/lib/services/brand-alert-service';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 
 const CHECK_FREQUENCIES = [
   { value: '15 minutes', label: 'Every 15 minutes' },

@@ -8,7 +8,7 @@
 import { useState, useMemo } from 'react';
 import { PromptLibrarySearch } from './PromptLibrarySearch';
 import { PromptLibraryFilters, type PromptFilters } from './PromptLibraryFilters';
-import { BulkSelectionProvider, useBulkSelection } from '@/contexts/BulkSelectionContext';
+import { BulkSelectionProvider, useBulkSelection } from '@/lib/context/BulkSelectionContext';
 import { BulkSelectionToolbar } from '@/components/dashboard/BulkSelectionToolbar';
 import { BulkDeleteConfirmDialog } from '@/components/dashboard/BulkDeleteConfirmDialog';
 import { BulkTagDialog } from '@/components/dashboard/BulkTagDialog';

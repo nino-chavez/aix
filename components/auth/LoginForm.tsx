@@ -157,13 +157,7 @@ export function LoginForm() {
       </Button>
 
       <p className="mt-6 text-center text-sm text-white/60">
-        Don&apos;t have an account?{' '}
-        <Link
-          href="/signup"
-          className="text-white hover:text-white/90 font-medium"
-        >
-          Sign up
-        </Link>
+        Access is invite-only. Contact your consultant for access.
       </p>
     </div>
   );

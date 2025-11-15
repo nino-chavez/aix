@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search, X } from 'lucide-react';
 import { getQuerySets, type QuerySet } from '@/app/actions/query-library';
-import { useDebounce } from '@/hooks/useDebounce';
+import { useDebounce } from '@/lib/hooks/useDebounce';
 
 interface QueryLibrarySearchProps {
   onResultsChange: (results: QuerySet[] | null) => void;

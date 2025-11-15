@@ -43,7 +43,7 @@ import {
   getAlertStatisticsAction,
 } from '@/app/actions/brand-alerts';
 import type { BrandAlert } from '@/lib/services/brand-alert-service';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 
 interface BrandAlertsListProps {
   organizationId: string;

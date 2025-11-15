@@ -27,7 +27,7 @@ import {
   type QueryTemplate,
 } from '@/lib/services/template-service';
 import { renderTemplate } from '@/lib/utils/template-renderer';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 
 interface TemplateSelectorProps {
   onSelectTemplate: (query: string) => void;

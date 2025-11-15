@@ -50,7 +50,7 @@ import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import { LLMProvider } from '@/lib/api/llm-client-base';
 import { exportQueryDetails, verifyCitation } from '@/app/actions/analytics';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 import { ShareQueryDialog } from './ShareQueryDialog';
 import { ReportGeneratorDialog } from '../reports/ReportGeneratorDialog';
 import { CitationQualityBadge } from '@/components/citations/CitationQualityBadge';

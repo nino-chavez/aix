@@ -22,7 +22,7 @@ import {
   ANALYTICS_PERIOD_OPTIONS,
   type AnalyticsPeriodKey,
 } from '@/lib/analytics/periods';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 
 interface AnalyticsExportButtonProps {
   periodKey: AnalyticsPeriodKey;

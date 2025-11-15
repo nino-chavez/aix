@@ -7,7 +7,7 @@
 
 import { ReactNode } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
-import { useBulkSelection } from '@/contexts/BulkSelectionContext';
+import { useBulkSelection } from '@/lib/context/BulkSelectionContext';
 import { cn } from '@/lib/utils';
 
 interface SelectableCardProps {

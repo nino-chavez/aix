@@ -11,7 +11,7 @@ import { ScheduleCard } from './ScheduleCard';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Loader2, Calendar } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 
 export function ScheduledQueriesList() {
   const { toast } = useToast();

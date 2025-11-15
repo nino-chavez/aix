@@ -25,7 +25,7 @@ import {
 import { MoreVertical, FileText, CheckCircle, X } from 'lucide-react';
 import type { ContentOpportunity } from '@/lib/services/content-opportunity-service';
 import { updateOpportunity, createOpportunityBrief } from '@/app/actions/content-opportunities';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
