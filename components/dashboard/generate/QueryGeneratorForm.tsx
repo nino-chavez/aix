@@ -171,14 +171,19 @@ export function QueryGeneratorForm() {
     loadTemplates();
   }, []);
 
-  // Keyboard shortcuts
+  // Keyboard shortcuts - Note: handleGenerate and handleSave are defined later in the component
+  // We use them directly without adding to dependencies to avoid circular reference
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Cmd+Enter or Ctrl+Enter to generate
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
         if (!isGenerating && (url || industry || customIndustry)) {
-          handleGenerate();
+          // Trigger generation - calling via DOM event to avoid dependency
+          const generateBtn = document.querySelector('[data-action="generate"]') as HTMLButtonElement;
+          if (generateBtn && !generateBtn.disabled) {
+            generateBtn.click();
+          }
         }
       }
 
@@ -186,7 +191,11 @@ export function QueryGeneratorForm() {
       if ((e.metaKey || e.ctrlKey) && e.key === 's') {
         e.preventDefault();
         if (generatedQueries.length > 0 && !isSaving) {
-          handleSave();
+          // Trigger save - calling via DOM event to avoid dependency
+          const saveBtn = document.querySelector('[data-action="save"]') as HTMLButtonElement;
+          if (saveBtn && !saveBtn.disabled) {
+            saveBtn.click();
+          }
         }
       }
 
@@ -206,7 +215,8 @@ export function QueryGeneratorForm() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isGenerating, isSaving, url, industry, customIndustry, generatedQueries, showAdvancedOptions, isLoadingPreview, handleGenerate, handleSave, generatePreview]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isGenerating, isSaving, url, industry, customIndustry, generatedQueries, showAdvancedOptions, isLoadingPreview, generatePreview]);
 
   const handleGenerate = async () => {
     setIsGenerating(true);
@@ -1091,6 +1101,7 @@ export function QueryGeneratorForm() {
             <Button
               onClick={handleGenerate}
               disabled={isGenerating}
+              data-action="generate"
               className="w-full h-14 text-lg font-semibold bg-brand-500 hover:bg-brand-600 text-white shadow-lg shadow-brand-500/20 transition-all hover:shadow-xl hover:shadow-brand-500/30"
             >
               {isGenerating ? (
@@ -1159,6 +1170,7 @@ export function QueryGeneratorForm() {
                       size="sm"
                       onClick={handleSave}
                       disabled={isSaving}
+                      data-action="save"
                       className="text-xs"
                     >
                       {isSaving ? (
