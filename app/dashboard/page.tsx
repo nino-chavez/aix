@@ -13,9 +13,7 @@ import {
   Target,
   Sparkles,
   Play,
-  ArrowRight,
   BarChart3,
-  Zap,
   Brain,
   CheckCircle2,
   Circle,
@@ -33,11 +31,11 @@ export const metadata = {
 // Score Grade Legend Component
 function ScoreGradeLegend({ score }: { score: number }) {
   const grades = [
-    { label: 'F', range: '0-25', color: 'bg-[#EF4444]', start: 0, end: 25 }, // semantic-error light
-    { label: 'D', range: '26-50', color: 'bg-chart-8', start: 26, end: 50 }, // Orange
-    { label: 'C', range: '51-65', color: 'bg-chart-3', start: 51, end: 65 }, // Warning
-    { label: 'B', range: '66-80', color: 'bg-[#84CC16]', start: 66, end: 80 }, // Light green
-    { label: 'A', range: '81-100', color: 'bg-[#22C55E]', start: 81, end: 100 }, // Green
+    { label: 'F', range: '0-25', color: 'bg-red-500', start: 0, end: 25 },
+    { label: 'D', range: '26-50', color: 'bg-orange-500', start: 26, end: 50 },
+    { label: 'C', range: '51-65', color: 'bg-yellow-500', start: 51, end: 65 },
+    { label: 'B', range: '66-80', color: 'bg-green-400', start: 66, end: 80 },
+    { label: 'A', range: '81-100', color: 'bg-green-500', start: 81, end: 100 }
   ];
 
   // Calculate arrow position: score as percentage of 0-100 scale
@@ -46,7 +44,7 @@ function ScoreGradeLegend({ score }: { score: number }) {
   return (
     <div className="mt-6 space-y-3">
       {/* Grade Scale Bar */}
-      <div className="relative h-6 rounded-full overflow-hidden bg-bg-tertiary">
+      <div className="relative h-6 rounded-full overflow-hidden bg-white/5">
         {grades.map((grade, idx) => {
           // Calculate segment width as percentage
           const segmentWidth = ((grade.end - grade.start + 1) / 100) * 100;
@@ -103,7 +101,7 @@ function ScoreGradeLegend({ score }: { score: number }) {
 // Onboarding Card Component
 function OnboardingCard() {
   return (
-    <div className="bg-bg-secondary border-2 border-brand-500/20 rounded-2xl p-8 backdrop-blur-sm relative overflow-hidden">
+    <div className="bg-card border-2 border-brand-500/20 rounded-2xl p-8 backdrop-blur-sm relative overflow-hidden">
       {/* Decorative elements */}
       <div className="absolute top-0 right-0 w-64 h-64 bg-brand-500/5 rounded-full blur-3xl -mr-32 -mt-32" />
       <div className="absolute bottom-0 left-0 w-64 h-64 bg-brand-500/5 rounded-full blur-3xl -ml-32 -mb-32" />
@@ -119,7 +117,7 @@ function OnboardingCard() {
             <span className="text-sm text-white/70">Progress</span>
             <span className="text-sm font-semibold text-white">0 of 3 steps complete</span>
           </div>
-          <div className="h-2 bg-bg-tertiary rounded-full overflow-hidden">
+          <div className="h-2 bg-white/5 rounded-full overflow-hidden">
             <div className="h-full bg-brand-500 rounded-full" style={{ width: '0%' }} />
           </div>
         </div>
@@ -144,7 +142,7 @@ function OnboardingCard() {
           </div>
 
           {/* Step 2 */}
-          <div className="flex items-start gap-4 p-4 bg-bg-tertiary border border-border rounded-lg opacity-60">
+          <div className="flex items-start gap-4 p-4 bg-white/5 border border-white/10 rounded-lg opacity-60">
             <Circle className="h-5 w-5 text-white/40 mt-0.5 flex-shrink-0" />
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
@@ -157,7 +155,7 @@ function OnboardingCard() {
           </div>
 
           {/* Step 3 */}
-          <div className="flex items-start gap-4 p-4 bg-bg-tertiary border border-border rounded-lg opacity-60">
+          <div className="flex items-start gap-4 p-4 bg-white/5 border border-white/10 rounded-lg opacity-60">
             <Circle className="h-5 w-5 text-white/40 mt-0.5 flex-shrink-0" />
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
@@ -181,7 +179,7 @@ function OnboardingCard() {
 // Score Calculation Preview Component
 function ScoreCalculationPreview() {
   return (
-    <div className="mt-8 bg-bg-primary border border-border rounded-xl p-6">
+    <div className="mt-8 bg-black border border-white/10 rounded-xl p-6">
       <h3 className="text-lg font-semibold text-white mb-4">Your AIQ Score Will Measure:</h3>
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
@@ -213,7 +211,7 @@ function ScoreCalculationPreview() {
         </div>
       </div>
 
-      <div className="pt-4 border-t border-border text-center">
+      <div className="pt-4 border-t border-white/10 text-center">
         <p className="text-sm text-white/70">
           <span className="font-semibold text-white">Total: 0-100 score (A-F grade)</span>
         </p>
@@ -311,15 +309,15 @@ async function AIQScoreCard({ brandId }: { brandId?: string | null }) {
 
         {/* Neutral metric cards (replaced red alarm state) */}
         <div className="grid grid-cols-3 gap-6 max-w-2xl mx-auto">
-          <div className="bg-bg-secondary border border-border rounded-xl p-4 backdrop-blur-sm">
+          <div className="bg-card border border-white/10 rounded-xl p-4 backdrop-blur-sm">
             <div className="text-3xl font-bold text-white mb-1">{totalCitations.toLocaleString()}</div>
             <div className="text-xs text-white/70">Total Citations</div>
           </div>
-          <div className="bg-bg-secondary border border-border rounded-xl p-4 backdrop-blur-sm">
+          <div className="bg-card border border-white/10 rounded-xl p-4 backdrop-blur-sm">
             <div className="text-3xl font-bold text-white mb-1">{totalQueries.toLocaleString()}</div>
             <div className="text-xs text-white/70">Queries Tested</div>
           </div>
-          <div className="bg-bg-secondary border border-border rounded-xl p-4 backdrop-blur-sm">
+          <div className="bg-card border border-white/10 rounded-xl p-4 backdrop-blur-sm">
             <div className="text-3xl font-bold text-white mb-1">{citationsPerQuery.toFixed(1)}</div>
             <div className="text-xs text-white/70">Avg per Query</div>
           </div>
@@ -378,7 +376,7 @@ function QuickActions() {
         const Icon = action.icon;
         return (
           <Link href={action.href}>
-            <div className="bg-bg-secondary border-2 border-brand-500 rounded-xl p-6 hover:border-brand-600 transition-all group cursor-pointer">
+            <div className="bg-card border-2 border-brand-500 rounded-xl p-6 hover:border-brand-600 transition-all group cursor-pointer">
               <div className="flex items-start gap-4">
                 <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-brand-500/20 border border-brand-500/30 flex-shrink-0">
                   <Icon className="h-5 w-5 text-brand-500" />
@@ -406,9 +404,9 @@ function QuickActions() {
         {actions.slice(1).map((action) => {
           const Icon = action.icon;
           const content = (
-            <div className={`bg-bg-secondary border border-border rounded-xl p-6 opacity-60 ${action.enabled ? 'hover:border-white/30 cursor-pointer' : 'cursor-not-allowed'}`}>
+            <div className={`bg-card border border-white/10 rounded-xl p-6 opacity-60 ${action.enabled ? 'hover:border-white/30 cursor-pointer' : 'cursor-not-allowed'}`}>
               <div className="flex items-start gap-4">
-                <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-bg-tertiary border border-border flex-shrink-0">
+                <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex-shrink-0">
                   <Icon className="h-5 w-5 text-white/40" />
                 </div>
                 <div className="flex-1">
@@ -447,11 +445,11 @@ function QuickActions() {
 // How AIQ Score Works
 function HowItWorks() {
   return (
-    <div className="bg-bg-secondary border border-border rounded-xl p-8 backdrop-blur-sm">
+    <div className="bg-card border border-white/10 rounded-xl p-8 backdrop-blur-sm">
       <h2 className="text-2xl font-bold text-white mb-6">Your AIQ Score Measures 3 Key Dimensions</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-bg-primary border border-border rounded-lg p-6">
+        <div className="bg-black border border-white/10 rounded-lg p-6">
           <div className="flex items-center gap-3 mb-3">
             <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-brand-500/20 border border-brand-500/30">
               <BarChart className="h-5 w-5 text-brand-500" />
@@ -464,7 +462,7 @@ function HowItWorks() {
           <div className="mt-3 text-xs text-white/60 font-medium">Worth up to 35 points</div>
         </div>
 
-        <div className="bg-bg-primary border border-border rounded-lg p-6">
+        <div className="bg-black border border-white/10 rounded-lg p-6">
           <div className="flex items-center gap-3 mb-3">
             <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-brand-500/20 border border-brand-500/30">
               <Globe className="h-5 w-5 text-brand-500" />
@@ -477,7 +475,7 @@ function HowItWorks() {
           <div className="mt-3 text-xs text-white/60 font-medium">Worth up to 35 points</div>
         </div>
 
-        <div className="bg-bg-primary border border-border rounded-lg p-6">
+        <div className="bg-black border border-white/10 rounded-lg p-6">
           <div className="flex items-center gap-3 mb-3">
             <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-brand-500/20 border border-brand-500/30">
               <TrendingUp className="h-5 w-5 text-brand-500" />
