@@ -6,7 +6,7 @@
  * Manages selected brand across the application
  */
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import type { Brand, BrandGroup, BrandContextValue } from '@/types/brands';
 import { createClient } from '@/lib/supabase/client';
 
@@ -27,6 +27,11 @@ export function BrandProvider({ children, initialBrands = [], initialGroups = []
   const [groups, setGroups] = useState<BrandGroup[]>(initialGroups);
   const [selectedBrand, setSelectedBrandState] = useState<Brand | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingGroups, setIsLoadingGroups] = useState(false);
+  
+  // Refs to prevent concurrent calls
+  const loadingGroupsRef = useRef(false);
+  const initializedRef = useRef(false);
 
   // Lazy-load Supabase client only when needed and only in browser
   const getSupabaseClient = React.useCallback(() => {
@@ -116,12 +121,20 @@ export function BrandProvider({ children, initialBrands = [], initialGroups = []
 
   // Load groups from database
   const loadGroups = useCallback(async () => {
-    try {
-      // Check if we're in a browser environment
-      if (typeof window === 'undefined') {
-        return;
-      }
+    // Prevent concurrent calls
+    if (loadingGroupsRef.current) {
+      return;
+    }
 
+    // Check if we're in a browser environment
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    loadingGroupsRef.current = true;
+    setIsLoadingGroups(true);
+
+    try {
       // Get Supabase client (lazy-loaded)
       const supabase = getSupabaseClient();
 
@@ -129,6 +142,7 @@ export function BrandProvider({ children, initialBrands = [], initialGroups = []
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         console.warn('No session found, skipping brand groups load');
+        setGroups([]);
         return;
       }
 
@@ -144,13 +158,20 @@ export function BrandProvider({ children, initialBrands = [], initialGroups = []
           hint: groupsError.hint,
           code: groupsError.code,
         });
-        throw groupsError;
+        // Don't throw - allow UI to continue without groups
+        // Set empty array to prevent retries
+        setGroups([]);
+        return;
       }
 
       setGroups(groupsData || []);
     } catch (error) {
       console.error('Error loading brand groups:', error);
-      // Don't throw - allow UI to continue without groups
+      // Set empty array to prevent retries
+      setGroups([]);
+    } finally {
+      loadingGroupsRef.current = false;
+      setIsLoadingGroups(false);
     }
   }, [getSupabaseClient]);
 
@@ -160,6 +181,8 @@ export function BrandProvider({ children, initialBrands = [], initialGroups = []
       return;
     }
     try {
+      // Reset loading refs to allow fresh loads
+      loadingGroupsRef.current = false;
       localStorage.removeItem(BRAND_CACHE_KEY);
       await Promise.all([loadBrands(), loadGroups()]);
     } catch (error) {
@@ -205,8 +228,15 @@ export function BrandProvider({ children, initialBrands = [], initialGroups = []
       return;
     }
 
+    // Prevent multiple initializations
+    if (initializedRef.current) {
+      return;
+    }
+
     const initialize = async () => {
       try {
+        initializedRef.current = true;
+        
         // Load brands and groups
         const loadedBrands = await loadBrands();
         await loadGroups();
@@ -225,11 +255,13 @@ export function BrandProvider({ children, initialBrands = [], initialGroups = []
         }
       } catch (error) {
         console.error('Error initializing brand context:', error);
+        initializedRef.current = false; // Allow retry on error
       }
     };
 
     initialize();
-  }, [loadBrands, loadGroups]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Empty deps - only run once on mount
 
   const value: BrandContextValue = {
     selectedBrand,
