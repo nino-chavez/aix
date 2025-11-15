@@ -14,6 +14,7 @@ import {
   getTopDomains,
   getProviderMetrics,
   getCitationTrends,
+  getQueryModeStats,
 } from '@/app/actions/analytics';
 import type { DashboardSummary } from '@/app/actions/analytics';
 import { getCustomMetricsWithValues } from '@/app/actions/custom-metrics';
@@ -57,6 +58,11 @@ const ProviderComparisonChart = dynamicImport(
 
 const CitationTrendsChart = dynamicImport(
   () => import('@/components/dashboard/analytics/CitationTrendsChart').then(mod => ({ default: mod.CitationTrendsChart }))
+);
+
+// Phase 4: Query Mode Analytics
+const QueryModeAnalytics = dynamicImport(
+  () => import('@/components/dashboard/analytics/QueryModeAnalytics').then(mod => ({ default: mod.QueryModeAnalytics }))
 );
 
 // Loading skeleton components
@@ -283,6 +289,22 @@ async function CitationTrendsSection({ periodKey }: { periodKey: AnalyticsPeriod
   );
 }
 
+// Phase 4: Query Mode Analytics Section
+async function QueryModeAnalyticsSection({ periodKey }: { periodKey: AnalyticsPeriodKey }) {
+  const result = await getQueryModeStats({ periodKey });
+
+  if (!result.success || !result.data) {
+    return null; // Silently hide if no data or error (Phase 4 is optional)
+  }
+
+  // Only show if there are queries with mode data
+  if (result.totalQueries === 0 || result.data.length === 0) {
+    return null;
+  }
+
+  return <QueryModeAnalytics modeStats={result.data} totalQueries={result.totalQueries || 0} showDetails={true} />;
+}
+
 export default function AnalyticsPage({
   searchParams,
 }: {
@@ -332,6 +354,11 @@ export default function AnalyticsPage({
 
         <Suspense fallback={<CustomMetricsSkeleton />}>
           <CustomMetricsSection />
+        </Suspense>
+
+        {/* Phase 4: Query Mode Analytics */}
+        <Suspense fallback={null}>
+          <QueryModeAnalyticsSection periodKey={periodKey} />
         </Suspense>
 
         {/* Charts Section */}

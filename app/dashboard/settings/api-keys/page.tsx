@@ -1,7 +1,7 @@
 import { getApiKeys } from '@/app/actions/api-keys';
 import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import { ApiKeyManager } from '@/components/settings/ApiKeyManager';
-import { Card } from '@/components/ui/card';
+// import { Card } from '@/components/ui/card';
 
 export const metadata = {
   title: 'API Keys | AIQ',

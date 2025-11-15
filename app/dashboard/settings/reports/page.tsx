@@ -9,9 +9,9 @@ import { Plus } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 
 export default async function ScheduledReportsPage() {
-  const { org } = await getUserOrgContext();
+  const { orgId } = await getUserOrgContext();
 
-  if (!org) {
+  if (!orgId) {
     return (
       <div className="p-8">
         <p className="text-muted-foreground">No organization found.</p>
@@ -19,7 +19,7 @@ export default async function ScheduledReportsPage() {
     );
   }
 
-  const result = await getScheduledReports(org.id);
+  const result = await getScheduledReports(orgId);
 
   return (
     <div className="space-y-6">

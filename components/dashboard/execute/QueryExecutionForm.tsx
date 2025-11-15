@@ -35,6 +35,9 @@ import { CostEstimate } from '@/components/execute/CostEstimate';
 import { SearchPersonaSelector } from '@/components/execute/SearchPersonaSelector';
 import { WebSearchConfigPanel, type WebSearchConfig } from '@/components/execute/WebSearchConfigPanel';
 import { inferSearchPersonaFromSet } from '@/lib/utils/persona-mapping';
+import { QueryModeSelector, QueryQualityIndicator, PerspectiveResultsPanel } from './';
+import type { QueryGenerationMode } from '@/types/query-generation-modes';
+import type { MultiPerspectiveResult } from '@/types/testing-perspective';
 import {
   Select,
   SelectContent,
@@ -90,6 +93,11 @@ export function QueryExecutionForm({
     geminiEnabled: true,
     claudeMaxSearches: 5,
   });
+
+  // Phase 4: Query Generation Mode
+  const [queryGenerationMode, setQueryGenerationMode] = useState<QueryGenerationMode>('default');
+  const [qualityThreshold, setQualityThreshold] = useState<number>(70);
+
   const [isExecuting, setIsExecuting] = useState(false);
   const [result, setResult] = useState<{
     success: boolean;
@@ -106,6 +114,18 @@ export function QueryExecutionForm({
         cost: number;
         latencyMs: number;
       }>;
+      // Phase 4: Query Generation Mode metadata
+      queryGenerationMode?: QueryGenerationMode;
+      qualityAssessment?: {
+        overallScore: number;
+        complexity: number;
+        conversationality: number;
+        intent: number;
+        answerability: number;
+        issues: string[];
+        recommendations: string[];
+      };
+      perspectiveInsights?: MultiPerspectiveResult;
     };
     error?: string;
   } | null>(null);
@@ -267,6 +287,10 @@ export function QueryExecutionForm({
             geminiEnabled: webSearchConfig.geminiEnabled,
             claudeMaxSearches: webSearchConfig.claudeMaxSearches,
           },
+          // Phase 4: Query Generation Mode
+          queryGenerationMode,
+          qualityThreshold,
+          // organizationDomain will be needed for Premium mode - TODO: get from user context
         });
 
         // Step 2: LLM Execution complete
@@ -522,6 +546,14 @@ export function QueryExecutionForm({
         </CardContent>
       </Card>
 
+      {/* Phase 4: Query Generation Mode Selection */}
+      <QueryModeSelector
+        selectedMode={queryGenerationMode}
+        onChange={setQueryGenerationMode}
+        showCostEstimate={true}
+        disabled={isExecuting}
+      />
+
       {/* Search Persona Selection */}
       <SearchPersonaSelector
         value={selectedPersona}
@@ -686,6 +718,27 @@ export function QueryExecutionForm({
                     </p>
                   </div>
                 </div>
+
+                {/* Phase 4: Quality Assessment Display (Rich/Premium modes) */}
+                {result.data.qualityAssessment && (
+                  <div className="mt-6">
+                    <QueryQualityIndicator
+                      assessment={result.data.qualityAssessment}
+                      threshold={qualityThreshold}
+                      showDetails={true}
+                    />
+                  </div>
+                )}
+
+                {/* Phase 4: Perspective Insights Display (Premium mode) */}
+                {result.data.perspectiveInsights && (
+                  <div className="mt-6">
+                    <PerspectiveResultsPanel
+                      results={result.data.perspectiveInsights}
+                      showDetails={true}
+                    />
+                  </div>
+                )}
 
                 {/* Single Query Results */}
                 {mode === 'single' && result.data.results && (

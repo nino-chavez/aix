@@ -45,6 +45,10 @@ export interface QueryRecord {
   problemFocused?: boolean;
   metadata?: Record<string, unknown>;
   createdAt?: Date;
+  // Phase 4: Query Generation Mode Support
+  queryGenerationMode?: 'simple' | 'default' | 'rich' | 'premium';
+  qualityAssessment?: Record<string, unknown>;
+  perspectiveResults?: Record<string, unknown>;
 }
 
 export interface ResponseRecord {
@@ -145,6 +149,10 @@ export class LLMDatabaseService {
         journey_stage: query.journeyStage,
         problem_focused: query.problemFocused ?? true,
         metadata: query.metadata || {},
+        // Phase 4: Query Generation Mode Support
+        query_generation_mode: query.queryGenerationMode || 'default',
+        quality_assessment: query.qualityAssessment || null,
+        perspective_results: query.perspectiveResults || null,
       })
       .select('id')
       .single();
@@ -228,7 +236,13 @@ export class LLMDatabaseService {
   async saveBatchResult(
     result: BatchResult,
     orgId: string,
-    batchExecutionId?: string
+    batchExecutionId?: string,
+    // Phase 4: Mode metadata
+    mode?: {
+      queryGenerationMode?: 'simple' | 'default' | 'rich' | 'premium';
+      qualityAssessment?: Record<string, unknown>;
+      perspectiveResults?: Record<string, unknown>;
+    }
   ): Promise<{
     queryId: string;
     responseIds: Map<LLMProvider, string>;
@@ -238,6 +252,10 @@ export class LLMDatabaseService {
       queryText: result.query,
       orgId,
       batchExecutionId,
+      // Phase 4: Include mode metadata
+      queryGenerationMode: mode?.queryGenerationMode,
+      qualityAssessment: mode?.qualityAssessment,
+      perspectiveResults: mode?.perspectiveResults,
     });
 
     // 2. Create response records and collect IDs

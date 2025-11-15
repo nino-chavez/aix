@@ -101,8 +101,9 @@ function decryptApiKey(ciphertext: string, orgId: string): string {
 
 /**
  * Mask API key for display (show only last 4 characters)
+ * @unused - Reserved for future use
  */
-function maskApiKey(apiKey: string): string {
+function _maskApiKey(apiKey: string): string {
   if (apiKey.length <= 4) {
     return '****';
   }

@@ -19,6 +19,8 @@ import { getBrandMentionService } from '@/lib/services/brand-mention-service';
 import { getQueryVolumeService } from '@/lib/services/query-volume-service';
 import { getBoss } from '@/lib/queue/pg-boss-client';
 import { getBrandAlerts, checkBrandAlert } from '@/lib/services/brand-alert-service';
+import type { QueryGenerationMode } from '@/types/query-generation-modes';
+import type { TestingPerspective } from '@/types/testing-perspective';
 
 interface ExecuteQueryRequest {
   queryText: string;
@@ -31,6 +33,11 @@ interface ExecuteQueryRequest {
     geminiEnabled?: boolean;
     claudeMaxSearches?: number;
   };
+  // Phase 4: Query Generation Mode Integration
+  queryGenerationMode?: QueryGenerationMode;
+  qualityThreshold?: number; // For Rich/Premium modes (default: 70)
+  perspectives?: TestingPerspective[]; // For Premium mode
+  organizationDomain?: string; // Required for Premium mode perspective testing
 }
 
 interface ExecuteQueryResponse {
@@ -48,6 +55,21 @@ interface ExecuteQueryResponse {
       cost: number;
       latencyMs: number;
     }[];
+    // Phase 4: Mode-specific metadata
+    queryGenerationMode?: QueryGenerationMode;
+    qualityAssessment?: {
+      overallScore: number;
+      complexity: number;
+      conversationality: number;
+      intent: number;
+      answerability: number;
+      issues: string[];
+      recommendations: string[];
+    };
+    perspectiveInsights?: {
+      visibilityByPerspective: Record<string, number>;
+      recommendations: string[];
+    };
   };
   error?: string;
 }
@@ -184,6 +206,88 @@ export async function executeQuery(
       }
     }
 
+    // Phase 4: Query Quality Validation (Rich and Premium modes)
+    const mode = request.queryGenerationMode || 'default';
+    const qualityThreshold = request.qualityThreshold || 70;
+    let qualityAssessment: {
+      overallScore: number;
+      complexity: number;
+      conversationality: number;
+      intent: number;
+      answerability: number;
+      issues: string[];
+      recommendations: string[];
+    } | undefined;
+    let perspectiveInsights: {
+      visibilityByPerspective: Record<string, number>;
+      recommendations: string[];
+    } | undefined;
+
+    if (mode === 'rich' || mode === 'premium') {
+      const { QueryQualityService } = await import('@/lib/services/query-quality/query-quality-service');
+      const qualityService = new QueryQualityService();
+
+      // Get org context for answerability prediction
+      const { orgId } = await getUserOrgContext();
+
+      // Assess query quality
+      const assessment = await qualityService.assessQuery(
+        request.queryText,
+        orgId,
+        request.organizationDomain || '' // Fallback to empty string if not provided
+      );
+
+      if (assessment.overallScore < qualityThreshold) {
+        const issueDescriptions = assessment.issues.map(i => i.description).join(', ');
+        return {
+          success: false,
+          error: `Query quality too low (${assessment.overallScore}/100, threshold: ${qualityThreshold}). Issues: ${issueDescriptions}`,
+        };
+      }
+
+      // Store quality assessment for response
+      qualityAssessment = {
+        overallScore: assessment.overallScore,
+        complexity: assessment.breakdown.complexity,
+        conversationality: assessment.breakdown.conversationality,
+        intent: assessment.breakdown.intent,
+        answerability: assessment.breakdown.answerability,
+        issues: assessment.issues.map(i => i.description),
+        recommendations: [], // Quality service doesn't provide recommendations yet
+      };
+
+      console.log(`✅ Query quality validated: ${assessment.overallScore}/100 (${mode} mode)`);
+    }
+
+    // Phase 4: Multi-Perspective Testing (Premium mode only)
+    if (mode === 'premium' && request.perspectives && request.organizationDomain) {
+      const { MultiPerspectiveTestingService } = await import('@/lib/services/testing-perspectives/multi-perspective-testing-service');
+      const perspectiveService = new MultiPerspectiveTestingService();
+
+      // Get org context
+      const { orgId } = await getUserOrgContext();
+
+      // Run perspective testing
+      const perspectiveResult = await perspectiveService.executeMultiPerspective({
+        query: request.queryText,
+        perspectives: request.perspectives,
+        organizationId: orgId,
+        organizationDomain: request.organizationDomain,
+        provider: request.providers[0], // Use first provider for perspective testing
+      });
+
+      // Store perspective insights for response
+      perspectiveInsights = {
+        visibilityByPerspective: perspectiveResult.perspectiveResults.reduce((acc, r) => ({
+          ...acc,
+          [r.perspective]: r.willCite ? 100 : 0,
+        }), {}),
+        recommendations: perspectiveResult.segmentAnalysis.recommendations.map(r => r.action),
+      };
+
+      console.log(`✅ Perspective testing complete: ${perspectiveResult.perspectiveResults.filter(r => r.willCite).length}/${perspectiveResult.perspectiveResults.length} perspectives show visibility`);
+    }
+
     // Initialize clients for requested providers using factory
     // This automatically uses org-specific keys or falls back to environment variables
     const clients = new Map();
@@ -235,9 +339,18 @@ export async function executeQuery(
     // Get org context for all downstream DB and analytics calls
     const { orgId } = await getUserOrgContext();
 
-    // Save to database
+    // Save to database (Phase 4: Include mode metadata)
     const dbService = new LLMDatabaseService(supabaseUrl, serviceRoleKey);
-    const { queryId, responseIds } = await dbService.saveBatchResult(result, orgId);
+    const { queryId, responseIds } = await dbService.saveBatchResult(
+      result,
+      orgId,
+      undefined, // batchExecutionId
+      {
+        queryGenerationMode: mode,
+        qualityAssessment,
+        perspectiveResults: perspectiveInsights,
+      }
+    );
 
     // Track query volume (fire and forget - don't block response)
     const volumeService = getQueryVolumeService();
@@ -361,6 +474,10 @@ export async function executeQuery(
         totalCost: result.totalCost,
         executionTimeMs: Date.now() - startTime,
         results: formattedResults,
+        // Phase 4: Include mode-specific metadata
+        queryGenerationMode: mode,
+        qualityAssessment,
+        perspectiveInsights,
       },
     };
   } catch (error) {

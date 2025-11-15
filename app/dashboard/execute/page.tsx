@@ -10,7 +10,6 @@ import { QueryExecutionForm } from '@/components/dashboard/execute/QueryExecutio
 import { ApiKeyStatus } from '@/components/dashboard/execute/ApiKeyStatus';
 import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
 import { validateApiKeys } from '@/app/actions/queries';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export const metadata = {
   title: 'Execute Query | AIQ',

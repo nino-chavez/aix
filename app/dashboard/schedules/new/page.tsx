@@ -16,7 +16,7 @@ export const metadata = {
 export default async function NewSchedulePage() {
   const apiKeysResult = await validateApiKeys();
   const availableProviders = apiKeysResult.success && apiKeysResult.data
-    ? apiKeysResult.data.availableProviders
+    ? apiKeysResult.data.configured
     : [];
 
   return (

@@ -1960,3 +1960,120 @@ export async function getBulkCitationQuality(citationIds: string[]): Promise<{
     };
   }
 }
+
+/**
+ * Phase 4: Get query generation mode analytics
+ * Fetches distribution and performance metrics across query generation modes
+ */
+export interface QueryModeStats {
+  mode: 'simple' | 'default' | 'rich' | 'premium';
+  count: number;
+  percentage: number;
+  avgQualityScore?: number;
+  avgCost: number;
+  avgLatency: number;
+  totalQueries: number;
+}
+
+export async function getQueryModeStats(params?: {
+  periodKey?: AnalyticsPeriodKey;
+}): Promise<{ success: boolean; data?: QueryModeStats[]; totalQueries?: number; error?: string }> {
+  try {
+    await requireAuth();
+    const orgContext = await getUserOrgContext();
+    const supabase = await createClient();
+
+    // Compute time range for filtering
+    const periodKey = params?.periodKey || 'last_30_days';
+    const periodInfo = resolveAnalyticsPeriod(periodKey);
+    const { start } = computeAnalyticsPeriodRange(periodInfo);
+
+    // Query for mode statistics
+    const { data: queries, error } = await supabase
+      .from('llm_queries')
+      .select('query_generation_mode, quality_assessment, total_cost, execution_time_ms')
+      .eq('organization_id', orgContext.organization_id)
+      .gte('created_at', start.toISOString());
+
+    if (error) {
+      console.error('Error fetching query mode stats:', error);
+      return {
+        success: false,
+        error: 'Failed to fetch query mode statistics',
+      };
+    }
+
+    if (!queries || queries.length === 0) {
+      return {
+        success: true,
+        data: [],
+        totalQueries: 0,
+      };
+    }
+
+    // Calculate stats per mode
+    const modeMap = new Map<string, {
+      count: number;
+      totalCost: number;
+      totalLatency: number;
+      qualityScores: number[];
+    }>();
+
+    const totalQueries = queries.length;
+
+    for (const query of queries) {
+      const mode = query.query_generation_mode || 'default';
+
+      if (!modeMap.has(mode)) {
+        modeMap.set(mode, {
+          count: 0,
+          totalCost: 0,
+          totalLatency: 0,
+          qualityScores: [],
+        });
+      }
+
+      const stats = modeMap.get(mode)!;
+      stats.count++;
+      stats.totalCost += query.total_cost || 0;
+      stats.totalLatency += query.execution_time_ms || 0;
+
+      // Extract quality score if available
+      if (query.quality_assessment && typeof query.quality_assessment === 'object') {
+        const assessment = query.quality_assessment as { overallScore?: number };
+        if (assessment.overallScore !== undefined) {
+          stats.qualityScores.push(assessment.overallScore);
+        }
+      }
+    }
+
+    // Convert to array of stats
+    const modeStats: QueryModeStats[] = [];
+    for (const [mode, stats] of modeMap.entries()) {
+      modeStats.push({
+        mode: mode as 'simple' | 'default' | 'rich' | 'premium',
+        count: stats.count,
+        percentage: (stats.count / totalQueries) * 100,
+        avgQualityScore:
+          stats.qualityScores.length > 0
+            ? stats.qualityScores.reduce((sum, score) => sum + score, 0) / stats.qualityScores.length
+            : undefined,
+        avgCost: stats.count > 0 ? stats.totalCost / stats.count : 0,
+        avgLatency: stats.count > 0 ? stats.totalLatency / stats.count : 0,
+        totalQueries: stats.count,
+      });
+    }
+
+    return {
+      success: true,
+      data: modeStats,
+      totalQueries,
+    };
+  } catch (error) {
+    console.error('Get query mode stats error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch query mode statistics',
+    };
+  }
+}

@@ -14,8 +14,6 @@ import {
   ChevronLeft,
   Download,
   Loader2,
-  CheckSquare,
-  Square,
   ExternalLink,
   RefreshCw,
   Trash2,
@@ -45,13 +43,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import type { QueryWithStats } from '@/app/actions/analytics';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import { exportQueriesBatch } from '@/app/actions/analytics';

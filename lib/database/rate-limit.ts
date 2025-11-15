@@ -21,7 +21,7 @@ import { createClient } from '@/lib/supabase/server';
 /**
  * Rate-limited actions
  */
-export type RateLimitAction = 'org_creation' | 'api_key_creation' | 'query_execution';
+export type RateLimitAction = 'org_creation' | 'api_key_creation' | 'query_execution' | 'sse_connection';
 
 /**
  * Rate limit configuration for different actions
@@ -41,6 +41,10 @@ export const RATE_LIMIT_CONFIG: Record<
   query_execution: {
     hourlyLimit: 100, // 100 queries per hour
     dailyLimit: 1000, // 1000 queries per day
+  },
+  sse_connection: {
+    hourlyLimit: 200, // 200 SSE connections per hour
+    dailyLimit: 2000, // 2000 SSE connections per day
   },
 };
 

@@ -9,9 +9,9 @@ import { Button } from '@/components/ui/button';
 export const dynamic = 'force-dynamic';
 
 export default async function NewReportPage() {
-  const { org, user } = await getUserOrgContext();
+  const { orgId, userId } = await getUserOrgContext();
 
-  if (!org || !user) {
+  if (!orgId || !userId) {
     return (
       <div className="p-8">
         <p className="text-muted-foreground">No organization or user found.</p>
@@ -42,8 +42,8 @@ export default async function NewReportPage() {
       <Suspense fallback={<div className="text-muted-foreground">Loading form...</div>}>
         {templatesResult.success && templatesResult.templates ? (
           <NewReportForm
-            orgId={org.id}
-            userId={user.id}
+            orgId={orgId}
+            userId={userId}
             templates={templatesResult.templates}
           />
         ) : (

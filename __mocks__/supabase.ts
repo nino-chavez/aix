@@ -43,7 +43,7 @@ export class MockSupabaseClient {
 class MockQueryBuilder {
   private mockData: Map<string, MockSupabaseQuery>;
   private currentTable: string = '';
-  private _selectFields: string = '*';
+  private selectFields: string = '*';
   private filters: Map<string, any> = new Map();
   private orderColumn: string | null = null;
   private orderAscending: boolean = true;
@@ -60,7 +60,7 @@ class MockQueryBuilder {
   setTable(table: string) {
     this.currentTable = table;
     this.filters.clear();
-    this._selectFields = '*';
+    this.selectFields = '*';
     this.orderColumn = null;
     this.limitValue = null;
     this.rangeStart = null;
@@ -71,7 +71,7 @@ class MockQueryBuilder {
   }
 
   select(fields: string = '*', options?: { count?: 'exact'; head?: boolean }) {
-    this._selectFields = fields;
+    this.selectFields = fields;
     if (options?.count) {
       this.countOption = true;
     }

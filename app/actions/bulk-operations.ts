@@ -822,17 +822,30 @@ export async function executeBulkExport(
 
 export interface BulkOperation {
   id: string;
-  targetTable: TargetTable;
-  operation: 'delete' | 'export' | 'tag' | 'update';
-  totalItems: number;
-  processedItems: number;
-  status: 'pending' | 'in_progress' | 'completed' | 'failed';
-  createdAt: string;
+  organization_id: string;
+  created_by: string;
+  operation_type: string;
+  target_table: string;
+  operation_name: string;
+  status: 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled' | 'in_progress';
+  progress_current: number;
+  progress_total: number;
+  successful_count: number;
+  failed_count: number;
+  error_message?: string | null;
+  result_data?: any;
+  created_at: string;
+  started_at?: string | null;
+  completed_at?: string | null;
+  can_undo: boolean;
+  undo_data?: any;
 }
 
 export interface OperationSummary {
-  successCount: number;
-  failedCount: number;
+  completed_items: number;
+  failed_items: number;
+  pending_items: number;
+  duration_seconds: number;
   errors?: string[];
 }
 

@@ -47,12 +47,9 @@ export function BulkActionToolbar({
   async function handleDelete() {
     setLoading(true);
     try {
-      const result = await executeBulkDelete({
-        targetTable,
-        itemIds: selectedIds,
-      });
+      const result = await executeBulkDelete(targetTable, selectedIds);
 
-      if (result.success) {
+      if (result.success && result.data) {
         onOperationStarted?.(result.data.id);
         onClearSelection();
         setDeleteDialogOpen(false);
@@ -64,17 +61,13 @@ export function BulkActionToolbar({
     }
   }
 
-  async function handleExport(format: 'csv' | 'json') {
+  async function handleExport(_format: 'csv' | 'json') {
     setLoading(true);
     try {
-      const result = await executeBulkExport({
-        targetTable,
-        itemIds: selectedIds,
-        format,
-      });
+      const result = await executeBulkExport(targetTable, selectedIds);
 
-      if (result.success) {
-        onOperationStarted?.(result.data.id);
+      if (result.success && result.data && typeof result.data === 'object' && 'id' in result.data) {
+        onOperationStarted?.(result.data.id as string);
       }
     } catch (error) {
       console.error('Export failed:', error);

@@ -53,11 +53,11 @@ export function OperationProgress({
         getOperationSummary(operationId),
       ]);
 
-      if (opResult.success) {
+      if (opResult.success && opResult.data) {
         setOperation(opResult.data);
       }
 
-      if (summaryResult.success) {
+      if (summaryResult.success && summaryResult.data) {
         setSummary(summaryResult.data);
       }
     } catch (error) {
