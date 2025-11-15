@@ -12,11 +12,11 @@ import { BrandContextIndicator } from '@/components/navigation/BrandContextIndic
 
 // Dynamically import client component to avoid initialization order issues
 // This helps prevent "Cannot access before initialization" errors in production builds
-// Using ssr: false since this is a client component with hooks
+// Fixed: Changed from incorrect 'nextDynamic' to 'dynamicImport' to avoid naming conflict
 const GeneratePageContent = dynamicImport(
   () => import('@/components/dashboard/generate/GeneratePageContent'),
   { 
-    ssr: false,
+    ssr: true,
     loading: () => (
       <div className="bg-white/[0.03] border border-white/10 rounded-xl p-8 backdrop-blur-sm">
         <div className="animate-pulse space-y-4">
