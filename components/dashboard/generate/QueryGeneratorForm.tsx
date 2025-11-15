@@ -5,7 +5,7 @@
  * Interface for AI-powered query generation
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,6 +21,12 @@ import {
 import { generateQueries, type GeneratedQuery } from '@/app/actions/query-generation';
 import { saveQuerySet } from '@/app/actions/query-library';
 import {
+  saveQueryGenerationTemplate,
+  loadQueryGenerationTemplates,
+  deleteQueryGenerationTemplate,
+  type QueryGenerationTemplate,
+} from '@/app/actions/query-generation-templates';
+import {
   Loader2,
   Sparkles,
   Save,
@@ -30,9 +36,13 @@ import {
   AlertTriangle,
   ChevronDown,
   BarChart3,
+  RefreshCw,
+  Bookmark,
+  Trash2,
 } from 'lucide-react';
 import { estimateCrawlCost, type CrawlConfig } from '@/lib/utils/url-crawler';
 import { GenerationProgress, type GenerationStep } from './GenerationProgress';
+import { OnboardingTour } from './OnboardingTour';
 
 // Industries likely to use AI citation analysis tools
 const INDUSTRIES = [
@@ -81,6 +91,14 @@ export function QueryGeneratorForm() {
   const [crawlDepth, setCrawlDepth] = useState<0 | 1 | 2>(0);
   const [crawlMaxPages, setCrawlMaxPages] = useState(10);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
+  const [previewQueries, setPreviewQueries] = useState<GeneratedQuery[]>([]);
+  const [isLoadingPreview, setIsLoadingPreview] = useState(false);
+  const [templates, setTemplates] = useState<QueryGenerationTemplate[]>([]);
+  const [showSaveTemplateDialog, setShowSaveTemplateDialog] = useState(false);
+  const [templateName, setTemplateName] = useState('');
+  const [templateDescription, setTemplateDescription] = useState('');
+  const [isSavingTemplate, setIsSavingTemplate] = useState(false);
 
   // Cost estimation
   const costEstimate = useMemo(() => {
@@ -92,6 +110,103 @@ export function QueryGeneratorForm() {
     };
     return estimateCrawlCost(config, count);
   }, [crawlEnabled, crawlDepth, crawlMaxPages, count]);
+
+  // Preview generation - debounced
+  const generatePreview = useCallback(async () => {
+    // Only generate preview if we have enough context
+    if (!url && !industry && !customIndustry) {
+      setPreviewQueries([]);
+      return;
+    }
+
+    setIsLoadingPreview(true);
+    try {
+      const result = await generateQueries({
+        industry: customIndustry || industry || 'general',
+        focus: focus || undefined,
+        personas: selectedPersonas.length > 0 ? selectedPersonas : undefined,
+        journeyStages: selectedStages.length > 0 ? selectedStages : undefined,
+        count: 3, // Only generate 3 preview queries
+        problemFocused: true,
+        url: url || undefined,
+        crawlConfig: url && crawlEnabled
+          ? {
+              enabled: true,
+              depth: crawlDepth,
+              maxPages: 3, // Limit for preview
+              sameOriginOnly: true,
+            }
+          : undefined,
+      });
+
+      if (result.success && result.data) {
+        setPreviewQueries(result.data.queries.slice(0, 3));
+      }
+    } catch (err) {
+      console.error('Preview generation failed:', err);
+    } finally {
+      setIsLoadingPreview(false);
+    }
+  }, [url, industry, customIndustry, focus, selectedPersonas, selectedStages, crawlEnabled, crawlDepth]);
+
+  // Debounced preview generation
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (url || industry || customIndustry) {
+        generatePreview();
+      }
+    }, 1000); // 1 second debounce
+
+    return () => clearTimeout(timer);
+  }, [url, industry, customIndustry, focus, selectedPersonas, selectedStages, generatePreview]);
+
+  // Load templates on mount
+  useEffect(() => {
+    const loadTemplates = async () => {
+      const result = await loadQueryGenerationTemplates();
+      if (result.success && result.data) {
+        setTemplates(result.data.templates);
+      }
+    };
+    loadTemplates();
+  }, []);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Cmd+Enter or Ctrl+Enter to generate
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        if (!isGenerating && (url || industry || customIndustry)) {
+          handleGenerate();
+        }
+      }
+
+      // Cmd+S or Ctrl+S to save (if queries exist)
+      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+        e.preventDefault();
+        if (generatedQueries.length > 0 && !isSaving) {
+          handleSave();
+        }
+      }
+
+      // Escape to close advanced options
+      if (e.key === 'Escape' && showAdvancedOptions) {
+        setShowAdvancedOptions(false);
+      }
+
+      // Cmd+R or Ctrl+R to refresh preview
+      if ((e.metaKey || e.ctrlKey) && e.key === 'r') {
+        e.preventDefault();
+        if (!isLoadingPreview && (url || industry || customIndustry)) {
+          generatePreview();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isGenerating, isSaving, url, industry, customIndustry, generatedQueries, showAdvancedOptions, isLoadingPreview, handleGenerate, handleSave, generatePreview]);
 
   const handleGenerate = async () => {
     setIsGenerating(true);
@@ -303,36 +418,386 @@ export function QueryGeneratorForm() {
     }
   };
 
+  const handleSaveAsTemplate = async () => {
+    if (!templateName.trim()) {
+      setError('Template name is required');
+      return;
+    }
+
+    setIsSavingTemplate(true);
+    setError(null);
+
+    try {
+      const result = await saveQueryGenerationTemplate({
+        name: templateName,
+        description: templateDescription || undefined,
+        config: {
+          industry,
+          customIndustry,
+          focus,
+          personas: selectedPersonas,
+          journeyStages: selectedStages,
+          count,
+          crawlEnabled,
+          crawlDepth,
+          crawlMaxPages,
+        },
+      });
+
+      if (result.success) {
+        // Reload templates
+        const loadResult = await loadQueryGenerationTemplates();
+        if (loadResult.success && loadResult.data) {
+          setTemplates(loadResult.data.templates);
+        }
+
+        setShowSaveTemplateDialog(false);
+        setTemplateName('');
+        setTemplateDescription('');
+      } else {
+        setError(result.error || 'Failed to save template');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown error');
+    } finally {
+      setIsSavingTemplate(false);
+    }
+  };
+
+  const handleLoadTemplate = (template: QueryGenerationTemplate) => {
+    const config = template.config;
+    if (config.industry) setIndustry(config.industry);
+    if (config.customIndustry) setCustomIndustry(config.customIndustry);
+    if (config.focus) setFocus(config.focus);
+    if (config.personas) setSelectedPersonas(config.personas);
+    if (config.journeyStages) setSelectedStages(config.journeyStages);
+    if (config.count) setCount(config.count);
+    if (config.crawlEnabled !== undefined) setCrawlEnabled(config.crawlEnabled);
+    if (config.crawlDepth !== undefined) setCrawlDepth(config.crawlDepth);
+    if (config.crawlMaxPages !== undefined) setCrawlMaxPages(config.crawlMaxPages);
+  };
+
+  const handleDeleteTemplate = async (templateId: string) => {
+    try {
+      const result = await deleteQueryGenerationTemplate(templateId);
+      if (result.success) {
+        setTemplates(templates.filter((t) => t.id !== templateId));
+      } else {
+        setError(result.error || 'Failed to delete template');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown error');
+    }
+  };
+
   return (
     <div className="space-y-6">
+      {/* Onboarding Tour */}
+      <OnboardingTour />
+
       {/* Configuration Form */}
       <Card>
         <CardHeader>
-          <CardTitle>Query Generation Settings</CardTitle>
-          <CardDescription>Configure AI parameters for query generation</CardDescription>
+          <CardTitle className="text-base font-medium text-gray-400">Query Generation Settings</CardTitle>
+          <CardDescription className="text-sm">Configure AI parameters for query generation</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {/* URL Input - NEW! */}
-          <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
-            <label className="text-sm font-medium mb-2 block text-blue-400">
-              🎯 Your URL (Recommended)
-            </label>
-            <Input
-              placeholder="https://www.accenture.com/us-en/services"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              className="font-mono text-sm"
-            />
-            <p className="text-xs text-white/60 mt-2">
-              {url ? (
-                <span className="text-green-400 font-medium">
-                  ✓ URL Mode Active - Queries will be generated based on your page content. Manual settings below are optional and used for filtering only.
-                </span>
-              ) : (
-                'Paste your page URL and AIQ will automatically extract topics, services, and products to generate relevant queries. Leave blank to use manual settings below.'
-              )}
+        <CardContent className="space-y-6">
+          {/* Templates Section */}
+          <div className="flex items-center gap-2 pb-4 border-b border-gray-700" data-tour="templates">
+            {templates.length > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="flex items-center gap-2">
+                    <Bookmark className="h-4 w-4" />
+                    Load Template ({templates.length})
+                    <ChevronDown className="h-3 w-3" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-64">
+                  {templates.map((template) => (
+                    <DropdownMenuItem
+                      key={template.id}
+                      className="flex items-center justify-between gap-2"
+                    >
+                      <button
+                        onClick={() => handleLoadTemplate(template)}
+                        className="flex-1 text-left"
+                      >
+                        <div className="font-medium text-sm">{template.name}</div>
+                        {template.description && (
+                          <div className="text-xs text-muted-foreground">{template.description}</div>
+                        )}
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteTemplate(template.id);
+                        }}
+                        className="p-1 hover:bg-destructive/10 rounded"
+                        title="Delete template"
+                      >
+                        <Trash2 className="h-3 w-3 text-destructive" />
+                      </button>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowSaveTemplateDialog(true)}
+              className="flex items-center gap-2"
+            >
+              <Bookmark className="h-4 w-4" />
+              Save as Template
+            </Button>
+
+            <p className="text-xs text-gray-400 ml-auto">
+              Save frequently used configurations for quick access
             </p>
           </div>
+
+          {/* Save Template Dialog */}
+          {showSaveTemplateDialog && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+              <div className="bg-gray-900 border border-gray-700 rounded-lg p-6 max-w-md w-full mx-4">
+                <h3 className="text-lg font-semibold text-white mb-4">Save as Template</h3>
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-300 mb-2 block">
+                      Template Name *
+                    </label>
+                    <Input
+                      value={templateName}
+                      onChange={(e) => setTemplateName(e.target.value)}
+                      placeholder="e.g., B2B SaaS Standard"
+                      className="focus-visible:ring-2 focus-visible:ring-brand-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-300 mb-2 block">
+                      Description (Optional)
+                    </label>
+                    <Input
+                      value={templateDescription}
+                      onChange={(e) => setTemplateDescription(e.target.value)}
+                      placeholder="Describe when to use this template"
+                      className="focus-visible:ring-2 focus-visible:ring-brand-500"
+                    />
+                  </div>
+                  <div className="flex gap-2 justify-end pt-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowSaveTemplateDialog(false);
+                        setTemplateName('');
+                        setTemplateDescription('');
+                      }}
+                      disabled={isSavingTemplate}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={handleSaveAsTemplate}
+                      disabled={isSavingTemplate || !templateName.trim()}
+                      className="bg-brand-500 hover:bg-brand-600"
+                    >
+                      {isSavingTemplate ? (
+                        <>
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="h-4 w-4 mr-2" />
+                          Save Template
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Quick Start Section */}
+          <div className="space-y-4">
+            <div data-tour="url-input">
+              <label className="text-base font-medium mb-3 block text-white">
+                Your URL
+              </label>
+              <Input
+                placeholder="https://www.example.com/products"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                className="font-mono text-base h-12 focus-visible:ring-2 focus-visible:ring-brand-500"
+              />
+              <p className="text-sm text-gray-400 mt-2">
+                {url ? (
+                  <span className="text-green-400 font-medium">
+                    ✓ AI will analyze your URL and generate relevant queries automatically
+                  </span>
+                ) : (
+                  '💡 Tip: Paste your URL for instant, context-aware query generation'
+                )}
+              </p>
+            </div>
+
+            {/* Number of Queries with Dynamic Cost Calculator */}
+            <div data-tour="query-count">
+              <label className="text-base font-medium mb-3 block text-white">
+                Number of Queries
+              </label>
+              <div className="flex items-center gap-4 mb-2">
+                <input
+                  type="range"
+                  min="10"
+                  max="100"
+                  step="10"
+                  value={count}
+                  onChange={(e) => setCount(Number(e.target.value))}
+                  className="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-brand-500"
+                />
+                <span className="text-2xl font-bold text-white min-w-[3ch] text-right">{count}</span>
+              </div>
+
+              {/* Cost Breakdown Card */}
+              <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-gray-300">Estimated Cost</span>
+                  <span className={`text-lg font-bold ${
+                    count * 0.002 < 0.05 ? 'text-green-400' :
+                    count * 0.002 < 0.1 ? 'text-yellow-400' :
+                    'text-orange-400'
+                  }`}>
+                    ${(count * 0.002).toFixed(3)}
+                  </span>
+                </div>
+                <div className="text-xs text-gray-400 space-y-1">
+                  <div className="flex justify-between">
+                    <span>💰 Cost Breakdown:</span>
+                  </div>
+                  <div className="flex justify-between pl-4">
+                    <span>• {count} queries × 1 LLM</span>
+                    <span>${(count * 0.002).toFixed(3)}</span>
+                  </div>
+                  <div className="flex justify-between pl-4">
+                    <span>• ~$0.0002 per query</span>
+                    <span className="text-gray-500">Claude API</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-gray-400 pt-2 border-t border-gray-700">
+                  <span>⚡</span>
+                  <span>Typical completion: {url && crawlEnabled ? '2-3' : '1-2'} minutes</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Query Preview Panel */}
+            {(url || industry || customIndustry) && (
+              <div className="bg-gradient-to-br from-brand-500/5 to-purple-500/5 border border-brand-500/20 rounded-lg p-5" data-tour="preview">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 className="text-base font-semibold text-white">Query Preview</h3>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Live preview of 3 sample queries based on your settings
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => generatePreview()}
+                      disabled={isLoadingPreview}
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-brand-400 bg-brand-500/10 hover:bg-brand-500/20 border border-brand-500/30 hover:border-brand-500/50 rounded transition-all disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+                      title="Refresh preview (Cmd+R)"
+                    >
+                      <RefreshCw className={`h-3.5 w-3.5 ${isLoadingPreview ? 'animate-spin' : ''}`} />
+                      <span>Refresh</span>
+                    </button>
+                    <div className="text-xs text-brand-400 bg-brand-500/10 px-2 py-1 rounded border border-brand-500/30">
+                      {previewQueries.length} of {count}
+                    </div>
+                  </div>
+                </div>
+
+                {isLoadingPreview ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3].map((i) => (
+                      <div key={i} className="bg-gray-800/50 border border-gray-700 rounded-lg p-4 animate-pulse">
+                        <div className="h-4 bg-gray-700 rounded w-3/4 mb-2"></div>
+                        <div className="h-3 bg-gray-700 rounded w-1/2"></div>
+                      </div>
+                    ))}
+                  </div>
+                ) : previewQueries.length > 0 ? (
+                  <div className="space-y-3">
+                    {previewQueries.map((query, idx) => (
+                      <div key={idx} className="bg-gray-800/70 border border-brand-500/20 rounded-lg p-4 hover:border-brand-500/40 transition-colors">
+                        <div className="flex items-start gap-3 mb-2">
+                          <span className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400 text-xs font-medium">
+                            {idx + 1}
+                          </span>
+                          <p className="text-sm text-white/90 italic leading-relaxed">
+                            "{query.text}"
+                          </p>
+                        </div>
+                        <div className="flex gap-2 flex-wrap pl-9">
+                          {query.persona && (
+                            <span className="text-xs bg-brand-500/10 border border-brand-500/30 text-brand-400 px-2 py-0.5 rounded">
+                              {query.persona}
+                            </span>
+                          )}
+                          {query.journeyStage && (
+                            <span className="text-xs bg-purple-500/10 border border-purple-500/30 text-purple-400 px-2 py-0.5 rounded">
+                              {query.journeyStage}
+                            </span>
+                          )}
+                        </div>
+                        {query.intent && (
+                          <p className="text-xs text-gray-400 italic mt-2 pl-9">
+                            Intent: {query.intent}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                    <div className="text-xs text-gray-400 text-center pt-2 border-t border-gray-700">
+                      ← Based on: {url ? 'URL content' : customIndustry || industry}
+                      {selectedPersonas.length > 0 && `, ${selectedPersonas.join(', ')}`}
+                      {selectedStages.length > 0 && `, ${selectedStages.join(', ')}`}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-6 text-center">
+                    <p className="text-sm text-gray-400">
+                      Enter a URL or select an industry to see preview queries
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Advanced Options Toggle */}
+          <div className="border-t border-gray-700 pt-6" data-tour="advanced-options">
+            <button
+              type="button"
+              onClick={() => setShowAdvancedOptions(!showAdvancedOptions)}
+              className="flex items-center gap-2 text-sm text-gray-400 hover:text-brand-400 transition-colors focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 rounded px-2 py-1"
+            >
+              <span className="font-medium">⚙️ Advanced Options</span>
+              <span className="text-xs">
+                {showAdvancedOptions ? '(Click to hide)' : '(Optional customization)'}
+              </span>
+            </button>
+          </div>
+
+          {/* Advanced Options - Collapsible */}
+          {showAdvancedOptions && (
+            <div className="space-y-6 bg-gray-900/50 rounded-lg p-6 border border-gray-700">
+              <p className="text-xs text-yellow-400 bg-yellow-500/10 border border-yellow-500/30 rounded p-2">
+                💡 These settings are optional when using URL mode. They help filter and categorize queries.
+              </p>
 
           {/* Crawl Configuration - Show when URL provided */}
           {url && (
@@ -448,17 +913,8 @@ export function QueryGeneratorForm() {
             </div>
           )}
 
-          {/* Manual Settings - Show as optional when URL provided */}
-          {url && (
-            <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
-              <p className="text-xs text-yellow-400">
-                <strong>Note:</strong> With URL mode active, the settings below are optional. They'll help filter and categorize queries but won't override the URL content analysis.
-              </p>
-            </div>
-          )}
-
           {/* Industry Selection */}
-          <div className={url ? 'opacity-60' : ''}>
+          <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-sm font-medium">
                 Industry {url && <span className="text-xs text-muted-foreground">(Optional with URL)</span>}
@@ -481,11 +937,18 @@ export function QueryGeneratorForm() {
                 <Badge
                   key={ind}
                   variant={industry === ind && !customIndustry ? 'default' : 'outline'}
-                  className="cursor-pointer"
+                  className={`cursor-pointer transition-all focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
+                    industry === ind && !customIndustry
+                      ? 'bg-brand-500/10 border-brand-500/30 text-brand-400'
+                      : 'bg-transparent border-gray-700 text-gray-300 hover:border-brand-500/50 hover:text-brand-400'
+                  }`}
                   onClick={() => {
                     setIndustry(ind);
                     setCustomIndustry('');
                   }}
+                  tabIndex={0}
+                  role="button"
+                  aria-pressed={industry === ind && !customIndustry}
                 >
                   {ind}
                 </Badge>
@@ -505,17 +968,18 @@ export function QueryGeneratorForm() {
           </div>
 
           {/* Focus Area */}
-          <div className={url ? 'opacity-60' : ''}>
+          <div>
             <label className="text-sm font-medium mb-2 block">
-              Focus Area {url ? <span className="text-xs text-muted-foreground">(Auto-detected from URL)</span> : '(Optional)'}
+              Focus Area (Optional)
             </label>
             <Input
               placeholder="e.g., DIY plumbing repairs, CRM software comparison"
               value={focus}
               onChange={(e) => setFocus(e.target.value)}
+              className="focus-visible:ring-2 focus-visible:ring-brand-500"
             />
-            <p className="text-xs text-muted-foreground mt-1">
-              Narrow down queries to a specific topic within the industry
+            <p className="text-xs text-gray-400 mt-1">
+              💡 Tip: Narrow down queries to a specific topic within the industry
             </p>
           </div>
 
@@ -523,7 +987,7 @@ export function QueryGeneratorForm() {
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-sm font-medium">
-                Target Personas {url && <span className="text-xs text-muted-foreground">(For filtering)</span>}
+                Target Personas (Optional)
               </label>
               {selectedPersonas.length > 0 && (
                 <button
@@ -540,7 +1004,11 @@ export function QueryGeneratorForm() {
                 <Badge
                   key={persona}
                   variant={selectedPersonas.includes(persona) ? 'default' : 'outline'}
-                  className="cursor-pointer"
+                  className={`cursor-pointer transition-all focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
+                    selectedPersonas.includes(persona)
+                      ? 'bg-brand-500/10 border-brand-500/30 text-brand-400'
+                      : 'bg-transparent border-gray-700 text-gray-300 hover:border-brand-500/50 hover:text-brand-400'
+                  }`}
                   onClick={() => {
                     setSelectedPersonas((prev) =>
                       prev.includes(persona)
@@ -548,6 +1016,10 @@ export function QueryGeneratorForm() {
                         : [...prev, persona]
                     );
                   }}
+                  tabIndex={0}
+                  role="button"
+                  aria-pressed={selectedPersonas.includes(persona)}
+                  aria-label={`${persona} persona${selectedPersonas.includes(persona) ? ' selected' : ''}`}
                 >
                   {persona}
                   {selectedPersonas.includes(persona) && ' ✓'}
@@ -565,7 +1037,7 @@ export function QueryGeneratorForm() {
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-sm font-medium">
-                Buyer Journey Stages {url && <span className="text-xs text-muted-foreground">(For distribution)</span>}
+                Buyer Journey Stages (Optional)
               </label>
               {selectedStages.length > 0 && (
                 <button
@@ -582,7 +1054,11 @@ export function QueryGeneratorForm() {
                 <Badge
                   key={stage}
                   variant={selectedStages.includes(stage) ? 'default' : 'outline'}
-                  className="cursor-pointer"
+                  className={`cursor-pointer transition-all focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
+                    selectedStages.includes(stage)
+                      ? 'bg-brand-500/10 border-brand-500/30 text-brand-400'
+                      : 'bg-transparent border-gray-700 text-gray-300 hover:border-brand-500/50 hover:text-brand-400'
+                  }`}
                   onClick={() => {
                     setSelectedStages((prev) =>
                       prev.includes(stage)
@@ -590,6 +1066,10 @@ export function QueryGeneratorForm() {
                         : [...prev, stage]
                     );
                   }}
+                  tabIndex={0}
+                  role="button"
+                  aria-pressed={selectedStages.includes(stage)}
+                  aria-label={`${stage} journey stage${selectedStages.includes(stage) ? ' selected' : ''}`}
                 >
                   {stage}
                   {selectedStages.includes(stage) && ' ✓'}
@@ -603,39 +1083,38 @@ export function QueryGeneratorForm() {
             )}
           </div>
 
-          {/* Query Count */}
-          <div>
-            <label className="text-sm font-medium mb-2 block">
-              Number of Queries: {count}
-            </label>
-            <input
-              type="range"
-              min="10"
-              max="100"
-              step="10"
-              value={count}
-              onChange={(e) => setCount(Number(e.target.value))}
-              className="w-full"
-            />
-            <p className="text-xs text-muted-foreground mt-1">
-              Cost: ~${(count * 0.002).toFixed(3)} (uses Claude API)
-            </p>
-          </div>
+            </div>
+          )}
 
-          {/* Generate Button */}
-          <Button onClick={handleGenerate} disabled={isGenerating} size="lg" className="w-full">
-            {isGenerating ? (
-              <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Generating...
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-4 w-4 mr-2" />
-                Generate Queries
-              </>
+          {/* Generate Button - High contrast, prominent */}
+          <div className="relative" data-tour="generate-button">
+            <Button
+              onClick={handleGenerate}
+              disabled={isGenerating}
+              className="w-full h-14 text-lg font-semibold bg-brand-500 hover:bg-brand-600 text-white shadow-lg shadow-brand-500/20 transition-all hover:shadow-xl hover:shadow-brand-500/30"
+            >
+              {isGenerating ? (
+                <>
+                  <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-5 w-5 mr-2" />
+                  Generate Queries
+                </>
+              )}
+            </Button>
+            {!isGenerating && (
+              <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-1 text-xs font-mono bg-white/10 border border-white/20 rounded">
+                  <span className="text-xs">⌘</span>
+                  <span>+</span>
+                  <span>Enter</span>
+                </kbd>
+              </div>
             )}
-          </Button>
+          </div>
 
           {error && (
             <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-md">{error}</div>

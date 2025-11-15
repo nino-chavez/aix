@@ -15,34 +15,34 @@ export function GeneratePageContent() {
 
   return (
     <div className="space-y-6">
-      {/* Compact Info Cards - Always Visible */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-4 backdrop-blur-sm">
-          <div className="flex items-center gap-2 mb-2">
-            <Lightbulb className="h-4 w-4 text-yellow-400" />
-            <h3 className="text-sm font-semibold text-white">AI-Powered</h3>
+      {/* Compact Info Cards - De-emphasized with subtle styling */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 opacity-50">
+        <div className="border border-white/10 rounded-lg p-3 backdrop-blur-sm">
+          <div className="flex items-center gap-2 mb-1.5">
+            <Lightbulb className="h-3.5 w-3.5 text-yellow-400" />
+            <h3 className="text-xs font-medium text-white">AI-Powered</h3>
           </div>
-          <p className="text-xs text-white/60">
+          <p className="text-xs text-white/60 leading-relaxed">
             Claude generates realistic queries based on consumer search patterns
           </p>
         </div>
 
-        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-4 backdrop-blur-sm">
-          <div className="flex items-center gap-2 mb-2">
-            <Target className="h-4 w-4 text-blue-400" />
-            <h3 className="text-sm font-semibold text-white">Industry-Specific</h3>
+        <div className="border border-white/10 rounded-lg p-3 backdrop-blur-sm">
+          <div className="flex items-center gap-2 mb-1.5">
+            <Target className="h-3.5 w-3.5 text-blue-400" />
+            <h3 className="text-xs font-medium text-white">Industry-Specific</h3>
           </div>
-          <p className="text-xs text-white/60">
+          <p className="text-xs text-white/60 leading-relaxed">
             Tailored queries with relevant terminology and context
           </p>
         </div>
 
-        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-4 backdrop-blur-sm">
-          <div className="flex items-center gap-2 mb-2">
-            <Zap className="h-4 w-4 text-green-400" />
-            <h3 className="text-sm font-semibold text-white">Systematic Testing</h3>
+        <div className="border border-white/10 rounded-lg p-3 backdrop-blur-sm">
+          <div className="flex items-center gap-2 mb-1.5">
+            <Zap className="h-3.5 w-3.5 text-green-400" />
+            <h3 className="text-xs font-medium text-white">Systematic Testing</h3>
           </div>
-          <p className="text-xs text-white/60">
+          <p className="text-xs text-white/60 leading-relaxed">
             Generate 20-100 queries, save as sets, execute batch tests
           </p>
         </div>
