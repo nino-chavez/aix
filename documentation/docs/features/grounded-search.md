@@ -236,7 +236,7 @@ console.log('Prediction correct:', prediction.willCiteBrand === actualCited);
 **Cause:** Organization has no enabled LLM providers
 **Solution:** Configure `enabledProviders` in organization settings or set environment variables
 
-### "No API key found for {provider}"
+### "No API key found for provider"
 
 **Cause:** Missing API key for selected provider
 **Solution:**
@@ -271,8 +271,8 @@ const comparison = await service.compareProviderPredictions({
   providers: ['gemini', 'perplexity'],
 });
 
-for (const [provider, result] of comparison) {
-  console.log(`${provider}: ${result.willCiteBrand} (${result.confidence}% confidence)`);
+for (const [providerName, result] of comparison) {
+  console.log(`${providerName}: ${result.willCiteBrand} (${result.confidence}% confidence)`);
 }
 ```
 
