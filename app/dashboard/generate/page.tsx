@@ -6,7 +6,7 @@
 // Force dynamic rendering
 export const dynamic = 'force-dynamic';
 
-import { GeneratePageContent } from '@/components/dashboard/generate/GeneratePageContent';
+import { QueryGeneratorForm } from '@/components/dashboard/generate/QueryGeneratorForm';
 import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
 
 export const metadata = {
@@ -28,8 +28,8 @@ export default async function GenerateQueriesPage() {
         </p>
       </div>
 
-      {/* Page Content */}
-      <GeneratePageContent />
+      {/* Page Content - Direct import like execute page */}
+      <QueryGeneratorForm />
     </div>
   );
 }
