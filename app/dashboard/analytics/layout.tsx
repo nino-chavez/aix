@@ -3,10 +3,10 @@ import { SubNav } from '@/components/navigation/SubNav';
 
 const analyticsSubNav = [
   { href: '/dashboard/analytics', label: 'Overview' },
-  { href: '/dashboard/analytics/providers', label: 'Providers' },
   { href: '/dashboard/analytics/queries', label: 'Queries' },
   { href: '/dashboard/analytics/citations', label: 'Citations' },
   { href: '/dashboard/analytics/competitive', label: 'Competitive' },
+  { href: '/dashboard/analytics/providers', label: 'Providers' },
 ];
 
 export default function AnalyticsLayout({
