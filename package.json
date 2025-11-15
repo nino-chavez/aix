@@ -92,6 +92,7 @@
     "@types/react-dom": "^19",
     "@types/uuid": "^10.0.0",
     "autoprefixer": "^10.0.1",
+    "critters": "^0.0.23",
     "depcheck": "^1.4.7",
     "dotenv": "^16.4.5",
     "eslint": "^8",
