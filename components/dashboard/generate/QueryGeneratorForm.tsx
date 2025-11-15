@@ -18,14 +18,25 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { generateQueries, type GeneratedQuery } from '@/app/actions/query-generation';
-import { saveQuerySet } from '@/app/actions/query-library';
-import {
-  saveQueryGenerationTemplate,
-  loadQueryGenerationTemplates,
-  deleteQueryGenerationTemplate,
-  type QueryGenerationTemplate,
-} from '@/app/actions/query-generation-templates';
+// Import types separately to avoid bundling issues
+import type { GeneratedQuery } from '@/app/actions/query-generation';
+import type { QueryGenerationTemplate } from '@/app/actions/query-generation-templates';
+
+// Dynamic imports for server actions to prevent initialization order issues
+const getServerActions = async () => {
+  const [queryGen, queryLib, queryTemplates] = await Promise.all([
+    import('@/app/actions/query-generation'),
+    import('@/app/actions/query-library'),
+    import('@/app/actions/query-generation-templates'),
+  ]);
+  return {
+    generateQueries: queryGen.generateQueries,
+    saveQuerySet: queryLib.saveQuerySet,
+    saveQueryGenerationTemplate: queryTemplates.saveQueryGenerationTemplate,
+    loadQueryGenerationTemplates: queryTemplates.loadQueryGenerationTemplates,
+    deleteQueryGenerationTemplate: queryTemplates.deleteQueryGenerationTemplate,
+  };
+};
 import {
   Loader2,
   Sparkles,

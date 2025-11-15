@@ -3,18 +3,13 @@
  * AI-powered generation of realistic consumer queries
  */
 
-// Force dynamic rendering
-export const dynamic = 'force-dynamic';
+'use client';
 
 import { QueryGeneratorForm } from '@/components/dashboard/generate/QueryGeneratorForm';
 import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
 
-export const metadata = {
-  title: 'Generate Queries | AIQ',
-  description: 'AI-powered generation of realistic consumer queries for testing',
-};
-
-export default async function GenerateQueriesPage() {
+// Note: Metadata must be handled via layout.tsx or head.tsx for client components
+export default function GenerateQueriesPage() {
   return (
     <div className="space-y-6 p-6">
       {/* Brand Context Indicator */}
@@ -28,7 +23,7 @@ export default async function GenerateQueriesPage() {
         </p>
       </div>
 
-      {/* Page Content - Direct import like execute page */}
+      {/* Page Content */}
       <QueryGeneratorForm />
     </div>
   );
