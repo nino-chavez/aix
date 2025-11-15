@@ -234,21 +234,30 @@ export function CustomMetricsPanel({
             <Cog className="h-5 w-5 text-primary-300" />
             Custom Metrics
           </h2>
-          <p className="text-sm text-white/70">
+          <p className="text-base text-zinc-300 leading-relaxed">
             Build organization-specific KPIs using analytics variables and reusable formulas.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Sheet open={isSheetOpen} onOpenChange={handleSheetOpenChange}>
-            <SheetTrigger asChild>
-              <Button variant="secondary" size="sm">
-                <Plus className="h-4 w-4 mr-2" />
-                Manage Metrics
-              </Button>
-            </SheetTrigger>
+        {/* Only show Manage Metrics button when metrics exist */}
+        {hasMetrics && (
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              className="bg-brand-500 hover:bg-brand-600"
+              onClick={() => setIsSheetOpen(true)}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Manage Metrics
+            </Button>
+          </div>
+        )}
+      </div>
 
-            <SheetContent side="right" className="sm:max-w-xl space-y-6 overflow-y-auto">
+      {/* Sheet for managing metrics - always available but triggered from button or empty state */}
+      <Sheet open={isSheetOpen} onOpenChange={handleSheetOpenChange}>
+        <SheetContent side="right" className="sm:max-w-xl space-y-6 overflow-y-auto">
               <SheetHeader>
                 <SheetTitle>Manage Custom Metrics</SheetTitle>
                 <SheetDescription>
@@ -466,10 +475,8 @@ export function CustomMetricsPanel({
                   </div>
                 </div>
               )}
-            </SheetContent>
-          </Sheet>
-        </div>
-      </div>
+        </SheetContent>
+      </Sheet>
 
       {error && (
         <div className="rounded-md border border-red-400/40 bg-red-500/10 p-4">

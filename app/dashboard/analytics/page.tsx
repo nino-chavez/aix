@@ -18,9 +18,11 @@ import {
 } from '@/app/actions/analytics';
 import type { DashboardSummary } from '@/app/actions/analytics';
 import { getCustomMetricsWithValues } from '@/app/actions/custom-metrics';
+import { validateApiKeys } from '@/app/actions/queries';
 import { MetricsCard } from '@/components/dashboard/analytics/MetricsCard';
 import { AnalyticsHeader } from '@/components/dashboard/analytics/AnalyticsHeader';
 import { AnalyticsPeriodControls } from '@/components/dashboard/analytics/AnalyticsPeriodControls';
+import { AnalyticsOnboardingChecklist } from '@/components/dashboard/analytics/AnalyticsOnboardingChecklist';
 import { TrendingQueries } from '@/components/queries/TrendingQueries';
 import { TopQueriesByVolume } from '@/components/queries/TopQueriesByVolume';
 import {
@@ -159,7 +161,7 @@ async function MetricsCards({
 
   return (
     <>
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <MetricsCard
           index={0}
           label="Total Citations"
@@ -183,8 +185,8 @@ async function MetricsCards({
         <MetricsCard
           index={2}
           label="Top Domain"
-          value={data.topDomain}
-          subtitle={topDomainSubtitle}
+          value={data.topDomain || 'N/A'}
+          subtitle={data.topDomain ? topDomainSubtitle : 'No domain data available'}
           icon={<TrendingUpIcon className="h-5 w-5" />}
         />
 
@@ -200,7 +202,7 @@ async function MetricsCards({
       </div>
 
       {data.lastQueryTime && (
-        <p className="text-xs text-muted-foreground mt-2">
+        <p className="text-xs text-zinc-300 mt-2">
           Last query recorded {new Date(data.lastQueryTime).toLocaleString()}
         </p>
       )}
@@ -249,7 +251,7 @@ async function ProviderComparisonSection({ periodKey }: { periodKey: AnalyticsPe
   return (
     <div className="rounded-lg border bg-card p-6">
       <h3 className="text-lg font-semibold mb-4">Provider Comparison</h3>
-      <p className="text-sm text-muted-foreground mb-4">
+      <p className="text-base text-zinc-300 mb-4 leading-relaxed">
         Normalized comparison across key metrics (0-100 scale)
       </p>
       <ProviderComparisonChart data={result.data} />
@@ -297,6 +299,28 @@ async function QueryModeAnalyticsSection({ periodKey }: { periodKey: AnalyticsPe
   return <QueryModeAnalytics modeStats={result.data} totalQueries={result.totalQueries || 0} showDetails={true} />;
 }
 
+// Helper function to check onboarding state
+async function checkOnboardingState() {
+  const [dashboardResult, apiKeysResult, metricsResult] = await Promise.all([
+    getDashboardSummary({ periodKey: '30d', compare: false }),
+    validateApiKeys(),
+    getCustomMetricsWithValues(),
+  ]);
+
+  const hasQueries =
+    dashboardResult.success &&
+    dashboardResult.data &&
+    dashboardResult.data.totalQueries.current > 0;
+  const hasProviders =
+    apiKeysResult.success && apiKeysResult.data && apiKeysResult.data.configured.length > 0;
+  const hasMetrics =
+    metricsResult.success && metricsResult.data && metricsResult.data.length > 0;
+
+  const isOnboarding = !hasQueries || !hasProviders;
+
+  return { isOnboarding, hasQueries, hasProviders, hasMetrics };
+}
+
 export default async function AnalyticsPage({
   searchParams,
 }: {
@@ -311,13 +335,15 @@ export default async function AnalyticsPage({
   const compareParam = params?.compare;
   const compare = compareParam ? compareParam === 'true' : true;
 
+  const onboardingState = await checkOnboardingState();
+
   return (
-    <div className="py-6 sm:py-8 space-y-6 sm:space-y-8">
+    <div className="pt-16 py-6 sm:py-8 space-y-6 sm:space-y-8">
         {/* Page Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <AnalyticsHeader />
-            <p className="text-sm text-muted-foreground mt-2">
+            <p className="text-base text-zinc-300 mt-2 leading-relaxed">
               Viewing {periodOption.label.toLowerCase()}
             </p>
           </div>
@@ -341,29 +367,42 @@ export default async function AnalyticsPage({
           <MetricsCards periodKey={periodKey} compare={compare} />
         </Suspense>
 
+        {/* Onboarding Checklist - Show when in onboarding state */}
+        {onboardingState.isOnboarding && (
+          <AnalyticsOnboardingChecklist
+            hasProviders={onboardingState.hasProviders}
+            hasQueries={onboardingState.hasQueries}
+            hasMetrics={onboardingState.hasMetrics}
+          />
+        )}
+
         <Suspense fallback={<CustomMetricsSkeleton />}>
           <CustomMetricsSection />
         </Suspense>
 
         {/* Phase 4: Query Mode Analytics */}
-        <Suspense fallback={null}>
-          <QueryModeAnalyticsSection periodKey={periodKey} />
-        </Suspense>
-
-        {/* Charts Section */}
-        <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
-          <Suspense fallback={<ChartSkeleton />}>
-            <TopDomainsSection periodKey={periodKey} />
+        {!onboardingState.isOnboarding && (
+          <Suspense fallback={null}>
+            <QueryModeAnalyticsSection periodKey={periodKey} />
           </Suspense>
+        )}
 
-          <Suspense fallback={<ChartSkeleton />}>
-            <ProviderComparisonSection periodKey={periodKey} />
-          </Suspense>
+        {/* Charts Section - Hide during onboarding */}
+        {!onboardingState.isOnboarding && (
+          <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
+            <Suspense fallback={<ChartSkeleton />}>
+              <TopDomainsSection periodKey={periodKey} />
+            </Suspense>
 
-          <Suspense fallback={<div className="lg:col-span-2"><ChartSkeleton /></div>}>
-            <CitationTrendsSection periodKey={periodKey} />
-          </Suspense>
-        </div>
+            <Suspense fallback={<ChartSkeleton />}>
+              <ProviderComparisonSection periodKey={periodKey} />
+            </Suspense>
+
+            <Suspense fallback={<div className="lg:col-span-2"><ChartSkeleton /></div>}>
+              <CitationTrendsSection periodKey={periodKey} />
+            </Suspense>
+          </div>
+        )}
 
         {/* Query Volume Insights Section */}
         <CollapsibleSection
@@ -385,7 +424,7 @@ export default async function AnalyticsPage({
         {/* Deep Dive Analysis Section */}
         <div className="space-y-3">
           <h3 className="text-lg font-semibold text-foreground">Deep Dive Analysis</h3>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-zinc-300 leading-relaxed">
             Track citation changes, analyze competitive positioning, and monitor query performance
           </p>
           <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
@@ -403,10 +442,10 @@ export default async function AnalyticsPage({
                   <h4 className="text-base font-semibold mb-1 group-hover:text-primary transition-colors">
                     Citation Tracking
                   </h4>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-zinc-300 leading-relaxed">
                     Monitor citation changes, volatility, and search result positioning over time
                   </p>
-                  <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
+                  <div className="mt-3 flex flex-wrap gap-2 text-xs text-zinc-400">
                     <span className="flex items-center gap-1">
                       ✅ Change detection
                     </span>
@@ -435,10 +474,10 @@ export default async function AnalyticsPage({
                   <h4 className="text-base font-semibold mb-1 group-hover:text-primary transition-colors">
                     Competitive Intelligence
                   </h4>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-zinc-300 leading-relaxed">
                     Analyze market share, domain performance, and competitive positioning
                   </p>
-                  <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
+                  <div className="mt-3 flex flex-wrap gap-2 text-xs text-zinc-400">
                     <span className="flex items-center gap-1">
                       📊 Market share analysis
                     </span>

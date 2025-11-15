@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   title: 'AIQ - Answer Intelligence Quotient',
   description:
     'Measure and improve your brand\'s visibility in AI-generated answers. Track citations, benchmark competitors, and optimize your AI presence.',
+  icons: {
+    icon: '/favicon.ico',
+    shortcut: '/favicon.ico',
+    apple: '/favicon.ico',
+  },
 };
 
 export default function RootLayout({

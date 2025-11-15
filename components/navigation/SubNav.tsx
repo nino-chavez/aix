@@ -21,7 +21,7 @@ export function SubNav({ items, className, preserveQueryKeys = [] }: SubNavProps
 
   return (
     <div className={cn(
-      'sticky top-16 z-30 border-b border-[#2D2D2D] bg-[#1A1A1A] backdrop-blur-sm',
+      'sticky top-16 z-30 border-b border-[#2D2D2D] bg-[#1A1A1A] backdrop-blur-sm shadow-sm',
       className
     )}>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -47,9 +47,9 @@ export function SubNav({ items, className, preserveQueryKeys = [] }: SubNavProps
                 key={item.href}
                 href={href}
                 className={cn(
-                  'flex items-center gap-2 px-4 h-14 text-sm font-medium whitespace-nowrap transition-all',
+                  'flex items-center gap-2 px-4 h-14 text-sm font-medium whitespace-nowrap transition-all relative',
                   isActive
-                    ? 'text-[#FFFFFF]'
+                    ? 'text-[#FFFFFF] border-b-2 border-brand-500'
                     : 'text-[#9CA3AF] hover:text-[#FFFFFF]'
                 )}
               >

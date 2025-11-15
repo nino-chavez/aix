@@ -7,7 +7,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { TrendingUpIcon, TrendingDownIcon, MinusIcon } from 'lucide-react';
+import { TrendingUpIcon, TrendingDownIcon, MinusIcon, InfoIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface MetricsCardProps {
@@ -20,6 +20,63 @@ export interface MetricsCardProps {
   index?: number; // For staggered animations
 }
 
+// Helper function to detect zero states
+function isZeroState(value: string | number, label: string): boolean {
+  if (typeof value === 'number') {
+    return value === 0;
+  }
+  
+  const strValue = String(value);
+  
+  // Check for "N/A" or null-like values
+  if (strValue === 'N/A' || strValue === 'null' || strValue === 'undefined' || !strValue) {
+    return true;
+  }
+  
+  // Check for "$0.0000" or similar cost values
+  if (strValue.startsWith('$0') || strValue === '$0.0000') {
+    return true;
+  }
+  
+  // Check for "0/4" pattern (active providers)
+  const providerMatch = strValue.match(/^(\d+)\/4$/);
+  if (providerMatch && parseInt(providerMatch[1]) === 0) {
+    return false; // Don't mute this - it's actionable
+  }
+  
+  // Check for plain "0"
+  if (strValue === '0') {
+    return true;
+  }
+  
+  return false;
+}
+
+// Helper function to detect actionable metrics (like 0/4 providers)
+function isActionableMetric(value: string | number, label: string): boolean {
+  if (typeof value === 'string') {
+    const providerMatch = value.match(/^(\d+)\/4$/);
+    if (providerMatch && parseInt(providerMatch[1]) === 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Helper function to format value for display
+function formatValue(value: string | number): string {
+  if (typeof value === 'number') {
+    return value.toLocaleString();
+  }
+  
+  // Replace "N/A" with em dash
+  if (value === 'N/A' || value === 'null' || value === 'undefined' || !value) {
+    return '—';
+  }
+  
+  return value;
+}
+
 export function MetricsCard({
   label,
   value,
@@ -29,6 +86,9 @@ export function MetricsCard({
   icon,
   index = 0,
 }: MetricsCardProps) {
+  const isZero = isZeroState(value, label);
+  const isActionable = isActionableMetric(value, label);
+  const displayValue = formatValue(value);
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
@@ -63,8 +123,17 @@ export function MetricsCard({
 
         {/* Metric Value */}
         <div className="mt-2 flex items-baseline gap-2">
-          <p className="font-display text-metric-xl tracking-tight tabular-nums">
-            {typeof value === 'number' ? value.toLocaleString() : value}
+          <p className={cn(
+            'font-display tracking-tight tabular-nums',
+            isZero && !isActionable ? 'text-3xl text-zinc-500' : 'text-3xl',
+            isActionable && 'text-amber-400'
+          )}>
+            {displayValue}
+            {isZero && !isActionable && label === 'Top Domain' && (
+              <span className="ml-2 inline-flex items-center">
+                <InfoIcon className="h-4 w-4 text-zinc-500" />
+              </span>
+            )}
           </p>
 
           {/* Trend Indicator */}
