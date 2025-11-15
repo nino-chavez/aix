@@ -7,6 +7,7 @@
 
 import { useState } from 'react';
 import { QueryGeneratorForm } from './QueryGeneratorForm';
+import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
 import { Lightbulb, Zap, Target, ChevronDown, ChevronUp, HelpCircle } from 'lucide-react';
 
 function GeneratePageContent() {
@@ -15,6 +16,8 @@ function GeneratePageContent() {
 
   return (
     <div className="space-y-6">
+      {/* Brand Context Indicator */}
+      <BrandContextIndicator showDismiss />
       {/* Compact Info Cards - De-emphasized with subtle styling */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 opacity-50">
         <div className="border border-white/10 rounded-lg p-3 backdrop-blur-sm">
