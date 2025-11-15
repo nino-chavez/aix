@@ -8,11 +8,13 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { ContentBriefList } from '@/components/content-briefs/content-brief-list';
 import { GenerateBriefsForm } from '@/components/content-briefs/generate-briefs-form';
 import type { ContentBrief } from '@/types/content-brief';
 
 export default function ContentBriefsPage() {
+  const router = useRouter();
   const [briefs, setBriefs] = useState<ContentBrief[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -84,7 +86,7 @@ export default function ContentBriefsPage() {
       // Navigate to editor after successful generation
       const data = await response.json();
       if (data.contentId) {
-        window.location.href = `/content-briefs/${briefId}/edit?contentId=${data.contentId}`;
+        router.push(`/content-briefs/${briefId}/edit?contentId=${data.contentId}`);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to generate content');
