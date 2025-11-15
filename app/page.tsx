@@ -18,7 +18,7 @@ export default function Home() {
             AIQ
           </h1>
           <p className="text-2xl sm:text-3xl text-white/70 font-normal max-w-2xl">
-            Measure and improve your brand's visibility in AI-generated answers.
+            Internal platform for consultants to deliver AEO Readiness assessments and drive $475k-$1.45M client engagements.
           </p>
         </header>
 
@@ -43,20 +43,20 @@ export default function Home() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mb-16">
           {[
             {
-              title: 'Track Your AIQ Score',
-              description: 'Monitor your Answer Intelligence Quotient and measure visibility across AI platforms',
+              title: 'AEO Readiness Score (0-100)',
+              description: 'Calculate client scores across 4 weighted dimensions: Visibility 30%, Content 25%, Data Quality 25%, AI Opt 20%',
             },
             {
-              title: 'Multi-LLM Monitoring',
-              description: 'Execute queries across Claude, Gemini, GPT-4, and Perplexity to capture citations',
+              title: 'Multi-LLM Assessment Engine',
+              description: 'Run client assessments across Claude, GPT-4, Gemini, and Perplexity to measure AI visibility',
             },
             {
               title: 'Competitive Benchmarking',
-              description: 'Compare your AIQ against competitors and identify content gaps',
+              description: 'Rank clients against competitors (#X of N) and identify $100k-$300k service opportunities',
             },
             {
-              title: 'Intelligence Dashboard',
-              description: 'Visualize citation trends, opportunities, and content strategy recommendations',
+              title: 'White-Label Reporting',
+              description: 'Generate consultant-branded PDF reports to present AEO Readiness assessments to clients',
             },
           ].map((feature) => (
             <div
@@ -80,10 +80,10 @@ export default function Home() {
         <div className="flex flex-col items-center gap-8 mt-24">
           <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
             <a
-              href="/dashboard/analytics"
+              href="/login"
               className="inline-flex items-center justify-center px-8 py-4 bg-white/10 border border-white/20 rounded-lg text-white/95 font-medium transition-all duration-200 hover:bg-white/15 hover:border-white/30 hover:-translate-y-0.5"
             >
-              Launch AIQ
+              Consultant Login
               <svg className="w-4 h-4 ml-2" viewBox="0 0 16 16" fill="none">
                 <path d="M6 3l5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>

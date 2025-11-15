@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FileText, Loader2 } from 'lucide-react';
 import { createOpportunityBrief } from '@/app/actions/content-opportunities';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 
 interface CreateBriefButtonProps {

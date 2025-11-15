@@ -22,7 +22,7 @@ import {
   Check,
 } from 'lucide-react';
 import { QUERY_EXAMPLES, QUERY_CATEGORIES, type QueryExample } from '@/lib/config/query-examples';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 
 const ICON_MAP = {
   Eye,

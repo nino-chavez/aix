@@ -37,7 +37,7 @@ import {
   deleteNotificationAction,
 } from '@/app/actions/notifications';
 import type { Notification, NotificationType } from '@/lib/services/notification-service';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 
 const NOTIFICATION_ICONS: Record<NotificationType, any> = {
   query_complete: CheckCircle2,

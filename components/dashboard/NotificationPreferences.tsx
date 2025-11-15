@@ -20,7 +20,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 import { Bell, Mail, Webhook, Clock } from 'lucide-react';
 import type { NotificationPreferences, NotificationType } from '@/lib/services/notification-service';
 

@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search, X } from 'lucide-react';
 import { searchPromptTemplates } from '@/app/actions/prompt-templates';
-import { useDebounce } from '@/hooks/useDebounce';
+import { useDebounce } from '@/lib/hooks/useDebounce';
 import type { PromptTemplate } from '@/lib/services/prompt-template-service';
 
 interface PromptLibrarySearchProps {

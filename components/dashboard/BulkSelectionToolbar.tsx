@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Checkbox } from '@/components/ui/checkbox';
-import { useBulkSelection } from '@/contexts/BulkSelectionContext';
+import { useBulkSelection } from '@/lib/context/BulkSelectionContext';
 import { Download, Tag, Trash2, X, MoreVertical, FolderOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 

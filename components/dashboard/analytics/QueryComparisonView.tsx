@@ -20,7 +20,7 @@ import Link from 'next/link';
 import { useState, useMemo } from 'react';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import { exportQueryDetails } from '@/app/actions/analytics';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 import {
   compareQueryResponses,
   compareMultipleQueries,

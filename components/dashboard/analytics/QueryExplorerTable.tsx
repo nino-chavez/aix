@@ -51,7 +51,7 @@ import {
   bulkDeleteQueries,
   getBulkQueryStats,
 } from '@/app/actions/bulk-operations';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 import { CitationVerificationBadge } from '@/components/citations/CitationVerificationBadge';
 
 interface QueryExplorerTableProps {

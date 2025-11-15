@@ -25,7 +25,7 @@ import {
   assignTask,
   getOrgMembersForAssignment,
 } from '@/app/actions/content-opportunities';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 
 interface TaskListProps {
   opportunityId: string;

@@ -18,7 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Loader2, Lightbulb, CheckCircle2 } from 'lucide-react';
 import { detectOpportunities, createOpportunity } from '@/app/actions/content-opportunities';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/lib/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import type { ContentOpportunity } from '@/lib/services/content-opportunity-service';
 import { Badge } from '@/components/ui/badge';

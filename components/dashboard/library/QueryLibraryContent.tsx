@@ -10,7 +10,7 @@ import { QueryLibrarySearch } from './QueryLibrarySearch';
 import { QueryLibraryGrid } from './QueryLibraryGrid';
 import { QueryLibraryFilters, type QuerySetFilters } from './QueryLibraryFilters';
 import { SortAndViewOptions, type ViewLayout } from '@/components/dashboard/SortAndViewOptions';
-import { BulkSelectionProvider, useBulkSelection } from '@/contexts/BulkSelectionContext';
+import { BulkSelectionProvider, useBulkSelection } from '@/lib/context/BulkSelectionContext';
 import { BulkSelectionToolbar } from '@/components/dashboard/BulkSelectionToolbar';
 import { BulkDeleteConfirmDialog } from '@/components/dashboard/BulkDeleteConfirmDialog';
 import { BulkTagDialog } from '@/components/dashboard/BulkTagDialog';

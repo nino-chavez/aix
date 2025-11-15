@@ -69,7 +69,7 @@ export default function OnboardingPage() {
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold mb-2">Welcome to AIQ!</h1>
             <p className="text-muted-foreground">
-              Let&apos;s set up your organization to get started
+              Set up your consultant organization to start delivering AEO Readiness assessments
             </p>
           </div>
 
@@ -93,7 +93,7 @@ export default function OnboardingPage() {
                 autoFocus
               />
               <p className="text-xs text-muted-foreground mt-1">
-                This will be visible to your team members
+                Your consulting organization name (visible to your team)
               </p>
             </div>
 
@@ -108,7 +108,7 @@ export default function OnboardingPage() {
                 disabled={loading}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Your company&apos;s primary domain for citation tracking
+                Your consulting firm's domain (optional)
               </p>
             </div>
 
