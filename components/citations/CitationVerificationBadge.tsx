@@ -78,7 +78,7 @@ export function CitationVerificationBadge({
   className,
   compact = false,
 }: CitationVerificationBadgeProps) {
-  const normalizedStatus: VerificationStatus = STATUS_CONFIG[status] ? status : 'unverified';
+  const normalizedStatus: VerificationStatus = (status && STATUS_CONFIG[status]) ? status : 'unverified';
   const config = STATUS_CONFIG[normalizedStatus];
   const Icon = config.icon;
 

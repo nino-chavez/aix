@@ -8,7 +8,6 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Loader2, FileText, CheckCircle, Clock, X } from 'lucide-react';
 import type { ContentOpportunity } from '@/lib/services/content-opportunity-service';
 import { getAllOpportunities } from '@/app/actions/content-opportunities';

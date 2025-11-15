@@ -51,8 +51,8 @@ export function TaskList({ opportunityId, initialTasks = [], refreshTrigger }: T
       if (result.success && result.data) {
         setOrgMembers(result.data);
       }
-    } catch (error) {
-      console.error('Failed to load org members:', error);
+    } catch (_error) {
+      console.error('Failed to load org members:', _error);
     }
   };
 
@@ -78,7 +78,7 @@ export function TaskList({ opportunityId, initialTasks = [], refreshTrigger }: T
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Assignment failed',
         description: 'An error occurred while assigning the task',
@@ -96,8 +96,8 @@ export function TaskList({ opportunityId, initialTasks = [], refreshTrigger }: T
       if (result.success && result.data) {
         setTasks(result.data);
       }
-    } catch (error) {
-      console.error('Failed to load tasks:', error);
+    } catch (_error) {
+      console.error('Failed to load tasks:', _error);
     } finally {
       setLoading(false);
     }
@@ -120,7 +120,7 @@ export function TaskList({ opportunityId, initialTasks = [], refreshTrigger }: T
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Failed to create tasks',
         description: 'An error occurred',

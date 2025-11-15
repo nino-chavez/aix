@@ -18,7 +18,7 @@ import { calculateRetryDelay, estimatePromptTokens, DEFAULT_RETRY_CONFIG } from 
 /**
  * Get Claude API client (with organization-specific or fallback key)
  */
-async function getClaudeClient(organizationId?: string): Promise<Anthropic> {
+async function getClaudeClient(_organizationId?: string): Promise<Anthropic> {
   // TODO: Implement organization-specific API key retrieval
   // For now, use environment variable
   const apiKey = process.env.ANTHROPIC_API_KEY;

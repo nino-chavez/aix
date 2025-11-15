@@ -39,7 +39,7 @@ import {
   Loader2,
   Calendar,
 } from 'lucide-react';
-import { formatDistanceToNow, format } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 
 interface ShareQueryDialogProps {
   queryId: string;
@@ -91,7 +91,7 @@ export function ShareQueryDialog({ queryId, children }: ShareQueryDialogProps) {
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Error',
         description: 'Failed to load share links',
@@ -135,7 +135,7 @@ export function ShareQueryDialog({ queryId, children }: ShareQueryDialogProps) {
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Error',
         description: 'Failed to create share link',
@@ -157,7 +157,7 @@ export function ShareQueryDialog({ queryId, children }: ShareQueryDialogProps) {
 
       // Reset copied state after 2 seconds
       setTimeout(() => setCopiedLinkId(null), 2000);
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Error',
         description: 'Failed to copy link to clipboard',
@@ -183,7 +183,7 @@ export function ShareQueryDialog({ queryId, children }: ShareQueryDialogProps) {
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Error',
         description: 'Failed to revoke link',
@@ -211,7 +211,7 @@ export function ShareQueryDialog({ queryId, children }: ShareQueryDialogProps) {
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Error',
         description: 'Failed to delete link',

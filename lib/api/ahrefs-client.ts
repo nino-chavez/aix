@@ -30,7 +30,7 @@ export class AhrefsAPIError extends Error {
 /**
  * Ahrefs API response for domain metrics
  */
-interface AhrefsDomainMetricsResponse {
+interface _AhrefsDomainMetricsResponse {
   domain: string;
   domain_rating: number;
   ahrefs_rank: number;

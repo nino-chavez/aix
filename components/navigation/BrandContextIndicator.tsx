@@ -5,7 +5,7 @@
  * Shows which brand is currently selected for filtering
  */
 
-import { Building2, Users, X } from 'lucide-react';
+import { Building2, Users } from 'lucide-react';
 import { useBrand } from '@/lib/context/BrandContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';

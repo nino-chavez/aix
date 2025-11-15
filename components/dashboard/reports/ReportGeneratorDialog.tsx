@@ -188,7 +188,7 @@ export function ReportGeneratorDialog({
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       console.error('Failed to load templates:', error);
       toast({
         title: 'Failed to load templates',
@@ -269,7 +269,7 @@ export function ReportGeneratorDialog({
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       console.error('Failed to save template:', error);
       toast({
         title: 'Failed to save template',
@@ -309,7 +309,7 @@ export function ReportGeneratorDialog({
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       console.error('Failed to delete template:', error);
       toast({
         title: 'Failed to delete template',
@@ -359,7 +359,7 @@ export function ReportGeneratorDialog({
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Generation failed',
         description: 'An error occurred while generating the report',

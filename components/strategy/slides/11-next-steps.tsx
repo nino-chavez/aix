@@ -1,6 +1,6 @@
 'use client'
 
-import { CheckCircle, Calendar, Users, Code, Rocket, FileText } from 'lucide-react'
+import { CheckCircle, Calendar, Users, Code, Rocket } from 'lucide-react'
 
 export function NextStepsSlide() {
   const immediateActions = [

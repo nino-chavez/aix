@@ -208,7 +208,7 @@ async function analyzeSitemaps(
         valid: true,
         errors: [],
       });
-    } catch (error) {
+    } catch (_error) {
       analyses.push({
         url,
         exists: false,
@@ -262,7 +262,7 @@ async function measureSitePerformance(domain: string): Promise<SitePerformanceMe
     if (response.status >= 300 && response.status < 400) {
       redirectCount++;
     }
-  } catch (error) {
+  } catch (_error) {
     // HTTPS not available
     errorCount++;
   }
@@ -291,7 +291,7 @@ async function measureSitePerformance(domain: string): Promise<SitePerformanceMe
       if (response.status >= 300 && response.status < 400) {
         redirectCount++;
       }
-    } catch (error) {
+    } catch (_error) {
       errorCount++;
     }
   }

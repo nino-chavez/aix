@@ -115,7 +115,7 @@ async function CustomMetricsSection() {
   return (
     <CustomMetricsPanel
       metrics={result.success && result.data ? result.data : []}
-      contexts={result.success && result.contexts ? result.contexts : {}}
+      contexts={result.success && result.contexts ? result.contexts : undefined}
       availableVariables={result.availableVariables}
       error={result.error}
     />
@@ -305,17 +305,18 @@ async function QueryModeAnalyticsSection({ periodKey }: { periodKey: AnalyticsPe
   return <QueryModeAnalytics modeStats={result.data} totalQueries={result.totalQueries || 0} showDetails={true} />;
 }
 
-export default function AnalyticsPage({
+export default async function AnalyticsPage({
   searchParams,
 }: {
-  searchParams?: {
+  searchParams?: Promise<{
     period?: string;
     compare?: string;
-  };
+  }>;
 }) {
-  const periodOption = resolveAnalyticsPeriod(searchParams?.period || null);
+  const params = await searchParams;
+  const periodOption = resolveAnalyticsPeriod(params?.period || null);
   const periodKey = periodOption.key;
-  const compareParam = searchParams?.compare;
+  const compareParam = params?.compare;
   const compare = compareParam ? compareParam === 'true' : true;
 
   return (

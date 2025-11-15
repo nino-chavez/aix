@@ -158,7 +158,7 @@ export function QueryExplorerTable({
       }
 
       // Create blob and download
-      const blob = new Blob([result.data], {
+      const blob = new Blob([result.data as BlobPart], {
         type: exportFormat === 'json' ? 'application/json' : 'text/csv',
       });
       const url = URL.createObjectURL(blob);
@@ -177,7 +177,7 @@ export function QueryExplorerTable({
 
       setExportDialogOpen(false);
       setSelectedQueries(new Set());
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Export failed',
         description: error instanceof Error ? error.message : 'Failed to export queries',
@@ -220,7 +220,7 @@ export function QueryExplorerTable({
           setSelectedProviders(result.data.providers);
         }
       }
-    } catch (error) {
+    } catch (_error) {
       console.error('Failed to load bulk stats:', error);
     } finally {
       setLoadingStats(false);
@@ -262,7 +262,7 @@ export function QueryExplorerTable({
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Re-execution failed',
         description: 'An error occurred while re-executing queries',
@@ -297,7 +297,7 @@ export function QueryExplorerTable({
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Delete failed',
         description: 'An error occurred while deleting queries',

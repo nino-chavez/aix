@@ -26,7 +26,7 @@ interface QuerySetExportButtonProps {
 
 export function QuerySetExportButton({
   querySetId,
-  querySetName,
+  querySetName: _querySetName,
   variant = 'outline',
   size = 'sm',
 }: QuerySetExportButtonProps) {

@@ -43,7 +43,6 @@ export class MockSupabaseClient {
 class MockQueryBuilder {
   private mockData: Map<string, MockSupabaseQuery>;
   private currentTable: string = '';
-  private selectFields: string = '*';
   private filters: Map<string, any> = new Map();
   private orderColumn: string | null = null;
   private orderAscending: boolean = true;

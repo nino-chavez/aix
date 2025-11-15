@@ -55,7 +55,7 @@ export async function GET(
     const context = await getUserOrgContext();
     orgId = context.orgId;
     userId = context.userId;
-  } catch (error) {
+  } catch (_error) {
     return new Response('Unauthorized. Please sign in to access this resource.', {
       status: 401
     });

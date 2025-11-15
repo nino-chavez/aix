@@ -50,7 +50,7 @@ export default async function SharedQueryPage({ params, searchParams }: PageProp
 /**
  * Password entry component for password-protected links
  */
-function PasswordEntryView({ token, error }: { token: string; error?: string }) {
+function PasswordEntryView({ token: _token, error }: { token: string; error?: string }) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted/30 p-4">
       <div className="w-full max-w-md">

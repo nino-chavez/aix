@@ -75,7 +75,7 @@ export function AnalyticsExportButton({ periodKey, compare }: AnalyticsExportBut
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Export failed',
         description: 'An error occurred while exporting',

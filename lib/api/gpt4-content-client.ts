@@ -19,7 +19,7 @@ import { calculateRetryDelay, estimatePromptTokens, DEFAULT_RETRY_CONFIG } from 
 /**
  * Get OpenAI API client (with organization-specific or fallback key)
  */
-async function getOpenAIClient(organizationId?: string): Promise<OpenAI> {
+async function getOpenAIClient(_organizationId?: string): Promise<OpenAI> {
   // TODO: Implement organization-specific API key retrieval
   // For now, use environment variable
   const apiKey = process.env.OPENAI_API_KEY;

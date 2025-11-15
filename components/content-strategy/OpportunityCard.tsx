@@ -15,13 +15,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { MoreVertical, FileText, CheckCircle, X } from 'lucide-react';
 import type { ContentOpportunity } from '@/lib/services/content-opportunity-service';
 import { updateOpportunity, createOpportunityBrief } from '@/app/actions/content-opportunities';
@@ -56,7 +49,7 @@ export function OpportunityCard({ opportunity, onUpdate }: OpportunityCardProps)
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Update failed',
         description: 'An error occurred',
@@ -84,7 +77,7 @@ export function OpportunityCard({ opportunity, onUpdate }: OpportunityCardProps)
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Failed to create brief',
         description: 'An error occurred',

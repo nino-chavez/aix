@@ -22,13 +22,13 @@ export const metadata = {
 };
 
 interface PageProps {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 export default async function OpportunityDetailPage({ params }: PageProps) {
-  const { id: opportunityId } = params;
+  const { id: opportunityId } = await params;
 
   const [opportunityResult, tasksResult] = await Promise.all([
     getAllOpportunities(),

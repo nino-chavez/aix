@@ -80,7 +80,7 @@ export function ShareLinksList({
       toast.success('Link copied to clipboard');
       setTimeout(() => setCopiedId(null), 2000);
       onCopy(link.publicUrl);
-    } catch (error) {
+    } catch (_error) {
       toast.error('Failed to copy link');
     }
   };

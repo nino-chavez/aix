@@ -74,7 +74,7 @@ export async function GET(request: Request) {
           report.date_range_type
         );
 
-        htmlContent = result.html;
+        htmlContent = result.html || null;
         reportData = result.data as unknown as Record<string, unknown>;
         executionStatus = 'success';
 
@@ -88,7 +88,7 @@ export async function GET(request: Request) {
               throw new Error('Email service not configured - RESEND_API_KEY missing');
             }
 
-            const dateRangeLabel = reportData?.date_range?.label || 'Report';
+            const dateRangeLabel = (reportData?.date_range as { label?: string })?.label || 'Report';
 
             const emailResult = await emailService.sendReport({
               to: report.recipients,
@@ -139,7 +139,7 @@ export async function GET(request: Request) {
           recipients_failed: recipientsFailed,
           email_subject: emailService.generateSubject(
             report.name,
-            (reportData?.date_range?.label || 'Report') as string
+            ((reportData?.date_range as { label?: string })?.label || 'Report') as string
           ),
           generation_time_ms: generationTimeMs,
           delivery_time_ms: deliveryTimeMs,

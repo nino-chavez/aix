@@ -1,6 +1,6 @@
 'use client'
 
-import { AlertCircle, Users, DollarSign, TrendingUp } from 'lucide-react'
+import { AlertCircle, Users, DollarSign } from 'lucide-react'
 
 export function TheProblemSlide() {
   return (

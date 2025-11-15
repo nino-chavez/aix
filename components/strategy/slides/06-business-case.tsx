@@ -1,6 +1,6 @@
 'use client'
 
-import { DollarSign, TrendingUp, Zap, AlertTriangle } from 'lucide-react'
+import { DollarSign, AlertTriangle } from 'lucide-react'
 
 export function BusinessCaseSlide() {
   return (

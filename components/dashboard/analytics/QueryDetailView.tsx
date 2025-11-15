@@ -34,7 +34,6 @@ import {
   DollarSign,
   Clock,
   FileText,
-  CheckCircle2,
   Link as LinkIcon,
   Download,
   Loader2,
@@ -68,7 +67,7 @@ import { getBulkResponseQuality } from '@/app/actions/response-quality';
 import type { ResponseQualityScore } from '@/app/actions/response-quality';
 import { getQueryVersions, createQueryVersion } from '@/app/actions/query-versioning';
 import type { QueryVersion } from '@/app/actions/query-versioning';
-import { History, TrendingUp, TrendingDown, Minus, Award, AlertCircle, GitBranch, Plus } from 'lucide-react';
+import { History, TrendingUp, TrendingDown, Award, GitBranch, Plus } from 'lucide-react';
 
 interface QueryDetailViewProps {
   query: {
@@ -211,7 +210,7 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
         if (result.success && result.data) {
           setQualityScores(result.data);
         }
-      } catch (error) {
+      } catch (_error) {
         console.error('Failed to load citation quality scores:', error);
       } finally {
         setLoadingQuality(false);
@@ -233,7 +232,7 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
         if (result.success && result.data) {
           setResponseQualityScores(result.data);
         }
-      } catch (error) {
+      } catch (_error) {
         console.error('Failed to load response quality scores:', error);
       } finally {
         setLoadingResponseQuality(false);
@@ -253,7 +252,7 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
           if (result.success && result.data) {
             setExecutionHistory(result.data);
           }
-        } catch (error) {
+        } catch (_error) {
           console.error('Failed to load execution history:', error);
           toast({
             title: 'Failed to load history',
@@ -279,7 +278,7 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
           if (result.success && result.data) {
             setPerformanceMetrics(result.data);
           }
-        } catch (error) {
+        } catch (_error) {
           console.error('Failed to load performance metrics:', error);
           toast({
             title: 'Failed to load metrics',
@@ -305,7 +304,7 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
           if (result.success && result.data) {
             setQueryVersions(result.data);
           }
-        } catch (error) {
+        } catch (_error) {
           console.error('Failed to load query versions:', error);
           toast({
             title: 'Failed to load versions',
@@ -353,7 +352,7 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Failed to create version',
         description: 'An error occurred while creating the version',
@@ -392,7 +391,7 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
       });
       
       setExportDialogOpen(false);
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Export failed',
         description: error instanceof Error ? error.message : 'Failed to export query',
@@ -433,7 +432,7 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Verification failed',
         description: 'An error occurred while verifying the citation',
@@ -1400,7 +1399,7 @@ export function QueryDetailView({ query }: QueryDetailViewProps) {
                               )}
                             </div>
                             <p className="text-sm text-muted-foreground mb-2">{response.errorMessage}</p>
-                            {response.errorDetails && Object.keys(response.errorDetails).length > 0 && (
+                            {response.errorDetails && typeof response.errorDetails === 'object' && Object.keys(response.errorDetails).length > 0 && (
                               <details className="mt-2">
                                 <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground">
                                   View error details

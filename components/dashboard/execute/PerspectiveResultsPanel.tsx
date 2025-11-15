@@ -308,7 +308,7 @@ export function PerspectiveResultsPanel({
             <div className="space-y-3">
               {segmentAnalysis.recommendations.map((rec, idx) => {
                 const Icon = PERSPECTIVE_ICONS[rec.perspective];
-                const priorityColor = getPriorityColor(rec.priority);
+                const _priorityColor = getPriorityColor(rec.priority);
 
                 return (
                   <div

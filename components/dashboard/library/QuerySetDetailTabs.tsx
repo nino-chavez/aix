@@ -143,15 +143,16 @@ export function QuerySetDetailTabs({
         <TabsContent value="analytics" className="space-y-4">
           <LibraryAnalyticsSummary
             stats={{
+              totalItems: 1,
               totalExecutions: 0,
               avgSuccessRate: 0,
               totalCost: 0,
-              activeUsers: 0,
-              trends: {
-                executionsTrend: 0,
-                successRateTrend: 0,
+              uniqueUsers: 0,
+              topItems: [],
+              trendData: {
+                executionTrend: 0,
                 costTrend: 0,
-                usersTrend: 0,
+                userGrowth: 0,
               },
             }}
             loading={false}

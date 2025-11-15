@@ -26,7 +26,6 @@ import {
   FileText,
   Eye,
   TrendingUp,
-  Hash,
   type LucideIcon,
 } from 'lucide-react';
 

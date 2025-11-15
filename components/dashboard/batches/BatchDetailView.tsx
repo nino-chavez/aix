@@ -81,10 +81,6 @@ export function BatchDetailView({ batchId, batchName, onBack }: BatchDetailViewP
   const successfulQueries = queries.filter((q) => !q.hasError).length;
   const failedQueries = queries.filter((q) => q.hasError).length;
   const totalCost = queries.reduce((sum, q) => sum + q.totalCost, 0);
-  const totalCitations = queries.reduce(
-    (sum, q) => sum + q.responses.reduce((s, r) => s + r.citations.length, 0),
-    0
-  );
 
   if (isLoading) {
     return (

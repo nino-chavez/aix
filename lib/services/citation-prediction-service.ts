@@ -11,7 +11,6 @@ import type {
   CitationPredictionInput,
   CitationPredictionResult,
   BatchCitationPredictionResult,
-  GroundedSearchConfig,
 } from '@/types/grounded-search';
 import { GroundedSearchFactory } from '@/lib/api/grounded-search/grounded-search-factory';
 import { createClient } from '@/lib/supabase/server';
@@ -209,7 +208,7 @@ export class CitationPredictionService {
   private generateBatchRecommendation(
     expectedCitationRate: number,
     averageConfidence: number,
-    totalQueries: number
+    _totalQueries: number
   ): string {
     if (expectedCitationRate >= 70 && averageConfidence >= 75) {
       return `EXCELLENT: ${expectedCitationRate.toFixed(0)}% of queries expected to generate citations. Batch is optimized for execution.`;

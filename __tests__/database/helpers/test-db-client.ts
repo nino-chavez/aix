@@ -48,7 +48,7 @@ export async function createUserClient(userIdOrEmail: string): Promise<SupabaseC
   }
 
   // Create a new client for this user
-  const client = createClient(supabaseUrl, supabaseAnonKey, {
+  const client = createClient(supabaseUrl!, supabaseAnonKey!, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,

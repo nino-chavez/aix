@@ -1,6 +1,6 @@
 'use client'
 
-import { Target, Award, TrendingUp, CheckCircle2 } from 'lucide-react'
+import { Target, Award } from 'lucide-react'
 
 export function SecretWeaponSlide() {
   return (

@@ -58,7 +58,7 @@ export function ScheduledReportsList({ reports: initialReports }: ScheduledRepor
       } else {
         toast.error(`Failed to execute report: ${result.error}`);
       }
-    } catch (error) {
+    } catch (_error) {
       toast.error('An error occurred while executing the report');
     } finally {
       setLoadingId(null);
@@ -78,7 +78,7 @@ export function ScheduledReportsList({ reports: initialReports }: ScheduledRepor
       } else {
         toast.error(`Failed to update report: ${result.error}`);
       }
-    } catch (error) {
+    } catch (_error) {
       toast.error('An error occurred while updating the report');
     } finally {
       setLoadingId(null);
@@ -97,7 +97,7 @@ export function ScheduledReportsList({ reports: initialReports }: ScheduledRepor
       } else {
         toast.error(`Failed to delete report: ${result.error}`);
       }
-    } catch (error) {
+    } catch (_error) {
       toast.error('An error occurred while deleting the report');
     } finally {
       setLoadingId(null);

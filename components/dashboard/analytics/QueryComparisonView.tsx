@@ -9,12 +9,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-  DollarSign,
-  Clock,
-  FileText,
   Link as LinkIcon,
   Download,
   ExternalLink,
+  Loader2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useState, useMemo } from 'react';
@@ -22,17 +20,11 @@ import type { LLMProvider } from '@/lib/api/llm-client-base';
 import { exportQueryDetails } from '@/app/actions/analytics';
 import { useToast } from '@/lib/hooks/use-toast';
 import {
-  compareQueryResponses,
   compareMultipleQueries,
-  type ResponseComparison,
 } from '@/lib/services/response-comparison-service';
 import {
-  BarChart3,
-  TrendingUp,
-  TrendingDown,
   AlertCircle,
   CheckCircle2,
-  XCircle,
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -157,7 +149,7 @@ export function QueryComparisonView({ queries }: QueryComparisonViewProps) {
         throw new Error(result.error || 'Export failed');
       }
 
-      const blob = new Blob([result.data], {
+      const blob = new Blob([result.data as BlobPart], {
         type: format === 'json' ? 'application/json' : 'text/csv',
       });
       const url = URL.createObjectURL(blob);

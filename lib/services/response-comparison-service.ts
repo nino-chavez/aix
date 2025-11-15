@@ -140,7 +140,7 @@ export function compareQueryResponses(query: {
   const sharedCitations: Array<{ url: string; domain: string }> = [];
   const uniqueCitationsMap = new Map<LLMProvider, Array<{ url: string; domain: string }>>();
 
-  allCitations.forEach((citation, url) => {
+  allCitations.forEach((citation, _url) => {
     if (citation.providers.length === responses.length) {
       // Citation appears in all responses
       sharedCitations.push({ url: citation.url, domain: citation.domain });

@@ -60,7 +60,7 @@ export function CreateOpportunityDialog({
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Detection failed',
         description: 'An error occurred while detecting opportunities',
@@ -89,7 +89,7 @@ export function CreateOpportunityDialog({
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Creation failed',
         description: 'An error occurred while creating opportunity',

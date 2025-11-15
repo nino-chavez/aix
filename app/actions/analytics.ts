@@ -1986,13 +1986,13 @@ export async function getQueryModeStats(params?: {
     // Compute time range for filtering
     const periodKey = params?.periodKey || 'last_30_days';
     const periodInfo = resolveAnalyticsPeriod(periodKey);
-    const { start } = computeAnalyticsPeriodRange(periodInfo);
+    const { start } = computeAnalyticsPeriodRange(periodInfo.key);
 
     // Query for mode statistics
     const { data: queries, error } = await supabase
       .from('llm_queries')
       .select('query_generation_mode, quality_assessment, total_cost, execution_time_ms')
-      .eq('organization_id', orgContext.organization_id)
+      .eq('organization_id', orgContext.orgId)
       .gte('created_at', start.toISOString());
 
     if (error) {

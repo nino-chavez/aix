@@ -39,7 +39,7 @@ export function CreateBriefButton({ opportunityId }: CreateBriefButtonProps) {
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Failed to create brief',
         description: 'An error occurred',

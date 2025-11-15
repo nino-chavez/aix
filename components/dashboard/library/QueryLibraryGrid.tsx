@@ -29,46 +29,16 @@ export function QueryLibraryGrid({ querySets }: QueryLibraryGridProps) {
         <SelectableCard key={querySet.id} id={querySet.id}>
           <Card
             className="group hover:shadow-2xl hover:shadow-brand-500/10 transition-all duration-200 relative overflow-hidden bg-white/[0.02] border-white/10 hover:border-white/20"
-            style={{
-              borderLeft: querySet.brand?.primary_color
-                ? `6px solid ${querySet.brand.primary_color}`
-                : undefined
-            }}
           >
           <CardHeader className="pb-3">
             {/* Brand Identity Row */}
             <div className="flex items-start justify-between gap-3 mb-3">
               <div className="flex items-center gap-3">
-                {querySet.brand?.logo_url && (
-                  <div
-                    className="h-12 w-12 rounded-lg flex items-center justify-center p-2 bg-white/5 border border-white/10"
-                    style={{
-                      backgroundColor: querySet.brand.primary_color
-                        ? `${querySet.brand.primary_color}15`
-                        : undefined,
-                    }}
-                  >
-                    <img
-                      src={querySet.brand.logo_url}
-                      alt={querySet.brand.name}
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
-                )}
                 <div className="flex-1">
                   {querySet.brand && (
                     <Badge
                       variant="secondary"
                       className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider"
-                      style={{
-                        backgroundColor: querySet.brand.primary_color
-                          ? `${querySet.brand.primary_color}25`
-                          : undefined,
-                        borderColor: querySet.brand.primary_color
-                          ? `${querySet.brand.primary_color}60`
-                          : undefined,
-                        color: querySet.brand.primary_color || undefined,
-                      }}
                     >
                       {querySet.brand.name}
                     </Badge>
@@ -157,7 +127,6 @@ export function QueryLibraryGrid({ querySets }: QueryLibraryGridProps) {
                 querySetName={querySet.name}
                 variant="ghost"
                 size="sm"
-                className="text-white/60 hover:text-white hover:bg-white/5"
               />
             </div>
           </CardContent>

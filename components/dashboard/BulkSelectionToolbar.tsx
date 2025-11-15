@@ -68,7 +68,10 @@ export function BulkSelectionToolbar({
           aria-label={allSelected ? 'Deselect all' : 'Select all'}
           ref={(el) => {
             if (el && someSelected) {
-              el.indeterminate = true;
+              const input = el.querySelector('input');
+              if (input) {
+                input.indeterminate = true;
+              }
             }
           }}
         />

@@ -16,7 +16,6 @@ import {
   CheckCircle2,
   XCircle,
   TrendingUp,
-  MessageSquare,
   Target,
   Lightbulb,
   Info,

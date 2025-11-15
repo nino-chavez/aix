@@ -55,7 +55,7 @@ export function TemplateSelector({ onSelectTemplate, children }: TemplateSelecto
         includePublic: true,
       });
       setTemplates(data);
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Failed to load templates',
         description: 'Could not load query templates',
@@ -102,7 +102,7 @@ export function TemplateSelector({ onSelectTemplate, children }: TemplateSelecto
       setOpen(false);
       setSelectedTemplate(null);
       setVariableValues({});
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Failed to apply template',
         description: 'Could not apply query template',

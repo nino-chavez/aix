@@ -27,7 +27,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+// import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 
 const formSchema = z.object({
@@ -49,6 +49,7 @@ const formSchema = z.object({
     'month_to_date',
     'quarter_to_date',
     'year_to_date',
+    'custom',
   ]),
   frequency: z.enum(['daily', 'weekly', 'monthly']),
   dayOfWeek: z.number().min(0).max(6).optional(),
@@ -86,6 +87,7 @@ const DATE_RANGE_LABELS: Record<ReportDateRangeType, string> = {
   month_to_date: 'Month to Date',
   quarter_to_date: 'Quarter to Date',
   year_to_date: 'Year to Date',
+  custom: 'Custom Range',
 };
 
 const FREQUENCY_LABELS: Record<ReportFrequency, string> = {

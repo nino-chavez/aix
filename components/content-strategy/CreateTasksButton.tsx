@@ -41,7 +41,7 @@ export function CreateTasksButton({ opportunityId, onTasksCreated }: CreateTasks
           variant: 'destructive',
         });
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Failed to create tasks',
         description: 'An error occurred',

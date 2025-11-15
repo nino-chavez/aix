@@ -49,7 +49,7 @@ export function QueryExamples({ onSelectExample }: QueryExamplesProps) {
         description: 'Example query copied to clipboard',
       });
       setTimeout(() => setCopiedId(null), 2000);
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: 'Copy failed',
         description: 'Failed to copy query to clipboard',

@@ -19,7 +19,6 @@ import { DollarSign, Info, AlertTriangle } from 'lucide-react';
 import {
   estimateQueryCost,
   formatCost,
-  type TotalCostEstimate,
 } from '@/lib/services/cost-estimation-service';
 import { LLMProvider } from '@/lib/api/llm-client-base';
 

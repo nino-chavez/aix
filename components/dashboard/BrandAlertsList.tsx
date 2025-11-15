@@ -25,10 +25,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
-  AlertCircle,
   Bell,
   BellOff,
-  ChevronRight,
   Edit,
   MoreVertical,
   Plus,

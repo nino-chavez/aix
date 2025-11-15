@@ -70,8 +70,7 @@ function QueryLibraryContentInner({ initialQuerySets }: QueryLibraryContentProps
         brandsMap.set(qs.brand.id, {
           id: qs.brand.id,
           name: qs.brand.name,
-          logo_url: qs.brand.logo_url,
-          primary_color: qs.brand.primary_color,
+          domain: qs.brand.domain,
         });
       }
     });

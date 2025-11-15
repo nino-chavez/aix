@@ -78,7 +78,7 @@ export function ShareLinkDialog({
       if (onShareLinkCreated) {
         onShareLinkCreated({ id: 'mock-id', publicUrl: mockUrl });
       }
-    } catch (error) {
+    } catch (_error) {
       console.error('Failed to create share link:', error);
       toast.error('Failed to create share link');
     } finally {
@@ -94,7 +94,7 @@ export function ShareLinkDialog({
       setCopied(true);
       toast.success('Link copied to clipboard');
       setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
+    } catch (_error) {
       toast.error('Failed to copy link');
     }
   };

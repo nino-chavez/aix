@@ -101,7 +101,7 @@ export function NotificationPreferencesComponent({
     quietHoursStart: '22:00',
     quietHoursEnd: '08:00',
     quietHoursTimezone: 'America/New_York',
-    typePreferences: {},
+    typePreferences: undefined,
   });
   const { toast } = useToast();
 

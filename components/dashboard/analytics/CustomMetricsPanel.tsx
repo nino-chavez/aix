@@ -89,7 +89,7 @@ const DEFAULT_FORM_STATE: MetricFormState = {
 
 export function CustomMetricsPanel({
   metrics,
-  contexts = {},
+  contexts = undefined,
   availableVariables = CUSTOM_METRIC_VARIABLES,
   error,
 }: CustomMetricsPanelProps) {

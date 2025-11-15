@@ -107,6 +107,7 @@ export function QueryExecutionForm({
       totalCitations: number;
       totalCost: number;
       executionTimeMs: number;
+      batchId?: string;
       results?: Array<{
         provider: LLMProvider;
         responseText: string;
@@ -153,7 +154,7 @@ export function QueryExecutionForm({
             setMode('batch');
 
             // Infer search persona from generation personas
-            const generationPersonas = queries.map((q) => q.persona);
+            const generationPersonas = queries.map((q) => q.persona ?? null);
             const inferredPersona = inferSearchPersonaFromSet(generationPersonas);
             setSelectedPersona(inferredPersona);
           }

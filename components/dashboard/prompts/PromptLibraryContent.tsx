@@ -59,8 +59,7 @@ function PromptLibraryContentInner({ initialTemplates }: PromptLibraryContentPro
         brandsMap.set(template.brand.id, {
           id: template.brand.id,
           name: template.brand.name,
-          logo_url: template.brand.logo_url,
-          primary_color: template.brand.primary_color,
+          domain: template.brand.domain,
         });
       }
     });

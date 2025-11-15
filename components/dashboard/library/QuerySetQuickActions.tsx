@@ -6,7 +6,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { CopyButton } from '@/components/ui/copy-button';
+// import { CopyButton } from '@/components/ui/copy-button';
 import { Copy } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -15,7 +15,7 @@ interface QuerySetQuickActionsProps {
   queryCount: number;
 }
 
-export function QuerySetQuickActions({ querySetId, queryCount }: QuerySetQuickActionsProps) {
+export function QuerySetQuickActions({ querySetId: _querySetId, queryCount }: QuerySetQuickActionsProps) {
   const handleCopyAllQueries = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();

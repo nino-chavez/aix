@@ -9,7 +9,7 @@ import { deleteShareLink } from '@/lib/services/library-sharing-service';
 
 export async function DELETE(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const supabase = await createClient();
@@ -24,7 +24,7 @@ export async function DELETE(
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 
-    const linkId = params.id;
+    const { id: linkId } = await params;
 
     if (!linkId) {
       return NextResponse.json(

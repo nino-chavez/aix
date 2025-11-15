@@ -4,8 +4,8 @@
  *
  * Displays prioritized content recommendations:
  * - Immediate actions (critical gaps)
- * - Short-term actions (high priority, next 30 days)
- * - Long-term actions (medium priority, next 90 days)
+ * - Short-term actions (high priority: _priority, next 30 days)
+ * - Long-term actions (medium priority: _priority, next 90 days)
  *
  * Design System: shadcn/ui + Tailwind, dark mode-first
  */
@@ -33,7 +33,7 @@ interface RecommendationItemProps {
   priority: 'immediate' | 'short-term' | 'long-term';
 }
 
-function RecommendationItem({ text, index, priority }: RecommendationItemProps) {
+function RecommendationItem({ text, index, priority: _priority }: RecommendationItemProps) {
   // Extract query and action from recommendation text
   const parts = text.split(' - ');
   const query = parts[0] || text;
