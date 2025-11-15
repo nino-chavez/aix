@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { AnalyticsExportButton } from '@/components/dashboard/analytics/AnalyticsExportButton';
 import { CustomMetricsPanel } from '@/components/dashboard/analytics/CustomMetricsPanel';
+import { CollapsibleSection } from '@/components/dashboard/analytics/CollapsibleSection';
 import {
   ANALYTICS_PERIOD_OPTIONS,
   resolveAnalyticsPeriod,
@@ -365,15 +366,21 @@ export default async function AnalyticsPage({
         </div>
 
         {/* Query Volume Insights Section */}
-        <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
-          <Suspense fallback={<ChartSkeleton />}>
-            <TrendingQueries limit={10} />
-          </Suspense>
+        <CollapsibleSection
+          title="Query Volume Insights"
+          description="High-velocity queries and top queries by estimated search volume"
+          defaultExpanded={false}
+        >
+          <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
+            <Suspense fallback={<ChartSkeleton />}>
+              <TrendingQueries limit={10} />
+            </Suspense>
 
-          <Suspense fallback={<ChartSkeleton />}>
-            <TopQueriesByVolume limit={15} />
-          </Suspense>
-        </div>
+            <Suspense fallback={<ChartSkeleton />}>
+              <TopQueriesByVolume limit={15} />
+            </Suspense>
+          </div>
+        </CollapsibleSection>
 
         {/* Deep Dive Analysis Section */}
         <div className="space-y-3">
@@ -448,101 +455,110 @@ export default async function AnalyticsPage({
           </div>
         </div>
 
-        {/* Quick Actions Card */}
-        <div className="rounded-lg border bg-green-500/10 border-green-500/20 p-6">
-          <div className="flex items-start gap-4">
-            <div className="flex-shrink-0">
-              <svg
-                className="h-6 w-6 text-green-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-            </div>
-            <div className="flex-1">
-              <h3 className="text-lg font-semibold text-white mb-2">
-                View Your Query Results
-              </h3>
-              <p className="text-white/80 mb-4">
-                See the actual LLM responses, citations, and analysis for all your executed queries. Perfect for verifying citations and understanding what the LLMs actually said.
-              </p>
-              <div className="flex gap-3">
-                <Link
-                  href="/dashboard/analytics/queries"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors text-sm font-medium"
-                >
-                  View All Queries
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+        {/* Help & Resources */}
+        <CollapsibleSection
+          title="Help & Resources"
+          description="Quick actions and learning resources"
+          defaultExpanded={false}
+        >
+          <div className="space-y-4">
+            {/* Quick Actions Card */}
+            <div className="rounded-lg border bg-green-500/10 border-green-500/20 p-6">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0">
+                  <svg
+                    className="h-6 w-6 text-green-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
                   </svg>
-                </Link>
-                <Link
-                  href="/dashboard/batches"
-                  className="inline-flex items-center gap-2 px-4 py-2 border border-green-600 text-green-400 rounded-md hover:bg-green-500/10 transition-colors text-sm font-medium"
-                >
-                  View Batch Executions
-                </Link>
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold text-white mb-2">
+                    View Your Query Results
+                  </h3>
+                  <p className="text-white/80 mb-4">
+                    See the actual LLM responses, citations, and analysis for all your executed queries. Perfect for verifying citations and understanding what the LLMs actually said.
+                  </p>
+                  <div className="flex gap-3">
+                    <Link
+                      href="/dashboard/analytics/queries"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors text-sm font-medium"
+                    >
+                      View All Queries
+                      <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </Link>
+                    <Link
+                      href="/dashboard/batches"
+                      className="inline-flex items-center gap-2 px-4 py-2 border border-green-600 text-green-400 rounded-md hover:bg-green-500/10 transition-colors text-sm font-medium"
+                    >
+                      View Batch Executions
+                    </Link>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Documentation Help Card */}
-        <div className="rounded-lg border bg-blue-500/10 border-blue-500/20 p-6">
-          <div className="flex items-start gap-4">
-            <div className="flex-shrink-0">
-              <svg
-                className="h-6 w-6 text-blue-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                />
-              </svg>
-            </div>
-            <div className="flex-1">
-              <h3 className="text-lg font-semibold text-white mb-2">
-                Need Help Understanding Your Analytics?
-              </h3>
-              <p className="text-white/80 mb-4">
-                Learn how to interpret citation data, identify opportunities, and develop winning content strategies.
-              </p>
-              <div className="flex gap-3">
-                <a
-                  href="https://aiq.signalx.studio/docs/user-guide/analytics"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm font-medium"
-                >
-                  Analytics Guide
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            {/* Documentation Help Card */}
+            <div className="rounded-lg border bg-blue-500/10 border-blue-500/20 p-6">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0">
+                  <svg
+                    className="h-6 w-6 text-blue-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                    />
                   </svg>
-                </a>
-                <a
-                  href="https://aiq.signalx.studio/docs/workflows/competitive-analysis"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 border border-blue-600 text-blue-700 rounded-md hover:bg-blue-100 transition-colors text-sm font-medium"
-                >
-                  Competitive Analysis Workflow
-                </a>
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold text-white mb-2">
+                    Need Help Understanding Your Analytics?
+                  </h3>
+                  <p className="text-white/80 mb-4">
+                    Learn how to interpret citation data, identify opportunities, and develop winning content strategies.
+                  </p>
+                  <div className="flex gap-3">
+                    <a
+                      href="https://aiq.signalx.studio/docs/user-guide/analytics"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm font-medium"
+                    >
+                      Analytics Guide
+                      <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      </svg>
+                    </a>
+                    <a
+                      href="https://aiq.signalx.studio/docs/workflows/competitive-analysis"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 border border-blue-600 text-blue-700 rounded-md hover:bg-blue-100 transition-colors text-sm font-medium"
+                    >
+                      Competitive Analysis Workflow
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </CollapsibleSection>
       </div>
   );
 }
