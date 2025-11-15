@@ -32,7 +32,7 @@ export default async function ExecuteQueryPage({ searchParams }: PageProps) {
   const apiKeyResult = await validateApiKeys();
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-6 pb-32 min-h-screen">
       {/* Brand Context Indicator */}
       <BrandContextIndicator showDismiss />
 

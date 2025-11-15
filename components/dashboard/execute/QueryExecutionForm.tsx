@@ -444,7 +444,7 @@ export function QueryExecutionForm({
 
   if (useWizard) {
     return (
-      <div className="space-y-6 pb-24">
+      <div className="space-y-6 pb-32 min-h-screen">
         {/* Running Batches Monitor */}
         <RunningBatches trackBatchId={createdBatchId || undefined} />
 

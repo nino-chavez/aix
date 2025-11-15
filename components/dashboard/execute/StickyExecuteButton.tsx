@@ -54,7 +54,7 @@ export function StickyExecuteButton({
   const canExecute = providers.length > 0 && !disabled && !isExecuting;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 bg-gray-900 border-t border-white/10 shadow-lg">
+    <div className="fixed bottom-0 left-0 right-0 z-50 bg-gray-900/95 backdrop-blur-sm border-t border-white/10 shadow-lg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4 py-3 min-h-[64px]">
           {/* Left: Providers and Info */}

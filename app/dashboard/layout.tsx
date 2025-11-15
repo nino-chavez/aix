@@ -158,7 +158,7 @@ export default function DashboardLayout({
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 px-4 sm:px-6 lg:px-8">
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 overflow-y-auto">
           {children}
         </main>
       </div>
