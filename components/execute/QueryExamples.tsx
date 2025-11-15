@@ -144,19 +144,23 @@ export function QueryExamples({ onSelectExample }: QueryExamplesProps) {
                       </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                      <div className="p-3 bg-muted/50 rounded-lg">
-                        <p className="text-sm font-mono">{example.query}</p>
+                      {/* Query Text - High Contrast (#FFFFFF) */}
+                      <div className="p-3 bg-muted/50 rounded-lg border border-white/10">
+                        <p className="text-base font-medium text-white leading-relaxed">
+                          {example.query}
+                        </p>
                       </div>
 
+                      {/* Expected Insights - Secondary Text (#9CA3AF) */}
                       <div className="space-y-2">
-                        <p className="text-sm font-semibold text-gray-300">
+                        <p className="text-xs font-semibold text-gray-400">
                           Expected Insights:
                         </p>
                         <ul className="space-y-1">
                           {example.expectedInsights.map((insight, idx) => (
                             <li
                               key={idx}
-                              className="text-sm text-gray-300 flex items-start gap-2"
+                              className="text-xs text-gray-400 flex items-start gap-2"
                             >
                               <span className="text-primary mt-0.5">•</span>
                               <span>{insight}</span>
@@ -187,9 +191,14 @@ export function QueryExamples({ onSelectExample }: QueryExamplesProps) {
                         </Button>
                       </div>
 
+                      {/* Tags - Reduced Opacity (40%) */}
                       <div className="flex flex-wrap gap-1">
                         {example.tags.map((tag) => (
-                          <Badge key={tag} variant="outline" className="text-xs">
+                          <Badge
+                            key={tag}
+                            variant="outline"
+                            className="text-xs opacity-40 border-white/20"
+                          >
                             {tag}
                           </Badge>
                         ))}

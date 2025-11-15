@@ -88,6 +88,7 @@ export const navigationConfig: NavSection[] = [
         icon: BarChart3,
         href: '/dashboard/analytics',
         subitems: [
+          { label: 'Overview', href: '/dashboard/analytics' },
           { label: 'Queries', href: '/dashboard/analytics/queries' },
           { label: 'Citations', href: '/dashboard/analytics/citations' },
           { label: 'Competitive', href: '/dashboard/analytics/competitive' },

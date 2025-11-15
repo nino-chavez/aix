@@ -11,13 +11,12 @@ export const metadata = {
 };
 
 import { Suspense } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 import { getProviderMetrics } from '@/app/actions/analytics';
 import { ProviderPerformanceMatrix } from '@/components/dashboard/analytics/ProviderPerformanceMatrix';
 import { CostQualityScatterPlot } from '@/components/dashboard/analytics/CostQualityScatterPlot';
 import { AnalyticsPeriodControls } from '@/components/dashboard/analytics/AnalyticsPeriodControls';
 import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { resolveAnalyticsPeriod } from '@/lib/analytics/periods';
 
 export default async function ProviderComparisonPage({
@@ -48,34 +47,16 @@ export default async function ProviderComparisonPage({
     );
   }
 
-  const queryParams = new URLSearchParams();
-  if (periodKey !== '30d') {
-    queryParams.set('period', periodKey);
-  }
-  if (!compare) {
-    queryParams.set('compare', 'false');
-  }
-  if (brandId) {
-    queryParams.set('brand', brandId);
-  }
-  const preservedQuery = queryParams.toString();
-  const backHref = preservedQuery
-    ? `/dashboard/analytics?${preservedQuery}`
-    : '/dashboard/analytics';
-
   return (
     <div className="space-y-6 p-6">
       {/* Brand Context Indicator */}
       <BrandContextIndicator showDismiss />
 
-      {/* Back Navigation */}
-      <Link
-        href={backHref}
-        className="inline-flex items-center text-sm text-white/70 hover:text-white"
-      >
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        Back to Dashboard
-      </Link>
+      {/* Breadcrumbs */}
+      <Breadcrumbs items={[
+        { label: 'Analytics', href: '/dashboard/analytics' },
+        { label: 'Providers' }
+      ]} />
 
       {/* Page Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">

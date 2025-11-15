@@ -140,6 +140,7 @@ export function NavSection({ section, collapsed = false, defaultExpanded = false
                   isExpanded={isItemExpanded}
                   onToggle={hasSubitems ? () => toggleItem(index) : undefined}
                   external={item.external}
+                  isParentActive={hasActiveSubitem}
                 />
 
                 {/* Subitems */}

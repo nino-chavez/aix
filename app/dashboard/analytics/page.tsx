@@ -23,7 +23,6 @@ import { AnalyticsHeader } from '@/components/dashboard/analytics/AnalyticsHeade
 import { AnalyticsPeriodControls } from '@/components/dashboard/analytics/AnalyticsPeriodControls';
 import { TrendingQueries } from '@/components/queries/TrendingQueries';
 import { TopQueriesByVolume } from '@/components/queries/TopQueriesByVolume';
-import { SubNav } from '@/components/navigation/SubNav';
 import {
   BarChart3Icon,
   TrendingUpIcon,
@@ -37,14 +36,6 @@ import {
   resolveAnalyticsPeriod,
   type AnalyticsPeriodKey,
 } from '@/lib/analytics/periods';
-
-const analyticsSubNav = [
-  { href: '/dashboard/analytics', label: 'Overview' },
-  { href: '/dashboard/analytics/providers', label: 'Providers' },
-  { href: '/dashboard/analytics/queries', label: 'Queries' },
-  { href: '/dashboard/analytics/citations', label: 'Citations' },
-  { href: '/dashboard/analytics/competitive', label: 'Competitive' },
-];
 
 // Dynamic imports for chart components (Phase 1 Performance Optimization)
 // Reduces initial bundle size by code-splitting chart components
@@ -320,11 +311,7 @@ export default async function AnalyticsPage({
   const compare = compareParam ? compareParam === 'true' : true;
 
   return (
-    <>
-      {/* Sub Navigation */}
-      <SubNav items={analyticsSubNav} preserveQueryKeys={['period', 'compare']} />
-
-      <div className="py-6 sm:py-8 space-y-6 sm:space-y-8">
+    <div className="py-6 sm:py-8 space-y-6 sm:space-y-8">
         {/* Page Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>

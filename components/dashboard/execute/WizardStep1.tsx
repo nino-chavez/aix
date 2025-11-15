@@ -5,22 +5,17 @@
 
 'use client';
 
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Settings, FileText, List, FileText as FileTextIcon } from 'lucide-react';
+import { Settings, FileText } from 'lucide-react';
 import { InlineCostCalculator } from './InlineCostCalculator';
 import { ProviderSelector } from './ProviderSelector';
 import { TemplateSelector } from '@/components/execute/TemplateSelector';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import { QueryExamples } from '@/components/execute/QueryExamples';
+import { QueryExamplesSidePanel } from '@/components/execute/QueryExamplesSidePanel';
+import { ExecutionModeSelector } from './ExecutionModeSelector';
+import { ExecutionFlowPreview } from './ExecutionFlowPreview';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 import type { WebSearchConfig } from '@/components/execute/WebSearchConfigPanel';
 
@@ -73,6 +68,8 @@ export function WizardStep1({
   querySetId,
   disabled,
 }: WizardStep1Props) {
+  const [examplesPanelOpen, setExamplesPanelOpen] = useState(false);
+
   const handleProviderToggle = (provider: LLMProvider) => {
     setSelectedProviders(
       selectedProviders.includes(provider)
@@ -83,42 +80,15 @@ export function WizardStep1({
 
   return (
     <div className="space-y-6">
-      {/* Execution Mode Toggle - Prominent */}
+      {/* Execution Mode Selector - Segmented Control */}
       {!querySetId && (
         <Card className="bg-white/5 border-white/10">
           <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-semibold text-white mb-1">Execution Mode</h3>
-                <p className="text-xs text-gray-300">
-                  {mode === 'single' 
-                    ? 'Execute a single query for quick testing'
-                    : 'Execute multiple queries at once for comprehensive analysis'}
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  variant={mode === 'single' ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setMode('single')}
-                  disabled={disabled || isExecuting}
-                  className="flex items-center gap-2"
-                >
-                  <FileTextIcon className="h-4 w-4" />
-                  Single Query
-                </Button>
-                <Button
-                  variant={mode === 'batch' ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setMode('batch')}
-                  disabled={disabled || isExecuting}
-                  className="flex items-center gap-2"
-                >
-                  <List className="h-4 w-4" />
-                  Batch Queries
-                </Button>
-              </div>
-            </div>
+            <ExecutionModeSelector
+              mode={mode}
+              onChange={setMode}
+              disabled={disabled || isExecuting}
+            />
           </CardContent>
         </Card>
       )}
@@ -147,27 +117,16 @@ export function WizardStep1({
                     Templates
                   </Button>
                 </TemplateSelector>
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button variant="ghost" size="sm" className="text-gray-300 hover:text-white" disabled={isExecuting || disabled}>
-                      <FileText className="h-4 w-4 mr-2" />
-                      Examples →
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-                    <DialogHeader>
-                      <DialogTitle>Query Examples</DialogTitle>
-                      <DialogDescription className="text-sm text-gray-300">
-                        Browse example queries organized by category
-                      </DialogDescription>
-                    </DialogHeader>
-                    <QueryExamples
-                      onSelectExample={(query) => {
-                        setQueryText(query);
-                      }}
-                    />
-                  </DialogContent>
-                </Dialog>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-gray-300 hover:text-white"
+                  disabled={isExecuting || disabled}
+                  onClick={() => setExamplesPanelOpen(true)}
+                >
+                  <FileText className="h-4 w-4 mr-2" />
+                  Examples →
+                </Button>
               </div>
             )}
           </div>
@@ -201,6 +160,23 @@ export function WizardStep1({
         onToggleProvider={handleProviderToggle}
         disabled={disabled || isExecuting}
       />
+
+      {/* Execution Flow Preview */}
+      {(queryText || (mode === 'batch' && batchQueries.trim())) &&
+        selectedProviders.length > 0 && (
+          <ExecutionFlowPreview
+            mode={mode}
+            selectedProviders={selectedProviders}
+            configuredProviders={configuredProviders}
+            estimatedCost={estimatedCost}
+            estimatedTime={estimatedTime}
+            queryText={mode === 'single' ? queryText : undefined}
+            queryCount={
+              mode === 'batch' ? batchQueries.split('\n').filter((q) => q.trim()).length : undefined
+            }
+            disabled={disabled || isExecuting}
+          />
+        )}
 
       {/* Inline Cost Calculator - shown below provider selector */}
       <div className="space-y-4">
@@ -241,6 +217,15 @@ export function WizardStep1({
           (Query validation mode, search persona, web search)
         </span>
       </div>
+
+      {/* Query Examples Side Panel */}
+      <QueryExamplesSidePanel
+        open={examplesPanelOpen}
+        onOpenChange={setExamplesPanelOpen}
+        onSelectExample={(query) => {
+          setQueryText(query);
+        }}
+      />
     </div>
   );
 }

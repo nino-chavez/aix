@@ -8,8 +8,7 @@ export const dynamic = 'force-dynamic';
 
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
-import Link from 'next/link';
+import { ExternalLink } from 'lucide-react';
 import { getDomainDetail, getDomainCitations } from '@/app/actions/analytics';
 import { DomainOverview } from '@/components/dashboard/analytics/DomainOverview';
 import { CitationContextTable } from '@/components/dashboard/analytics/CitationContextTable';
@@ -43,15 +42,6 @@ export default async function DomainDetailPage({ params, searchParams }: PagePro
 
   return (
     <div className="space-y-6 p-6">
-      {/* Back Navigation */}
-      <Link
-        href="/dashboard/analytics"
-        className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        Back to Dashboard
-      </Link>
-
       {/* Page Header */}
       <div className="flex items-start justify-between">
         <div>

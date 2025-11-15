@@ -64,7 +64,7 @@ export default function RealtimeStatusPage() {
                 disabled={monitoredQueryId !== null}
                 className="w-full rounded-md border border-white/20 bg-white/5 px-4 py-2 text-sm text-white placeholder:text-white/40 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-white/5 disabled:cursor-not-allowed"
               />
-              <p className="mt-1 text-xs text-white/60">
+              <p className="mt-1 text-xs text-gray-400">
                 Enter the UUID of a query to monitor its execution in real-time
               </p>
             </div>

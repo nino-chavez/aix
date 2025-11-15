@@ -29,8 +29,9 @@ import type { SearchPersona } from '@/packages/llm-clients/src/llm-client-base';
 import Link from 'next/link';
 import { ExecutionProgress, type ExecutionStep } from './ExecutionProgress';
 import { RunningBatches } from './RunningBatches';
-import { QueryExamples } from '@/components/execute/QueryExamples';
+import { QueryExamplesSidePanel } from '@/components/execute/QueryExamplesSidePanel';
 import { TemplateSelector } from '@/components/execute/TemplateSelector';
+import { ExecutionModeSelector } from './ExecutionModeSelector';
 import { CostEstimate } from '@/components/execute/CostEstimate';
 import { SearchPersonaSelector } from '@/components/execute/SearchPersonaSelector';
 import { WebSearchConfigPanel, type WebSearchConfig } from '@/components/execute/WebSearchConfigPanel';
@@ -51,14 +52,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
 
 interface QueryExecutionFormProps {
   configuredProviders: LLMProvider[];
@@ -152,6 +145,7 @@ export function QueryExecutionForm({
   const [completedQueries, setCompletedQueries] = useState<number>(0);
   const [createdBatchId, setCreatedBatchId] = useState<string | null>(null);
   const [expectedOutputLength, setExpectedOutputLength] = useState<'short' | 'medium' | 'long'>('medium');
+  const [examplesPanelOpen, setExamplesPanelOpen] = useState(false);
 
   // Load query set if provided
   useEffect(() => {
@@ -580,59 +574,41 @@ export function QueryExecutionForm({
         </Card>
       )}
 
-      {/* Execution Mode - Auto-detected, shown as indicator */}
-      {!isLoadingQuerySet && (
+      {/* Execution Mode Selector - Segmented Control */}
+      {!isLoadingQuerySet && !querySetId && (
+        <Card className="bg-white/5 border-white/10">
+          <CardContent className="pt-6">
+            <ExecutionModeSelector
+              mode={mode}
+              onChange={setMode}
+              disabled={isExecuting}
+            />
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Execution Mode Indicator - When query set is loaded */}
+      {!isLoadingQuerySet && querySetId && (
         <div className="flex items-center gap-2 text-sm text-gray-300">
           <span>Mode:</span>
           <Badge variant={mode === 'single' ? 'default' : 'secondary'}>
             {mode === 'single' ? 'Single Query' : 'Batch Queries'}
           </Badge>
-          {querySetId && (
-            <span className="text-xs text-gray-400">(Auto-detected from query set)</span>
-          )}
-          {!querySetId && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setMode(mode === 'single' ? 'batch' : 'single')}
-              className="h-6 text-xs text-gray-400 hover:text-gray-300"
-            >
-              Switch to {mode === 'single' ? 'Batch' : 'Single'}
-            </Button>
-          )}
+          <span className="text-xs text-gray-400">(Auto-detected from query set)</span>
         </div>
       )}
 
       {/* Query Examples Link (Single Mode Only) */}
       {mode === 'single' && !isExecuting && (
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="ghost" size="sm" className="text-gray-300 hover:text-white">
-              <FileText className="h-4 w-4 mr-2" />
-              View Query Examples →
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Query Examples</DialogTitle>
-              <DialogDescription className="text-sm text-gray-300">
-                Browse example queries organized by category to help you get started
-              </DialogDescription>
-            </DialogHeader>
-            <QueryExamples
-              onSelectExample={(query) => {
-                setQueryText(query);
-                // Close dialog and scroll to input
-                setTimeout(() => {
-                  const input = document.querySelector('[data-onboarding="query-input"]');
-                  if (input) {
-                    input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                  }
-                }, 100);
-              }}
-            />
-          </DialogContent>
-        </Dialog>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-gray-300 hover:text-white"
+          onClick={() => setExamplesPanelOpen(true)}
+        >
+          <FileText className="h-4 w-4 mr-2" />
+          View Query Examples →
+        </Button>
       )}
 
       {/* Query Input */}
@@ -969,6 +945,15 @@ export function QueryExecutionForm({
           </CardContent>
         </Card>
       )}
+
+      {/* Query Examples Side Panel */}
+      <QueryExamplesSidePanel
+        open={examplesPanelOpen}
+        onOpenChange={setExamplesPanelOpen}
+        onSelectExample={(query) => {
+          setQueryText(query);
+        }}
+      />
     </div>
   );
 }

@@ -11,12 +11,13 @@ export const metadata = {
 };
 
 import { Suspense } from 'react';
-import { ArrowLeft, Search } from 'lucide-react';
-import Link from 'next/link';
+import { Search } from 'lucide-react';
 import { getQueries } from '@/app/actions/analytics';
 import { QueryExplorerTable } from '@/components/dashboard/analytics/QueryExplorerTable';
 import { QuerySearchBar } from '@/components/dashboard/analytics/QuerySearchBar';
+import { AnalyticsEmptyState } from '@/components/dashboard/analytics/AnalyticsEmptyState';
 import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 interface PageProps {
   searchParams: Promise<{
@@ -42,14 +43,11 @@ export default async function QueryExplorerPage({ searchParams }: PageProps) {
       {/* Brand Context Indicator */}
       <BrandContextIndicator showDismiss />
 
-      {/* Back Navigation */}
-      <Link
-        href="/dashboard/analytics"
-        className="inline-flex items-center text-sm text-white/70 hover:text-white"
-      >
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        Back to Dashboard
-      </Link>
+      {/* Breadcrumbs */}
+      <Breadcrumbs items={[
+        { label: 'Analytics', href: '/dashboard/analytics' },
+        { label: 'Queries' }
+      ]} />
 
       {/* Page Header */}
       <div>
@@ -81,11 +79,25 @@ export default async function QueryExplorerPage({ searchParams }: PageProps) {
         </div>
         <div className="p-6">
           <Suspense fallback={<TableSkeleton />}>
-            {queriesResult.success && queriesResult.data ? (
+            {queriesResult.success && queriesResult.data && queriesResult.data.length > 0 ? (
               <QueryExplorerTable
                 data={queriesResult.data}
                 total={queriesResult.total || 0}
                 currentPage={currentPage}
+              />
+            ) : queriesResult.success && (!queriesResult.data || queriesResult.data.length === 0) ? (
+              <AnalyticsEmptyState
+                icon={Search}
+                title="No queries yet — let's create one!"
+                description="Run your first query to start analyzing how LLMs respond to different questions across Claude, GPT-4, Gemini, and Perplexity."
+                primaryAction={{
+                  label: 'Create Your First Query',
+                  href: '/dashboard/execute',
+                }}
+                secondaryAction={{
+                  label: 'Load Example Query',
+                  href: '/dashboard/execute?example=true',
+                }}
               />
             ) : (
               <div className="flex items-center justify-center h-64 text-white/70">

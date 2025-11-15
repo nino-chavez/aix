@@ -20,9 +20,12 @@ export function SubNav({ items, className, preserveQueryKeys = [] }: SubNavProps
   const searchParams = useSearchParams();
 
   return (
-    <div className={cn('border-b border-white/10 bg-black/40 backdrop-blur-sm', className)}>
+    <div className={cn(
+      'sticky top-16 z-30 border-b border-[#2D2D2D] bg-[#1A1A1A] backdrop-blur-sm',
+      className
+    )}>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <nav className="flex gap-1 overflow-x-auto">
+        <nav className="flex gap-1 overflow-x-auto h-14">
           {items.map((item) => {
             const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
             let href = item.href;
@@ -44,13 +47,19 @@ export function SubNav({ items, className, preserveQueryKeys = [] }: SubNavProps
                 key={item.href}
                 href={href}
                 className={cn(
-                  'px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-all',
+                  'flex items-center gap-2 px-4 h-14 text-sm font-medium whitespace-nowrap transition-all',
                   isActive
-                    ? 'border-white text-white'
-                    : 'border-transparent text-white/60 hover:text-white hover:border-white/30'
+                    ? 'text-[#FFFFFF]'
+                    : 'text-[#9CA3AF] hover:text-[#FFFFFF]'
                 )}
               >
-                {item.label}
+                <span className={cn(
+                  'flex items-center justify-center w-2 h-2 rounded-full transition-all',
+                  isActive
+                    ? 'bg-[#FFFFFF]'
+                    : 'border border-[#9CA3AF] bg-transparent'
+                )} />
+                <span>{item.label}</span>
               </Link>
             );
           })}

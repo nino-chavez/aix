@@ -5,10 +5,15 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { BarChart3, CheckCircle2, XCircle, TrendingUp, Target } from 'lucide-react';
 import { CitationChangesTimeline } from '@/components/analytics/CitationChangesTimeline';
 import { CitationVolatilityChart } from '@/components/analytics/CitationVolatilityChart';
+import { AnalyticsEmptyState } from '@/components/dashboard/analytics/AnalyticsEmptyState';
+import { QuerySelector } from '@/components/dashboard/analytics/QuerySelector';
+import { PriorityBadge } from '@/components/dashboard/analytics/PriorityBadge';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
+import { Badge } from '@/components/ui/badge';
 import type { LLMProvider } from '@/lib/api/llm-client-base';
 
 // ============================================================================
@@ -18,19 +23,30 @@ import type { LLMProvider } from '@/lib/api/llm-client-base';
 function CitationTrackingPageContent() {
   const searchParams = useSearchParams();
   const [selectedQueryId, setSelectedQueryId] = useState<string>('');
-  const [selectedProvider, setSelectedProvider] = useState<LLMProvider>('perplexity');
+  const [selectedProviders, setSelectedProviders] = useState<LLMProvider[]>(['claude', 'gpt4', 'gemini', 'perplexity']);
   const [activeTab, setActiveTab] = useState<'changes' | 'volatility'>('changes');
 
   // Initialize from URL parameters
   useEffect(() => {
     const queryId = searchParams.get('queryId');
-    const provider = searchParams.get('provider') as LLMProvider | null;
+    const providersParam = searchParams.get('providers');
 
     if (queryId) {
       setSelectedQueryId(queryId);
     }
-    if (provider && ['claude', 'gemini', 'gpt4', 'perplexity'].includes(provider)) {
-      setSelectedProvider(provider);
+    if (providersParam) {
+      const providers = providersParam.split(',').filter((p): p is LLMProvider =>
+        ['claude', 'gemini', 'gpt4', 'perplexity'].includes(p)
+      );
+      if (providers.length > 0) {
+        setSelectedProviders(providers);
+      }
+    } else {
+      // Fallback to single provider for backward compatibility
+      const provider = searchParams.get('provider') as LLMProvider | null;
+      if (provider && ['claude', 'gemini', 'gpt4', 'perplexity'].includes(provider)) {
+        setSelectedProviders([provider]);
+      }
     }
   }, [searchParams]);
 
@@ -57,50 +73,12 @@ function CitationTrackingPageContent() {
 
       {/* Query Selector */}
       <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6 backdrop-blur-sm">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label
-              htmlFor="queryId"
-              className="block text-sm font-medium text-white mb-2"
-            >
-              Query ID
-            </label>
-            <input
-              type="text"
-              id="queryId"
-              value={selectedQueryId}
-              onChange={(e) => setSelectedQueryId(e.target.value)}
-              placeholder="Enter query ID to track citations"
-              className="w-full rounded-md border border-white/20 bg-white/5 px-4 py-2 text-sm text-white placeholder:text-white/40 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            />
-            <p className="mt-1 text-xs text-white/60">
-              Enter the UUID of a query to view its citation tracking history
-            </p>
-          </div>
-
-          <div>
-            <label
-              htmlFor="provider"
-              className="block text-sm font-medium text-white mb-2"
-            >
-              Provider
-            </label>
-            <select
-              id="provider"
-              value={selectedProvider}
-              onChange={(e) => setSelectedProvider(e.target.value as LLMProvider)}
-              className="w-full rounded-md border border-white/20 bg-white/5 px-4 py-2 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            >
-              <option value="perplexity" className="bg-black">Perplexity</option>
-              <option value="claude" className="bg-black">Claude</option>
-              <option value="gpt4" className="bg-black">GPT-4</option>
-              <option value="gemini" className="bg-black">Gemini</option>
-            </select>
-            <p className="mt-1 text-xs text-white/60">
-              Select the LLM provider to filter results
-            </p>
-          </div>
-        </div>
+        <QuerySelector
+          selectedQueryId={selectedQueryId}
+          selectedProviders={selectedProviders}
+          onQueryChange={setSelectedQueryId}
+          onProvidersChange={setSelectedProviders}
+        />
       </div>
 
       {/* Content Area */}
@@ -146,7 +124,7 @@ function CitationTrackingPageContent() {
                 </div>
                   <CitationChangesTimeline
                     queryId={selectedQueryId}
-                    provider={selectedProvider}
+                    provider={selectedProviders[0]}
                     limit={30}
                     showFilters={true}
                   />
@@ -165,7 +143,7 @@ function CitationTrackingPageContent() {
                 </div>
                   <CitationVolatilityChart
                     queryId={selectedQueryId}
-                    provider={selectedProvider}
+                    provider={selectedProviders[0]}
                     limit={15}
                   />
                 </div>
@@ -173,60 +151,68 @@ function CitationTrackingPageContent() {
             </div>
 
             {/* Info Cards */}
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
               <InfoCard
-                icon="📊"
-                title="Change Detection"
-                description="Automatically tracks when citations appear, disappear, or change ranking positions"
+                icon={CheckCircle2}
+                title="Citation Gained"
+                description="Track when your content appears in new search results"
+                priority="realtime"
+                order={1}
+                primary
               />
               <InfoCard
-                icon="🎯"
-                title="Severity Classification"
-                description="Changes are classified as minor, moderate, significant, or critical based on impact"
+                icon={XCircle}
+                title="Citation Lost"
+                description="Get alerted when citations are removed from results"
+                priority="realtime"
+                order={2}
+                primary
+              />
+            </div>
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <InfoCard
+                icon={TrendingUp}
+                title="Rank Changes"
+                description="Monitor position movements and ranking improvements"
+                priority="trend"
+                order={3}
               />
               <InfoCard
-                icon="📈"
-                title="Volatility Scoring"
-                description="0-100 score measuring citation stability based on change frequency and magnitude"
+                icon={Target}
+                title="Cause Attribution"
+                description="Understand potential reasons behind citation changes"
+                priority="insight"
+                order={4}
               />
             </div>
           </>
       ) : (
-        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-12 text-center backdrop-blur-sm">
-          <div className="max-w-md mx-auto">
-            <div className="text-6xl mb-4">📊</div>
-            <h2 className="text-xl font-semibold text-white mb-2">
-              Select a Query to Begin
-            </h2>
-            <p className="text-sm text-white/70 mb-8">
-              Enter a query ID above to view citation tracking analytics, change
-              history, and volatility metrics for that specific query.
-            </p>
-
-            <div className="space-y-4 text-left">
-              <FeatureItem
-                icon="✅"
-                title="Citation Gained"
-                description="Track when your content appears in new search results"
-              />
-              <FeatureItem
-                icon="❌"
-                title="Citation Lost"
-                description="Get alerted when citations are removed from results"
-              />
-              <FeatureItem
-                icon="📈"
-                title="Rank Changes"
-                description="Monitor position movements and ranking improvements"
-              />
-              <FeatureItem
-                icon="🎯"
-                title="Cause Attribution"
-                description="Understand potential reasons behind citation changes"
-              />
-            </div>
-          </div>
-        </div>
+        <AnalyticsEmptyState
+          icon={BarChart3}
+          title="Ready to analyze query performance"
+          description="Enter a query ID above to view:"
+          features={[
+            {
+              icon: CheckCircle2,
+              title: 'Citation tracking and ranking changes',
+              description: 'Monitor when citations appear, disappear, or change position',
+            },
+            {
+              icon: TrendingUp,
+              title: 'Competitive positioning analysis',
+              description: 'Understand how your content ranks across different providers',
+            },
+            {
+              icon: Target,
+              title: 'Provider cost and quality comparison',
+              description: 'Compare citation quality and costs across LLM providers',
+            },
+          ]}
+          link={{
+            label: 'Browse your recent queries →',
+            href: '/dashboard/analytics/queries',
+          }}
+        />
       )}
     </div>
   );
@@ -245,39 +231,36 @@ export default function CitationTrackingPage() {
 // ============================================================================
 
 function InfoCard({
-  icon,
+  icon: Icon,
   title,
   description,
+  priority,
+  order,
+  primary = false,
 }: {
-  icon: string;
+  icon: React.ComponentType<{ className?: string }>;
   title: string;
   description: string;
+  priority?: 'realtime' | 'trend' | 'insight';
+  order?: number;
+  primary?: boolean;
 }) {
   return (
-    <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6 backdrop-blur-sm">
-      <div className="text-3xl mb-3">{icon}</div>
+    <div className={`bg-white/[0.03] border border-white/10 rounded-xl backdrop-blur-sm ${primary ? 'min-h-[120px]' : 'min-h-[100px]'} p-6`}>
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex items-center gap-2">
+          {order && (
+            <Badge variant="outline" className="text-xs font-semibold border-white/20 text-white/70">
+              [{order}]
+            </Badge>
+          )}
+          {priority && <PriorityBadge type={priority} />}
+        </div>
+        <Icon className="h-6 w-6 text-white/70" />
+      </div>
       <h3 className="text-sm font-semibold text-white mb-2">{title}</h3>
       <p className="text-xs text-white/70">{description}</p>
     </div>
   );
 }
 
-function FeatureItem({
-  icon,
-  title,
-  description,
-}: {
-  icon: string;
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="flex gap-3">
-      <div className="flex-shrink-0 text-2xl">{icon}</div>
-      <div>
-        <h4 className="text-sm font-semibold text-white">{title}</h4>
-        <p className="text-xs text-white/70 mt-0.5">{description}</p>
-      </div>
-    </div>
-  );
-}
