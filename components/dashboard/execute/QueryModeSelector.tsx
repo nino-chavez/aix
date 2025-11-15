@@ -203,114 +203,139 @@ export function QueryModeSelector({
         </Dialog>
       </div>
 
-      {/* Mode Selection Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {Object.values(MODE_CONFIGS).map((config) => {
-          const Icon = config.icon;
-          const isSelected = selectedMode === config.mode;
+      {/* Radio Button Mode Selection */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-3">
+          {Object.values(MODE_CONFIGS).map((config) => {
+            const Icon = config.icon;
+            const isSelected = selectedMode === config.mode;
 
-          return (
-            <Card
-              key={config.mode}
-              className={`
-                relative cursor-pointer transition-all
-                ${isSelected
-                  ? 'ring-2 ring-blue-500 bg-white/5'
-                  : 'hover:bg-white/[0.02] bg-white/[0.01]'
-                }
-                ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
-                border-white/10
-              `}
-              onClick={() => !disabled && onChange(config.mode)}
-            >
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between">
-                  <Icon className={`h-6 w-6 ${config.color}`} />
-                  {config.recommended && (
-                    <Badge variant="secondary" className="text-xs">
-                      Recommended
-                    </Badge>
-                  )}
-                </div>
-                <CardTitle className="text-white mt-2">{config.name}</CardTitle>
-                <CardDescription className="text-white/60 text-xs">
-                  {config.description}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {/* Cost & Time Estimates */}
-                {showCostEstimate && (
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-white/60">Execution Time</span>
-                      <span className="text-white/80 font-medium">{config.timeEstimate}</span>
+            return (
+              <label
+                key={config.mode}
+                className={`
+                  flex-1 min-w-[200px] cursor-pointer
+                  ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
+                `}
+              >
+                <input
+                  type="radio"
+                  name="query-mode"
+                  value={config.mode}
+                  checked={isSelected}
+                  onChange={() => !disabled && onChange(config.mode)}
+                  className="sr-only"
+                  disabled={disabled}
+                />
+                <div
+                  className={`
+                    relative p-4 rounded-lg border-2 transition-all
+                    ${isSelected
+                      ? 'border-brand-500 bg-brand-500/10 shadow-lg shadow-brand-500/20'
+                      : 'border-white/10 bg-white/[0.01] hover:border-brand-500/50 hover:bg-white/[0.02]'
+                    }
+                  `}
+                >
+                  <div className="flex items-start justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <div className={`
+                        w-5 h-5 rounded-full border-2 flex items-center justify-center
+                        ${isSelected
+                          ? 'border-brand-500 bg-brand-500'
+                          : 'border-white/30'
+                        }
+                      `}>
+                        {isSelected && (
+                          <div className="w-2 h-2 rounded-full bg-white" />
+                        )}
+                      </div>
+                      <Icon className={`h-5 w-5 ${config.color}`} />
+                      <span className="font-semibold text-white">{config.name}</span>
+                      {config.recommended && (
+                        <Badge variant="secondary" className="text-xs">
+                          Recommended
+                        </Badge>
+                      )}
                     </div>
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-white/60">Relative Cost</span>
-                      <span className={`font-medium ${
+                  </div>
+                  
+                  {/* One-line summary */}
+                  <p className="text-xs text-gray-300 mb-3">
+                    {config.mode === 'simple' ? 'Fast' : 
+                     config.mode === 'default' ? 'Balanced' :
+                     config.mode === 'rich' ? 'Quality' : 'Thorough'}
+                  </p>
+
+                  {/* Key Metrics */}
+                  {showCostEstimate && (
+                    <div className="flex items-center gap-4 text-xs">
+                      <div className="flex items-center gap-1 text-gray-300">
+                        <Clock className="h-3 w-3" />
+                        <span>{config.timeEstimate}</span>
+                      </div>
+                      <div className={`flex items-center gap-1 font-medium ${
                         config.costMultiplier === 1
                           ? 'text-green-500'
                           : config.costMultiplier < 2
                           ? 'text-yellow-500'
                           : 'text-orange-500'
                       }`}>
-                        {config.costMultiplier}x
-                      </span>
+                        <DollarSign className="h-3 w-3" />
+                        <span>{config.costMultiplier}x</span>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
+              </label>
+            );
+          })}
+        </div>
 
-                {/* Features List */}
-                <div className="pt-3 border-t border-white/10">
-                  <ul className="space-y-1.5">
-                    {config.features.slice(0, 3).map((feature, idx) => (
-                      <li key={idx} className="text-xs text-white/60 flex items-start gap-1.5">
+        {/* Expandable Details for Selected Mode */}
+        {selectedMode && (
+          <Card className="bg-white/[0.03] border-white/10">
+            <CardContent className="p-4">
+              <div className="flex items-start gap-3">
+                <Info className="h-5 w-5 text-brand-400 mt-0.5" />
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <h4 className="text-sm font-semibold text-white">
+                      {MODE_CONFIGS[selectedMode].name} Mode
+                    </h4>
+                    {MODE_CONFIGS[selectedMode].recommended && (
+                      <Badge className="bg-brand-500/20 text-brand-300 border-brand-500/40 text-xs">
+                        Recommended for most users
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="text-sm text-gray-300 mb-3">
+                    {MODE_CONFIGS[selectedMode].description}
+                  </p>
+                  <div className="space-y-1">
+                    {MODE_CONFIGS[selectedMode].features.map((feature, idx) => (
+                      <div key={idx} className="flex items-start gap-2 text-xs text-gray-300">
                         <CheckCircle2 className="h-3 w-3 text-green-500 mt-0.5 flex-shrink-0" />
                         <span>{feature}</span>
-                      </li>
+                      </div>
                     ))}
-                  </ul>
-                </div>
-
-                {/* Selection Indicator */}
-                {isSelected && (
-                  <div className="pt-3 border-t border-white/10">
-                    <div className="flex items-center gap-2 text-xs text-blue-400">
-                      <div className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
-                      Currently Selected
-                    </div>
                   </div>
-                )}
-              </CardContent>
-            </Card>
-          );
-        })}
+                  {selectedMode === 'rich' && (
+                    <p className="text-xs text-gray-400 mt-3 pt-3 border-t border-white/10">
+                      💡 Queries with quality scores below 70 will be blocked and require refinement.
+                    </p>
+                  )}
+                  {selectedMode === 'premium' && (
+                    <p className="text-xs text-gray-400 mt-3 pt-3 border-t border-white/10">
+                      💡 Your query will be tested across 5 perspectives (Standard, Commercial, Technical, Educational, Competitive) to identify visibility gaps.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
-      {/* Selected Mode Summary */}
-      <div className="bg-white/[0.03] border border-white/10 rounded-lg p-4">
-        <div className="flex items-start gap-3">
-          <Info className="h-5 w-5 text-blue-400 mt-0.5" />
-          <div className="flex-1">
-            <h4 className="text-sm font-semibold text-white mb-1">
-              {MODE_CONFIGS[selectedMode].name} Mode Selected
-            </h4>
-            <p className="text-sm text-white/70">
-              {MODE_CONFIGS[selectedMode].description}
-            </p>
-            {selectedMode === 'rich' && (
-              <p className="text-xs text-white/60 mt-2">
-                💡 Queries with quality scores below 70 will be blocked and require refinement.
-              </p>
-            )}
-            {selectedMode === 'premium' && (
-              <p className="text-xs text-white/60 mt-2">
-                💡 Your query will be tested across 5 perspectives (Standard, Commercial, Technical, Educational, Competitive) to identify visibility gaps.
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

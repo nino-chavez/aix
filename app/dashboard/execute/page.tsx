@@ -7,9 +7,10 @@
 export const dynamic = 'force-dynamic';
 
 import { QueryExecutionForm } from '@/components/dashboard/execute/QueryExecutionForm';
-import { ApiKeyStatus } from '@/components/dashboard/execute/ApiKeyStatus';
 import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
 import { validateApiKeys } from '@/app/actions/queries';
+import { Badge } from '@/components/ui/badge';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
 
 export const metadata = {
   title: 'Execute Query | AIQ',
@@ -43,8 +44,28 @@ export default async function ExecuteQueryPage({ searchParams }: PageProps) {
         </p>
       </div>
 
-      {/* API Key Status */}
-      <ApiKeyStatus result={apiKeyResult} />
+      {/* API Key Status - Compact Indicator */}
+      {apiKeyResult.success && apiKeyResult.data && (
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-sm text-gray-300">API Keys:</span>
+          {apiKeyResult.data.configured.map((provider) => (
+            <Badge key={provider} variant="outline" className="bg-green-500/20 border-green-500/50 text-green-400">
+              <CheckCircle2 className="h-3 w-3 mr-1" />
+              {provider === 'claude' ? 'Claude' : provider === 'gemini' ? 'Gemini' : provider === 'gpt4' ? 'GPT-4' : 'Perplexity'}
+            </Badge>
+          ))}
+          {apiKeyResult.data.missing.length > 0 && (
+            <>
+              {apiKeyResult.data.missing.map((provider) => (
+                <Badge key={provider} variant="outline" className="bg-yellow-500/20 border-yellow-500/50 text-yellow-400">
+                  <AlertCircle className="h-3 w-3 mr-1" />
+                  {provider === 'claude' ? 'Claude' : provider === 'gemini' ? 'Gemini' : provider === 'gpt4' ? 'GPT-4' : 'Perplexity'}
+                </Badge>
+              ))}
+            </>
+          ))}
+        </div>
+      )}
 
       {/* Query Execution Form */}
       {apiKeyResult.success && apiKeyResult.data && apiKeyResult.data.configured.length > 0 ? (

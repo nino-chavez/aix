@@ -83,7 +83,7 @@ export function QueryExamples({ onSelectExample }: QueryExamplesProps) {
         <Lightbulb className="h-5 w-5 text-blue-500 mt-0.5" />
         <div className="flex-1">
           <h3 className="font-semibold text-sm text-blue-500 mb-1">Query Examples</h3>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-gray-300">
             Not sure where to start? Try these example queries to see how AI models respond to
             different types of questions.
           </p>
@@ -114,7 +114,7 @@ export function QueryExamples({ onSelectExample }: QueryExamplesProps) {
             <TabsContent key={category.id} value={category.id} className="space-y-4 mt-4">
               <div className="mb-4">
                 <h3 className="font-semibold text-lg">{category.name}</h3>
-                <p className="text-sm text-muted-foreground">{category.description}</p>
+                <p className="text-sm text-gray-300">{category.description}</p>
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
@@ -149,14 +149,14 @@ export function QueryExamples({ onSelectExample }: QueryExamplesProps) {
                       </div>
 
                       <div className="space-y-2">
-                        <p className="text-xs font-semibold text-muted-foreground">
+                        <p className="text-sm font-semibold text-gray-300">
                           Expected Insights:
                         </p>
                         <ul className="space-y-1">
                           {example.expectedInsights.map((insight, idx) => (
                             <li
                               key={idx}
-                              className="text-xs text-muted-foreground flex items-start gap-2"
+                              className="text-sm text-gray-300 flex items-start gap-2"
                             >
                               <span className="text-primary mt-0.5">•</span>
                               <span>{insight}</span>

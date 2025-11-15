@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { QueryGeneratorForm } from './QueryGeneratorForm';
 import { Lightbulb, Zap, Target, ChevronDown, ChevronUp, HelpCircle } from 'lucide-react';
 
-export function GeneratePageContent() {
+function GeneratePageContent() {
   const [showExamples, setShowExamples] = useState(false);
   const [showHowItWorks, setShowHowItWorks] = useState(false);
 
@@ -207,3 +207,6 @@ export function GeneratePageContent() {
     </div>
   );
 }
+
+export default GeneratePageContent;
+export { GeneratePageContent };

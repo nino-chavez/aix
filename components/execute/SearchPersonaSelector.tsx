@@ -98,7 +98,7 @@ export function SearchPersonaSelector({
             </TooltipProvider>
           </CardTitle>
         </div>
-        <CardDescription>
+        <CardDescription className="text-sm text-gray-300">
           Choose how LLMs should search and prioritize citation sources
         </CardDescription>
       </CardHeader>
@@ -117,7 +117,10 @@ export function SearchPersonaSelector({
                 disabled={disabled}
                 className={`
                   relative p-4 rounded-lg border-2 text-left transition-all
-                  ${isSelected ? config.color : 'border-border bg-card hover:border-muted-foreground/30'}
+                  ${isSelected 
+                    ? `${config.color} border-brand-500 bg-brand-500/10 shadow-lg shadow-brand-500/20` 
+                    : 'border-white/10 bg-card opacity-70 hover:opacity-100 hover:border-brand-500/50'
+                  }
                   ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
                 `}
               >
@@ -129,17 +132,17 @@ export function SearchPersonaSelector({
                         {config.label}
                       </p>
                       {isSelected && (
-                        <Badge variant="default" className="text-xs">
-                          Active
+                        <Badge className="bg-brand-500 text-white border-brand-500 text-xs">
+                          SELECTED
                         </Badge>
                       )}
                     </div>
                     {showDescription && (
                       <>
-                        <p className="text-xs text-muted-foreground mb-2">
+                        <p className="text-sm text-gray-300 mb-2">
                           {config.description}
                         </p>
-                        <p className="text-xs italic text-muted-foreground/70">
+                        <p className="text-sm italic text-gray-400">
                           Sources: {config.expectedSources}
                         </p>
                       </>

@@ -6,8 +6,26 @@
 // Force dynamic rendering
 export const dynamic = 'force-dynamic';
 
-import { GeneratePageContent } from '@/components/dashboard/generate/GeneratePageContent';
+import { Suspense } from 'react';
+import nextDynamic from 'next/dynamic';
 import { BrandContextIndicator } from '@/components/navigation/BrandContextIndicator';
+
+// Dynamically import client component to avoid initialization order issues
+// This helps prevent "Cannot access before initialization" errors in production builds
+const GeneratePageContent = nextDynamic(
+  () => import('@/components/dashboard/generate/GeneratePageContent'),
+  { 
+    ssr: true,
+    loading: () => (
+      <div className="bg-white/[0.03] border border-white/10 rounded-xl p-8 backdrop-blur-sm">
+        <div className="animate-pulse space-y-4">
+          <div className="h-4 bg-white/10 rounded w-3/4"></div>
+          <div className="h-4 bg-white/10 rounded w-1/2"></div>
+        </div>
+      </div>
+    )
+  }
+);
 
 export const metadata = {
   title: 'Generate Queries | AIQ',
@@ -29,7 +47,16 @@ export default async function GenerateQueriesPage() {
       </div>
 
       {/* Page Content */}
-      <GeneratePageContent />
+      <Suspense fallback={
+        <div className="bg-white/[0.03] border border-white/10 rounded-xl p-8 backdrop-blur-sm">
+          <div className="animate-pulse space-y-4">
+            <div className="h-4 bg-white/10 rounded w-3/4"></div>
+            <div className="h-4 bg-white/10 rounded w-1/2"></div>
+          </div>
+        </div>
+      }>
+        <GeneratePageContent />
+      </Suspense>
     </div>
   );
 }

@@ -77,7 +77,7 @@ export function WebSearchConfigPanel({
             <Label htmlFor="claude-search" className="text-sm text-neutral-300">
               Claude Web Search
             </Label>
-            <p className="text-xs text-neutral-500">
+            <p className="text-sm text-gray-300">
               ${CLAUDE_SEARCH_COST_PER_USE.toFixed(3)} per search (max {value.claudeMaxSearches}/query)
             </p>
           </div>
@@ -109,7 +109,7 @@ export function WebSearchConfigPanel({
               disabled={disabled}
               className="w-full"
             />
-            <p className="text-xs text-neutral-500">
+            <p className="text-sm text-gray-300">
               Cost: ${(value.claudeMaxSearches * CLAUDE_SEARCH_COST_PER_USE).toFixed(3)}/query
             </p>
           </div>
@@ -121,7 +121,7 @@ export function WebSearchConfigPanel({
             <Label htmlFor="gemini-search" className="text-sm text-neutral-300">
               Gemini Google Search
             </Label>
-            <p className="text-xs text-neutral-500">
+            <p className="text-sm text-gray-300">
               ${GEMINI_GROUNDING_COST.toFixed(3)} per query (grounding)
             </p>
           </div>
@@ -167,7 +167,7 @@ export function WebSearchConfigPanel({
       {/* Warning if both disabled */}
       {!value.claudeEnabled && !value.geminiEnabled && (
         <div className="rounded-md bg-yellow-900/20 border border-yellow-500/30 p-3">
-          <p className="text-xs text-yellow-200">
+          <p className="text-sm text-yellow-200">
             <strong>Note:</strong> Web search is disabled for both Claude and Gemini.
             Citations will only be available from GPT-4 and Perplexity.
           </p>

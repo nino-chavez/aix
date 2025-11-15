@@ -94,7 +94,7 @@ export function CostEstimate({
             )}
           </div>
         </div>
-        <CardDescription>
+        <CardDescription className="text-sm text-gray-300">
           Estimated cost for {providers.length} provider{providers.length > 1 ? 's' : ''}
         </CardDescription>
       </CardHeader>
@@ -136,7 +136,7 @@ export function CostEstimate({
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <p className="text-xs text-muted-foreground cursor-help">
+                          <p className="text-sm text-gray-300 cursor-help">
                             ~{estimatedInputTokens + estimatedOutputTokens} tokens
                           </p>
                         </TooltipTrigger>
@@ -166,7 +166,7 @@ export function CostEstimate({
             <AlertTriangle className="h-4 w-4 text-yellow-500 mt-0.5" />
             <div className="flex-1">
               <p className="text-sm font-medium text-yellow-500">Estimate Uncertainty</p>
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-sm text-gray-300 mt-1">
                 Actual costs may vary based on response length and complexity. This is a rough
                 estimate.
               </p>

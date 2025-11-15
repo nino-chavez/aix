@@ -5,7 +5,7 @@
  * Handles single and batch query execution with real-time progress
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,7 +34,11 @@ import { TemplateSelector } from '@/components/execute/TemplateSelector';
 import { CostEstimate } from '@/components/execute/CostEstimate';
 import { SearchPersonaSelector } from '@/components/execute/SearchPersonaSelector';
 import { WebSearchConfigPanel, type WebSearchConfig } from '@/components/execute/WebSearchConfigPanel';
+import { InlineCostCalculator } from './InlineCostCalculator';
+import { StickyExecuteButton } from './StickyExecuteButton';
+import { QueryWizard } from './QueryWizard';
 import { inferSearchPersonaFromSet } from '@/lib/utils/persona-mapping';
+import { estimateQueryCost } from '@/lib/services/cost-estimation-service';
 import { QueryModeSelector, QueryQualityIndicator, PerspectiveResultsPanel } from './';
 import type { QueryGenerationMode } from '@/types/query-generation-modes';
 import type { MultiPerspectiveResult } from '@/types/testing-perspective';
@@ -46,6 +50,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 interface QueryExecutionFormProps {
   configuredProviders: LLMProvider[];
@@ -378,8 +390,159 @@ export function QueryExecutionForm({
     }
   };
 
+  // Calculate estimated cost and time for sticky button
+  const estimatedCost = useMemo(() => {
+    if (!queryText && !batchQueries.trim()) return 0;
+    const query = mode === 'single' ? queryText : batchQueries.split('\n').filter(q => q.trim())[0] || '';
+    if (!query || selectedProviders.length === 0) return 0;
+    
+    const estimate = estimateQueryCost(query, selectedProviders, { expectedOutputLength });
+    let total = estimate.total;
+    
+    // Add web search costs
+    if (webSearchConfig.claudeEnabled && selectedProviders.includes('claude')) {
+      total += (webSearchConfig.claudeMaxSearches || 0) * 0.01;
+    }
+    if (webSearchConfig.geminiEnabled && selectedProviders.includes('gemini')) {
+      total += 0.035;
+    }
+    
+    // Multiply by query count for batch
+    if (mode === 'batch') {
+      const queryCount = batchQueries.split('\n').filter(q => q.trim()).length;
+      return total * queryCount;
+    }
+    
+    return total;
+  }, [queryText, batchQueries, mode, selectedProviders, expectedOutputLength, webSearchConfig]);
+
+  const estimatedTime = useMemo(() => {
+    if (selectedProviders.length === 0) return '0s';
+    const times = { claude: 5, gemini: 4, gpt4: 5, perplexity: 7 };
+    const maxTime = Math.max(...selectedProviders.map(p => times[p]));
+    if (mode === 'batch') {
+      const queryCount = batchQueries.split('\n').filter(q => q.trim()).length;
+      return `~${maxTime * queryCount}s`;
+    }
+    return `~${maxTime}s`;
+  }, [selectedProviders, mode, batchQueries]);
+
+  // Calculate execution progress percentage
+  const executionProgress = useMemo(() => {
+    if (!isExecuting || executionSteps.length === 0) return undefined;
+    return Math.round((currentStepIndex / executionSteps.length) * 100);
+  }, [isExecuting, executionSteps.length, currentStepIndex]);
+
+  // Feature flag: Use wizard for progressive disclosure (can be toggled)
+  const useWizard = true; // Set to false to use original layout
+
+  // Refine handler for wizard step 3
+  const handleRefine = () => {
+    setResult(null);
+    // Reset to step 1 would be handled by wizard state
+  };
+
+  if (useWizard) {
+    return (
+      <div className="space-y-6 pb-24">
+        {/* Running Batches Monitor */}
+        <RunningBatches trackBatchId={createdBatchId || undefined} />
+
+        {/* Query Set Loaded Banner */}
+        {querySetName && (
+          <Card className="border-blue-200 bg-blue-50">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3">
+                <Library className="h-5 w-5 text-blue-600" />
+                <div className="flex-1">
+                  <p className="font-medium text-blue-900">Query Set Loaded: {querySetName}</p>
+                  <p className="text-sm text-blue-700">
+                    {batchQueries.split('\n').filter((q) => q.trim()).length} queries ready for
+                    execution
+                  </p>
+                </div>
+                <Link href="/dashboard/library">
+                  <Button variant="outline" size="sm">
+                    Back to Library
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Loading Query Set */}
+        {isLoadingQuerySet && (
+          <Card>
+            <CardContent className="py-8 text-center">
+              <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground mb-4" />
+              <p className="text-sm text-gray-300">Loading query set...</p>
+            </CardContent>
+          </Card>
+        )}
+
+        {!isLoadingQuerySet && (
+          <QueryWizard
+            queryText={queryText}
+            setQueryText={setQueryText}
+            batchQueries={batchQueries}
+            setBatchQueries={setBatchQueries}
+            mode={mode}
+            setMode={setMode}
+            configuredProviders={configuredProviders}
+            selectedProviders={selectedProviders}
+            setSelectedProviders={setSelectedProviders}
+            expectedOutputLength={expectedOutputLength}
+            setExpectedOutputLength={setExpectedOutputLength}
+            webSearchConfig={webSearchConfig}
+            estimatedCost={estimatedCost}
+            estimatedTime={estimatedTime}
+            onExecute={handleExecute}
+            isExecuting={isExecuting}
+            queryGenerationMode={queryGenerationMode}
+            setQueryGenerationMode={setQueryGenerationMode}
+            selectedPersona={selectedPersona}
+            setSelectedPersona={setSelectedPersona}
+            setWebSearchConfig={setWebSearchConfig}
+            result={result}
+            onRefine={handleRefine}
+            querySetId={querySetId}
+            disabled={isExecuting}
+          />
+        )}
+
+        {/* Sticky Execute Button - Still shown for wizard */}
+        <StickyExecuteButton
+          providers={selectedProviders}
+          estimatedCost={estimatedCost}
+          estimatedTime={estimatedTime}
+          isExecuting={isExecuting}
+          executionProgress={executionProgress}
+          mode={mode}
+          queryCount={mode === 'batch' ? batchQueries.split('\n').filter(q => q.trim()).length : undefined}
+          onClick={handleExecute}
+          disabled={mode === 'single' ? !queryText.trim() : !batchQueries.trim()}
+          error={result && !result.success ? result.error : null}
+        />
+
+        {/* Execution Progress */}
+        {isExecuting && executionSteps.length > 0 && (
+          <ExecutionProgress
+            steps={executionSteps}
+            currentStep={currentStepIndex}
+            estimatedTime={mode === 'batch' ? (totalQueries || 0) * 3 : 15}
+            startTime={executionStartTime}
+            totalQueries={totalQueries}
+            completedQueries={completedQueries}
+          />
+        )}
+      </div>
+    );
+  }
+
+  // Original layout (fallback)
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-24">
       {/* Running Batches Monitor */}
       <RunningBatches trackBatchId={createdBatchId || undefined} />
 
@@ -411,57 +574,64 @@ export function QueryExecutionForm({
         <Card>
           <CardContent className="py-8 text-center">
             <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground mb-4" />
-            <p className="text-sm text-muted-foreground">Loading query set...</p>
+            <p className="text-sm text-gray-300">Loading query set...</p>
           </CardContent>
         </Card>
       )}
 
-      {/* Execution Mode */}
+      {/* Execution Mode - Auto-detected, shown as indicator */}
       {!isLoadingQuerySet && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Execution Mode</CardTitle>
-            <CardDescription>Choose between single query or batch execution</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex gap-2">
-              <Button
-                variant={mode === 'single' ? 'default' : 'outline'}
-                onClick={() => setMode('single')}
-                disabled={!!querySetId}
-              >
-                Single Query
-              </Button>
-              <Button
-                variant={mode === 'batch' ? 'default' : 'outline'}
-                onClick={() => setMode('batch')}
-              >
-                Batch Queries
-              </Button>
-            </div>
-            {querySetId && (
-              <p className="text-xs text-muted-foreground mt-2">
-                Mode locked to batch when loading from query set
-              </p>
-            )}
-          </CardContent>
-        </Card>
+        <div className="flex items-center gap-2 text-sm text-gray-300">
+          <span>Mode:</span>
+          <Badge variant={mode === 'single' ? 'default' : 'secondary'}>
+            {mode === 'single' ? 'Single Query' : 'Batch Queries'}
+          </Badge>
+          {querySetId && (
+            <span className="text-xs text-gray-400">(Auto-detected from query set)</span>
+          )}
+          {!querySetId && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setMode(mode === 'single' ? 'batch' : 'single')}
+              className="h-6 text-xs text-gray-400 hover:text-gray-300"
+            >
+              Switch to {mode === 'single' ? 'Batch' : 'Single'}
+            </Button>
+          )}
+        </div>
       )}
 
-      {/* Query Examples (Single Mode Only) */}
+      {/* Query Examples Link (Single Mode Only) */}
       {mode === 'single' && !isExecuting && (
-        <QueryExamples
-          onSelectExample={(query) => {
-            setQueryText(query);
-            // Scroll to input after a short delay
-            setTimeout(() => {
-              const input = document.querySelector('[data-onboarding="query-input"]');
-              if (input) {
-                input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }
-            }, 100);
-          }}
-        />
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="ghost" size="sm" className="text-gray-300 hover:text-white">
+              <FileText className="h-4 w-4 mr-2" />
+              View Query Examples →
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Query Examples</DialogTitle>
+              <DialogDescription className="text-sm text-gray-300">
+                Browse example queries organized by category to help you get started
+              </DialogDescription>
+            </DialogHeader>
+            <QueryExamples
+              onSelectExample={(query) => {
+                setQueryText(query);
+                // Close dialog and scroll to input
+                setTimeout(() => {
+                  const input = document.querySelector('[data-onboarding="query-input"]');
+                  if (input) {
+                    input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }
+                }, 100);
+              }}
+            />
+          </DialogContent>
+        </Dialog>
       )}
 
       {/* Query Input */}
@@ -470,7 +640,7 @@ export function QueryExecutionForm({
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>{mode === 'single' ? 'Query Text' : 'Batch Queries'}</CardTitle>
-              <CardDescription>
+              <CardDescription className="text-sm text-gray-300">
                 {mode === 'single'
                   ? 'Enter a problem-focused query for AEO/GEO analysis'
                   : 'Enter one query per line'}
@@ -505,7 +675,7 @@ export function QueryExecutionForm({
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
               disabled={isExecuting}
-              className="text-base"
+              className="text-base h-14 min-h-[56px] text-[16px] focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 placeholder:text-gray-400"
             />
           ) : (
             <textarea
@@ -513,11 +683,11 @@ export function QueryExecutionForm({
               value={batchQueries}
               onChange={(e) => setBatchQueries(e.target.value)}
               disabled={isExecuting}
-              className="w-full min-h-[200px] p-3 border rounded-md text-sm resize-y bg-background text-foreground placeholder:text-muted-foreground"
+              className="w-full min-h-[200px] p-3 border rounded-md text-sm resize-y bg-background text-foreground placeholder:text-gray-400 text-[16px] focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
             />
           )}
           {mode === 'batch' && (
-            <p className="text-xs text-muted-foreground mt-2">
+            <p className="text-sm text-gray-300 mt-2">
               {batchQueries.split('\n').filter((q) => q.trim()).length} queries
             </p>
           )}
@@ -528,9 +698,9 @@ export function QueryExecutionForm({
       <Card>
         <CardHeader>
           <CardTitle>LLM Providers</CardTitle>
-          <CardDescription>Select which providers to query (at least one required)</CardDescription>
+          <CardDescription className="text-sm text-gray-300">Select which providers to query (at least one required)</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
           <div className="flex flex-wrap gap-2">
             {configuredProviders.map((provider) => (
               <Badge
@@ -544,6 +714,28 @@ export function QueryExecutionForm({
               </Badge>
             ))}
           </div>
+
+          {/* Inline Cost Calculator */}
+          {mode === 'single' && queryText && selectedProviders.length > 0 && (
+            <InlineCostCalculator
+              queryText={queryText}
+              providers={selectedProviders}
+              webSearchConfig={webSearchConfig}
+              expectedOutputLength={expectedOutputLength}
+              queryCount={1}
+            />
+          )}
+
+          {/* Batch Cost Calculator */}
+          {mode === 'batch' && batchQueries.trim() && selectedProviders.length > 0 && (
+            <InlineCostCalculator
+              queryText={batchQueries.split('\n').filter(q => q.trim())[0] || ''}
+              providers={selectedProviders}
+              webSearchConfig={webSearchConfig}
+              expectedOutputLength={expectedOutputLength}
+              queryCount={batchQueries.split('\n').filter(q => q.trim()).length}
+            />
+          )}
         </CardContent>
       </Card>
 
@@ -573,52 +765,52 @@ export function QueryExecutionForm({
         }
       />
 
-      {/* Cost Estimation (Single Mode Only) */}
-      {mode === 'single' && !isExecuting && queryText && selectedProviders.length > 0 && (
-        <>
-          <div className="space-y-2">
-            <Label htmlFor="output-length">Expected Response Length</Label>
-            <Select
-              value={expectedOutputLength}
-              onValueChange={(value) => setExpectedOutputLength(value as 'short' | 'medium' | 'long')}
-            >
-              <SelectTrigger id="output-length">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="short">Short (~50-200 tokens)</SelectItem>
-                <SelectItem value="medium">Medium (~200-500 tokens)</SelectItem>
-                <SelectItem value="long">Long (~500-1500 tokens)</SelectItem>
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              Helps provide more accurate cost estimates
-            </p>
-          </div>
-          <CostEstimate
-            queryText={queryText}
-            providers={selectedProviders}
-            expectedOutputLength={expectedOutputLength}
-          />
-        </>
+      {/* Expected Response Length (for cost estimation accuracy) */}
+      {!isExecuting && (queryText || batchQueries.trim()) && selectedProviders.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Cost Estimation Settings</CardTitle>
+            <CardDescription className="text-sm text-gray-300">
+              Adjust expected response length for more accurate cost estimates
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              <Label htmlFor="output-length">Expected Response Length</Label>
+              <Select
+                value={expectedOutputLength}
+                onValueChange={(value) => setExpectedOutputLength(value as 'short' | 'medium' | 'long')}
+              >
+                <SelectTrigger id="output-length">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="short">Short (~50-200 tokens)</SelectItem>
+                  <SelectItem value="medium">Medium (~200-500 tokens)</SelectItem>
+                  <SelectItem value="long">Long (~500-1500 tokens)</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-sm text-gray-300">
+                Helps provide more accurate cost estimates
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
-      {/* Execute Button */}
-      <div className="flex gap-2">
-        <Button onClick={handleExecute} disabled={isExecuting} size="lg" className="w-full">
-          {isExecuting ? (
-            <>
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Executing...
-            </>
-          ) : (
-            <>
-              <Play className="h-4 w-4 mr-2" />
-              Execute {mode === 'single' ? 'Query' : 'Batch'}
-            </>
-          )}
-        </Button>
-      </div>
+      {/* Sticky Execute Button */}
+      <StickyExecuteButton
+        providers={selectedProviders}
+        estimatedCost={estimatedCost}
+        estimatedTime={estimatedTime}
+        isExecuting={isExecuting}
+        executionProgress={executionProgress}
+        mode={mode}
+        queryCount={mode === 'batch' ? batchQueries.split('\n').filter(q => q.trim()).length : undefined}
+        onClick={handleExecute}
+        disabled={mode === 'single' ? !queryText.trim() : !batchQueries.trim()}
+        error={result && !result.success ? result.error : null}
+      />
 
       {/* Execution Progress */}
       {isExecuting && executionSteps.length > 0 && (
@@ -693,24 +885,24 @@ export function QueryExecutionForm({
                 {/* Summary Stats */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div>
-                    <p className="text-xs text-muted-foreground">Responses</p>
+                    <p className="text-sm text-gray-300">Responses</p>
                     <p className="text-2xl font-bold">
                       {result.data.totalResponses || result.data.completedQueries || 0}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Citations</p>
+                    <p className="text-sm text-gray-300">Citations</p>
                     <p className="text-2xl font-bold">{result.data.totalCitations || 0}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground flex items-center gap-1">
+                    <p className="text-sm text-gray-300 flex items-center gap-1">
                       <DollarSign className="h-3 w-3" />
                       Total Cost
                     </p>
                     <p className="text-2xl font-bold">${(result.data.totalCost || 0).toFixed(4)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground flex items-center gap-1">
+                    <p className="text-sm text-gray-300 flex items-center gap-1">
                       <Clock className="h-3 w-3" />
                       Time
                     </p>
@@ -752,7 +944,7 @@ export function QueryExecutionForm({
                       >
                         <div className="flex items-center justify-between">
                           <Badge>{PROVIDER_LABELS[providerResult.provider]}</Badge>
-                          <div className="flex gap-3 text-xs text-muted-foreground">
+                            <div className="flex gap-3 text-sm text-gray-300">
                             <span>
                               <LinkIcon className="h-3 w-3 inline mr-1" />
                               {providerResult.citationCount} citations
@@ -767,7 +959,7 @@ export function QueryExecutionForm({
                             </span>
                           </div>
                         </div>
-                        <p className="text-xs text-muted-foreground line-clamp-3">
+                        <p className="text-sm text-gray-300 line-clamp-3">
                           {providerResult.responseText}
                         </p>
                       </div>
