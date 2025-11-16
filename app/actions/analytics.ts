@@ -148,46 +148,40 @@ export async function getDashboardSummary(options?: {
     // Verify authentication and get org context
     const orgContext = await getUserOrgContext();
     
-    // Use cached version with 2 minute TTL (analytics data changes more frequently)
-    const { unstable_cache } = await import('next/cache');
+    // Create supabase client outside cache to avoid cookies() in cache scope
+    const supabase = await createClient();
+    
     const periodKey = options?.periodKey || '30d';
     const compare = options?.compare ?? true;
     const brandId = options?.brandId || null;
-    const cacheKey = `dashboard-summary-${periodKey}-${compare}-${brandId || 'all'}-${orgContext.orgId}`;
     
-    const getCachedDashboardSummary = unstable_cache(
-      async (periodKeyParam: AnalyticsPeriodKey, compareParam: boolean, brandIdParam: string | null, orgId: string) => {
-        try {
-          const supabase = await createClient();
+    try {
+      const periodOption = resolveAnalyticsPeriod(periodKey as AnalyticsPeriodKey);
+      const periodRange = computeAnalyticsPeriodRange(periodOption.key);
 
-          const periodOption = resolveAnalyticsPeriod(periodKeyParam);
-          const periodRange = computeAnalyticsPeriodRange(periodOption.key);
-          const compare = compareParam;
-          const brandId = brandIdParam;
+      const currentStartIso = periodRange.start.toISOString();
+      const currentEndIso = periodRange.end.toISOString();
 
-          const currentStartIso = periodRange.start.toISOString();
-          const currentEndIso = periodRange.end.toISOString();
+      const periodMeta: DashboardSummary['period'] = {
+        key: periodOption.key,
+        label: periodOption.label,
+        start: currentStartIso,
+        end: currentEndIso,
+        compare,
+      };
 
-          const periodMeta: DashboardSummary['period'] = {
-            key: periodOption.key,
-            label: periodOption.label,
-            start: currentStartIso,
-            end: currentEndIso,
-            compare,
-          };
+      let previousStartIso: string | undefined;
+      let previousEndIso: string | undefined;
 
-          let previousStartIso: string | undefined;
-          let previousEndIso: string | undefined;
+      if (compare) {
+        previousStartIso = periodRange.previousStart.toISOString();
+        previousEndIso = periodRange.previousEnd.toISOString();
+        periodMeta.previousStart = previousStartIso;
+        periodMeta.previousEnd = previousEndIso;
+      }
 
-          if (compare) {
-            previousStartIso = periodRange.previousStart.toISOString();
-            previousEndIso = periodRange.previousEnd.toISOString();
-            periodMeta.previousStart = previousStartIso;
-            periodMeta.previousEnd = previousEndIso;
-          }
-
-          // Get total citations for current period (with optional brand filter)
-          let currentCitationsQuery = supabase
+      // Get total citations for current period (with optional brand filter)
+      let currentCitationsQuery = supabase
             .from('citations')
             .select('*, llm_responses!inner(query_id, llm_queries!inner(brand_id))', { count: 'exact', head: true })
             .gte('created_at', currentStartIso)
@@ -197,180 +191,164 @@ export async function getDashboardSummary(options?: {
             currentCitationsQuery = currentCitationsQuery.eq('llm_responses.llm_queries.brand_id', brandId);
           }
 
-          const { count: currentCitations } = await currentCitationsQuery;
+      const { count: currentCitations } = await currentCitationsQuery;
 
-          let previousCitations: number | null = null;
-          if (compare && previousStartIso && previousEndIso) {
-            let previousCitationsQuery = supabase
-              .from('citations')
-              .select('*, llm_responses!inner(query_id, llm_queries!inner(brand_id))', { count: 'exact', head: true })
-              .gte('created_at', previousStartIso)
-              .lt('created_at', currentStartIso);
+      let previousCitations: number | null = null;
+      if (compare && previousStartIso && previousEndIso) {
+        let previousCitationsQuery = supabase
+          .from('citations')
+          .select('*, llm_responses!inner(query_id, llm_queries!inner(brand_id))', { count: 'exact', head: true })
+          .gte('created_at', previousStartIso)
+          .lt('created_at', currentStartIso);
 
-            if (brandId) {
-              previousCitationsQuery = previousCitationsQuery.eq('llm_responses.llm_queries.brand_id', brandId);
-            }
-
-            const { count } = await previousCitationsQuery;
-            previousCitations = count ?? 0;
-          }
-
-          // Get total queries (with optional brand filter)
-          let currentQueriesQuery = supabase
-            .from('llm_queries')
-            .select('*', { count: 'exact', head: true })
-            .gte('created_at', currentStartIso)
-            .lte('created_at', currentEndIso);
-
-          if (brandId) {
-            currentQueriesQuery = currentQueriesQuery.eq('brand_id', brandId);
-          }
-
-          const { count: currentQueries } = await currentQueriesQuery;
-
-          let previousQueries: number | null = null;
-          if (compare && previousStartIso && previousEndIso) {
-            let previousQueriesQuery = supabase
-              .from('llm_queries')
-              .select('*', { count: 'exact', head: true })
-              .gte('created_at', previousStartIso)
-              .lt('created_at', currentStartIso);
-
-            if (brandId) {
-              previousQueriesQuery = previousQueriesQuery.eq('brand_id', brandId);
-            }
-
-            const { count } = await previousQueriesQuery;
-            previousQueries = count ?? 0;
-          }
-
-          // Get total cost and avg cost per query
-          const { data: currentCostData } = await supabase
-            .from('llm_responses')
-            .select('cost')
-            .gte('created_at', currentStartIso)
-            .lte('created_at', currentEndIso);
-
-          const currentCostTotal = currentCostData?.reduce((sum, r) => sum + Number(r.cost), 0) || 0;
-          const currentAvgCostPerQuery = currentQueries && currentQueries > 0
-            ? currentCostTotal / currentQueries
-            : 0;
-
-          let previousAvgCostPerQuery = 0;
-          if (compare && previousStartIso && previousEndIso) {
-            const { data: previousCostData } = await supabase
-              .from('llm_responses')
-              .select('cost')
-              .gte('created_at', previousStartIso)
-              .lt('created_at', currentStartIso);
-
-            const previousCostTotal = previousCostData?.reduce((sum, r) => sum + Number(r.cost), 0) || 0;
-            previousAvgCostPerQuery = previousQueries && previousQueries > 0
-              ? previousCostTotal / previousQueries
-              : 0;
-          }
-
-          // Get top domain (optimized: fetch all domains and aggregate in-memory)
-          const { data: topDomainData } = await supabase
-            .from('citations')
-            .select('domain')
-            .gte('created_at', currentStartIso)
-            .lte('created_at', currentEndIso);
-
-          // Count citations per domain
-          const domainCounts = (topDomainData || []).reduce((acc, { domain }) => {
-            acc[domain] = (acc[domain] || 0) + 1;
-            return acc;
-          }, {} as Record<string, number>);
-
-          const topDomainEntry = Object.entries(domainCounts).sort((a, b) => b[1] - a[1])[0];
-          const topDomain = topDomainEntry?.[0] || 'N/A';
-          const topDomainCitations = topDomainEntry?.[1] || 0;
-
-          let previousTopDomainCitations: number | null = null;
-          if (compare && topDomain !== 'N/A' && previousStartIso && previousEndIso) {
-            const { count } = await supabase
-              .from('citations')
-              .select('*', { count: 'exact', head: true })
-              .eq('domain', topDomain)
-              .gte('created_at', previousStartIso)
-              .lt('created_at', currentStartIso);
-            previousTopDomainCitations = count ?? 0;
-          }
-
-          // Get last query time
-          const { data: lastQuery } = await supabase
-            .from('llm_queries')
-            .select('created_at')
-            .gte('created_at', currentStartIso)
-            .lte('created_at', currentEndIso)
-            .order('created_at', { ascending: false })
-            .limit(1)
-            .single();
-
-          // Active providers for current period
-          const { data: currentProviders } = await supabase
-            .from('llm_responses')
-            .select('provider')
-            .gte('created_at', currentStartIso)
-            .lte('created_at', currentEndIso);
-
-          const currentActiveProviders = new Set(
-            (currentProviders || []).map((entry) => entry.provider as LLMProvider)
-          ).size;
-
-          let previousActiveProviders: number | null = null;
-          if (compare && previousStartIso && previousEndIso) {
-            const { data: previousProviders } = await supabase
-              .from('llm_responses')
-              .select('provider')
-              .gte('created_at', previousStartIso)
-              .lt('created_at', currentStartIso);
-
-            previousActiveProviders = new Set(
-              (previousProviders || []).map((entry) => entry.provider as LLMProvider)
-            ).size;
-          }
-
-          const summaryData: DashboardSummary = {
-            totalCitations: createComparison(currentCitations || 0, previousCitations ?? undefined),
-            totalQueries: createComparison(currentQueries || 0, previousQueries ?? undefined),
-            avgCostPerQuery: createComparison(
-              currentAvgCostPerQuery,
-              compare ? previousAvgCostPerQuery : undefined,
-              4
-            ),
-            activeProviders: createComparison(currentActiveProviders, previousActiveProviders ?? undefined),
-            topDomain,
-            topDomainCitations: createComparison(topDomainCitations, previousTopDomainCitations ?? undefined),
-            lastQueryTime: lastQuery?.created_at || null,
-            period: periodMeta,
-          };
-
-          return { success: true, data: summaryData };
-        } catch (error) {
-          console.error('Cached dashboard summary error:', error);
-          return {
-            success: false,
-            error: 'Failed to load dashboard summary',
-          };
+        if (brandId) {
+          previousCitationsQuery = previousCitationsQuery.eq('llm_responses.llm_queries.brand_id', brandId);
         }
-      },
-      [cacheKey],
-      {
-        revalidate: 120, // 2 minutes
-        tags: [`dashboard-summary-org-${orgContext.orgId}`],
-      }
-    );
 
-    const result = await getCachedDashboardSummary(periodKey as AnalyticsPeriodKey, compare, brandId, orgContext.orgId);
-    
-    // If cached function returned an error, return it
-    if (!result.success) {
-      return result;
+        const { count } = await previousCitationsQuery;
+        previousCitations = count ?? 0;
+      }
+
+      // Get total queries (with optional brand filter)
+      let currentQueriesQuery = supabase
+        .from('llm_queries')
+        .select('*', { count: 'exact', head: true })
+        .gte('created_at', currentStartIso)
+        .lte('created_at', currentEndIso);
+
+      if (brandId) {
+        currentQueriesQuery = currentQueriesQuery.eq('brand_id', brandId);
+      }
+
+      const { count: currentQueries } = await currentQueriesQuery;
+
+      let previousQueries: number | null = null;
+      if (compare && previousStartIso && previousEndIso) {
+        let previousQueriesQuery = supabase
+          .from('llm_queries')
+          .select('*', { count: 'exact', head: true })
+          .gte('created_at', previousStartIso)
+          .lt('created_at', currentStartIso);
+
+        if (brandId) {
+          previousQueriesQuery = previousQueriesQuery.eq('brand_id', brandId);
+        }
+
+        const { count } = await previousQueriesQuery;
+        previousQueries = count ?? 0;
+      }
+
+      // Get total cost and avg cost per query
+      const { data: currentCostData } = await supabase
+        .from('llm_responses')
+        .select('cost')
+        .gte('created_at', currentStartIso)
+        .lte('created_at', currentEndIso);
+
+      const currentCostTotal = currentCostData?.reduce((sum, r) => sum + Number(r.cost), 0) || 0;
+      const currentAvgCostPerQuery = currentQueries && currentQueries > 0
+        ? currentCostTotal / currentQueries
+        : 0;
+
+      let previousAvgCostPerQuery = 0;
+      if (compare && previousStartIso && previousEndIso) {
+        const { data: previousCostData } = await supabase
+          .from('llm_responses')
+          .select('cost')
+          .gte('created_at', previousStartIso)
+          .lt('created_at', currentStartIso);
+
+        const previousCostTotal = previousCostData?.reduce((sum, r) => sum + Number(r.cost), 0) || 0;
+        previousAvgCostPerQuery = previousQueries && previousQueries > 0
+          ? previousCostTotal / previousQueries
+          : 0;
+      }
+
+      // Get top domain (optimized: fetch all domains and aggregate in-memory)
+      const { data: topDomainData } = await supabase
+        .from('citations')
+        .select('domain')
+        .gte('created_at', currentStartIso)
+        .lte('created_at', currentEndIso);
+
+      // Count citations per domain
+      const domainCounts = (topDomainData || []).reduce((acc, { domain }) => {
+        acc[domain] = (acc[domain] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+
+      const topDomainEntry = Object.entries(domainCounts).sort((a, b) => b[1] - a[1])[0];
+      const topDomain = topDomainEntry?.[0] || 'N/A';
+      const topDomainCitations = topDomainEntry?.[1] || 0;
+
+      let previousTopDomainCitations: number | null = null;
+      if (compare && topDomain !== 'N/A' && previousStartIso && previousEndIso) {
+        const { count } = await supabase
+          .from('citations')
+          .select('*', { count: 'exact', head: true })
+          .eq('domain', topDomain)
+          .gte('created_at', previousStartIso)
+          .lt('created_at', currentStartIso);
+        previousTopDomainCitations = count ?? 0;
+      }
+
+      // Get last query time
+      const { data: lastQuery } = await supabase
+        .from('llm_queries')
+        .select('created_at')
+        .gte('created_at', currentStartIso)
+        .lte('created_at', currentEndIso)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .single();
+
+      // Active providers for current period
+      const { data: currentProviders } = await supabase
+        .from('llm_responses')
+        .select('provider')
+        .gte('created_at', currentStartIso)
+        .lte('created_at', currentEndIso);
+
+      const currentActiveProviders = new Set(
+        (currentProviders || []).map((entry) => entry.provider as LLMProvider)
+      ).size;
+
+      let previousActiveProviders: number | null = null;
+      if (compare && previousStartIso && previousEndIso) {
+        const { data: previousProviders } = await supabase
+          .from('llm_responses')
+          .select('provider')
+          .gte('created_at', previousStartIso)
+          .lt('created_at', currentStartIso);
+
+        previousActiveProviders = new Set(
+          (previousProviders || []).map((entry) => entry.provider as LLMProvider)
+        ).size;
+      }
+
+      const summaryData: DashboardSummary = {
+        totalCitations: createComparison(currentCitations || 0, previousCitations ?? undefined),
+        totalQueries: createComparison(currentQueries || 0, previousQueries ?? undefined),
+        avgCostPerQuery: createComparison(
+          currentAvgCostPerQuery,
+          compare ? previousAvgCostPerQuery : undefined,
+          4
+        ),
+        activeProviders: createComparison(currentActiveProviders, previousActiveProviders ?? undefined),
+        topDomain,
+        topDomainCitations: createComparison(topDomainCitations, previousTopDomainCitations ?? undefined),
+        lastQueryTime: lastQuery?.created_at || null,
+        period: periodMeta,
+      };
+
+      return { success: true, data: summaryData };
+    } catch (error) {
+      console.error('Dashboard summary error:', error);
+      return {
+        success: false,
+        error: 'Failed to load dashboard summary',
+      };
     }
-    
-    return result;
   } catch (error) {
     console.error('Dashboard summary error:', error);
     return {

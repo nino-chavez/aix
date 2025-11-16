@@ -117,27 +117,14 @@ interface ValidateApiKeysResponse {
  */
 export async function validateApiKeys(): Promise<ValidateApiKeysResponse> {
   try {
-    // Get org context for cache key
+    // Get org context
     const { getUserOrgContext } = await import('@/lib/auth/get-user-org');
     const orgContext = await getUserOrgContext();
     const orgId = orgContext.orgId;
 
-    // Use cached version of getAvailableProviders with 5 minute TTL
-    const { unstable_cache } = await import('next/cache');
-    
-    const getCachedProviders = unstable_cache(
-      async (orgId: string) => {
-        const { getAvailableProviders } = await import('@/lib/api/llm-client-factory');
-        return getAvailableProviders(orgId);
-      },
-      [`api-keys-${orgId}`],
-      {
-        revalidate: 300, // 5 minutes
-        tags: [`api-keys-org-${orgId}`],
-      }
-    );
-
-    const providers = await getCachedProviders(orgId);
+    // Get providers directly (removed caching to avoid cookies() in cache scope)
+    const { getAvailableProviders } = await import('@/lib/api/llm-client-factory');
+    const providers = await getAvailableProviders(orgId);
     const configured: LLMProvider[] = [];
     const missing: LLMProvider[] = [];
 
