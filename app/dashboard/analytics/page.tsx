@@ -17,7 +17,8 @@ import {
   getQueryModeStats,
 } from '@/app/actions/analytics';
 import type { DashboardSummary } from '@/app/actions/analytics';
-// validateApiKeys and getCustomMetricsWithValues are now used in OnboardingStateChecker component
+import { getCustomMetricsWithValues } from '@/app/actions/custom-metrics';
+// validateApiKeys is now used in OnboardingStateChecker component
 import { MetricsCard } from '@/components/dashboard/analytics/MetricsCard';
 import { AnalyticsHeader } from '@/components/dashboard/analytics/AnalyticsHeader';
 import { AnalyticsPeriodControls } from '@/components/dashboard/analytics/AnalyticsPeriodControls';
