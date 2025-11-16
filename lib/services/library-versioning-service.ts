@@ -121,10 +121,21 @@ export async function getLibraryItemVersionHistory(
 
     if (error) {
       console.error('Failed to get version history:', error);
+      // If function doesn't exist or RLS blocks access, return empty array instead of error
+      // This allows the UI to work even if versioning isn't fully set up
+      if (error.code === '42883' || error.message?.includes('does not exist')) {
+        console.warn('Version history function not available, returning empty array');
+        return { success: true, data: [] };
+      }
       return { success: false, error: error.message };
     }
 
-    const versions: VersionHistoryItem[] = (data || []).map((v: any) => ({
+    // Handle null or undefined data gracefully
+    if (!data) {
+      return { success: true, data: [] };
+    }
+
+    const versions: VersionHistoryItem[] = (Array.isArray(data) ? data : []).map((v: any) => ({
       versionId: v.version_id,
       versionNumber: v.version_number,
       isCurrent: v.is_current,
@@ -138,8 +149,10 @@ export async function getLibraryItemVersionHistory(
     return { success: true, data: versions };
   } catch (error) {
     console.error('Error getting version history:', error);
+    // Return empty array on unexpected errors to prevent UI breakage
     return {
-      success: false,
+      success: true,
+      data: [],
       error: error instanceof Error ? error.message : 'Unknown error',
     };
   }

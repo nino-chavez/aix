@@ -236,10 +236,14 @@ BEGIN
     created_at
   FROM library_item_versions
   WHERE item_type = p_item_type AND item_id = p_item_id
+    AND organization_id IN (
+      SELECT organization_id FROM user_organizations
+      WHERE user_id = auth.uid()
+    )
   ORDER BY version_number DESC
   LIMIT p_limit;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- ============================================================================
 -- Triggers: Auto-version on update

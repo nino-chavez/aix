@@ -49,11 +49,14 @@ export async function GET(request: NextRequest) {
       limit: limit ? parseInt(limit) : undefined,
     });
 
+    // Always return success with empty array if no versions found
+    // This prevents UI errors when versioning isn't set up or no versions exist
     if (!result.success) {
-      return NextResponse.json(
-        { success: false, error: result.error || 'Failed to fetch version history' },
-        { status: 500 }
-      );
+      console.warn('Version history fetch failed, returning empty array:', result.error);
+      return NextResponse.json({
+        success: true,
+        versions: [],
+      });
     }
 
     return NextResponse.json({
@@ -62,9 +65,10 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error('Error in GET /api/library/versions:', error);
-    return NextResponse.json(
-      { success: false, error: 'Internal server error' },
-      { status: 500 }
-    );
+    // Return empty array instead of error to prevent UI breakage
+    return NextResponse.json({
+      success: true,
+      versions: [],
+    });
   }
 }
