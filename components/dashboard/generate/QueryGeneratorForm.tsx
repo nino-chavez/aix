@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,6 +44,15 @@ import {
 import { estimateCrawlCost, type CrawlConfig } from '@/lib/utils/url-crawler';
 import { GenerationProgress, type GenerationStep } from './GenerationProgress';
 import { OnboardingTour } from './OnboardingTour';
+import { cn } from '@/lib/utils';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+
+type WorkflowState = 'idle' | 'generating' | 'generated' | 'saved' | 'executing' | 'executed';
 
 // Industries likely to use AI citation analysis tools
 const INDUSTRIES = [
@@ -99,6 +109,18 @@ export function QueryGeneratorForm() {
   const [templateName, setTemplateName] = useState('');
   const [templateDescription, setTemplateDescription] = useState('');
   const [isSavingTemplate, setIsSavingTemplate] = useState(false);
+  const [workflowState, setWorkflowState] = useState<WorkflowState>('idle');
+  const [selectedQueryIndices, setSelectedQueryIndices] = useState<number[]>([]);
+  const [stageFilter, setStageFilter] = useState<'all' | 'awareness' | 'consideration' | 'decision'>(
+    'all'
+  );
+  const [hasExecuted, setHasExecuted] = useState(false);
+  const [showWhatsNext, setShowWhatsNext] = useState(true);
+  const [generationMeta, setGenerationMeta] = useState<{
+    totalGenerated: number;
+    estimatedCost?: number;
+  } | null>(null);
+  const [saveGuardDismissed, setSaveGuardDismissed] = useState(false);
 
   // Cost estimation
   const costEstimate = useMemo(() => {
@@ -110,6 +132,54 @@ export function QueryGeneratorForm() {
     };
     return estimateCrawlCost(config, count);
   }, [crawlEnabled, crawlDepth, crawlMaxPages, count]);
+
+  // Derived workflow state for clearer button logic
+  useEffect(() => {
+    if (isGenerating) {
+      setWorkflowState('generating');
+      return;
+    }
+
+    if (generatedQueries.length === 0) {
+      setWorkflowState('idle');
+      return;
+    }
+
+    if (hasExecuted) {
+      setWorkflowState('executed');
+      return;
+    }
+
+    if (saveSuccess) {
+      setWorkflowState('saved');
+      return;
+    }
+
+    setWorkflowState('generated');
+  }, [isGenerating, generatedQueries.length, saveSuccess, hasExecuted]);
+
+  // Load onboarding dismissal state for "What's Next?" card
+  useEffect(() => {
+    try {
+      const dismissed = window.localStorage.getItem('aiq.generate.whatsNext.dismissed');
+      if (dismissed === 'true') {
+        setShowWhatsNext(false);
+        setSaveGuardDismissed(true);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const handleDismissWhatsNext = () => {
+    setShowWhatsNext(false);
+    setSaveGuardDismissed(true);
+    try {
+      window.localStorage.setItem('aiq.generate.whatsNext.dismissed', 'true');
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   // Preview generation - debounced
   const generatePreview = useCallback(async () => {
@@ -223,6 +293,9 @@ export function QueryGeneratorForm() {
     setIsGenerating(true);
     setError(null);
     setSaveSuccess(false);
+    setHasExecuted(false);
+    setSelectedQueryIndices([]);
+    setGenerationMeta(null);
     setGenerationStartTime(Date.now());
 
     // Initialize progress steps
@@ -317,6 +390,10 @@ export function QueryGeneratorForm() {
           prev.map((step) => ({ ...step, status: 'completed' as const }))
         );
         setGeneratedQueries(result.data.queries);
+        setGenerationMeta({
+          totalGenerated: result.data.totalGenerated,
+          estimatedCost: result.data.estimatedCost,
+        });
       } else {
         // Mark current step as error
         updateStep(currentStepIndex, {
@@ -371,10 +448,13 @@ export function QueryGeneratorForm() {
     }
   };
 
-  const handleExport = () => {
+  const handleExport = (queriesToExport?: GeneratedQuery[]) => {
+    const source = queriesToExport && queriesToExport.length > 0 ? queriesToExport : generatedQueries;
+    if (source.length === 0) return;
+
     const csv = [
       'Query Text,Persona,Journey Stage,Category,Intent',
-      ...generatedQueries.map(
+      ...source.map(
         (q) =>
           `"${q.text}","${q.persona || ''}","${q.journeyStage || ''}","${q.category || ''}","${q.intent || ''}"`
       ),
@@ -388,14 +468,29 @@ export function QueryGeneratorForm() {
     a.click();
   };
 
-  const handleExecuteNow = () => {
+  const getSelectedQueries = () => {
+    if (selectedQueryIndices.length === 0) {
+      return generatedQueries;
+    }
+    return selectedQueryIndices
+      .filter((index) => index >= 0 && index < generatedQueries.length)
+      .map((index) => generatedQueries[index]);
+  };
+
+  const handleExecuteNow = (queriesToExecute?: GeneratedQuery[]) => {
+    const source =
+      queriesToExecute && queriesToExecute.length > 0 ? queriesToExecute : getSelectedQueries();
+    if (source.length === 0) return;
+
     // Store queries in sessionStorage to pass to execute page
-    sessionStorage.setItem('pendingQueries', JSON.stringify(generatedQueries.map(q => q.text)));
+    sessionStorage.setItem('pendingQueries', JSON.stringify(source.map((q) => q.text)));
+    setHasExecuted(true);
     router.push('/dashboard/execute');
   };
 
-  const handleSaveAndExecute = async () => {
-    if (generatedQueries.length === 0) return;
+  const handleSaveAndExecute = async (queriesToUse?: GeneratedQuery[]) => {
+    const source = queriesToUse && queriesToUse.length > 0 ? queriesToUse : getSelectedQueries();
+    if (source.length === 0) return;
 
     setIsSaving(true);
     setError(null);
@@ -412,12 +507,14 @@ export function QueryGeneratorForm() {
         description: url ? `URL: ${url}` : (focus ? `Focus: ${focus}` : undefined),
         industry: industryLabel,
         focus: focus || undefined,
-        queries: generatedQueries,
+        queries: source,
         tags: [industryLabel, 'ai-generated', ...(url ? ['url-mode'] : [])],
       });
 
       if (result.success && result.data) {
+        setSaveSuccess(true);
         // Redirect to execute page with query set ID
+        setHasExecuted(true);
         router.push(`/dashboard/execute?setId=${result.data.querySetId}`);
       } else {
         setError(result.error || 'Failed to save queries');
@@ -501,12 +598,53 @@ export function QueryGeneratorForm() {
     }
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Onboarding Tour */}
-      <OnboardingTour />
+  const toggleQuerySelection = (index: number) => {
+    setSelectedQueryIndices((prev) =>
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
+    );
+  };
 
-      {/* Configuration Form */}
+  const clearSelection = () => setSelectedQueryIndices([]);
+
+  const filteredQueries = useMemo(
+    () =>
+      generatedQueries
+        .map((q, index) => ({ query: q, index }))
+        .filter(({ query }) => {
+          if (stageFilter === 'all') return true;
+          return query.journeyStage === stageFilter;
+        }),
+    [generatedQueries, stageFilter]
+  );
+
+  const allFilteredSelected =
+    filteredQueries.length > 0 &&
+    filteredQueries.every(({ index }) => selectedQueryIndices.includes(index));
+
+  const selectedCount = selectedQueryIndices.length;
+
+  const estimatedSelectionCost = useMemo(() => {
+    if (!generationMeta || !generationMeta.estimatedCost || !generationMeta.totalGenerated) {
+      return null;
+    }
+    const total = generationMeta.totalGenerated;
+    if (total === 0) return null;
+    const countForCost =
+      selectedCount > 0 ? selectedCount : filteredQueries.length || generatedQueries.length;
+    if (countForCost === 0) return null;
+    const perQuery = generationMeta.estimatedCost / total;
+    return perQuery * countForCost;
+  }, [generationMeta, selectedCount, filteredQueries.length, generatedQueries.length]);
+
+  const canExecute = generatedQueries.length > 0 && (saveSuccess || saveGuardDismissed);
+
+  return (
+    <TooltipProvider>
+      <div className="space-y-6">
+        {/* Onboarding Tour */}
+        <OnboardingTour />
+
+        {/* Configuration Form */}
       <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium text-gray-400">Query Generation Settings</CardTitle>
@@ -1134,199 +1272,324 @@ export function QueryGeneratorForm() {
         </CardContent>
       </Card>
 
-      {/* Generation Progress */}
-      {isGenerating && generationSteps.length > 0 && (
-        <GenerationProgress
-          steps={generationSteps}
-          currentStep={currentStepIndex}
-          estimatedTime={url && crawlEnabled ? 120 : 60}
-          startTime={generationStartTime}
-        />
-      )}
+        {/* Generation Progress */}
+        {isGenerating && generationSteps.length > 0 && (
+          <GenerationProgress
+            steps={generationSteps}
+            currentStep={currentStepIndex}
+            estimatedTime={url && crawlEnabled ? 120 : 60}
+            startTime={generationStartTime}
+          />
+        )}
 
-      {/* Next Steps Guidance */}
-      {generatedQueries.length > 0 && (
-        <Card className="border-blue-200 bg-blue-50">
-          <CardHeader>
-            <CardTitle className="text-blue-900 flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-blue-600" />
-              What's Next?
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Step 1: Save */}
-              {!saveSuccess && (
-                <div className="flex gap-3">
-                  <div className="flex items-center justify-center h-8 w-8 rounded-full bg-blue-600 text-white font-semibold text-sm flex-shrink-0">
-                    1
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-semibold text-blue-900 mb-1">Save to Library</h4>
-                    <p className="text-xs text-blue-700 mb-2">
-                      Save these queries for future use and tracking
-                    </p>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleSave}
-                      disabled={isSaving}
-                      data-action="save"
-                      className="text-xs"
-                    >
-                      {isSaving ? (
-                        <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                      ) : (
-                        <Save className="h-3 w-3 mr-1" />
-                      )}
-                      Save Now
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 2: Execute */}
-              <div className="flex gap-3">
-                <div className="flex items-center justify-center h-8 w-8 rounded-full bg-blue-600 text-white font-semibold text-sm flex-shrink-0">
-                  {saveSuccess ? '1' : '2'}
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold text-blue-900 mb-1">Execute Queries</h4>
-                  <p className="text-xs text-blue-700 mb-2">
-                    Run these queries across multiple LLM providers
-                  </p>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button size="sm" disabled={isSaving} className="text-xs">
-                        <Play className="h-3 w-3 mr-1" />
-                        Execute
-                        <ChevronDown className="h-3 w-3 ml-1" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start">
-                      <DropdownMenuItem onClick={handleExecuteNow}>
-                        <Play className="h-4 w-4 mr-2" />
-                        Execute Now
-                        <span className="ml-2 text-xs text-muted-foreground">(No save)</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={handleSaveAndExecute} disabled={isSaving}>
+        {/* Next Steps Guidance - progressive, dismissible */}
+        {generatedQueries.length > 0 && showWhatsNext && (
+          <Card className="border-blue-200/30 bg-blue-950/40">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0">
+              <CardTitle className="text-blue-50 flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-blue-400" />
+                What's Next?
+              </CardTitle>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleDismissWhatsNext}
+                className="h-7 px-2 text-xs text-blue-100 hover:text-white hover:bg-blue-900/60"
+                aria-label="Dismiss next steps guidance"
+              >
+                Got it
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {/* Step 1: Save */}
+                {!saveSuccess && (
+                  <div className="flex gap-3 items-start">
+                    <div className="flex items-center justify-center h-8 w-8 rounded-full bg-blue-600 text-white font-semibold text-sm flex-shrink-0">
+                      1
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-semibold text-blue-50 mb-1">Save to Library</h4>
+                      <p className="text-xs text-blue-200 mb-2">
+                        Save these queries for future use, tracking, and execution.
+                      </p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleSave}
+                        disabled={isSaving || generatedQueries.length === 0}
+                        data-action="save"
+                        className="text-xs border-blue-400/60 text-blue-50 hover:bg-blue-500/20"
+                      >
                         {isSaving ? (
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
                         ) : (
-                          <Save className="h-4 w-4 mr-2" />
+                          <Save className="h-3 w-3 mr-1" />
                         )}
-                        Save & Execute
-                        <span className="ml-2 text-xs text-muted-foreground">(Recommended)</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </div>
+                        Save Now
+                      </Button>
+                    </div>
+                  </div>
+                )}
 
-              {/* Step 3: Analyze */}
-              <div className="flex gap-3">
-                <div className="flex items-center justify-center h-8 w-8 rounded-full bg-blue-600 text-white font-semibold text-sm flex-shrink-0">
-                  {saveSuccess ? '2' : '3'}
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold text-blue-900 mb-1">View Results</h4>
-                  <p className="text-xs text-blue-700 mb-2">
-                    Analyze citations and competitive intelligence
-                  </p>
-                  <Link href="/dashboard/analytics">
-                    <Button variant="ghost" size="sm" className="text-xs">
-                      <BarChart3 className="h-3 w-3 mr-1" />
-                      Analytics
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+                {/* Step 2: Execute */}
+                {saveSuccess && !hasExecuted && (
+                  <div className="flex gap-3 items-start">
+                    <div className="flex items-center justify-center h-8 w-8 rounded-full bg-blue-600 text-white font-semibold text-sm flex-shrink-0">
+                      2
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-semibold text-blue-50 mb-1">Execute Queries</h4>
+                      <p className="text-xs text-blue-200 mb-2">
+                        Run these queries across multiple LLM providers using your saved set.
+                      </p>
+                      <Button
+                        size="sm"
+                        className="text-xs bg-blue-500 text-white hover:bg-blue-400"
+                        onClick={() => handleSaveAndExecute()}
+                      >
+                        <Play className="h-3 w-3 mr-1" />
+                        Execute Saved Queries
+                      </Button>
+                    </div>
+                  </div>
+                )}
 
-      {/* Generated Queries */}
-      {generatedQueries.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <span>Generated Queries ({generatedQueries.length})</span>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={handleExport}>
-                  <Download className="h-4 w-4 mr-1" />
-                  Export CSV
-                </Button>
-                <Button variant="outline" size="sm" onClick={handleSave} disabled={isSaving}>
-                  {isSaving ? (
-                    <Loader2 className="h-4 w-4 mr-1 animate-spin" />
-                  ) : (
-                    <Save className="h-4 w-4 mr-1" />
-                  )}
-                  Save to Library
-                </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button size="sm" disabled={isSaving}>
-                      <Play className="h-4 w-4 mr-1" />
-                      Execute
-                      <ChevronDown className="h-3 w-3 ml-1" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={handleExecuteNow}>
-                      <Play className="h-4 w-4 mr-2" />
-                      Execute Now
-                      <span className="ml-2 text-xs text-muted-foreground">(No save)</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={handleSaveAndExecute} disabled={isSaving}>
-                      {isSaving ? (
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      ) : (
-                        <Save className="h-4 w-4 mr-2" />
-                      )}
-                      Save & Execute
-                      <span className="ml-2 text-xs text-muted-foreground">(Recommended)</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                {/* Step 3: Analyze */}
+                {hasExecuted && (
+                  <div className="flex gap-3 items-start">
+                    <div className="flex items-center justify-center h-8 w-8 rounded-full bg-blue-600 text-white font-semibold text-sm flex-shrink-0">
+                      3
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-semibold text-blue-50 mb-1">View Results</h4>
+                      <p className="text-xs text-blue-200 mb-2">
+                        Analyze citations and competitive intelligence for your executed runs.
+                      </p>
+                      <Link href="/dashboard/analytics">
+                        <Button variant="ghost" size="sm" className="text-xs text-blue-50">
+                          <BarChart3 className="h-3 w-3 mr-1" />
+                          Open Analytics
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                )}
               </div>
-            </CardTitle>
-            {saveSuccess && (
-              <p className="text-sm text-green-600">✓ Saved to query library successfully!</p>
-            )}
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2 max-h-[500px] overflow-y-auto">
-              {generatedQueries.map((q, idx) => (
-                <div key={idx} className="border rounded-md p-3 space-y-1">
-                  <p className="text-sm">{q.text}</p>
-                  <div className="flex gap-2 flex-wrap">
-                    {q.persona && (
-                      <Badge variant="outline" className="text-xs">
-                        {q.persona}
-                      </Badge>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Generated Queries */}
+        {generatedQueries.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between">
+                <span>
+                  Generated Queries{' '}
+                  {filteredQueries.length !== generatedQueries.length
+                    ? `(${filteredQueries.length} of ${generatedQueries.length} shown)`
+                    : `(${generatedQueries.length})`}
+                </span>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleExport(getSelectedQueries())}
+                    disabled={generatedQueries.length === 0}
+                  >
+                    <Download className="h-4 w-4 mr-1" />
+                    {selectedCount > 0 ? 'Export Selected' : 'Export CSV'}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleSave}
+                    disabled={isSaving || generatedQueries.length === 0}
+                  >
+                    {isSaving ? (
+                      <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4 mr-1" />
                     )}
-                    {q.journeyStage && (
-                      <Badge variant="outline" className="text-xs">
-                        {q.journeyStage}
-                      </Badge>
-                    )}
-                    {q.category && (
-                      <Badge variant="outline" className="text-xs">
-                        {q.category}
-                      </Badge>
+                    Save to Library
+                  </Button>
+                </div>
+              </CardTitle>
+              {saveSuccess && (
+                <p className="text-sm text-green-500">✓ Saved to query library successfully.</p>
+              )}
+            </CardHeader>
+            <CardContent>
+              {/* Selection + execution toolbar */}
+              <div className="flex flex-col gap-3 mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      checked={allFilteredSelected}
+                      onCheckedChange={() => {
+                        if (allFilteredSelected) {
+                          // Deselect all filtered
+                          setSelectedQueryIndices((prev) =>
+                            prev.filter(
+                              (index) => !filteredQueries.some((item) => item.index === index)
+                            )
+                          );
+                        } else {
+                          // Select all filtered
+                          const indices = filteredQueries.map((item) => item.index);
+                          setSelectedQueryIndices((prev) => Array.from(new Set([...prev, ...indices])));
+                        }
+                      }}
+                      aria-label={allFilteredSelected ? 'Deselect all queries' : 'Select all queries'}
+                    />
+                    <span className="text-xs text-muted-foreground">
+                      {selectedCount > 0
+                        ? `${selectedCount} of ${generatedQueries.length} queries selected`
+                        : 'No queries selected'}
+                    </span>
+                    {selectedCount > 0 && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 px-2 text-[11px]"
+                        onClick={clearSelection}
+                      >
+                        Clear selection
+                      </Button>
                     )}
                   </div>
-                  {q.intent && (
-                    <p className="text-xs text-muted-foreground italic">{q.intent}</p>
-                  )}
+
+                  <div className="flex items-center gap-2">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span>
+                          <Button
+                            size="sm"
+                            disabled={!canExecute || filteredQueries.length === 0}
+                            onClick={() => handleSaveAndExecute()}
+                          >
+                            <Play className="h-4 w-4 mr-1" />
+                            {selectedCount > 0
+                              ? `Execute (${selectedCount} selected)`
+                              : `Execute All (${filteredQueries.length})`}
+                          </Button>
+                        </span>
+                      </TooltipTrigger>
+                      {!canExecute && (
+                        <TooltipContent>
+                          <p className="text-xs">
+                            Save these queries before executing, or dismiss onboarding to bypass the
+                            save requirement.
+                          </p>
+                        </TooltipContent>
+                      )}
+                    </Tooltip>
+
+                    {estimatedSelectionCost !== null && (
+                      <span className="text-[11px] text-muted-foreground">
+                        Est. cost:{' '}
+                        <span className="font-medium text-foreground">
+                          ${estimatedSelectionCost.toFixed(2)}
+                        </span>
+                      </span>
+                    )}
+                  </div>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-    </div>
+
+                {/* Stage filters */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-muted-foreground">Buyer journey:</span>
+                  <Badge
+                    variant={stageFilter === 'all' ? 'default' : 'outline'}
+                    className={cn(
+                      'cursor-pointer text-[11px] px-2 py-0.5',
+                      stageFilter === 'all'
+                        ? 'bg-brand-500 text-white'
+                        : 'bg-transparent text-muted-foreground'
+                    )}
+                    onClick={() => setStageFilter('all')}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={stageFilter === 'all'}
+                  >
+                    All stages
+                  </Badge>
+                  {JOURNEY_STAGES.map((stage) => (
+                    <Badge
+                      key={stage}
+                      variant={stageFilter === stage ? 'default' : 'outline'}
+                      className={cn(
+                        'cursor-pointer text-[11px] px-2 py-0.5 capitalize',
+                        stageFilter === stage
+                          ? 'bg-brand-500 text-white'
+                          : 'bg-transparent text-muted-foreground'
+                      )}
+                      onClick={() => setStageFilter(stage)}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={stageFilter === stage}
+                    >
+                      {stage}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-3 max-h-[500px] overflow-y-auto" role="list">
+                {filteredQueries.map(({ query, index }) => {
+                  const isSelected = selectedQueryIndices.includes(index);
+                  return (
+                    <div
+                      key={`${index}-${query.text}`}
+                      role="listitem"
+                      className={cn(
+                        'group flex gap-3 rounded-lg border p-4 transition-colors',
+                        isSelected
+                          ? 'border-brand-500 bg-brand-500/10'
+                          : 'border-white/5 bg-white/[0.02] hover:bg-white/[0.04]'
+                      )}
+                    >
+                      <div className="pt-0.5">
+                        <Checkbox
+                          checked={isSelected}
+                          onCheckedChange={() => toggleQuerySelection(index)}
+                          aria-label={isSelected ? 'Deselect query' : 'Select query'}
+                        />
+                      </div>
+                      <div className="space-y-2 min-w-0">
+                        <p className="text-sm text-slate-50 leading-snug break-words">
+                          {query.text}
+                        </p>
+                        <div className="flex gap-2 flex-wrap">
+                          {query.persona && (
+                            <Badge variant="outline" className="text-[11px]">
+                              {query.persona}
+                            </Badge>
+                          )}
+                          {query.journeyStage && (
+                            <Badge variant="outline" className="text-[11px] capitalize">
+                              {query.journeyStage}
+                            </Badge>
+                          )}
+                          {query.category && (
+                            <Badge variant="outline" className="text-[11px]">
+                              {query.category}
+                            </Badge>
+                          )}
+                        </div>
+                        {query.intent && (
+                          <p className="text-xs text-slate-300">{query.intent}</p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </TooltipProvider>
   );
 }
