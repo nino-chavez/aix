@@ -16,34 +16,44 @@ interface OnboardingStateCheckerProps {
 }
 
 async function OnboardingStateContent({ periodKey }: OnboardingStateCheckerProps) {
-  const [dashboardResult, apiKeysResult, metricsResult] = await Promise.all([
-    getDashboardSummary({ periodKey: '30d', compare: false }),
-    validateApiKeys(),
-    getCustomMetricsWithValues(),
-  ]);
+  try {
+    const [dashboardResult, apiKeysResult, metricsResult] = await Promise.allSettled([
+      getDashboardSummary({ periodKey: '30d', compare: false }),
+      validateApiKeys(),
+      getCustomMetricsWithValues(),
+    ]);
 
-  const hasQueries =
-    dashboardResult.success &&
-    dashboardResult.data &&
-    dashboardResult.data.totalQueries.current > 0;
-  const hasProviders =
-    apiKeysResult.success && apiKeysResult.data && apiKeysResult.data.configured.length > 0;
-  const hasMetrics =
-    metricsResult.success && metricsResult.data && metricsResult.data.length > 0;
+    const dashboard = dashboardResult.status === 'fulfilled' ? dashboardResult.value : { success: false, data: null };
+    const apiKeys = apiKeysResult.status === 'fulfilled' ? apiKeysResult.value : { success: false, data: null };
+    const metrics = metricsResult.status === 'fulfilled' ? metricsResult.value : { success: false, data: [], availableVariables: [] };
 
-  const isOnboarding = !hasQueries || !hasProviders;
+    const hasQueries =
+      dashboard.success &&
+      dashboard.data &&
+      dashboard.data.totalQueries?.current > 0;
+    const hasProviders =
+      apiKeys.success && apiKeys.data && (apiKeys.data.configured?.length ?? 0) > 0;
+    const hasMetrics =
+      metrics.success && metrics.data && (metrics.data.length ?? 0) > 0;
 
-  if (!isOnboarding) {
+    const isOnboarding = !hasQueries || !hasProviders;
+
+    if (!isOnboarding) {
+      return null;
+    }
+
+    return (
+      <AnalyticsOnboardingChecklist
+        hasProviders={hasProviders}
+        hasQueries={hasQueries}
+        hasMetrics={hasMetrics}
+      />
+    );
+  } catch (error) {
+    console.error('Error checking onboarding state:', error);
+    // Return null to prevent breaking the page
     return null;
   }
-
-  return (
-    <AnalyticsOnboardingChecklist
-      hasProviders={hasProviders}
-      hasQueries={hasQueries}
-      hasMetrics={hasMetrics}
-    />
-  );
 }
 
 function OnboardingStateSkeleton() {

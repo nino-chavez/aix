@@ -104,16 +104,28 @@ function CustomMetricsSkeleton() {
 }
 
 async function CustomMetricsSection() {
-  const result = await getCustomMetricsWithValues();
+  try {
+    const result = await getCustomMetricsWithValues();
 
-  return (
-    <CustomMetricsPanel
-      metrics={result.success && result.data ? result.data : []}
-      contexts={result.success && result.contexts ? result.contexts : undefined}
-      availableVariables={result.availableVariables}
-      error={result.error}
-    />
-  );
+    return (
+      <CustomMetricsPanel
+        metrics={result.success && result.data ? result.data : []}
+        contexts={result.success && result.contexts ? result.contexts : undefined}
+        availableVariables={result.availableVariables || []}
+        error={result.error}
+      />
+    );
+  } catch (error) {
+    console.error('Error loading custom metrics:', error);
+    return (
+      <CustomMetricsPanel
+        metrics={[]}
+        contexts={undefined}
+        availableVariables={[]}
+        error={error instanceof Error ? error.message : 'Failed to load custom metrics'}
+      />
+    );
+  }
 }
 
 // Metrics Cards Section
