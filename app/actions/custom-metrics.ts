@@ -102,23 +102,37 @@ async function fetchBaseMetricsForTimeframe(
   orgId: string,
   timeframe: CustomMetricTimeframe
 ): Promise<BaseMetricContext> {
-  const { start, end } = resolveTimeframeRange(timeframe);
-  const { data, error } = await supabase.rpc('get_org_metric_base', {
-    p_org_id: orgId,
-    p_start: start ? start.toISOString() : null,
-    p_end: end ? end.toISOString() : null,
-  });
+  try {
+    const { start, end } = resolveTimeframeRange(timeframe);
+    const { data, error } = await supabase.rpc('get_org_metric_base', {
+      p_org_id: orgId,
+      p_start: start ? start.toISOString() : null,
+      p_end: end ? end.toISOString() : null,
+    });
 
-  if (error) {
-    throw new Error(`Failed to load base metrics for ${timeframe}: ${error.message}`);
-  }
+    // Handle RPC function not existing (code 42883) or permission errors gracefully
+    if (error) {
+      // If RPC function doesn't exist, return empty context instead of throwing
+      if (error.code === '42883' || error.message?.includes('does not exist')) {
+        console.warn(`RPC function get_org_metric_base not available, returning empty context for ${timeframe}`);
+        return { ...EMPTY_BASE_METRIC_CONTEXT };
+      }
+      // For other errors, log and return empty context rather than throwing
+      console.error(`Failed to load base metrics for ${timeframe}:`, error);
+      return { ...EMPTY_BASE_METRIC_CONTEXT };
+    }
 
-  if (!data || (Array.isArray(data) && data.length === 0)) {
+    if (!data || (Array.isArray(data) && data.length === 0)) {
+      return { ...EMPTY_BASE_METRIC_CONTEXT };
+    }
+
+    const row = Array.isArray(data) ? data[0] : data;
+    return sanitizeBaseMetricContext(row);
+  } catch (error) {
+    // Catch any unexpected errors and return empty context
+    console.error(`Unexpected error fetching base metrics for ${timeframe}:`, error);
     return { ...EMPTY_BASE_METRIC_CONTEXT };
   }
-
-  const row = Array.isArray(data) ? data[0] : data;
-  return sanitizeBaseMetricContext(row);
 }
 
 function sanitizeInput(input: CustomMetricInput): CustomMetricInput {
