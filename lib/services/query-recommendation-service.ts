@@ -285,18 +285,24 @@ Return as a JSON array of objects. Be specific and actionable.`;
     count: number
   ): Promise<QueryRecommendation[]> {
     const supabase = await this.getSupabase();
-    const { data: trending, error } = await supabase.rpc('get_trending_queries', {
+    const { data: trending, error } = await supabase.rpc('get_trending_query_recommendations', {
       p_org_id: orgId,
       p_days: 7,
       p_limit: count,
     });
 
     if (error || !trending) {
-      console.error('Error fetching trending queries:', error);
+      console.error('Error fetching trending query recommendations:', error);
       return [];
     }
 
-    const recommendations = (trending as TrendingQuery[]).map((t) => ({
+    const recommendations = (trending as Array<{
+      query_text: string;
+      execution_count: number;
+      avg_citation_count: number;
+      avg_quality_score: number;
+      trend_score: number;
+    }>).map((t) => ({
       org_id: orgId,
       user_id: userId,
       query_text: t.query_text,

@@ -247,12 +247,12 @@ export class QueryVolumeService {
     lookbackDays = 7
   ): Promise<TrendingQuery[]> {
     const supabase = await this.getSupabase();
-    // Note: Function signature is get_trending_queries(p_org_id, p_days, p_limit)
-    // as defined in migration 20251015000000_create_query_recommendations.sql
+    // Note: Function signature is get_trending_queries(p_org_id, p_limit, p_lookback_days)
+    // as defined in migration 20251011020000_create_query_volumes.sql
     const { data, error } = await supabase.rpc('get_trending_queries', {
       p_org_id: orgId,
-      p_days: lookbackDays,
       p_limit: limit,
+      p_lookback_days: lookbackDays,
     });
 
     if (error) {

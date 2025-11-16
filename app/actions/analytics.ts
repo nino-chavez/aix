@@ -2039,10 +2039,18 @@ export async function getQueryModeStats(params?: {
     const periodInfo = resolveAnalyticsPeriod(periodKey);
     const { start } = computeAnalyticsPeriodRange(periodInfo.key);
 
-    // Query for mode statistics
+    // Query for mode statistics - join with responses to get cost and latency
     const { data: queries, error } = await supabase
       .from('llm_queries')
-      .select('query_generation_mode, quality_assessment, total_cost, execution_time_ms')
+      .select(`
+        id,
+        query_generation_mode,
+        quality_assessment,
+        llm_responses (
+          cost,
+          latency_ms
+        )
+      `)
       .eq('organization_id', orgContext.orgId)
       .gte('created_at', start.toISOString());
 
@@ -2086,8 +2094,16 @@ export async function getQueryModeStats(params?: {
 
       const stats = modeMap.get(mode)!;
       stats.count++;
-      stats.totalCost += query.total_cost || 0;
-      stats.totalLatency += query.execution_time_ms || 0;
+
+      // Aggregate cost and latency from responses
+      const responses = (query.llm_responses as Array<{ cost?: number; latency_ms?: number }>) || [];
+      const queryCost = responses.reduce((sum, r) => sum + (r.cost || 0), 0);
+      const queryLatency = responses.length > 0
+        ? responses.reduce((sum, r) => sum + (r.latency_ms || 0), 0) / responses.length
+        : 0;
+
+      stats.totalCost += queryCost;
+      stats.totalLatency += queryLatency;
 
       // Extract quality score if available
       if (query.quality_assessment && typeof query.quality_assessment === 'object') {
