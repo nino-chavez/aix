@@ -17,12 +17,11 @@ import {
   getQueryModeStats,
 } from '@/app/actions/analytics';
 import type { DashboardSummary } from '@/app/actions/analytics';
-import { getCustomMetricsWithValues } from '@/app/actions/custom-metrics';
-import { validateApiKeys } from '@/app/actions/queries';
+// validateApiKeys and getCustomMetricsWithValues are now used in OnboardingStateChecker component
 import { MetricsCard } from '@/components/dashboard/analytics/MetricsCard';
 import { AnalyticsHeader } from '@/components/dashboard/analytics/AnalyticsHeader';
 import { AnalyticsPeriodControls } from '@/components/dashboard/analytics/AnalyticsPeriodControls';
-import { AnalyticsOnboardingChecklist } from '@/components/dashboard/analytics/AnalyticsOnboardingChecklist';
+import { OnboardingStateChecker } from '@/components/dashboard/analytics/OnboardingStateChecker';
 import { TrendingQueries } from '@/components/queries/TrendingQueries';
 import { TopQueriesByVolume } from '@/components/queries/TopQueriesByVolume';
 import {
@@ -299,27 +298,7 @@ async function QueryModeAnalyticsSection({ periodKey }: { periodKey: AnalyticsPe
   return <QueryModeAnalytics modeStats={result.data} totalQueries={result.totalQueries || 0} showDetails={true} />;
 }
 
-// Helper function to check onboarding state
-async function checkOnboardingState() {
-  const [dashboardResult, apiKeysResult, metricsResult] = await Promise.all([
-    getDashboardSummary({ periodKey: '30d', compare: false }),
-    validateApiKeys(),
-    getCustomMetricsWithValues(),
-  ]);
-
-  const hasQueries =
-    dashboardResult.success &&
-    dashboardResult.data &&
-    dashboardResult.data.totalQueries.current > 0;
-  const hasProviders =
-    apiKeysResult.success && apiKeysResult.data && apiKeysResult.data.configured.length > 0;
-  const hasMetrics =
-    metricsResult.success && metricsResult.data && metricsResult.data.length > 0;
-
-  const isOnboarding = !hasQueries || !hasProviders;
-
-  return { isOnboarding, hasQueries, hasProviders, hasMetrics };
-}
+// Onboarding state check is now deferred via Suspense in OnboardingStateChecker component
 
 export default async function AnalyticsPage({
   searchParams,
@@ -334,8 +313,6 @@ export default async function AnalyticsPage({
   const periodKey = periodOption.key;
   const compareParam = params?.compare;
   const compare = compareParam ? compareParam === 'true' : true;
-
-  const onboardingState = await checkOnboardingState();
 
   return (
     <div className="pt-[136px] py-6 sm:py-8 space-y-6 sm:space-y-8">
@@ -367,42 +344,32 @@ export default async function AnalyticsPage({
           <MetricsCards periodKey={periodKey} compare={compare} />
         </Suspense>
 
-        {/* Onboarding Checklist - Show when in onboarding state */}
-        {onboardingState.isOnboarding && (
-          <AnalyticsOnboardingChecklist
-            hasProviders={onboardingState.hasProviders}
-            hasQueries={onboardingState.hasQueries}
-            hasMetrics={onboardingState.hasMetrics}
-          />
-        )}
+        {/* Onboarding Checklist - Loaded asynchronously with Suspense */}
+        <OnboardingStateChecker periodKey={periodKey} />
 
         <Suspense fallback={<CustomMetricsSkeleton />}>
           <CustomMetricsSection />
         </Suspense>
 
         {/* Phase 4: Query Mode Analytics */}
-        {!onboardingState.isOnboarding && (
-          <Suspense fallback={null}>
-            <QueryModeAnalyticsSection periodKey={periodKey} />
+        <Suspense fallback={null}>
+          <QueryModeAnalyticsSection periodKey={periodKey} />
+        </Suspense>
+
+        {/* Charts Section - Always show, will display empty states if no data */}
+        <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
+          <Suspense fallback={<ChartSkeleton />}>
+            <TopDomainsSection periodKey={periodKey} />
           </Suspense>
-        )}
 
-        {/* Charts Section - Hide during onboarding */}
-        {!onboardingState.isOnboarding && (
-          <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
-            <Suspense fallback={<ChartSkeleton />}>
-              <TopDomainsSection periodKey={periodKey} />
-            </Suspense>
+          <Suspense fallback={<ChartSkeleton />}>
+            <ProviderComparisonSection periodKey={periodKey} />
+          </Suspense>
 
-            <Suspense fallback={<ChartSkeleton />}>
-              <ProviderComparisonSection periodKey={periodKey} />
-            </Suspense>
-
-            <Suspense fallback={<div className="lg:col-span-2"><ChartSkeleton /></div>}>
-              <CitationTrendsSection periodKey={periodKey} />
-            </Suspense>
-          </div>
-        )}
+          <Suspense fallback={<div className="lg:col-span-2"><ChartSkeleton /></div>}>
+            <CitationTrendsSection periodKey={periodKey} />
+          </Suspense>
+        </div>
 
         {/* Query Volume Insights Section */}
         <CollapsibleSection

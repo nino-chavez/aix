@@ -7,7 +7,12 @@
  * Model selection is database-driven via ModelConfigurationService
  */
 
-import { getDecryptedApiKey, type Provider } from '@/app/actions/api-keys';
+import {
+  getDecryptedApiKey,
+  type Provider,
+  getActiveApiKeyProvidersForOrg,
+  getActiveProvidersForCurrentOrg,
+} from '@/app/actions/api-keys';
 import type { LLMProvider, BaseLLMClient } from './llm-client-base';
 import { ModelConfigurationService } from '@/lib/services/model-configuration-service';
 
@@ -188,9 +193,15 @@ export async function createMultiProviderClients(
 }
 
 /**
- * Check which providers have configured API keys
+ * Check which providers have configured API keys.
+ *
+ * Uses a batched query to determine which providers have organization-level
+ * API keys configured, and falls back to environment variables.
+ *
+ * An optional orgId can be provided to avoid repeated org lookups and to make
+ * caching easier at the call site.
  */
-export async function getAvailableProviders(): Promise<{
+export async function getAvailableProviders(orgId?: string): Promise<{
   provider: LLMProvider;
   source: 'organization' | 'environment' | 'none';
 }[]> {
@@ -200,11 +211,26 @@ export async function getAvailableProviders(): Promise<{
     source: 'organization' | 'environment' | 'none';
   }[] = [];
 
+  // Batched lookup of organization-level providers
+  let orgProviders: Provider[] = [];
+
+  try {
+    if (orgId) {
+      orgProviders = await getActiveApiKeyProvidersForOrg(orgId);
+    } else {
+      orgProviders = await getActiveProvidersForCurrentOrg();
+    }
+  } catch (error) {
+    console.error('[getAvailableProviders] Failed to load org providers:', error);
+    orgProviders = [];
+  }
+
+  const orgProviderSet = new Set<Provider>(orgProviders);
+
   for (const provider of providers) {
     const dbProvider = REVERSE_PROVIDER_MAP[provider];
-    const orgKey = await getDecryptedApiKey(dbProvider);
 
-    if (orgKey) {
+    if (orgProviderSet.has(dbProvider)) {
       results.push({ provider, source: 'organization' });
       continue;
     }

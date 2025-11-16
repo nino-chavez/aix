@@ -157,6 +157,49 @@ export async function getApiKeys(): Promise<{
 }
 
 /**
+ * Get active API key providers for a specific organization (batched query)
+ * Used for performance-sensitive checks where we only need to know which
+ * providers have keys configured, not the keys themselves.
+ */
+export async function getActiveApiKeyProvidersForOrg(
+  orgId: string
+): Promise<Provider[]> {
+  try {
+    const supabase = await createClient();
+
+    const { data, error } = await supabase
+      .from('api_keys')
+      .select('provider')
+      .eq('org_id', orgId)
+      .eq('is_active', true);
+
+    if (error) {
+      console.error('[getActiveApiKeyProvidersForOrg] Error:', error);
+      return [];
+    }
+
+    return (data || []).map((row) => row.provider as Provider);
+  } catch (error) {
+    console.error('[getActiveApiKeyProvidersForOrg] Unexpected error:', error);
+    return [];
+  }
+}
+
+/**
+ * Convenience helper: get active providers for the current organization
+ * Falls back to an empty list on auth or database errors.
+ */
+export async function getActiveProvidersForCurrentOrg(): Promise<Provider[]> {
+  try {
+    const { orgId } = await getUserOrgContext();
+    return await getActiveApiKeyProvidersForOrg(orgId);
+  } catch (error) {
+    console.error('[getActiveProvidersForCurrentOrg] Error:', error);
+    return [];
+  }
+}
+
+/**
  * Save or update an API key
  */
 export async function saveApiKey(

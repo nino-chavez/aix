@@ -6,13 +6,8 @@
 // Force dynamic rendering (required for Supabase cookies)
 export const dynamic = 'force-dynamic';
 
-import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
 import { ExternalLink } from 'lucide-react';
-import { getDomainDetail, getDomainCitations } from '@/app/actions/analytics';
-import { DomainOverview } from '@/components/dashboard/analytics/DomainOverview';
-import { CitationContextTable } from '@/components/dashboard/analytics/CitationContextTable';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { DomainDetailContent } from '@/components/dashboard/analytics/domain/DomainDetailContent';
 
 interface PageProps {
   params: Promise<{
@@ -30,16 +25,6 @@ export default async function DomainDetailPage({ params, searchParams }: PagePro
   const decodedDomain = decodeURIComponent(domain);
   const currentPage = Number(pageParam) || 1;
 
-  // Fetch domain details and citations in parallel
-  const [detailResult, citationsResult] = await Promise.all([
-    getDomainDetail(decodedDomain),
-    getDomainCitations(decodedDomain, currentPage, 20),
-  ]);
-
-  if (!detailResult.success || !detailResult.data) {
-    notFound();
-  }
-
   return (
     <div className="space-y-6 p-6">
       {/* Page Header */}
@@ -56,63 +41,13 @@ export default async function DomainDetailPage({ params, searchParams }: PagePro
               <ExternalLink className="h-5 w-5" />
             </a>
           </h1>
-          <p className="text-muted-foreground mt-1">
-            Detailed citation analytics and context
-          </p>
+          <p className="text-muted-foreground mt-1">Detailed citation analytics and context</p>
         </div>
       </div>
 
-      {/* Domain Overview */}
-      <Suspense fallback={<DomainOverviewSkeleton />}>
-        <DomainOverview data={detailResult.data} />
-      </Suspense>
-
-      {/* Citation Context Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Citation Contexts</CardTitle>
-          <CardDescription>
-            All queries that cited this domain, with provider and context information
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Suspense fallback={<CitationTableSkeleton />}>
-            <CitationContextTable
-              data={citationsResult.data || []}
-              total={citationsResult.total || 0}
-              currentPage={currentPage}
-              domain={decodedDomain}
-            />
-          </Suspense>
-        </CardContent>
-      </Card>
+      {/* Domain Detail Content - Loaded with Suspense for progressive rendering */}
+      <DomainDetailContent domain={decodedDomain} currentPage={currentPage} />
     </div>
   );
 }
 
-function DomainOverviewSkeleton() {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      {[1, 2, 3, 4].map((i) => (
-        <Card key={i}>
-          <CardHeader className="pb-2">
-            <div className="h-4 bg-muted rounded w-24 animate-pulse" />
-          </CardHeader>
-          <CardContent>
-            <div className="h-8 bg-muted rounded w-16 animate-pulse" />
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-  );
-}
-
-function CitationTableSkeleton() {
-  return (
-    <div className="space-y-4">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <div key={i} className="h-20 bg-muted rounded animate-pulse" />
-      ))}
-    </div>
-  );
-}

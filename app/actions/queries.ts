@@ -113,10 +113,31 @@ interface ValidateApiKeysResponse {
 /**
  * Validate which LLM API keys are configured
  * Checks both organization-specific keys and environment variables
+ * Results are cached for 5 minutes to improve performance
  */
 export async function validateApiKeys(): Promise<ValidateApiKeysResponse> {
   try {
-    const providers = await getAvailableProviders();
+    // Get org context for cache key
+    const { getUserOrgContext } = await import('@/lib/auth/get-user-org');
+    const orgContext = await getUserOrgContext();
+    const orgId = orgContext.orgId;
+
+    // Use cached version of getAvailableProviders with 5 minute TTL
+    const { unstable_cache } = await import('next/cache');
+    
+    const getCachedProviders = unstable_cache(
+      async (orgId: string) => {
+        const { getAvailableProviders } = await import('@/lib/api/llm-client-factory');
+        return getAvailableProviders(orgId);
+      },
+      [`api-keys-${orgId}`],
+      {
+        revalidate: 300, // 5 minutes
+        tags: [`api-keys-org-${orgId}`],
+      }
+    );
+
+    const providers = await getCachedProviders(orgId);
     const configured: LLMProvider[] = [];
     const missing: LLMProvider[] = [];
 

@@ -105,6 +105,8 @@ export function QueryGeneratorForm() {
   const [previewQueries, setPreviewQueries] = useState<GeneratedQuery[]>([]);
   const [isLoadingPreview, setIsLoadingPreview] = useState(false);
   const [templates, setTemplates] = useState<QueryGenerationTemplate[]>([]);
+  const [isLoadingTemplates, setIsLoadingTemplates] = useState(false);
+  const [templatesLoaded, setTemplatesLoaded] = useState(false);
   const [showSaveTemplateDialog, setShowSaveTemplateDialog] = useState(false);
   const [templateName, setTemplateName] = useState('');
   const [templateDescription, setTemplateDescription] = useState('');
@@ -231,16 +233,23 @@ export function QueryGeneratorForm() {
     return () => clearTimeout(timer);
   }, [url, industry, customIndustry, focus, selectedPersonas, selectedStages, generatePreview]);
 
-  // Load templates on mount
-  useEffect(() => {
-    const loadTemplates = async () => {
+  // Lazy load templates when dropdown is opened
+  const loadTemplates = useCallback(async () => {
+    if (templatesLoaded || isLoadingTemplates) return;
+    
+    setIsLoadingTemplates(true);
+    try {
       const result = await loadQueryGenerationTemplates();
       if (result.success && result.data) {
         setTemplates(result.data.templates);
+        setTemplatesLoaded(true);
       }
-    };
-    loadTemplates();
-  }, []);
+    } catch (error) {
+      console.error('Failed to load templates:', error);
+    } finally {
+      setIsLoadingTemplates(false);
+    }
+  }, [templatesLoaded, isLoadingTemplates]);
 
   // Keyboard shortcuts - Note: handleGenerate and handleSave are defined later in the component
   // We use them directly without adding to dependencies to avoid circular reference
@@ -554,10 +563,8 @@ export function QueryGeneratorForm() {
 
       if (result.success) {
         // Reload templates
-        const loadResult = await loadQueryGenerationTemplates();
-        if (loadResult.success && loadResult.data) {
-          setTemplates(loadResult.data.templates);
-        }
+        setTemplatesLoaded(false);
+        await loadTemplates();
 
         setShowSaveTemplateDialog(false);
         setTemplateName('');
@@ -589,7 +596,12 @@ export function QueryGeneratorForm() {
     try {
       const result = await deleteQueryGenerationTemplate(templateId);
       if (result.success) {
+        // Update templates list immediately for better UX
         setTemplates(templates.filter((t) => t.id !== templateId));
+        // If no templates left, reset loaded state so they can be reloaded if needed
+        if (templates.length === 1) {
+          setTemplatesLoaded(false);
+        }
       } else {
         setError(result.error || 'Failed to delete template');
       }
@@ -653,17 +665,38 @@ export function QueryGeneratorForm() {
         <CardContent className="space-y-6">
           {/* Templates Section */}
           <div className="flex items-center gap-2 pb-4 border-b border-gray-700" data-tour="templates">
-            {templates.length > 0 && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="flex items-center gap-2">
-                    <Bookmark className="h-4 w-4" />
-                    Load Template ({templates.length})
-                    <ChevronDown className="h-3 w-3" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-64">
-                  {templates.map((template) => (
+            <DropdownMenu onOpenChange={(open) => {
+              if (open && !templatesLoaded) {
+                loadTemplates();
+              }
+            }}>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="flex items-center gap-2">
+                  <Bookmark className="h-4 w-4" />
+                  {isLoadingTemplates ? (
+                    <>
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                      Loading Templates...
+                    </>
+                  ) : templates.length > 0 ? (
+                    <>Load Template ({templates.length})</>
+                  ) : (
+                    <>Load Template</>
+                  )}
+                  <ChevronDown className="h-3 w-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-64">
+                {isLoadingTemplates ? (
+                  <div className="p-4 text-center text-sm text-muted-foreground">
+                    Loading templates...
+                  </div>
+                ) : templates.length === 0 ? (
+                  <div className="p-4 text-center text-sm text-muted-foreground">
+                    No templates saved yet
+                  </div>
+                ) : (
+                  templates.map((template) => (
                     <DropdownMenuItem
                       key={template.id}
                       className="flex items-center justify-between gap-2"
@@ -688,10 +721,10 @@ export function QueryGeneratorForm() {
                         <Trash2 className="h-3 w-3 text-destructive" />
                       </button>
                     </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
+                  ))
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
 
             <Button
               variant="outline"
