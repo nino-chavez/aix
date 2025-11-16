@@ -9,7 +9,6 @@
 
 import { ContentBriefCard } from './content-brief-card';
 import { ContentBriefSkeleton } from './content-brief-skeleton';
-import { ContentBriefsEmptyState } from './content-briefs-empty-state';
 import { ContentBriefsErrorAlert } from './content-briefs-error-alert';
 import type { ContentBrief } from '@/types/content-brief';
 
@@ -48,7 +47,24 @@ export function ContentBriefList({
 
   // Empty state
   if (briefs.length === 0) {
-    return <ContentBriefsEmptyState onGenerateBriefs={onGenerateBriefs} />;
+    return (
+      <div className="rounded-xl border border-white/10 bg-gradient-to-b from-white/5 to-transparent px-6 py-10 text-center">
+        <h2 className="mb-2 text-heading-md font-semibold">
+          No Content Briefs Yet
+        </h2>
+        <p className="mx-auto mb-6 max-w-xl text-body-md text-muted-foreground">
+          Generate your first brief above to identify high-value content opportunities. Your briefs
+          will appear here once they’ve been created.
+        </p>
+        <button
+          type="button"
+          onClick={onGenerateBriefs}
+          className="text-body-sm font-medium text-brand-400 underline-offset-4 hover:text-brand-300 hover:underline"
+        >
+          Scroll to Generate Briefs
+        </button>
+      </div>
+    );
   }
 
   // Success state - Responsive grid

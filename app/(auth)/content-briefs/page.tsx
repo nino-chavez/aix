@@ -9,6 +9,10 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { Button } from '@/components/ui/button';
 import { ContentBriefList } from '@/components/content-briefs/content-brief-list';
 import { GenerateBriefsForm } from '@/components/content-briefs/generate-briefs-form';
 import type { ContentBrief } from '@/types/content-brief';
@@ -16,7 +20,8 @@ import type { ContentBrief } from '@/types/content-brief';
 export default function ContentBriefsPage() {
   const router = useRouter();
   const [briefs, setBriefs] = useState<ContentBrief[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingBriefs, setIsLoadingBriefs] = useState(true);
+  const [isGeneratingBriefs, setIsGeneratingBriefs] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generatingBriefId, setGeneratingBriefId] = useState<string | undefined>();
 
@@ -27,7 +32,7 @@ export default function ContentBriefsPage() {
 
   const fetchBriefs = async () => {
     try {
-      setIsLoading(true);
+      setIsLoadingBriefs(true);
       setError(null);
 
       const response = await fetch('/api/content/briefs');
@@ -40,13 +45,13 @@ export default function ContentBriefsPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load content briefs');
     } finally {
-      setIsLoading(false);
+      setIsLoadingBriefs(false);
     }
   };
 
   const handleGenerateBriefs = async (benchmarkId: string) => {
     try {
-      setIsLoading(true);
+      setIsGeneratingBriefs(true);
       setError(null);
 
       const response = await fetch('/api/content/briefs', {
@@ -66,7 +71,9 @@ export default function ContentBriefsPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to generate content briefs');
     } finally {
-      setIsLoading(false);
+      setIsGeneratingBriefs(false);
+      // Refresh briefs after generation
+      await fetchBriefs();
     }
   };
 
@@ -101,26 +108,50 @@ export default function ContentBriefsPage() {
 
   return (
     <div className="container max-w-7xl py-8 space-y-8">
-      {/* Page Header */}
-      <div className="space-y-2">
-        <h1 className="text-heading-2xl font-bold">
-          Content Briefs
-        </h1>
-        <p className="text-body-lg text-muted-foreground max-w-3xl">
-          Generate strategic content briefs based on competitive benchmarks. Each brief identifies high-value content opportunities with competitive insights and AEO optimization guidance.
-        </p>
+      {/* Page Context & Navigation */}
+      <div className="flex flex-col gap-4">
+        <Breadcrumbs
+          items={[
+            { label: 'Dashboard', href: '/dashboard' },
+            { label: 'Content Briefs' },
+          ]}
+        />
+
+        <div className="flex items-center justify-between gap-4">
+          {/* Page Header */}
+          <div className="space-y-2">
+            <h1 className="text-heading-2xl font-bold">
+              Content Briefs
+            </h1>
+            <p className="text-body-lg text-muted-foreground max-w-3xl">
+              Generate strategic content briefs based on competitive benchmarks. Each brief identifies high-value content opportunities with competitive insights and AEO optimization guidance.
+            </p>
+          </div>
+
+          <Link href="/dashboard" className="hidden md:block">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-2 text-body-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Back to Dashboard
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Generate Briefs Form */}
       <GenerateBriefsForm
         onSubmit={handleGenerateBriefs}
-        isLoading={isLoading}
+        isLoading={isGeneratingBriefs}
+        hasBriefs={briefs.length > 0}
       />
 
       {/* Content Briefs List */}
       <ContentBriefList
         briefs={briefs}
-        isLoading={isLoading}
+        isLoading={isLoadingBriefs}
         error={error}
         onGenerateContent={handleGenerateContent}
         onRetry={handleRetry}

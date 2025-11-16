@@ -27,7 +27,7 @@ export default function AuthLayout({
             <h1 className="text-4xl font-bold mb-2 bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent">
               AIQ
             </h1>
-            <p className="text-white/60 text-sm">
+            <p className="text-white/50 text-xs">
               Measure Your AI Visibility
             </p>
           </div>
