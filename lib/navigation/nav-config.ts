@@ -126,7 +126,7 @@ export const navigationConfig: NavSection[] = [
       {
         label: 'Briefs',
         icon: FileEdit,
-        href: '/content-briefs',
+        href: '/dashboard/content-briefs',
       },
     ],
   },

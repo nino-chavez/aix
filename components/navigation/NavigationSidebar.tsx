@@ -136,7 +136,7 @@ export function NavigationSidebar({ userRole = 'admin', className }: NavigationS
             <div>Version 1.0.0</div>
             <div className="mt-1">
               <a
-                href="https://docs.aiq.com"
+                href="/docs"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-400 hover:text-blue-300 transition-colors"

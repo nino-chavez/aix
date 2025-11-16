@@ -157,7 +157,7 @@ export default function SettingsPage() {
               Check out our comprehensive settings documentation for detailed guides on configuring your AIQ organization.
             </p>
             <a
-              href="https://docs.aiq.com/settings"
+              href="/docs/settings"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-sm text-blue-400 hover:text-blue-300 transition-colors"

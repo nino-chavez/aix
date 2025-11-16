@@ -95,7 +95,7 @@ export default function ContentEditorPage() {
   if (error || !brief || !generatedContent) {
     return (
       <div className="container max-w-7xl py-8 space-y-6">
-        <Link href="/content-briefs">
+        <Link href="/dashboard/content-briefs">
           <Button variant="ghost" size="sm" className="gap-2">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to Briefs
@@ -123,7 +123,7 @@ export default function ContentEditorPage() {
   return (
     <div className="container max-w-7xl py-8 space-y-6">
       {/* Back Navigation */}
-      <Link href="/content-briefs">
+      <Link href="/dashboard/content-briefs">
         <Button variant="ghost" size="sm" className="gap-2">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to Briefs

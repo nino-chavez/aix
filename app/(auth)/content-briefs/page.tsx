@@ -93,7 +93,7 @@ export default function ContentBriefsPage() {
       // Navigate to editor after successful generation
       const data = await response.json();
       if (data.contentId) {
-        router.push(`/content-briefs/${briefId}/edit?contentId=${data.contentId}`);
+        router.push(`/dashboard/content-briefs/${briefId}/edit?contentId=${data.contentId}`);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to generate content');

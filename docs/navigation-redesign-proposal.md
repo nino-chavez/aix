@@ -256,7 +256,7 @@ Schedules | Opportunities | Recommendations | Brands | [More ▼] [Settings ▼]
   icon: HelpCircle,
   label: 'Support',
   items: [
-    { icon: BookOpen, label: 'Documentation', href: 'https://docs.aiq.com', external: true },
+    { icon: BookOpen, label: 'Documentation', href: '/docs', external: true },
     { icon: MessageCircle, label: 'Contact Support', href: '/support' },
     { icon: Rocket, label: 'What\'s New', href: '/changelog' },
   ]

@@ -136,7 +136,7 @@ export default function DashboardLayout({
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <a
-                        href="https://docs.aiq.com"
+                        href="/docs"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-white/90 hover:text-white cursor-pointer"

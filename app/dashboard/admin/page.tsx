@@ -163,7 +163,7 @@ export default function AdminPage() {
             </p>
             <div className="flex flex-wrap gap-4 text-xs">
               <a
-                href="https://docs.aiq.com/admin"
+                href="/docs/admin"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 text-amber-300 hover:text-amber-200 transition-colors"
