@@ -64,20 +64,32 @@ export function QuerySetDetailTabs({
   return (
     <>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="queries" className="flex items-center gap-2">
+        <TabsList className="w-full justify-start gap-2 border-b border-border bg-background/60 px-1">
+          <TabsTrigger
+            value="queries"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-5 py-3 text-sm font-medium text-muted-foreground data-[state=active]:border-brand-500 data-[state=active]:text-foreground"
+          >
             <FileText className="h-4 w-4" />
-            Queries
+            Queries ({queries.length})
           </TabsTrigger>
-          <TabsTrigger value="versions" className="flex items-center gap-2">
+          <TabsTrigger
+            value="versions"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-5 py-3 text-sm font-medium text-muted-foreground data-[state=active]:border-brand-500 data-[state=active]:text-foreground"
+          >
             <History className="h-4 w-4" />
-            Versions
+            Versions {versions.length > 0 ? `(${versions.length})` : ''}
           </TabsTrigger>
-          <TabsTrigger value="sharing" className="flex items-center gap-2">
+          <TabsTrigger
+            value="sharing"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-5 py-3 text-sm font-medium text-muted-foreground data-[state=active]:border-brand-500 data-[state=active]:text-foreground"
+          >
             <Share2 className="h-4 w-4" />
-            Sharing
+            Sharing {shareLinks.length > 0 ? `(${shareLinks.length})` : ''}
           </TabsTrigger>
-          <TabsTrigger value="analytics" className="flex items-center gap-2">
+          <TabsTrigger
+            value="analytics"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-5 py-3 text-sm font-medium text-muted-foreground data-[state=active]:border-brand-500 data-[state=active]:text-foreground"
+          >
             <BarChart3 className="h-4 w-4" />
             Analytics
           </TabsTrigger>

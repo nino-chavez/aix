@@ -46,8 +46,19 @@ async function QuerySetHeader({ querySetId }: { querySetId: string }) {
         </div>
         <h1 className="text-3xl font-bold tracking-tight">{querySet.name}</h1>
         {querySet.description && (
-          <p className="text-muted-foreground">{querySet.description}</p>
+          <p className="text-sm text-muted-foreground">{querySet.description}</p>
         )}
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+          <span className="rounded-full bg-[#020617]/80 px-3 py-1 text-[11px] font-medium text-[#E5E7EB]">
+            {querySet.totalQueries} queries
+          </span>
+          <span className="text-[11px] text-[#9CA3AF]">
+            Created {new Date(querySet.createdAt).toLocaleDateString()}
+          </span>
+          {querySet.industry && (
+            <span className="text-[11px] text-[#6B7280]">Industry: {querySet.industry}</span>
+          )}
+        </div>
       </div>
 
       {/* Actions */}

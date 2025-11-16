@@ -36,60 +36,39 @@ async function QuerySetDetailData({ querySetId }: QuerySetDetailContentProps) {
 
   return (
     <>
-      {/* Metadata Card */}
+      {/* Compact Metadata */}
       <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Query Set Information</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-muted-foreground" />
-              <div>
-                <p className="text-sm text-muted-foreground">Total Queries</p>
-                <p className="text-lg font-semibold">{querySet.totalQueries}</p>
-              </div>
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#020617]/80 px-3 py-1 text-[11px] font-medium text-[#E5E7EB]">
+              <FileText className="h-3 w-3" />
+              <span>{querySet.totalQueries} queries</span>
             </div>
-
-            <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-muted-foreground" />
-              <div>
-                <p className="text-sm text-muted-foreground">Created</p>
-                <p className="text-lg font-semibold">
-                  {new Date(querySet.createdAt).toLocaleDateString()}
-                </p>
-              </div>
+            <div className="inline-flex items-center gap-2 text-[11px] text-[#9CA3AF]">
+              <Calendar className="h-3 w-3" />
+              <span>
+                Created {new Date(querySet.createdAt).toLocaleDateString()}
+              </span>
             </div>
-
-            <div className="flex items-center gap-2">
-              <Tag className="h-4 w-4 text-muted-foreground" />
-              <div>
-                <p className="text-sm text-muted-foreground">Industry</p>
-                <p className="text-lg font-semibold">{querySet.industry}</p>
+            {querySet.focus && (
+              <div className="inline-flex items-center gap-2 text-[11px] text-[#9CA3AF]">
+                <Tag className="h-3 w-3" />
+                <span>{querySet.focus}</span>
               </div>
-            </div>
+            )}
           </div>
 
-          {/* Tags */}
           {querySet.tags && querySet.tags.length > 0 && (
-            <div>
-              <p className="text-sm text-muted-foreground mb-2">Tags</p>
-              <div className="flex flex-wrap gap-2">
-                {querySet.tags.map((tag) => (
-                  <Badge key={tag} variant="outline">
-                    {tag}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Focus Area */}
-          {querySet.focus && (
-            <div>
-              <p className="text-sm text-muted-foreground mb-1">Focus Area</p>
-              <p className="text-sm">{querySet.focus}</p>
+            <div className="flex flex-wrap gap-2 text-xs">
+              {querySet.tags.map((tag) => (
+                <Badge
+                  key={tag}
+                  variant="outline"
+                  className="border-dashed border-[#374151] bg-[#020617]/60 px-2.5 py-1 text-[11px] text-[#D1D5DB]"
+                >
+                  {tag}
+                </Badge>
+              ))}
             </div>
           )}
         </CardContent>
