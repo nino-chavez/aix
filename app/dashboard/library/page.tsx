@@ -28,7 +28,7 @@ export default async function QueryLibraryPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-white">Query Library</h1>
           <p className="text-white/70 mt-2">
-            Browse, manage, and execute saved query sets
+            Execute and analyze queries across LLMs
           </p>
         </div>
         <div className="flex gap-2">
@@ -55,7 +55,7 @@ export default async function QueryLibraryPage() {
 
           <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6 backdrop-blur-sm">
             <div className="flex items-center gap-2 mb-3">
-              <Play className="h-5 w-5 text-green-400" />
+              <Play className="h-5 w-5 text-blue-400" />
               <h3 className="text-sm font-semibold text-white">Total Queries</h3>
             </div>
             <div className="text-3xl font-bold text-white">

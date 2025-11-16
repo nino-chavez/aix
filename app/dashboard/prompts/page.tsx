@@ -62,7 +62,7 @@ async function PopularTemplates() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Star className="h-5 w-5 text-yellow-500" />
+          <Star className="h-5 w-5 text-amber-400" />
           Popular Templates
         </CardTitle>
         <CardDescription>Most used templates in your organization</CardDescription>
@@ -107,7 +107,7 @@ export default function PromptsPage() {
         </div>
         <div className="flex gap-2">
           <PromptLibraryExportButton latestOnly={true} />
-          <Button asChild>
+          <Button asChild className="bg-purple-500 hover:bg-purple-600 text-white">
             <Link href="/dashboard/prompts/new">
               <Plus className="mr-2 h-4 w-4" />
               New Template

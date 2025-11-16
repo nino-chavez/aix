@@ -16,7 +16,7 @@ import { BulkDeleteConfirmDialog } from '@/components/dashboard/BulkDeleteConfir
 import { BulkTagDialog } from '@/components/dashboard/BulkTagDialog';
 import { BulkChangeBrandDialog } from '@/components/dashboard/BulkChangeBrandDialog';
 import type { QuerySet } from '@/app/actions/query-library';
-import { Library } from 'lucide-react';
+import { Library, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
@@ -36,6 +36,7 @@ function QueryLibraryContentInner({ initialQuerySets }: QueryLibraryContentProps
   const router = useRouter();
   const { selectedIds, clearSelection } = useBulkSelection();
   const [searchResults, setSearchResults] = useState<QuerySet[] | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState<QuerySetFilters>({});
   const [sortBy, setSortBy] = useState('created-desc');
   const [viewLayout, setViewLayout] = useState<ViewLayout>('grid');
@@ -57,31 +58,15 @@ function QueryLibraryContentInner({ initialQuerySets }: QueryLibraryContentProps
     { value: 'queries-asc', label: 'Fewest queries' },
   ];
 
-  // Extract available filter options
-  const { availableIndustries, availableTags, availableBrands } = useMemo(() => {
-    const industries = new Set<string>();
-    const tags = new Set<string>();
-    const brandsMap = new Map<string, any>();
-
-    initialQuerySets.forEach((qs) => {
-      industries.add(qs.industry);
-      qs.tags?.forEach((tag) => tags.add(tag));
-      if (qs.brand) {
-        brandsMap.set(qs.brand.id, {
-          id: qs.brand.id,
-          name: qs.brand.name,
-          domain: qs.brand.domain,
-        });
-      }
+  // Check if filters or search are active
+  const hasActiveFilters = useMemo(() => {
+    return Object.keys(filters).some((key) => {
+      const value = filters[key as keyof QuerySetFilters];
+      return value !== undefined && value !== '' && (!Array.isArray(value) || value.length > 0);
     });
+  }, [filters]);
 
-    return {
-      availableIndustries: Array.from(industries).sort(),
-      availableTags: Array.from(tags).sort(),
-      availableBrands: Array.from(brandsMap.values())
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    };
-  }, [initialQuerySets]);
+  const isFiltered = isSearching || hasActiveFilters;
 
   // Apply filters and sorting to query sets
   const querySets = useMemo(() => {
@@ -145,6 +130,22 @@ function QueryLibraryContentInner({ initialQuerySets }: QueryLibraryContentProps
     return sorted;
   }, [baseQuerySets, filters, sortBy]);
 
+  const handleRemoveFilter = (key: keyof QuerySetFilters, value?: string) => {
+    setFilters((prev) => {
+      if (key === 'tags' && value) {
+        const newTags = prev.tags?.filter((t) => t !== value);
+        return { ...prev, tags: newTags && newTags.length > 0 ? newTags : undefined };
+      }
+      return { ...prev, [key]: undefined };
+    });
+  };
+
+  const handleClearAllFilters = () => {
+    setFilters({});
+    setSearchResults(null);
+    setSearchTerm('');
+  };
+
   // Bulk action handlers
   const handleBulkDelete = () => {
     if (selectedIds.size === 0) return;
@@ -200,12 +201,49 @@ function QueryLibraryContentInner({ initialQuerySets }: QueryLibraryContentProps
     }
   };
 
+  // Extract available filter options for FilterChips
+  const { availableIndustries, availableTags, availableBrands } = useMemo(() => {
+    const industries = new Set<string>();
+    const tags = new Set<string>();
+    const brandsMap = new Map<string, any>();
+
+    initialQuerySets.forEach((qs) => {
+      industries.add(qs.industry);
+      qs.tags?.forEach((tag) => tags.add(tag));
+      if (qs.brand) {
+        brandsMap.set(qs.brand.id, {
+          id: qs.brand.id,
+          name: qs.brand.name,
+          domain: qs.brand.domain,
+        });
+      }
+    });
+
+    return {
+      availableIndustries: Array.from(industries).sort(),
+      availableTags: Array.from(tags).sort(),
+      availableBrands: Array.from(brandsMap.values())
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    };
+  }, [initialQuerySets]);
+
   return (
     <div className="space-y-6">
       {/* Search Bar */}
       <div className="flex items-center gap-4">
-        <QueryLibrarySearch onResultsChange={setSearchResults} />
+        <QueryLibrarySearch 
+          onResultsChange={setSearchResults}
+          onSearchTermChange={setSearchTerm}
+        />
       </div>
+
+      {/* Horizontal Filters */}
+      <QueryLibraryFilters
+        onFiltersChange={setFilters}
+        availableIndustries={availableIndustries}
+        availableTags={availableTags}
+        availableBrands={availableBrands}
+      />
 
       {/* Sort and View Options */}
       <SortAndViewOptions
@@ -214,8 +252,56 @@ function QueryLibraryContentInner({ initialQuerySets }: QueryLibraryContentProps
         onSortChange={setSortBy}
         viewLayout={viewLayout}
         onViewLayoutChange={setViewLayout}
-        resultCount={(isSearching || Object.keys(filters).length > 0) ? querySets.length : undefined}
+        resultCount={undefined}
       />
+
+      {/* Results Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <p className="text-sm text-white/70">
+            {isFiltered ? (
+              <>
+                Found <span className="font-semibold text-white">{querySets.length}</span> of{' '}
+                <span className="font-semibold text-white">{initialQuerySets.length}</span> query set
+                {initialQuerySets.length !== 1 ? 's' : ''}
+              </>
+            ) : (
+              <>
+                Showing <span className="font-semibold text-white">{querySets.length}</span> query set
+                {querySets.length !== 1 ? 's' : ''}
+              </>
+            )}
+          </p>
+          {isFiltered && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleClearAllFilters}
+              className="h-7 text-xs text-white/60 hover:text-white"
+            >
+              <X className="h-3 w-3 mr-1" />
+              Clear all
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Active Search Term */}
+      {searchTerm && (
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-white/70">Search:</span>
+          <span className="text-sm font-medium text-white">"{searchTerm}"</span>
+          <button
+            onClick={() => {
+              setSearchResults(null);
+              setSearchTerm('');
+            }}
+            className="text-white/50 hover:text-white"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
       {/* Bulk Selection Toolbar */}
       <BulkSelectionToolbar
@@ -225,45 +311,32 @@ function QueryLibraryContentInner({ initialQuerySets }: QueryLibraryContentProps
         onBulkChangeBrand={handleBulkChangeBrand}
       />
 
-      {/* Content Grid with Sidebar */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Filters Sidebar */}
-        <div className="lg:col-span-1">
-          <QueryLibraryFilters
-            onFiltersChange={setFilters}
-            availableIndustries={availableIndustries}
-            availableTags={availableTags}
-            availableBrands={availableBrands}
-          />
-        </div>
-
-        {/* Query Sets Grid */}
-        <div className="lg:col-span-3">
+      {/* Query Sets Grid */}
       {querySets.length === 0 ? (
         <div className="bg-white/[0.03] border border-white/10 rounded-xl p-12 backdrop-blur-sm text-center">
-          <Library className="h-12 w-12 mx-auto text-white/40 mb-4" />
+          <div className="mx-auto h-12 w-12 text-white/40 mb-4">
+            <Library className="h-12 w-12 mx-auto" />
+          </div>
           <h3 className="text-lg font-semibold mb-2 text-white">
-            {isSearching ? 'No query sets found' : 'No Query Sets Yet'}
+            {isFiltered ? 'No query sets found' : 'No query sets yet'}
           </h3>
-          <p className="text-sm text-white/60 mb-6">
-            {isSearching
+          <p className="text-sm text-white/60">
+            {isFiltered
               ? 'Try adjusting your search terms'
               : 'Generate your first query set to get started'}
           </p>
-          {!isSearching && (
-            <Link href="/dashboard/generate">
-              <Button className="bg-white/10 border border-white/20 hover:bg-white/15 hover:border-white/30 text-white">
-                <Sparkles className="h-4 w-4 mr-2" />
-                Generate Queries
-              </Button>
-            </Link>
-          )}
         </div>
       ) : (
-        <QueryLibraryGrid querySets={querySets} />
+        <QueryLibraryGrid 
+          querySets={querySets}
+          onTagClick={(tag) => {
+            setFilters((prev) => ({
+              ...prev,
+              tags: prev.tags?.includes(tag) ? prev.tags : [...(prev.tags || []), tag],
+            }));
+          }}
+        />
       )}
-        </div>
-      </div>
 
       {/* Confirmation Dialogs */}
       <BulkDeleteConfirmDialog

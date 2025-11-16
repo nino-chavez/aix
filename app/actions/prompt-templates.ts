@@ -7,6 +7,7 @@
 import { getPromptTemplateService, type PromptTemplateInput } from '@/lib/services/prompt-template-service';
 import { getUserOrgContext } from '@/lib/auth/get-user-org';
 import { requireAuth } from '@/lib/auth/server-auth';
+import { createClient } from '@/lib/supabase/server';
 
 /**
  * Create a new prompt template
@@ -311,6 +312,39 @@ export async function validatePromptTemplate(template: string) {
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Failed to validate template',
+    };
+  }
+}
+
+/**
+ * Count query sets using a prompt template
+ */
+export async function countQuerySetsUsingTemplate(templateId: string) {
+  try {
+    const { orgId } = await getUserOrgContext();
+    const supabase = await createClient();
+
+    // Count query sets where metadata.prompt_template_id matches
+    const { data, error } = await supabase
+      .from('query_sets')
+      .select('id', { count: 'exact', head: true })
+      .eq('org_id', orgId)
+      .contains('metadata', { prompt_template_id: templateId });
+
+    if (error) {
+      throw error;
+    }
+
+    return {
+      success: true,
+      data: { count: data?.length || 0 },
+    };
+  } catch (error) {
+    console.error('Error counting query sets using template:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to count query sets',
+      data: { count: 0 },
     };
   }
 }

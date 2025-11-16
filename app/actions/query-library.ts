@@ -25,6 +25,14 @@ export interface QuerySet {
   createdAt: string;
   updatedAt: string;
   tags?: string[];
+  metadata?: {
+    prompt_template_id?: string;
+    [key: string]: any;
+  };
+  promptTemplate?: {
+    id: string;
+    name: string;
+  };
 }
 
 // Supabase response types
@@ -38,6 +46,7 @@ interface QuerySetRow {
   total_queries: number;
   created_at: string;
   updated_at: string;
+  metadata: any;
   query_set_tags?: Array<{ tag: string }>;
   brand_definitions?: {
     id: string;
@@ -275,7 +284,34 @@ export async function getQuerySets(filters?: {
         createdAt: qs.created_at,
         updatedAt: qs.updated_at,
         tags: qs.query_set_tags?.map((t) => t.tag) || [],
+        metadata: qs.metadata || undefined,
       }));
+
+      // Fetch prompt template info for query sets that have prompt_template_id in metadata
+      const templateIds = querySets
+        .map(qs => qs.metadata?.prompt_template_id)
+        .filter((id): id is string => !!id);
+      
+      if (templateIds.length > 0) {
+        const { data: templates } = await supabase
+          .from('prompt_templates')
+          .select('id, name')
+          .in('id', templateIds);
+        
+        if (templates) {
+          const templateMap = new Map(templates.map(t => [t.id, t]));
+          querySets.forEach(qs => {
+            const templateId = qs.metadata?.prompt_template_id;
+            if (templateId && templateMap.has(templateId)) {
+              const template = templateMap.get(templateId)!;
+              qs.promptTemplate = {
+                id: template.id,
+                name: template.name,
+              };
+            }
+          });
+        }
+      }
 
       // Filter by tag if needed (post-query filter)
       let filteredSets = querySets;
@@ -334,7 +370,34 @@ export async function getQuerySets(filters?: {
       createdAt: qs.created_at,
       updatedAt: qs.updated_at,
       tags: qs.query_set_tags?.map((t) => t.tag) || [],
+      metadata: qs.metadata || undefined,
     }));
+
+    // Fetch prompt template info for query sets that have prompt_template_id in metadata
+    const templateIds = querySets
+      .map(qs => qs.metadata?.prompt_template_id)
+      .filter((id): id is string => !!id);
+    
+    if (templateIds.length > 0) {
+      const { data: templates } = await supabase
+        .from('prompt_templates')
+        .select('id, name')
+        .in('id', templateIds);
+      
+      if (templates) {
+        const templateMap = new Map(templates.map(t => [t.id, t]));
+        querySets.forEach(qs => {
+          const templateId = qs.metadata?.prompt_template_id;
+          if (templateId && templateMap.has(templateId)) {
+            const template = templateMap.get(templateId)!;
+            qs.promptTemplate = {
+              id: template.id,
+              name: template.name,
+            };
+          }
+        });
+      }
+    }
 
     // Filter by tag if needed (post-query filter)
     let filteredSets = querySets;

@@ -14,12 +14,14 @@ import { useDebounce } from '@/lib/hooks/useDebounce';
 
 interface QueryLibrarySearchProps {
   onResultsChange: (results: QuerySet[] | null) => void;
+  onSearchTermChange?: (term: string) => void;
   industry?: string;
   brandId?: string;
 }
 
 export function QueryLibrarySearch({
   onResultsChange,
+  onSearchTermChange,
   industry,
   brandId,
 }: QueryLibrarySearchProps) {
@@ -27,10 +29,15 @@ export function QueryLibrarySearch({
   const [isSearching, setIsSearching] = useState(false);
   const debouncedSearch = useDebounce(searchTerm, 300);
 
+  useEffect(() => {
+    onSearchTermChange?.(searchTerm);
+  }, [searchTerm, onSearchTermChange]);
+
   const performSearch = useCallback(
     async (term: string) => {
       if (!term || term.trim().length < 2) {
         onResultsChange(null);
+        onSearchTermChange?.('');
         return;
       }
 
@@ -54,7 +61,7 @@ export function QueryLibrarySearch({
         setIsSearching(false);
       }
     },
-    [industry, brandId, onResultsChange]
+    [industry, brandId, onResultsChange, onSearchTermChange]
   );
 
   useEffect(() => {
@@ -64,6 +71,7 @@ export function QueryLibrarySearch({
   const handleClear = () => {
     setSearchTerm('');
     onResultsChange(null);
+    onSearchTermChange?.('');
   };
 
   return (

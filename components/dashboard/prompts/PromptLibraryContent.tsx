@@ -5,7 +5,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { PromptLibrarySearch } from './PromptLibrarySearch';
 import { PromptLibraryFilters, type PromptFilters } from './PromptLibraryFilters';
 import { BulkSelectionProvider, useBulkSelection } from '@/lib/context/BulkSelectionContext';
@@ -17,7 +17,7 @@ import { SelectableCard } from '@/components/dashboard/SelectableCard';
 import type { PromptTemplate } from '@/lib/services/prompt-template-service';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Clock, TrendingUp, Play } from 'lucide-react';
+import { Clock, TrendingUp, Play, FileText } from 'lucide-react';
 import Link from 'next/link';
 import { CopyButton } from '@/components/ui/copy-button';
 import { toast } from 'sonner';
@@ -27,6 +27,7 @@ import {
   bulkTagTemplates,
   bulkUpdateTemplateBrand,
 } from '@/app/actions/bulk-operations';
+import { countQuerySetsUsingTemplate } from '@/app/actions/prompt-templates';
 
 interface PromptLibraryContentProps {
   initialTemplates: PromptTemplate[];
@@ -37,6 +38,7 @@ function PromptLibraryContentInner({ initialTemplates }: PromptLibraryContentPro
   const { selectedIds, clearSelection } = useBulkSelection();
   const [searchResults, setSearchResults] = useState<PromptTemplate[] | null>(null);
   const [filters, setFilters] = useState<PromptFilters>({});
+  const [querySetCounts, setQuerySetCounts] = useState<Record<string, number>>({});
 
   // Dialog states
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -45,6 +47,26 @@ function PromptLibraryContentInner({ initialTemplates }: PromptLibraryContentPro
 
   const baseTemplates = searchResults !== null ? searchResults : initialTemplates;
   const isSearching = searchResults !== null;
+
+  // Fetch query set counts for templates
+  useEffect(() => {
+    const fetchCounts = async () => {
+      const counts: Record<string, number> = {};
+      await Promise.all(
+        baseTemplates.map(async (template) => {
+          const result = await countQuerySetsUsingTemplate(template.id);
+          if (result.success && result.data) {
+            counts[template.id] = result.data.count;
+          }
+        })
+      );
+      setQuerySetCounts(counts);
+    };
+
+    if (baseTemplates.length > 0) {
+      fetchCounts();
+    }
+  }, [baseTemplates]);
 
   // Extract available filter options
   const { availableCategories, availableTags, availableBrands } = useMemo(() => {
@@ -235,13 +257,13 @@ function PromptLibraryContentInner({ initialTemplates }: PromptLibraryContentPro
           {templates.map((template) => (
             <SelectableCard key={template.id} id={template.id}>
               <div
-                className="group rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-all backdrop-blur-sm"
+                className="group rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-purple-500/20 transition-all backdrop-blur-sm"
               >
               <Link href={`/dashboard/prompts/${template.id}`} className="block p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <h3 className="font-semibold text-white group-hover:text-brand-400 transition-colors">
+                      <h3 className="font-semibold text-white group-hover:text-purple-400 transition-colors">
                         {template.name}
                       </h3>
                       {template.category && (
@@ -267,9 +289,15 @@ function PromptLibraryContentInner({ initialTemplates }: PromptLibraryContentPro
                     </p>
                     <div className="flex items-center gap-4 mt-3 text-xs text-white/50">
                       {template.usage_count > 0 && (
-                        <span className="flex items-center gap-1">
+                        <span className="flex items-center gap-1 text-amber-400">
                           <TrendingUp className="h-3 w-3" />
                           {template.usage_count} uses
+                        </span>
+                      )}
+                      {querySetCounts[template.id] !== undefined && querySetCounts[template.id] > 0 && (
+                        <span className="flex items-center gap-1 text-blue-400">
+                          <FileText className="h-3 w-3" />
+                          {querySetCounts[template.id]} query set{querySetCounts[template.id] !== 1 ? 's' : ''}
                         </span>
                       )}
                       {Array.isArray(template.variables) && template.variables.length > 0 && (

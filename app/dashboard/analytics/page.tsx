@@ -338,7 +338,7 @@ export default async function AnalyticsPage({
   const onboardingState = await checkOnboardingState();
 
   return (
-    <div className="pt-[120px] py-6 sm:py-8 space-y-6 sm:space-y-8">
+    <div className="pt-[136px] py-6 sm:py-8 space-y-6 sm:space-y-8">
         {/* Page Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
