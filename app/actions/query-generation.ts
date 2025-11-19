@@ -166,20 +166,44 @@ async function generateQueriesDefault(
 
   // Crawl URL content if provided
   let urlContent: string | undefined;
+  let crawlError: string | undefined;
 
   if (request.url) {
     try {
       console.log(`[Default Mode] Crawling URL: ${request.url}`);
-      const crawlResult = await crawlWebsite(request.url, request.crawlConfig);
+      
+      // Ensure crawl is enabled if URL is provided (even if config says disabled)
+      const crawlConfig: Partial<CrawlConfig> = {
+        enabled: true, // Force enable if URL provided
+        depth: request.crawlConfig?.depth ?? 0,
+        maxPages: request.crawlConfig?.maxPages ?? 10,
+        sameOriginOnly: request.crawlConfig?.sameOriginOnly !== false,
+        ...request.crawlConfig,
+      };
+
+      const crawlResult = await crawlWebsite(request.url, crawlConfig);
 
       if (crawlResult.pages.length > 0) {
         urlContent = formatCrawledContent(crawlResult);
-        console.log(`[Default Mode] Crawl complete: ${crawlResult.totalPages} pages`);
+        console.log(`[Default Mode] Crawl complete: ${crawlResult.totalPages} pages, ${crawlResult.totalCharacters} characters`);
+        
+        if (urlContent.length < 100) {
+          console.warn(`[Default Mode] Crawled content is very short (${urlContent.length} chars) - may not be sufficient for query generation`);
+        }
+      } else {
+        crawlError = 'No pages were crawled from the URL';
+        console.warn(`[Default Mode] ${crawlError}`);
       }
     } catch (error) {
-      console.error('[Default Mode] Crawl failed:', error);
-      // Continue without URL content
+      crawlError = error instanceof Error ? error.message : 'Unknown crawl error';
+      console.error('[Default Mode] Crawl failed:', crawlError);
+      // Continue without URL content but log the error
     }
+  }
+
+  // If URL was provided but we have no content, warn but continue
+  if (request.url && !urlContent) {
+    console.warn(`[Default Mode] URL provided (${request.url}) but no content extracted. ${crawlError || 'Crawl may have failed silently.'} Falling back to industry-based generation.`);
   }
 
   // Build prompt for Claude
@@ -190,7 +214,8 @@ async function generateQueriesDefault(
     journeyStages,
     count,
     problemFocused,
-    urlContent
+    urlContent,
+    request.url // Pass URL even if crawl failed, so LLM can infer business type
   );
 
   // Create Claude client
@@ -394,32 +419,40 @@ function buildQueryGenerationPrompt(
   journeyStages: string[],
   count: number,
   problemFocused: boolean,
-  urlContent?: string
+  urlContent?: string,
+  url?: string
 ): string {
   // If URL content provided, make it the PRIMARY source
   if (urlContent) {
     return `You are an expert in consumer search behavior and query generation for AEO (Answer Engine Optimization) analysis.
 
-**IMPORTANT: A URL has been provided. Your PRIMARY task is to analyze the content below and generate queries specifically about the services, products, solutions, and topics described on this page.**
+**CRITICAL INSTRUCTION: A URL has been provided. You MUST generate queries ONLY about the specific business, services, products, and topics described in the content below. DO NOT generate generic queries or queries about unrelated industries.**
 
 === CONTENT FROM PROVIDED URL ===
 ${urlContent}
 === END OF URL CONTENT ===
 
-**Task**: Analyze the above content deeply and generate EXACTLY ${count} realistic consumer queries that people would ask AI assistants when searching for the services, solutions, or information offered by this company/organization.
+**Task**: Analyze the above content deeply and generate EXACTLY ${count} realistic consumer queries that people would ask AI assistants when searching for the services, solutions, or information offered by THIS SPECIFIC COMPANY/ORGANIZATION.
+
+**CRITICAL RULES:**
+1. **ONLY USE THE URL CONTENT**: All queries MUST be directly related to the business, services, products, and topics described in the content above
+2. **DO NOT GENERATE GENERIC QUERIES**: Do not create queries about unrelated industries, topics, or businesses
+3. **EXTRACT THE BUSINESS TYPE**: Identify what type of business this is (e.g., Ford dealership, HVAC company, consulting firm) and generate queries ONLY about that business type
+4. **USE SPECIFIC TERMS**: Include specific product names, service names, brand names, and terminology found in the content
+5. **MATCH THE BUSINESS**: If the content is about a Ford dealership, generate queries about Ford vehicles, car buying, dealership services, etc. If it's about HVAC, generate HVAC queries. Match the business type exactly.
 
 **CRITICAL**: You MUST generate exactly ${count} queries. Do not stop early. Count your queries as you generate them to ensure you reach exactly ${count}.
 
 Requirements:
 1. **ANALYZE THE CONTENT**: Identify the company's services, solutions, industries served, value propositions, and key topics
 2. **EXTRACT KEY THEMES**: What problems do they solve? What industries do they serve? What services do they offer?
-3. **GENERATE RELEVANT QUERIES**: Create queries that people would ask when searching for these specific services/solutions
+3. **GENERATE RELEVANT QUERIES**: Create queries that people would ask when searching for these specific services/solutions - ONLY from the content provided
 4. Mix question types: "how to", "what is", "best", "compare", "should I", "when to", "which companies", "who provides"
 5. Include specific industry terms and technical concepts found in the content
 6. Distribute across personas: ${personas.join(', ')}
 7. Distribute across buyer journey stages: ${journeyStages.join(', ')}
 8. Vary query length (5-20 words)
-9. Use terminology and concepts from the URL content
+9. Use terminology and concepts from the URL content - DO NOT use generic or unrelated terms
 
 Buyer Journey Stages:
 - Awareness: Learning about problems, general education, "what is", "why", "how does"
@@ -443,6 +476,47 @@ Return ONLY a JSON array with this exact structure (no markdown, no explanation)
 ]
 
 Generate exactly ${count} queries based on the URL content above.`;
+  }
+
+  // If URL provided but no content extracted, use URL to infer business type
+  if (url && !urlContent) {
+    const domain = new URL(url).hostname.replace('www.', '');
+    return `You are an expert in consumer search behavior and query generation for AEO (Answer Engine Optimization) analysis.
+
+**CRITICAL: A URL has been provided (${url}) but content extraction failed. You MUST infer the business type from the domain name and generate queries ONLY about that specific business type.**
+
+**Domain Analysis**: The domain "${domain}" suggests this is likely a ${inferBusinessTypeFromDomain(domain)}. Generate queries ONLY about this type of business.
+
+**Task**: Generate EXACTLY ${count} realistic consumer queries that people would ask AI assistants when searching for services, products, or information related to this business type.
+
+**CRITICAL RULES:**
+1. **INFER FROM DOMAIN**: Use the domain name to determine what type of business this is
+2. **BE SPECIFIC**: Generate queries about the specific business type (e.g., if it's a Ford dealership domain, generate queries about Ford vehicles, car buying, dealership services)
+3. **DO NOT GENERATE GENERIC QUERIES**: Do not create queries about unrelated industries or topics
+4. **MATCH THE BUSINESS TYPE**: If the domain suggests "ford" or "dealership", generate automotive queries. If it suggests "hvac" or "heating", generate HVAC queries. Match exactly.
+
+**CRITICAL**: You MUST generate exactly ${count} queries. Do not stop early.
+
+Requirements:
+1. Analyze the domain name to determine business type
+2. Generate queries specific to that business type
+3. Mix question types: "how to", "what is", "best", "compare", "should I", "when to"
+4. Distribute across personas: ${personas.join(', ')}
+5. Distribute across buyer journey stages: ${journeyStages.join(', ')}
+6. Vary query length (5-20 words)
+
+Return ONLY a JSON array with this exact structure (no markdown, no explanation):
+[
+  {
+    "text": "the query text here",
+    "persona": "consumer|professional|beginner|expert",
+    "journeyStage": "awareness|consideration|decision",
+    "category": "how-to|comparison|problem-solving|educational|decision-making",
+    "intent": "brief description of user intent"
+  }
+]
+
+Generate exactly ${count} queries based on the domain "${domain}".`;
   }
 
   // Fallback to manual mode if no URL provided
@@ -483,6 +557,32 @@ Return ONLY a JSON array with this exact structure (no markdown, no explanation)
 ]
 
 Generate exactly ${count} queries in valid JSON format.`;
+}
+
+/**
+ * Infer business type from domain name
+ */
+function inferBusinessTypeFromDomain(domain: string): string {
+  const lowerDomain = domain.toLowerCase();
+  
+  // Automotive/Dealership patterns
+  if (lowerDomain.includes('ford') || lowerDomain.includes('lincoln') || 
+      lowerDomain.includes('dealership') || lowerDomain.includes('dealer') ||
+      lowerDomain.includes('auto') || lowerDomain.includes('car') ||
+      lowerDomain.includes('vehicle') || lowerDomain.includes('motors')) {
+    return 'automotive dealership (likely Ford/Lincoln based on domain)';
+  }
+  
+  // HVAC patterns
+  if (lowerDomain.includes('hvac') || lowerDomain.includes('heating') || 
+      lowerDomain.includes('cooling') || lowerDomain.includes('air') ||
+      lowerDomain.includes('furnace') || lowerDomain.includes('ac ') ||
+      lowerDomain.includes(' air conditioning')) {
+    return 'HVAC (heating, ventilation, air conditioning) company';
+  }
+  
+  // Generic business
+  return 'business (infer type from domain name)';
 }
 
 /**
