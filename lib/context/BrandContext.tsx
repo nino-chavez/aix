@@ -13,6 +13,7 @@ import { createClient } from '@/lib/supabase/client';
 const BrandContext = createContext<BrandContextValue | undefined>(undefined);
 
 const SELECTED_BRAND_KEY = 'aiq_selected_brand_id';
+const SELECTED_GROUP_KEY = 'aiq_selected_group_id';
 const BRAND_CACHE_KEY = 'aiq_brands_cache';
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
@@ -26,6 +27,7 @@ export function BrandProvider({ children, initialBrands = [], initialGroups = []
   const [brands, setBrands] = useState<Brand[]>(initialBrands);
   const [groups, setGroups] = useState<BrandGroup[]>(initialGroups);
   const [selectedBrand, setSelectedBrandState] = useState<Brand | null>(null);
+  const [selectedGroup, setSelectedGroupState] = useState<BrandGroup | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingGroups, setIsLoadingGroups] = useState(false);
   
@@ -193,17 +195,47 @@ export function BrandProvider({ children, initialBrands = [], initialGroups = []
   // Set selected brand and persist to localStorage + URL
   const setSelectedBrand = useCallback((brand: Brand | null) => {
     setSelectedBrandState(brand);
+    // Clear group selection when selecting a brand
+    if (brand) {
+      setSelectedGroupState(null);
+      localStorage.removeItem(SELECTED_GROUP_KEY);
+    }
     if (brand) {
       localStorage.setItem(SELECTED_BRAND_KEY, brand.id);
       // Update URL parameter
       const url = new URL(window.location.href);
       url.searchParams.set('brand', brand.id);
+      url.searchParams.delete('group');
       window.history.replaceState({}, '', url.toString());
     } else {
       localStorage.removeItem(SELECTED_BRAND_KEY);
       // Remove URL parameter
       const url = new URL(window.location.href);
       url.searchParams.delete('brand');
+      window.history.replaceState({}, '', url.toString());
+    }
+  }, []);
+
+  // Set selected group and persist to localStorage + URL
+  const setSelectedGroup = useCallback((group: BrandGroup | null) => {
+    setSelectedGroupState(group);
+    // Clear brand selection when selecting a group
+    if (group) {
+      setSelectedBrandState(null);
+      localStorage.removeItem(SELECTED_BRAND_KEY);
+    }
+    if (group) {
+      localStorage.setItem(SELECTED_GROUP_KEY, group.id);
+      // Update URL parameter
+      const url = new URL(window.location.href);
+      url.searchParams.set('group', group.id);
+      url.searchParams.delete('brand');
+      window.history.replaceState({}, '', url.toString());
+    } else {
+      localStorage.removeItem(SELECTED_GROUP_KEY);
+      // Remove URL parameter
+      const url = new URL(window.location.href);
+      url.searchParams.delete('group');
       window.history.replaceState({}, '', url.toString());
     }
   }, []);
@@ -241,13 +273,24 @@ export function BrandProvider({ children, initialBrands = [], initialGroups = []
         const loadedBrands = await loadBrands();
         await loadGroups();
 
-        // Restore selected brand from URL or localStorage
+        // Restore selected brand or group from URL or localStorage
         const urlParams = new URLSearchParams(window.location.search);
         const urlBrandId = urlParams.get('brand');
+        const urlGroupId = urlParams.get('group');
         const storedBrandId = localStorage.getItem(SELECTED_BRAND_KEY);
+        const storedGroupId = localStorage.getItem(SELECTED_GROUP_KEY);
+        
+        // Prefer URL params over localStorage
         const brandIdToRestore = urlBrandId || storedBrandId;
+        const groupIdToRestore = urlGroupId || storedGroupId;
 
-        if (brandIdToRestore && loadedBrands.length > 0) {
+        // Restore group if specified (takes precedence over brand)
+        if (groupIdToRestore && groups.length > 0) {
+          const groupToSelect = groups.find(g => g.id === groupIdToRestore);
+          if (groupToSelect) {
+            setSelectedGroupState(groupToSelect);
+          }
+        } else if (brandIdToRestore && loadedBrands.length > 0) {
           const brandToSelect = loadedBrands.find(b => b.id === brandIdToRestore);
           if (brandToSelect) {
             setSelectedBrandState(brandToSelect);
@@ -266,11 +309,13 @@ export function BrandProvider({ children, initialBrands = [], initialGroups = []
   const value: BrandContextValue = {
     selectedBrand,
     selectedBrandId: selectedBrand?.id || null,
+    selectedGroup,
     brands,
     groups,
     isLoading,
     setSelectedBrand,
     setSelectedBrandId,
+    setSelectedGroup,
     refreshBrands,
   };
 

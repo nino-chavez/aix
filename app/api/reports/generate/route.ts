@@ -6,7 +6,10 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { generateAssessmentReport } from '@/lib/services/report-generation-service';
+import {
+  generateAssessmentReport,
+  generateGroupReport,
+} from '@/lib/services/report-generation-service';
 import type { ReportCustomizationOptions } from '@/types/report';
 
 /**
@@ -23,12 +26,16 @@ export async function POST(request: NextRequest) {
       competitorDomains,
       dateRangeDays,
       customization,
+      groupId,
+      competitorGroupIds,
     }: {
       organizationId: string;
-      organizationDomain: string;
-      competitorDomains: string[];
+      organizationDomain?: string;
+      competitorDomains?: string[];
       dateRangeDays?: number;
       customization?: ReportCustomizationOptions;
+      groupId?: string;
+      competitorGroupIds?: string[];
     } = body;
 
     // Validate required fields
@@ -39,32 +46,48 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!organizationDomain) {
-      return NextResponse.json(
-        { error: 'organizationDomain is required' },
-        { status: 400 }
-      );
+    let pdfBuffer: Buffer;
+    let filename: string;
+
+    // Generate group-level report if groupId is provided
+    if (groupId) {
+      pdfBuffer = await generateGroupReport({
+        organizationId,
+        groupId,
+        competitorGroupIds,
+        dateRangeDays,
+        customization,
+      });
+
+      const groupName = customization?.clientName || 'brand-group';
+      filename = `group-report-${groupName.replace(/\s+/g, '-').toLowerCase()}.pdf`;
+    } else {
+      // Generate standard organization-level report
+      if (!organizationDomain) {
+        return NextResponse.json(
+          { error: 'organizationDomain is required when groupId is not provided' },
+          { status: 400 }
+        );
+      }
+
+      if (!competitorDomains || competitorDomains.length === 0) {
+        return NextResponse.json(
+          { error: 'At least one competitor domain is required' },
+          { status: 400 }
+        );
+      }
+
+      pdfBuffer = await generateAssessmentReport({
+        organizationId,
+        organizationDomain,
+        competitorDomains,
+        dateRangeDays,
+        customization,
+      });
+
+      const clientName = customization?.clientName || organizationDomain;
+      filename = `aeo-assessment-${clientName.replace(/\s+/g, '-').toLowerCase()}.pdf`;
     }
-
-    if (!competitorDomains || competitorDomains.length === 0) {
-      return NextResponse.json(
-        { error: 'At least one competitor domain is required' },
-        { status: 400 }
-      );
-    }
-
-    // Generate PDF report
-    const pdfBuffer = await generateAssessmentReport({
-      organizationId,
-      organizationDomain,
-      competitorDomains,
-      dateRangeDays,
-      customization,
-    });
-
-    // Determine filename
-    const clientName = customization?.clientName || organizationDomain;
-    const filename = `aeo-assessment-${clientName.replace(/\s+/g, '-').toLowerCase()}.pdf`;
 
     // Return PDF as download (convert Buffer to Uint8Array for NextResponse)
     return new NextResponse(new Uint8Array(pdfBuffer), {

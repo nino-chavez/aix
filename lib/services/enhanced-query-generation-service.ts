@@ -23,6 +23,7 @@ import { distributeCrossStageAllocation, formatStageAllocation } from './query-g
 import { semanticQueryExpansion } from './query-generation/semantic-expansion';
 import { getQueryTemplates, generateTemplateQueries } from './query-generation/templates';
 import { deduplicateQueries } from './query-generation/deduplication';
+import { getCollectionContext } from './query-collection-service';
 
 /**
  * Generate enhanced queries using semantic-first approach
@@ -38,11 +39,23 @@ export async function generateEnhancedQueries(
   const {
     keyphrases,
     taxonomy,
+    collectionId,
+    tags,
+    variables,
     targetCount = 80,
     queriesPerKeyphrase = 5,
     crossStageRatio = 0.2,
     useTemplateGapFilling = false,
   } = input;
+
+  // Get collection context if collectionId is provided
+  let collectionContext = null;
+  if (collectionId && input.organizationId) {
+    collectionContext = await getCollectionContext(collectionId, input.organizationId);
+    if (collectionContext) {
+      console.log(`[QueryGeneration] Using collection context: ${collectionContext.name}`);
+    }
+  }
 
   console.log(`[QueryGeneration] Starting generation (target: ${targetCount} queries)`);
   console.log(`[QueryGeneration] Primary taxonomy: ${taxonomy.funnel} / ${taxonomy.intent}`);
@@ -69,10 +82,12 @@ export async function generateEnhancedQueries(
     console.log(`[QueryGeneration] Generating ${count} queries for ${stageKey}...`);
 
     // Semantic expansion (PRIMARY)
+    // Pass collection context if available
     const semanticQueries = await semanticQueryExpansion(
       keyphrases,
       stageTaxonomy,
-      queriesPerKeyphrase
+      queriesPerKeyphrase,
+      collectionContext
     );
 
     semanticCount += semanticQueries.length;
@@ -112,22 +127,30 @@ export async function generateEnhancedQueries(
   console.log(`  - Semantic: ${semanticCount}`);
   console.log(`  - Template: ${templateCount}`);
 
-  // Step 3: Deduplicate
-  const queryTexts = allQueries.map((q) => q.text);
+  // Step 3: Variable expansion (if variables provided)
+  let expandedQueries = allQueries;
+  if (variables && Object.keys(variables).length > 0) {
+    console.log(`[QueryGeneration] Expanding queries with variables: ${Object.keys(variables).join(', ')}`);
+    expandedQueries = expandQueriesWithVariables(allQueries, variables);
+    console.log(`[QueryGeneration] Expanded to ${expandedQueries.length} queries after variable expansion`);
+  }
+
+  // Step 4: Deduplicate
+  const queryTexts = expandedQueries.map((q) => q.text);
   const dedupedTexts = await deduplicateQueries(queryTexts, 0.92);
 
   // Rebuild GeneratedQuery array with deduped queries (preserve original metadata)
   const dedupedQueries: GeneratedQuery[] = [];
   const seenTexts = new Set<string>();
 
-  for (const query of allQueries) {
+  for (const query of expandedQueries) {
     if (dedupedTexts.includes(query.text) && !seenTexts.has(query.text)) {
       dedupedQueries.push(query);
       seenTexts.add(query.text);
     }
   }
 
-  // Step 4: Trim to target count if needed
+  // Step 5: Trim to target count if needed
   const finalQueries = dedupedQueries.slice(0, targetCount);
 
   const generationTime = Date.now() - startTime;
@@ -162,6 +185,8 @@ export async function generateEnhancedQueries(
       targetCount,
       actualCount: finalQueries.length,
       generationTime,
+      collectionId: collectionId || undefined,
+      tags: tags || undefined,
     },
     stageAllocation: stageAllocationObj,
   };
@@ -190,4 +215,84 @@ export async function generateSimpleQueries(
   });
 
   return result.queries.map((q) => q.text);
+}
+
+/**
+ * Expand queries with variable values
+ * Example: "Ford dealer {location}" with {location: ["Chicago", "Detroit"]}
+ * becomes ["Ford dealer Chicago", "Ford dealer Detroit"]
+ */
+function expandQueriesWithVariables(
+  queries: GeneratedQuery[],
+  variables: Record<string, string[]>
+): GeneratedQuery[] {
+  const expanded: GeneratedQuery[] = [];
+
+  for (const query of queries) {
+    const varNames = Object.keys(variables);
+    const hasVariables = varNames.some((varName) =>
+      query.text.includes(`{${varName}}`)
+    );
+
+    if (!hasVariables) {
+      // No variables in this query, keep as-is
+      expanded.push(query);
+      continue;
+    }
+
+    // Generate all combinations of variable values
+    const combinations = generateVariableCombinations(variables, varNames);
+
+    for (const combination of combinations) {
+      let expandedText = query.text;
+      for (const [varName, value] of Object.entries(combination)) {
+        expandedText = expandedText.replace(
+          new RegExp(`\\{${varName}\\}`, 'g'),
+          value
+        );
+      }
+
+      // Only add if all variables were replaced
+      if (!expandedText.includes('{')) {
+        expanded.push({
+          ...query,
+          text: expandedText,
+        });
+      }
+    }
+  }
+
+  return expanded;
+}
+
+/**
+ * Generate all combinations of variable values
+ * Example: {location: ["A", "B"], product: ["X", "Y"]}
+ * Returns: [
+ *   {location: "A", product: "X"},
+ *   {location: "A", product: "Y"},
+ *   {location: "B", product: "X"},
+ *   {location: "B", product: "Y"}
+ * ]
+ */
+function generateVariableCombinations(
+  variables: Record<string, string[]>,
+  varNames: string[]
+): Array<Record<string, string>> {
+  if (varNames.length === 0) return [{}];
+
+  const [firstVar, ...restVars] = varNames;
+  const restCombinations = generateVariableCombinations(variables, restVars);
+  const combinations: Array<Record<string, string>> = [];
+
+  for (const value of variables[firstVar] || []) {
+    for (const restCombo of restCombinations) {
+      combinations.push({
+        [firstVar]: value,
+        ...restCombo,
+      });
+    }
+  }
+
+  return combinations;
 }

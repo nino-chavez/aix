@@ -6,7 +6,7 @@
  * Ported from SemanticIQ's semantic_query_expansion
  */
 
-import type { QueryTaxonomy } from '@/types/query-generation';
+import type { QueryTaxonomy, QueryCollection } from '@/types/query-generation';
 import { createLLMClient } from '@/lib/api/llm-client-factory';
 
 /**
@@ -18,12 +18,14 @@ import { createLLMClient } from '@/lib/api/llm-client-factory';
  * @param keyphrases - Seed keyphrases/topics to expand
  * @param taxonomy - Query taxonomy (funnel + intent)
  * @param queriesPerKeyphrase - Number of variations per keyphrase
+ * @param collectionContext - Optional collection context for query generation
  * @returns List of expanded queries
  */
 export async function semanticQueryExpansion(
   keyphrases: string[],
   taxonomy: QueryTaxonomy,
-  queriesPerKeyphrase: number = 5
+  queriesPerKeyphrase: number = 5,
+  collectionContext: QueryCollection | null = null
 ): Promise<string[]> {
   const { funnel, intent } = taxonomy;
 
@@ -35,7 +37,8 @@ export async function semanticQueryExpansion(
     limitedKeyphrases,
     funnel,
     intent,
-    queriesPerKeyphrase
+    queriesPerKeyphrase,
+    collectionContext
   );
 
   try {
@@ -70,22 +73,33 @@ function buildExpansionPrompt(
   keyphrases: string[],
   funnel: string,
   intent: string,
-  queriesPerKeyphrase: number
+  queriesPerKeyphrase: number,
+  collectionContext: QueryCollection | null = null
 ): string {
   const keyphraseList = keyphrases.map((kp, i) => `${i + 1}. ${kp}`).join('\n');
+
+  let collectionContextSection = '';
+  if (collectionContext) {
+    collectionContextSection = `
+Collection Context:
+- Collection: ${collectionContext.name}
+${collectionContext.description ? `- Description: ${collectionContext.description}` : ''}
+- Focus: Generate queries that align with this collection's purpose and theme.
+`;
+  }
 
   return `You are a search query expansion expert. Generate diverse, natural search queries that real users might type when researching this topic.
 
 Context:
 - Funnel stage: ${funnel}
 - User intent: ${intent}
-- Core topics: ${keyphrases.slice(0, 5).join(', ')}
+- Core topics: ${keyphrases.slice(0, 5).join(', ')}${collectionContextSection}
 
 Task: For each keyphrase below, generate ${queriesPerKeyphrase} semantically diverse search queries that:
 1. Reflect different user knowledge levels (beginner to expert)
 2. Capture different question types (what, how, why, which, should)
 3. Include related terms and synonyms
-4. Match the ${funnel} stage and ${intent} intent
+4. Match the ${funnel} stage and ${intent} intent${collectionContext ? '\n5. Align with the collection context and theme' : ''}
 
 Keyphrases:
 ${keyphraseList}

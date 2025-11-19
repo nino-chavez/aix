@@ -6,7 +6,7 @@
 'use server';
 
 import type { LLMProvider } from '@/lib/api/llm-client-base';
-import { createLLMClient, getAvailableProviders } from '@/lib/api/llm-client-factory';
+import { createLLMClient } from '@/lib/api/llm-client-factory';
 import { LLMBatchProcessor, type BatchQuery } from '@/lib/services/llm-batch-processor';
 import { LLMDatabaseService } from '@/lib/services/llm-database-service';
 import { calculateCost, PROVIDER_PRICING } from '@/lib/utils/cost-calculator';

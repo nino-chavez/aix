@@ -24,14 +24,14 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { useBrand } from '@/lib/context/BrandContext';
-import type { Brand } from '@/types/brands';
+import type { Brand, BrandGroup } from '@/types/brands';
 
 interface BrandSelectorProps {
   collapsed?: boolean;
 }
 
 export function BrandSelector({ collapsed = false }: BrandSelectorProps) {
-  const { selectedBrand, brands, groups, setSelectedBrand, isLoading } = useBrand();
+  const { selectedBrand, selectedGroup, brands, groups, setSelectedBrand, setSelectedGroup, isLoading } = useBrand();
   const [open, setOpen] = useState(false);
 
   // Group brands by type
@@ -44,6 +44,11 @@ export function BrandSelector({ collapsed = false }: BrandSelectorProps) {
 
   const handleSelectBrand = (brand: Brand | null) => {
     setSelectedBrand(brand);
+    setOpen(false);
+  };
+
+  const handleSelectGroup = (group: BrandGroup | null) => {
+    setSelectedGroup(group);
     setOpen(false);
   };
 
@@ -77,7 +82,7 @@ export function BrandSelector({ collapsed = false }: BrandSelectorProps) {
             <Building2 className="h-4 w-4 flex-shrink-0" />
             {!collapsed && (
               <span className="truncate text-sm">
-                {selectedBrand ? selectedBrand.brand_name : 'All Brands'}
+                {selectedGroup ? selectedGroup.name : selectedBrand ? selectedBrand.brand_name : 'All Brands'}
               </span>
             )}
           </div>
@@ -92,10 +97,13 @@ export function BrandSelector({ collapsed = false }: BrandSelectorProps) {
 
             {/* All Brands (Portfolio View) */}
             <CommandGroup heading="View">
-              <CommandItem onSelect={() => handleSelectBrand(null)}>
+              <CommandItem onSelect={() => {
+                handleSelectBrand(null);
+                handleSelectGroup(null);
+              }}>
                 <Users className="mr-2 h-4 w-4" />
                 <span>All Brands (Portfolio)</span>
-                {!selectedBrand && <Check className="ml-auto h-4 w-4" />}
+                {!selectedBrand && !selectedGroup && <Check className="ml-auto h-4 w-4" />}
               </CommandItem>
             </CommandGroup>
 
@@ -204,10 +212,14 @@ export function BrandSelector({ collapsed = false }: BrandSelectorProps) {
                 <CommandSeparator />
                 <CommandGroup heading="Brand Groups">
                   {groups.map((group) => (
-                    <CommandItem key={group.id} value={group.name} disabled>
+                    <CommandItem
+                      key={group.id}
+                      value={group.name}
+                      onSelect={() => handleSelectGroup(group)}
+                    >
                       <Users className="mr-2 h-4 w-4" style={{ color: group.color }} />
                       <span>{group.name}</span>
-                      <span className="ml-auto text-xs text-muted-foreground">Coming Soon</span>
+                      {selectedGroup?.id === group.id && <Check className="ml-auto h-4 w-4" />}
                     </CommandItem>
                   ))}
                 </CommandGroup>

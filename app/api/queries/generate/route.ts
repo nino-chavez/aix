@@ -80,6 +80,9 @@ export async function POST(request: Request) {
       queries_per_keyphrase,
       cross_stage_ratio,
       use_template_gap_filling,
+      collection_id,
+      tags,
+      variables,
     } = body;
 
     // Validate required fields
@@ -155,6 +158,9 @@ export async function POST(request: Request) {
       queriesPerKeyphrase: queries_per_keyphrase,
       crossStageRatio: cross_stage_ratio,
       useTemplateGapFilling: use_template_gap_filling,
+      collectionId: collection_id,
+      tags: tags,
+      variables: variables,
     };
 
     // 6. Generate queries

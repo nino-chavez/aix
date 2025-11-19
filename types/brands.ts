@@ -61,11 +61,13 @@ export interface BrandWithGroups extends Brand {
 export interface BrandContextValue {
   selectedBrand: Brand | null;
   selectedBrandId: string | null;
+  selectedGroup: BrandGroup | null;
   brands: Brand[];
   groups: BrandGroup[];
   isLoading: boolean;
   setSelectedBrand: (brand: Brand | null) => void;
   setSelectedBrandId: (brandId: string | null) => void;
+  setSelectedGroup: (group: BrandGroup | null) => void;
   refreshBrands: () => Promise<void>;
 }
 

@@ -56,6 +56,9 @@ export interface QueryGenerationInput {
   domain: string;
   keyphrases: string[]; // Seed keyphrases/topics
   taxonomy: QueryTaxonomy; // Primary taxonomy
+  collectionId?: string; // Optional: generate into specific collection
+  tags?: string[]; // Optional: auto-tag generated queries
+  variables?: Record<string, string[]>; // Optional: variable expansion (e.g., {location: ["Chicago", "Detroit"]})
   targetCount?: number; // Default: 80
   queriesPerKeyphrase?: number; // Default: 5
   crossStageRatio?: number; // Default: 0.2 (20% adjacent stages)
@@ -117,4 +120,36 @@ export interface QueryExpansionConfig {
   crossStageRatio: number;
   useTemplateGapFilling: boolean;
   deduplication: DeduplicationConfig;
+}
+
+/**
+ * Query Collection
+ * User-defined grouping for organizing queries
+ */
+export interface QueryCollection {
+  id: string;
+  org_id: string;
+  name: string;
+  description?: string;
+  color?: string;
+  icon?: string;
+  metadata?: Record<string, unknown>;
+  created_by?: string;
+  created_at: string;
+  updated_at: string;
+  query_count?: number; // Computed
+}
+
+/**
+ * Query Tag
+ * Flexible tagging system for categorizing queries
+ */
+export interface QueryTag {
+  id: string;
+  org_id: string;
+  name: string;
+  color?: string;
+  category?: string; // Optional: 'business_function', 'industry', 'custom'
+  created_at: string;
+  query_count?: number; // Computed
 }

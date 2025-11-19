@@ -7,7 +7,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,12 +24,17 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Loader2Icon, SparklesIcon, CheckCircle2Icon } from 'lucide-react';
 import type { QueryGenerationResult } from '@/types/query-generation';
+import { getQueryCollections } from '@/app/actions/query-collections';
+import { QueryTagSelector } from '@/components/queries/QueryTagSelector';
+import { VariableInput } from './VariableInput';
+import type { QueryCollection } from '@/types/query-generation';
 
 export function EnhancedQueryGenerationContent() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<QueryGenerationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [collections, setCollections] = useState<QueryCollection[]>([]);
   const [formData, setFormData] = useState({
     domain: '',
     keyphrases: '',
@@ -39,7 +44,25 @@ export function EnhancedQueryGenerationContent() {
     queriesPerKeyphrase: 5,
     crossStageRatio: 0.2,
     useTemplateGapFilling: false,
+    collectionId: '',
+    tagIds: [] as string[],
+    variables: {} as Record<string, string[]>,
   });
+
+  useEffect(() => {
+    loadCollections();
+  }, []);
+
+  const loadCollections = async () => {
+    try {
+      const result = await getQueryCollections();
+      if (result.success && result.data) {
+        setCollections(result.data);
+      }
+    } catch (error) {
+      console.error('Error loading collections:', error);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,6 +91,9 @@ export function EnhancedQueryGenerationContent() {
           queries_per_keyphrase: formData.queriesPerKeyphrase,
           cross_stage_ratio: formData.crossStageRatio,
           use_template_gap_filling: formData.useTemplateGapFilling,
+          collection_id: formData.collectionId || undefined,
+          tags: formData.tagIds.length > 0 ? formData.tagIds : undefined,
+          variables: Object.keys(formData.variables).length > 0 ? formData.variables : undefined,
         }),
       });
 
@@ -180,6 +206,51 @@ export function EnhancedQueryGenerationContent() {
                 value={formData.targetCount}
                 onChange={(e) =>
                   setFormData({ ...formData, targetCount: parseInt(e.target.value) })
+                }
+              />
+            </div>
+
+            {/* Collection Selector */}
+            <div className="space-y-2">
+              <Label htmlFor="collection">Collection (Optional)</Label>
+              <Select
+                value={formData.collectionId}
+                onValueChange={(value) =>
+                  setFormData({ ...formData, collectionId: value })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a collection (optional)" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">None</SelectItem>
+                  {collections.map((collection) => (
+                    <SelectItem key={collection.id} value={collection.id}>
+                      {collection.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Tags */}
+            <div className="space-y-2">
+              <Label>Tags (Optional)</Label>
+              <QueryTagSelector
+                selectedTagIds={formData.tagIds}
+                onSelectionChange={(tagIds) =>
+                  setFormData({ ...formData, tagIds })
+                }
+              />
+            </div>
+
+            {/* Variables */}
+            <div className="space-y-2">
+              <Label>Variables (Optional)</Label>
+              <VariableInput
+                variables={formData.variables}
+                onVariablesChange={(variables) =>
+                  setFormData({ ...formData, variables })
                 }
               />
             </div>
