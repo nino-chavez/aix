@@ -41,7 +41,7 @@ export class GeminiLLMClient extends BaseLLMClient {
     },
   };
 
-  constructor(apiKey: string, model: string = 'gemini-3.0-flash') {
+  constructor(apiKey: string, model: string = 'gemini-2.5-flash') {
     const config: LLMClientConfig = {
       apiKey,
       provider: 'gemini',

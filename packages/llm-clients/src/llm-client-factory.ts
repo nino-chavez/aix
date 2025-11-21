@@ -17,7 +17,7 @@ import { PerplexityClient } from './perplexity-client';
  */
 export const DEFAULT_MODELS: Record<LLMProvider, string> = {
   'claude': 'claude-sonnet-4-5-20250929', // Best balance of quality and cost for general tasks
-  'gemini': 'gemini-3.0-flash', // Latest fast model with improved coding and reasoning
+  'gemini': 'gemini-2.5-flash', // Fast and cost-effective (gemini-3.0-flash not yet available in API)
   'gpt4': 'gpt-4o', // High-quality responses (use gpt-4o-search-preview-2025-03-11 for search features)
   'perplexity': 'sonar-pro' // Best for citation extraction and web search
 };

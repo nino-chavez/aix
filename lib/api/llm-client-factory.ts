@@ -48,7 +48,7 @@ const REVERSE_PROVIDER_MAP: Record<LLMProvider, Provider> = {
  */
 const DEFAULT_MODELS: Record<LLMProvider, string> = {
   'claude': 'claude-sonnet-4-5-20250929', // Best balance of quality and cost for general tasks
-  'gemini': 'gemini-3.0-flash', // Latest fast model with improved coding and reasoning
+  'gemini': 'gemini-2.5-flash', // Fast and cost-effective (gemini-3.0-flash not yet available in API)
   'gpt4': 'gpt-4o', // High-quality responses with good reasoning
   'perplexity': 'sonar-pro' // Best for citation extraction and web search
 };
