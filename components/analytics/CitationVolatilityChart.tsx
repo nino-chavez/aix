@@ -11,7 +11,8 @@ import type { LLMProvider } from '@/lib/api/llm-client-base';
 
 interface CitationVolatilityChartProps {
   queryId: string;
-  provider?: LLMProvider;
+  provider?: LLMProvider; // Deprecated: use providers instead
+  providers?: LLMProvider[]; // Support multiple providers
   limit?: number;
 }
 
@@ -21,25 +22,33 @@ interface CitationVolatilityChartProps {
 
 export function CitationVolatilityChart({
   queryId,
-  provider,
+  provider, // Deprecated: kept for backward compatibility
+  providers, // New: support multiple providers
   limit = 10,
 }: CitationVolatilityChartProps) {
   const [history, setHistory] = useState<VolatilityRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Use providers array if provided, otherwise fall back to single provider for backward compatibility
+  const effectiveProviders = providers || (provider ? [provider] : undefined);
+
   useEffect(() => {
     loadHistory();
-  }, [queryId, provider]);
+  }, [queryId, effectiveProviders]);
 
   async function loadHistory() {
     try {
       setLoading(true);
       setError(null);
 
+      // For volatility, we'll use the first provider for now (volatility is per-provider)
+      // TODO: Consider aggregating volatility across providers
+      const providerToUse = effectiveProviders?.[0] || provider;
+
       const result = await getVolatilityHistory({
         queryId,
-        provider,
+        provider: providerToUse,
         limit,
       });
 

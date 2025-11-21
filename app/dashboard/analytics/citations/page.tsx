@@ -124,7 +124,7 @@ function CitationTrackingPageContent() {
                 </div>
                   <CitationChangesTimeline
                     queryId={selectedQueryId}
-                    provider={selectedProviders[0]}
+                    providers={selectedProviders}
                     limit={30}
                     showFilters={true}
                   />
@@ -143,7 +143,7 @@ function CitationTrackingPageContent() {
                 </div>
                   <CitationVolatilityChart
                     queryId={selectedQueryId}
-                    provider={selectedProviders[0]}
+                    providers={selectedProviders}
                     limit={15}
                   />
                 </div>

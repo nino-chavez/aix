@@ -241,7 +241,8 @@ export async function detectAndRecordCitationChanges(params: {
  */
 export async function getCitationChanges(params: {
   queryId: string;
-  provider?: LLMProvider;
+  provider?: LLMProvider; // Deprecated: use providers instead
+  providers?: LLMProvider[]; // Support multiple providers
   changeType?: ChangeType;
   severity?: Severity;
   limit?: number;
@@ -254,7 +255,12 @@ export async function getCitationChanges(params: {
   try {
     await getUserOrgContext();
     const detector = new CitationChangeDetector();
-    return await detector.getChangesForQuery(params);
+    // Convert providers array to single provider for backward compatibility if needed
+    const effectiveProviders = params.providers || (params.provider ? [params.provider] : undefined);
+    return await detector.getChangesForQuery({
+      ...params,
+      providers: effectiveProviders,
+    });
   } catch (error) {
     console.error('Get citation changes error:', error);
     return {

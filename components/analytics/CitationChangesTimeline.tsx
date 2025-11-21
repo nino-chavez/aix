@@ -15,7 +15,8 @@ import type { LLMProvider } from '@/lib/api/llm-client-base';
 
 interface CitationChangesTimelineProps {
   queryId: string;
-  provider?: LLMProvider;
+  provider?: LLMProvider; // Deprecated: use providers instead
+  providers?: LLMProvider[]; // Support multiple providers
   limit?: number;
   showFilters?: boolean;
 }
@@ -26,7 +27,8 @@ interface CitationChangesTimelineProps {
 
 export function CitationChangesTimeline({
   queryId,
-  provider,
+  provider, // Deprecated: kept for backward compatibility
+  providers, // New: support multiple providers
   limit = 20,
   showFilters = true,
 }: CitationChangesTimelineProps) {
@@ -36,9 +38,15 @@ export function CitationChangesTimeline({
   const [filterType, setFilterType] = useState<ChangeType | 'all'>('all');
   const [filterSeverity, setFilterSeverity] = useState<Severity | 'all'>('all');
 
+  // Use providers array if provided, otherwise fall back to single provider for backward compatibility
+  const effectiveProviders = providers || (provider ? [provider] : undefined);
+  // Stringify providers array for useEffect dependency (arrays are compared by reference)
+  const providersKey = effectiveProviders ? effectiveProviders.sort().join(',') : '';
+
   useEffect(() => {
     loadChanges();
-  }, [queryId, provider, filterType, filterSeverity]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryId, providersKey, filterType, filterSeverity]);
 
   async function loadChanges() {
     try {
@@ -47,7 +55,7 @@ export function CitationChangesTimeline({
 
       const result = await getCitationChanges({
         queryId,
-        provider,
+        providers: effectiveProviders, // Pass array of providers
         changeType: filterType !== 'all' ? filterType : undefined,
         severity: filterSeverity !== 'all' ? filterSeverity : undefined,
         limit,

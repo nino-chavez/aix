@@ -391,7 +391,8 @@ export class CitationChangeDetector {
    */
   async getChangesForQuery(params: {
     queryId: string;
-    provider?: LLMProvider;
+    provider?: LLMProvider; // Deprecated: use providers instead
+    providers?: LLMProvider[]; // Support multiple providers
     changeType?: ChangeType;
     severity?: Severity;
     limit?: number;
@@ -410,8 +411,14 @@ export class CitationChangeDetector {
         .eq('query_id', params.queryId)
         .order('detected_at', { ascending: false });
 
-      if (params.provider) {
-        query = query.eq('provider', params.provider);
+      // Support multiple providers: use providers array if provided, otherwise fall back to single provider
+      const effectiveProviders = params.providers || (params.provider ? [params.provider] : undefined);
+      if (effectiveProviders && effectiveProviders.length > 0) {
+        if (effectiveProviders.length === 1) {
+          query = query.eq('provider', effectiveProviders[0]);
+        } else {
+          query = query.in('provider', effectiveProviders);
+        }
       }
 
       if (params.changeType) {
