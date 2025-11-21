@@ -71,8 +71,10 @@ interface AnthropicClient {
 export class ClaudeClient extends BaseLLMClient {
   private anthropic: AnthropicClient | null = null;
 
-  // Pricing per 1M tokens (as of Oct 2025)
+  // Pricing per 1M tokens (as of November 2025)
   // Note: Web search costs $10 per 1,000 searches ($0.01 per search) in addition to token costs
+  // Model selection guide:
+  // - claude-sonnet-4-5-20250929: Best balance of quality and cost for query generation, content analysis
   private static readonly PRICING = {
     'claude-sonnet-4-5-20250929': {
       input: 3.0, // $3 per 1M input tokens

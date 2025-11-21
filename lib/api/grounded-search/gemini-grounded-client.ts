@@ -62,13 +62,13 @@ export class GeminiGroundedClient extends GroundedSearchClient {
   private client: GoogleGenerativeAI;
   private model: string;
 
-  // Pricing for Gemini 2.5 Flash (as of January 2025)
+  // Pricing for Gemini 3.0 Flash (as of November 2025)
   private static readonly PRICING = {
     inputCostPer1M: 0.075, // $0.075 per 1M input tokens
     outputCostPer1M: 0.3, // $0.30 per 1M output tokens
   };
 
-  constructor(apiKey: string, model: string = 'gemini-2.5-flash') {
+  constructor(apiKey: string, model: string = 'gemini-3.0-flash') {
     super();
     this.client = new GoogleGenerativeAI(apiKey);
     this.model = model;

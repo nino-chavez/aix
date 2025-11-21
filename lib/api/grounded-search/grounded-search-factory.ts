@@ -133,7 +133,7 @@ export class GroundedSearchFactory {
 
     switch (provider) {
       case 'gemini': {
-        const model = options.model || 'gemini-2.5-flash';
+        const model = options.model || 'gemini-3.0-flash';
         return new GeminiGroundedClient(apiKey, model);
       }
 

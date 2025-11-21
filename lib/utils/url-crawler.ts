@@ -10,6 +10,8 @@ export interface CrawlConfig {
   sameOriginOnly: boolean;
   includedPaths?: string[];
   excludedPaths?: string[];
+  timeout?: number; // Timeout in milliseconds (default: 30000)
+  retries?: number; // Number of retries for failed requests (default: 1)
 }
 
 export interface CrawledPage {
@@ -35,74 +37,139 @@ const DEFAULT_CONFIG: CrawlConfig = {
   maxPages: 10,
   sameOriginOnly: true,
   excludedPaths: ['/search', '/login', '/signup', '/cart', '/checkout'],
+  timeout: 30000, // 30 seconds default (increased from 10s for slow sites)
+  retries: 1, // Retry once on failure
 };
 
 /**
- * Extract content from a single page
+ * Extract content from a single page with retry logic
  */
-async function extractPageContent(url: string): Promise<CrawledPage | null> {
-  try {
-    console.log(`[Crawler] Fetching: ${url}`);
+async function extractPageContent(
+  url: string,
+  timeout: number = 30000,
+  retries: number = 1
+): Promise<CrawledPage | null> {
+  let lastError: Error | null = null;
 
-    const response = await fetch(url, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; AIQ/1.0; +https://aiq.signalx.studio)',
-      },
-      signal: AbortSignal.timeout(10000), // 10 second timeout
-    });
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      if (attempt > 0) {
+        // Exponential backoff with jitter: 1s, 2s, 4s...
+        const backoffMs = Math.pow(2, attempt - 1) * 1000;
+        const jitterMs = Math.random() * 500; // Add up to 500ms jitter
+        const delayMs = backoffMs + jitterMs;
+        console.log(`[Crawler] Retry ${attempt}/${retries} for ${url} after ${Math.round(delayMs)}ms`);
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+      }
 
-    if (!response.ok) {
-      console.warn(`[Crawler] Failed to fetch ${url}: ${response.status}`);
-      return null;
+      console.log(`[Crawler] Fetching: ${url} (timeout: ${timeout}ms, attempt: ${attempt + 1}/${retries + 1})`);
+
+      const response = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; AIQ/1.0; +https://aiq.signalx.studio)',
+        },
+        signal: AbortSignal.timeout(timeout),
+      });
+
+      if (!response.ok) {
+        // Retry on server errors (5xx), but not client errors (4xx)
+        if (attempt < retries && response.status >= 500) {
+          console.warn(`[Crawler] Server error ${response.status} for ${url}, will retry`);
+          lastError = new Error(`HTTP ${response.status}: ${response.statusText}`);
+          continue;
+        }
+        console.warn(`[Crawler] Failed to fetch ${url}: ${response.status}`);
+        return null;
+      }
+
+      const html = await response.text();
+
+      // Extract title
+      const titleMatch = html.match(/<title[^>]*>(.*?)<\/title>/i);
+      const title = titleMatch ? titleMatch[1].trim() : '';
+
+      // Extract meta description
+      const metaDescMatch = html.match(
+        /<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i
+      );
+      const description = metaDescMatch ? metaDescMatch[1].trim() : '';
+
+      // Extract main content
+      const mainContentMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
+      const articleMatch = html.match(/<article[^>]*>([\s\S]*?)<\/article>/i);
+      const contentHtml = mainContentMatch?.[1] || articleMatch?.[1] || html;
+
+      const content = contentHtml
+        .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+        .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
+        .replace(/<nav\b[^<]*(?:(?!<\/nav>)<[^<]*)*<\/nav>/gi, '')
+        .replace(/<footer\b[^<]*(?:(?!<\/footer>)<[^<]*)*<\/footer>/gi, '')
+        .replace(/<header\b[^<]*(?:(?!<\/header>)<[^<]*)*<\/header>/gi, '')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 8000); // Limit per page
+
+      // Extract links from main content only
+      const mainContent = mainContentMatch?.[1] || articleMatch?.[1] || '';
+      const linkMatches = mainContent.matchAll(/<a[^>]*href=["']([^"']+)["']/gi);
+      const links = Array.from(linkMatches)
+        .map((match) => match[1])
+        .filter((link) => link && !link.startsWith('#') && !link.startsWith('javascript:'));
+
+      return {
+        url,
+        title,
+        description,
+        content,
+        depth: 0,
+        links,
+      };
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error(String(error));
+
+      // Check if it's a timeout or network error (retryable)
+      const isTimeout = error instanceof Error &&
+        (error.name === 'TimeoutError' ||
+          error.name === 'AbortError' ||
+          error.message.includes('timeout') ||
+          error.message.includes('aborted'));
+
+      const isNetworkError = error instanceof Error &&
+        (error.message.includes('network') ||
+          error.message.includes('ECONNREFUSED') ||
+          error.message.includes('ENOTFOUND'));
+
+      if (isTimeout) {
+        console.error(
+          `[Crawler] Timeout fetching ${url} (attempt ${attempt + 1}/${retries + 1}):`,
+          error
+        );
+        if (attempt < retries) {
+          continue; // Retry on timeout
+        }
+      } else if (isNetworkError) {
+        console.error(
+          `[Crawler] Network error fetching ${url} (attempt ${attempt + 1}/${retries + 1}):`,
+          error
+        );
+        if (attempt < retries) {
+          continue; // Retry on network errors
+        }
+      } else {
+        // Don't retry on other errors (e.g., parsing errors, invalid URLs)
+        console.error(`[Crawler] Error fetching ${url}:`, error);
+        return null;
+      }
     }
-
-    const html = await response.text();
-
-    // Extract title
-    const titleMatch = html.match(/<title[^>]*>(.*?)<\/title>/i);
-    const title = titleMatch ? titleMatch[1].trim() : '';
-
-    // Extract meta description
-    const metaDescMatch = html.match(
-      /<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i
-    );
-    const description = metaDescMatch ? metaDescMatch[1].trim() : '';
-
-    // Extract main content
-    const mainContentMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
-    const articleMatch = html.match(/<article[^>]*>([\s\S]*?)<\/article>/i);
-    const contentHtml = mainContentMatch?.[1] || articleMatch?.[1] || html;
-
-    const content = contentHtml
-      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-      .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
-      .replace(/<nav\b[^<]*(?:(?!<\/nav>)<[^<]*)*<\/nav>/gi, '')
-      .replace(/<footer\b[^<]*(?:(?!<\/footer>)<[^<]*)*<\/footer>/gi, '')
-      .replace(/<header\b[^<]*(?:(?!<\/header>)<[^<]*)*<\/header>/gi, '')
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 8000); // Limit per page
-
-    // Extract links from main content only
-    const mainContent = mainContentMatch?.[1] || articleMatch?.[1] || '';
-    const linkMatches = mainContent.matchAll(/<a[^>]*href=["']([^"']+)["']/gi);
-    const links = Array.from(linkMatches)
-      .map((match) => match[1])
-      .filter((link) => link && !link.startsWith('#') && !link.startsWith('javascript:'));
-
-    return {
-      url,
-      title,
-      description,
-      content,
-      depth: 0,
-      links,
-    };
-  } catch (error) {
-    console.error(`[Crawler] Error fetching ${url}:`, error);
-    return null;
   }
+
+  // All retries exhausted
+  console.error(
+    `[Crawler] Failed to fetch ${url} after ${retries + 1} attempts. Last error:`,
+    lastError
+  );
+  return null;
 }
 
 /**
@@ -178,10 +245,12 @@ export async function crawlWebsite(
   config: Partial<CrawlConfig> = {}
 ): Promise<CrawlResult> {
   const finalConfig: CrawlConfig = { ...DEFAULT_CONFIG, ...config };
+  const timeout = finalConfig.timeout ?? 30000;
+  const retries = finalConfig.retries ?? 1;
 
   // If crawling disabled, just fetch single page
   if (!finalConfig.enabled || finalConfig.depth === 0) {
-    const page = await extractPageContent(startUrl);
+    const page = await extractPageContent(startUrl, timeout, retries);
     if (!page) {
       return {
         pages: [],
@@ -220,7 +289,7 @@ export async function crawlWebsite(
     visited.add(url);
 
     // Fetch page
-    const page = await extractPageContent(url);
+    const page = await extractPageContent(url, timeout, retries);
     if (!page) continue;
 
     page.depth = depth;

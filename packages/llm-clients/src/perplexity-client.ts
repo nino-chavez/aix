@@ -51,7 +51,10 @@ export class PerplexityClient extends BaseLLMClient {
   private static readonly API_URL =
     'https://api.perplexity.ai/chat/completions';
 
-  // Pricing per 1M tokens (as of January 2025)
+  // Pricing per 1M tokens (as of November 2025)
+  // Model selection guide:
+  // - sonar: Cost-effective for basic citation extraction
+  // - sonar-pro: Best quality for citation extraction and web search, recommended for production
   private static readonly PRICING = {
     'sonar': {
       input: 1.0, // $1.00 per 1M input tokens

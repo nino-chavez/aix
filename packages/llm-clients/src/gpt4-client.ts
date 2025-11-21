@@ -71,7 +71,12 @@ interface OpenAIClient {
 export class GPT4Client extends BaseLLMClient {
   private openai: OpenAIClient | null = null;
 
-  // Pricing per 1M tokens (as of January 2025)
+  // Pricing per 1M tokens (as of November 2025)
+  // Model selection guide:
+  // - gpt-4o: High-quality responses, best for complex reasoning and analysis
+  // - gpt-4o-mini: Cost-effective alternative for simpler tasks
+  // - gpt-4o-search-preview-2025-03-11: Use for citation extraction and web search features
+  // - gpt-4o-mini-search-preview-2025-03-11: Cost-effective search-enabled model
   private static readonly PRICING = {
     'gpt-4o': {
       input: 2.5, // $2.50 per 1M input tokens

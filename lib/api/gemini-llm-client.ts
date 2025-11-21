@@ -14,8 +14,21 @@ import { GeminiClient } from './gemini-client';
 export class GeminiLLMClient extends BaseLLMClient {
   private gemini: GeminiClient;
 
-  // Pricing per 1M tokens (as of January 2025)
+  // Pricing per 1M tokens (as of November 2025)
+  // Model selection guide:
+  // - gemini-3.0-flash: Latest fast model with improved coding and reasoning (recommended)
+  // - gemini-3.0-pro: Latest high-quality model for complex reasoning and analysis
+  // - gemini-2.5-flash: Previous generation, fast and cost-effective
+  // - gemini-2.5-pro: Previous generation, higher quality for complex tasks
   private static readonly PRICING = {
+    'gemini-3.0-flash': {
+      input: 0.3, // $0.30 per 1M input tokens (estimated, similar to 2.5-flash)
+      output: 2.5, // $2.50 per 1M output tokens
+    },
+    'gemini-3.0-pro': {
+      input: 1.25, // $1.25 per 1M input tokens (estimated, similar to 2.5-pro)
+      output: 5.0, // $5.00 per 1M output tokens
+    },
     'gemini-2.5-flash': {
       input: 0.3, // $0.30 per 1M input tokens
       output: 2.5, // $2.50 per 1M output tokens
@@ -26,7 +39,7 @@ export class GeminiLLMClient extends BaseLLMClient {
     },
   };
 
-  constructor(apiKey: string, model: string = 'gemini-2.5-flash') {
+  constructor(apiKey: string, model: string = 'gemini-3.0-flash') {
     const config: LLMClientConfig = {
       apiKey,
       provider: 'gemini',
@@ -100,7 +113,7 @@ export class GeminiLLMClient extends BaseLLMClient {
 
     if (!pricing) {
       console.warn(
-        `No pricing data for model ${this.config.model}, using 2.5-flash default`
+        `No pricing data for model ${this.config.model}, using 3.0-flash default`
       );
       return (
         (inputTokens / 1_000_000) * 0.3 + (outputTokens / 1_000_000) * 2.5

@@ -12,13 +12,14 @@ import { GPT4Client } from './gpt4-client';
 import { PerplexityClient } from './perplexity-client';
 
 /**
- * Default models for each provider (updated January 2025)
+ * Default models for each provider (updated November 2025)
+ * Optimized for query generation, content analysis, and citation extraction
  */
 export const DEFAULT_MODELS: Record<LLMProvider, string> = {
-  'claude': 'claude-sonnet-4-5-20250929',
-  'gemini': 'gemini-2.5-flash',
-  'gpt4': 'gpt-4o-search-preview-2025-03-11', // Use search-enabled model for citations
-  'perplexity': 'sonar-pro'
+  'claude': 'claude-sonnet-4-5-20250929', // Best balance of quality and cost for general tasks
+  'gemini': 'gemini-3.0-flash', // Latest fast model with improved coding and reasoning
+  'gpt4': 'gpt-4o', // High-quality responses (use gpt-4o-search-preview-2025-03-11 for search features)
+  'perplexity': 'sonar-pro' // Best for citation extraction and web search
 };
 
 /**

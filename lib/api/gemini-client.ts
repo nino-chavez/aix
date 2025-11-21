@@ -35,7 +35,7 @@ export class GeminiClient {
 
   constructor(
     apiKey: string,
-    model: string = 'gemini-1.5-flash',
+    model: string = 'gemini-3.0-flash',
     retryAttempts: number = 3,
     retryDelayMs: number = 1000
   ) {
