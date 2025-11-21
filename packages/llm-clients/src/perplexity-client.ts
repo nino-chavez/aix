@@ -136,7 +136,7 @@ export class PerplexityClient extends BaseLLMClient {
             throw new Error(`Perplexity API error (${res.status}): ${errorText}`);
           }
 
-          return await res.json();
+          return (await res.json()) as PerplexityResponse;
         } catch (error) {
           // Add more context to fetch errors
           if (error instanceof TypeError && error.message.includes('Invalid URL')) {
