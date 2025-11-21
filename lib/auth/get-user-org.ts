@@ -11,6 +11,7 @@ export interface UserOrgContext {
   userId: string;
   orgId: string;
   role: string;
+  clientEngagementId?: string; // Optional client engagement context
 }
 
 /**
@@ -49,4 +50,36 @@ export async function getUserOrgContextOptional(): Promise<UserOrgContext | null
   } catch {
     return null;
   }
+}
+
+/**
+ * Get user org context with optional client engagement ID
+ * Client engagement ID should be passed from client-side context
+ */
+export async function getUserClientEngagementContext(
+  clientEngagementId?: string | null
+): Promise<UserOrgContext> {
+  const context = await getUserOrgContext();
+  
+  if (clientEngagementId) {
+    // Verify the engagement belongs to the user's org
+    const { createClient } = await import('@/lib/supabase/server');
+    const supabase = await createClient();
+    
+    const { data: engagement } = await supabase
+      .from('client_engagements')
+      .select('id')
+      .eq('id', clientEngagementId)
+      .eq('org_id', context.orgId)
+      .single();
+    
+    if (engagement) {
+      return {
+        ...context,
+        clientEngagementId: engagement.id,
+      };
+    }
+  }
+  
+  return context;
 }

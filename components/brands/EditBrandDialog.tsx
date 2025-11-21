@@ -6,9 +6,10 @@
  * Form to edit an existing brand.
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { updateBrand } from '@/app/actions/brands';
+import { getActiveClientEngagements } from '@/app/actions/client-engagements';
 import {
   Dialog,
   DialogContent,
@@ -23,8 +24,16 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useToast } from '@/lib/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import type { ClientEngagement } from '@/types/client-engagement';
 
 interface Brand {
   id: string;
@@ -35,6 +44,7 @@ interface Brand {
   aliases?: string[];
   is_your_brand: boolean;
   is_competitor: boolean;
+  client_engagement_id?: string | null;
 }
 
 interface EditBrandDialogProps {
@@ -45,6 +55,8 @@ interface EditBrandDialogProps {
 export function EditBrandDialog({ brand, children }: EditBrandDialogProps) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [engagements, setEngagements] = useState<ClientEngagement[]>([]);
+  const [loadingEngagements, setLoadingEngagements] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -56,7 +68,27 @@ export function EditBrandDialog({ brand, children }: EditBrandDialogProps) {
     aliases: brand.aliases?.join(', ') || '',
     is_your_brand: brand.is_your_brand,
     is_competitor: brand.is_competitor,
+    client_engagement_id: brand.client_engagement_id || '',
   });
+
+  // Load engagements when dialog opens
+  useEffect(() => {
+    if (open) {
+      setLoadingEngagements(true);
+      getActiveClientEngagements()
+        .then((result) => {
+          if (result.success && result.data) {
+            setEngagements(result.data);
+          }
+        })
+        .catch((error) => {
+          console.error('Error loading engagements:', error);
+        })
+        .finally(() => {
+          setLoadingEngagements(false);
+        });
+    }
+  }, [open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,6 +108,7 @@ export function EditBrandDialog({ brand, children }: EditBrandDialogProps) {
         aliases: aliases.length > 0 ? aliases : undefined,
         is_your_brand: formData.is_your_brand,
         is_competitor: formData.is_competitor,
+        client_engagement_id: formData.client_engagement_id || null,
       });
 
       if (result.success) {
@@ -181,6 +214,43 @@ export function EditBrandDialog({ brand, children }: EditBrandDialogProps) {
                 }
                 placeholder="Comma-separated alternative names"
               />
+            </div>
+
+            {/* Client Engagement */}
+            <div className="space-y-2">
+              <Label htmlFor="client_engagement">Client Engagement</Label>
+              {loadingEngagements ? (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Loading engagements...
+                </div>
+              ) : (
+                <Select
+                  value={formData.client_engagement_id || ''}
+                  onValueChange={(value) =>
+                    setFormData({
+                      ...formData,
+                      client_engagement_id: value || null,
+                    })
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select client engagement" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">No Engagement (Unassigned)</SelectItem>
+                    {engagements.map((engagement) => (
+                      <SelectItem key={engagement.id} value={engagement.id}>
+                        {engagement.name}
+                        {engagement.industry_category && ` (${engagement.industry_category})`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Assign this brand to a specific client engagement
+              </p>
             </div>
 
             {/* Checkboxes */}

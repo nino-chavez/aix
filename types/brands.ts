@@ -23,6 +23,7 @@ export interface Brand {
   notes?: string;
   metadata?: Record<string, unknown>;
   created_by?: string;
+  client_engagement_id?: string | null;
   created_at: string;
   updated_at: string;
 }

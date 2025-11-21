@@ -139,6 +139,7 @@ export async function getDashboardSummary(options?: {
   periodKey?: AnalyticsPeriodKey;
   compare?: boolean;
   brandId?: string | null; // Brand filter for multi-brand support
+  clientEngagementId?: string | null; // Client engagement filter
 }): Promise<{
   success: boolean;
   data?: DashboardSummary;
@@ -209,15 +210,18 @@ export async function getDashboardSummary(options?: {
         previousCitations = count ?? 0;
       }
 
-      // Get total queries (with optional brand filter)
+      // Get total queries (with optional brand and engagement filters)
       let currentQueriesQuery = supabase
         .from('llm_queries')
         .select('*', { count: 'exact', head: true })
         .gte('created_at', currentStartIso)
         .lte('created_at', currentEndIso);
 
-      if (brandId) {
-        currentQueriesQuery = currentQueriesQuery.eq('brand_id', brandId);
+      if (options?.brandId) {
+        currentQueriesQuery = currentQueriesQuery.eq('brand_id', options.brandId);
+      }
+      if (options?.clientEngagementId) {
+        currentQueriesQuery = currentQueriesQuery.eq('client_engagement_id', options.clientEngagementId);
       }
 
       const { count: currentQueries } = await currentQueriesQuery;
@@ -230,8 +234,11 @@ export async function getDashboardSummary(options?: {
           .gte('created_at', previousStartIso)
           .lt('created_at', currentStartIso);
 
-        if (brandId) {
-          previousQueriesQuery = previousQueriesQuery.eq('brand_id', brandId);
+        if (options?.brandId) {
+          previousQueriesQuery = previousQueriesQuery.eq('brand_id', options.brandId);
+        }
+        if (options?.clientEngagementId) {
+          previousQueriesQuery = previousQueriesQuery.eq('client_engagement_id', options.clientEngagementId);
         }
 
         const { count } = await previousQueriesQuery;
@@ -239,11 +246,18 @@ export async function getDashboardSummary(options?: {
       }
 
       // Get total cost and avg cost per query
-      const { data: currentCostData } = await supabase
+      // Filter responses by query engagement if specified
+      let currentCostQuery = supabase
         .from('llm_responses')
-        .select('cost')
+        .select('cost, query_id, llm_queries!inner(client_engagement_id)')
         .gte('created_at', currentStartIso)
         .lte('created_at', currentEndIso);
+      
+      if (options?.clientEngagementId) {
+        currentCostQuery = currentCostQuery.eq('llm_queries.client_engagement_id', options.clientEngagementId);
+      }
+      
+      const { data: currentCostData } = await currentCostQuery;
 
       const currentCostTotal = currentCostData?.reduce((sum, r) => sum + Number(r.cost), 0) || 0;
       const currentAvgCostPerQuery = currentQueries && currentQueries > 0
@@ -293,11 +307,20 @@ export async function getDashboardSummary(options?: {
       }
 
       // Get last query time
-      const { data: lastQuery } = await supabase
+      let lastQueryQuery = supabase
         .from('llm_queries')
         .select('created_at')
         .gte('created_at', currentStartIso)
-        .lte('created_at', currentEndIso)
+        .lte('created_at', currentEndIso);
+      
+      if (options?.brandId) {
+        lastQueryQuery = lastQueryQuery.eq('brand_id', options.brandId);
+      }
+      if (options?.clientEngagementId) {
+        lastQueryQuery = lastQueryQuery.eq('client_engagement_id', options.clientEngagementId);
+      }
+      
+      const { data: lastQuery } = await lastQueryQuery
         .order('created_at', { ascending: false })
         .limit(1)
         .single();
@@ -436,6 +459,7 @@ export async function getTopDomains(options?: {
 export async function getProviderMetrics(options?: {
   periodKey?: AnalyticsPeriodKey;
   brandId?: string | null; // Brand filter for multi-brand support
+  clientEngagementId?: string | null; // Client engagement filter
 }): Promise<{
   success: boolean;
   data?: ProviderMetrics[];

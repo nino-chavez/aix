@@ -346,6 +346,12 @@ export async function executeQuery(
 
     // Get org context for all downstream DB and analytics calls
     const { orgId } = await getUserOrgContext();
+    
+    // Get client engagement context if available (from request metadata or context)
+    // Note: In a real implementation, this would come from the client-side context
+    // For now, we'll get it from request metadata if provided
+    const clientEngagementId = request.metadata?.clientEngagementId as string | undefined;
+    const brandId = request.metadata?.brandId as string | undefined;
 
     // Save to database (Phase 4: Include mode metadata)
     const dbService = new LLMDatabaseService(supabaseUrl, serviceRoleKey);
@@ -357,7 +363,9 @@ export async function executeQuery(
         queryGenerationMode: mode,
         qualityAssessment,
         perspectiveResults: perspectiveInsights,
-      }
+      },
+      clientEngagementId,
+      brandId
     );
 
     // Track query volume (fire and forget - don't block response)

@@ -34,6 +34,58 @@ function normalizeDomain(domain: string): string {
 }
 
 /**
+ * Calculate citation velocity (citations per day) for a domain
+ * Measures how frequently a domain is cited over the last 30 days
+ */
+async function calculateCitationVelocity(
+  supabase: ReturnType<typeof createClient>,
+  organizationId: string,
+  domain: string,
+  queryId?: string
+): Promise<number> {
+  try {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    // Get query IDs for this organization
+    let queryBuilder = supabase.from('llm_queries').select('id').eq('org_id', organizationId);
+    if (queryId) {
+      queryBuilder = queryBuilder.eq('id', queryId);
+    }
+
+    const { data: queries } = await queryBuilder;
+    if (!queries || queries.length === 0) return 0;
+
+    const queryIds = queries.map((q) => q.id);
+
+    // Get response IDs for these queries
+    const { data: responses } = await supabase
+      .from('llm_responses')
+      .select('id, created_at')
+      .in('query_id', queryIds)
+      .gte('created_at', thirtyDaysAgo.toISOString());
+
+    if (!responses || responses.length === 0) return 0;
+
+    const responseIds = responses.map((r) => r.id);
+
+    // Count citations for this domain in the last 30 days
+    const { count } = await supabase
+      .from('citations')
+      .select('*', { count: 'exact', head: true })
+      .eq('domain', normalizeDomain(domain))
+      .in('response_id', responseIds);
+
+    // Calculate velocity: citations per day
+    const days = 30;
+    return count && count > 0 ? Math.round((count / days) * 100) / 100 : 0;
+  } catch (error) {
+    console.warn('[Citation Source Analysis] Error calculating citation velocity:', error);
+    return 0;
+  }
+}
+
+/**
  * Extract unique domains from query executions
  */
 async function extractDomainsFromQueryExecutions(
@@ -185,6 +237,14 @@ async function analyzeQuerySources(
       domainsWithTrustScore++;
     }
 
+    // Calculate citation velocity (citations per day over last 30 days)
+    const citationVelocity = await calculateCitationVelocity(
+      supabase,
+      organizationId,
+      domain,
+      queryId
+    );
+
     enrichedSources.push({
       domain,
       authorityMetrics: {
@@ -198,6 +258,7 @@ async function analyzeQuerySources(
         totalCitations: citationCount,
         averagePosition: Math.round(avgPosition * 10) / 10,
         citationRate: Math.round(citationRate * 10) / 10,
+        citationVelocity: citationVelocity, // New: citations per day
       },
       industryRelevance: domainCitation?.industryRelevance ?? null,
       lastUpdated: domainCitation?.lastUpdated ?? new Date(),

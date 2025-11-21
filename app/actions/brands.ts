@@ -33,6 +33,7 @@ export interface UpdateBrandInput {
   category?: string;
   domain?: string;
   description?: string;
+  client_engagement_id?: string | null; // Allow reassigning to different engagement
 }
 
 export interface BrandPerformanceMetric {
@@ -57,17 +58,27 @@ export interface BrandPerformanceMetric {
 
 /**
  * Get all brands for the organization
+ * Optionally filter by client engagement
  */
-export async function getBrands() {
+export async function getBrands(options?: {
+  clientEngagementId?: string | null;
+}) {
   try {
     const { orgId } = await getUserOrgContext();
     const supabase = await createClient();
 
-    const { data, error } = await supabase
+    let query = supabase
       .from('brand_definitions')
       .select('*')
       .eq('org_id', orgId)
-      .order('brand_name', { ascending: true });
+      .eq('is_active', true);
+
+    // Filter by client engagement if provided
+    if (options?.clientEngagementId) {
+      query = query.eq('client_engagement_id', options.clientEngagementId);
+    }
+
+    const { data, error } = await query.order('brand_name', { ascending: true });
 
     if (error) throw error;
 
@@ -174,12 +185,25 @@ export async function updateBrand(brandId: string, input: UpdateBrandInput) {
 
     const supabase = await createClient();
 
+    // Build update object explicitly to handle client_engagement_id
+    const updateData: Record<string, unknown> = {
+      updated_at: new Date().toISOString(),
+    };
+    
+    if (input.brand_name !== undefined) updateData.brand_name = input.brand_name;
+    if (input.aliases !== undefined) updateData.aliases = input.aliases;
+    if (input.is_your_brand !== undefined) updateData.is_your_brand = input.is_your_brand;
+    if (input.is_competitor !== undefined) updateData.is_competitor = input.is_competitor;
+    if (input.category !== undefined) updateData.category = input.category;
+    if (input.domain !== undefined) updateData.domain = input.domain;
+    if (input.description !== undefined) updateData.description = input.description;
+    if (input.client_engagement_id !== undefined) {
+      updateData.client_engagement_id = input.client_engagement_id;
+    }
+
     const { data, error } = await supabase
       .from('brand_definitions')
-      .update({
-        ...input,
-        updated_at: new Date().toISOString(),
-      })
+      .update(updateData)
       .eq('id', brandId)
       .eq('org_id', orgId)
       .select()
@@ -195,6 +219,81 @@ export async function updateBrand(brandId: string, input: UpdateBrandInput) {
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Failed to update brand',
+    };
+  }
+}
+
+/**
+ * Reassign one or more brands to a different client engagement
+ * Requires: admin or editor role
+ */
+export async function reassignBrandsToEngagement(
+  brandIds: string[],
+  clientEngagementId: string | null
+): Promise<{
+  success: boolean;
+  data?: { reassigned: number };
+  error?: string;
+}> {
+  try {
+    const { orgId, role } = await getUserOrgContext();
+
+    // Check permissions
+    if (role !== 'admin' && role !== 'editor') {
+      return {
+        success: false,
+        error: 'Only admins and editors can reassign brands',
+      };
+    }
+
+    if (brandIds.length === 0) {
+      return {
+        success: false,
+        error: 'No brands provided',
+      };
+    }
+
+    const supabase = await createClient();
+
+    // Verify engagement belongs to org (if not null)
+    if (clientEngagementId) {
+      const { data: engagement, error: engError } = await supabase
+        .from('client_engagements')
+        .select('id')
+        .eq('id', clientEngagementId)
+        .eq('org_id', orgId)
+        .single();
+
+      if (engError || !engagement) {
+        return {
+          success: false,
+          error: 'Client engagement not found or access denied',
+        };
+      }
+    }
+
+    // Update brands
+    const { data, error } = await supabase
+      .from('brand_definitions')
+      .update({ client_engagement_id: clientEngagementId })
+      .in('id', brandIds)
+      .eq('org_id', orgId)
+      .select('id');
+
+    if (error) throw error;
+
+    revalidatePath('/dashboard/brands');
+    revalidatePath('/dashboard/clients');
+
+    return {
+      success: true,
+      data: { reassigned: data?.length || 0 },
+    };
+  } catch (error) {
+    console.error('Error reassigning brands:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to reassign brands',
     };
   }
 }

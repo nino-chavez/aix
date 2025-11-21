@@ -68,6 +68,7 @@ export interface EnrichedCitationSource {
     totalCitations: number;
     averagePosition: number; // Average position in LLM responses
     citationRate: number; // Percentage of queries where cited (0-100)
+    citationVelocity?: number; // Citations per day over last 30 days
   };
   industryRelevance: string | null;
   lastUpdated: Date;

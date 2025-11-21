@@ -49,6 +49,9 @@ export interface QueryRecord {
   queryGenerationMode?: 'simple' | 'default' | 'rich' | 'premium';
   qualityAssessment?: Record<string, unknown>;
   perspectiveResults?: Record<string, unknown>;
+  // Client Engagement Support
+  clientEngagementId?: string;
+  brandId?: string;
 }
 
 export interface ResponseRecord {
@@ -153,6 +156,9 @@ export class LLMDatabaseService {
         query_generation_mode: query.queryGenerationMode || 'default',
         quality_assessment: query.qualityAssessment || null,
         perspective_results: query.perspectiveResults || null,
+        // Client Engagement Support
+        client_engagement_id: query.clientEngagementId || null,
+        brand_id: query.brandId || null,
       })
       .select('id')
       .single();
@@ -242,7 +248,10 @@ export class LLMDatabaseService {
       queryGenerationMode?: 'simple' | 'default' | 'rich' | 'premium';
       qualityAssessment?: Record<string, unknown>;
       perspectiveResults?: Record<string, unknown>;
-    }
+    },
+    // Client Engagement Support
+    clientEngagementId?: string,
+    brandId?: string
   ): Promise<{
     queryId: string;
     responseIds: Map<LLMProvider, string>;
@@ -256,6 +265,9 @@ export class LLMDatabaseService {
       queryGenerationMode: mode?.queryGenerationMode,
       qualityAssessment: mode?.qualityAssessment,
       perspectiveResults: mode?.perspectiveResults,
+      // Client Engagement Support
+      clientEngagementId,
+      brandId,
     });
 
     // 2. Create response records and collect IDs

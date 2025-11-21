@@ -78,12 +78,32 @@ export function BrandProvider({ children, initialBrands = [], initialGroups = []
         return [];
       }
 
+      // Get selected client engagement from context if available
+      // This allows filtering brands by engagement
+      let clientEngagementId: string | null = null;
+      try {
+        // Try to get from localStorage (set by ClientEngagementContext)
+        const storedEngagementId = localStorage.getItem('aiq_selected_client_engagement_id');
+        if (storedEngagementId) {
+          clientEngagementId = storedEngagementId;
+        }
+      } catch {
+        // Ignore localStorage errors
+      }
+
       // Fetch from database
       // RLS policies will automatically filter by org_id
-      const { data: brandsData, error: brandsError } = await supabase
+      let brandsQuery = supabase
         .from('brand_definitions')
         .select('*')
-        .eq('is_active', true)
+        .eq('is_active', true);
+
+      // Filter by client engagement if one is selected
+      if (clientEngagementId) {
+        brandsQuery = brandsQuery.eq('client_engagement_id', clientEngagementId);
+      }
+
+      const { data: brandsData, error: brandsError } = await brandsQuery
         .order('brand_name', { ascending: true });
 
       if (brandsError) {

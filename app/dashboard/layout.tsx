@@ -22,6 +22,7 @@ import {
 import { NotificationBell } from '@/components/dashboard/NotificationBell';
 import { OnboardingTour } from '@/components/onboarding/OnboardingTour';
 import { BrandProvider } from '@/lib/context/BrandContext';
+import { ClientEngagementProvider } from '@/lib/context/ClientEngagementContext';
 import { cn } from '@/lib/utils';
 
 const COLLAPSED_KEY = 'sidebar-collapsed';
@@ -57,8 +58,9 @@ export default function DashboardLayout({
   }, []);
 
   return (
-    <BrandProvider>
-      <div className="min-h-screen bg-black text-white relative overflow-x-hidden">
+    <ClientEngagementProvider>
+      <BrandProvider>
+        <div className="min-h-screen bg-black text-white relative overflow-x-hidden">
         {/* Vercel-style grid background */}
         <div className="fixed inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:50px_50px] pointer-events-none z-0" />
 
@@ -166,6 +168,7 @@ export default function DashboardLayout({
         {/* Onboarding Tour */}
         <OnboardingTour />
       </div>
-    </BrandProvider>
+      </BrandProvider>
+    </ClientEngagementProvider>
   );
 }

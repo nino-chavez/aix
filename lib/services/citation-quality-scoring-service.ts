@@ -8,6 +8,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { createClient } from '@/lib/supabase/server';
 import { getCitationSourceByDomain } from './citation-source-service';
+import { calculateInternalAuthorityScore } from './internal-authority-service';
 import type {
   CitationQualityScore,
   CitationContext,
@@ -213,12 +214,24 @@ export async function scoreCitation(
   // Get domain authority score
   let domainAuthorityScore = 50; // Default if not found
   try {
+    // Try paid API first (Moz/Ahrefs)
     const citationSource = await getCitationSourceByDomain(citingDomain, organizationId);
     if (citationSource && citationSource.domainAuthority) {
       domainAuthorityScore = citationSource.domainAuthority;
+    } else {
+      // Fallback to internal authority scoring
+      const internalScore = await calculateInternalAuthorityScore(citingDomain, organizationId);
+      domainAuthorityScore = internalScore.totalScore;
     }
   } catch (error) {
     console.warn('[Citation Quality] Could not fetch domain authority:', error);
+    // Use internal scoring as last resort
+    try {
+      const internalScore = await calculateInternalAuthorityScore(citingDomain, organizationId);
+      domainAuthorityScore = internalScore.totalScore;
+    } catch (e) {
+      console.warn('[Citation Quality] Internal scoring also failed:', e);
+    }
   }
 
   // Calculate position score

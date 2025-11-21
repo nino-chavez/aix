@@ -11,6 +11,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { createHash } from 'crypto';
+import { getTrendsData } from './google-trends-service';
 
 // =====================================================
 // Types
@@ -174,10 +175,58 @@ export class QueryVolumeService {
   }
 
   /**
+   * Get Google Trends data for a query
+   * @param queryText - Query text to get trends for
+   * @returns Relative volume (0-100) or null if unavailable
+   */
+  private async getGoogleTrends(queryText: string): Promise<number | null> {
+    try {
+      const trendsData = await getTrendsData(queryText);
+      return trendsData?.relativeVolume ?? null;
+    } catch (error) {
+      console.warn('[Query Volume] Google Trends error:', error);
+      return null;
+    }
+  }
+
+  /**
    * Estimate monthly volume for a query
+   * Updates trends_relative_volume from Google Trends if available
    */
   async estimateVolume(queryId: string): Promise<number> {
     const supabase = await this.getSupabase();
+
+    // Get query text first
+    const { data: queryData, error: queryError } = await supabase
+      .from('query_volume_estimates')
+      .select('query_text, trends_relative_volume')
+      .eq('id', queryId)
+      .single();
+
+    if (queryError || !queryData) {
+      console.error('Error getting query for volume estimation:', queryError);
+      throw queryError || new Error('Query not found');
+    }
+
+    // Fetch Google Trends data if not already cached (or if stale)
+    let trendsVolume = queryData.trends_relative_volume;
+    if (!trendsVolume) {
+      try {
+        trendsVolume = await this.getGoogleTrends(queryData.query_text);
+        if (trendsVolume !== null) {
+          // Update trends_relative_volume in database
+          await supabase
+            .from('query_volume_estimates')
+            .update({ trends_relative_volume: trendsVolume })
+            .eq('id', queryId);
+        }
+      } catch (error) {
+        console.warn('[Query Volume] Error fetching Google Trends:', error);
+        // Continue with estimation without trends data
+      }
+    }
+
+    // Call the database function to estimate volume
     const { data, error } = await supabase.rpc('estimate_monthly_volume', {
       p_query_id: queryId,
     });
