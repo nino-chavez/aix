@@ -34,8 +34,8 @@ clear-cite/
 ## Domains
 
 ### Production
-- `aiq.signalx.studio` - Main application
-- `aiq.signalx.studio/docs` - Documentation (proxied to docs subdirectory)
+- `aix.signalx.studio` - Main application
+- `aix.signalx.studio/docs` - Documentation (proxied to docs subdirectory)
 
 ### Preview
 - Vercel preview deployments

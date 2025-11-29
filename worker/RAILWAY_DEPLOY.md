@@ -1,6 +1,6 @@
 # Railway Deployment Guide
 
-This guide walks you through deploying the AIQ Batch Worker to Railway.
+This guide walks you through deploying the AIX Batch Worker to Railway.
 
 ## Prerequisites
 
@@ -103,7 +103,7 @@ This guide walks you through deploying the AIQ Batch Worker to Railway.
 
 ### Test End-to-End
 
-1. Go to your AIQ app (Vercel deployment)
+1. Go to your AIX app (Vercel deployment)
 2. Create a batch execution with a few test queries
 3. Watch batch status update in real-time
 4. Check Railway logs for processing activity

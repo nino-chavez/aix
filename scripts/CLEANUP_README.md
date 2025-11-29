@@ -52,7 +52,7 @@ npx tsx scripts/cleanup-query-data.ts
 **Example Output:**
 ```
 ╔══════════════════════════════════════════════════════════════╗
-║   AIQ Query and Citation Data Cleanup                      ║
+║   AIX Query and Citation Data Cleanup                      ║
 ╚══════════════════════════════════════════════════════════════╝
 
 ✅ Connected to production database

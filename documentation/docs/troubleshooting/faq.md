@@ -1,16 +1,16 @@
 # Frequently Asked Questions
 
-Quick answers to common questions about AIQ.
+Quick answers to common questions about AIX.
 
 ## General Questions
 
-### What is AIQ?
+### What is AIX?
 
-AIQ is an Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO) analytics platform. It helps you understand how your brand is represented in AI-generated answers from ChatGPT, Claude, Gemini, and other LLMs.
+AIX is an Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO) analytics platform. It helps you understand how your brand is represented in AI-generated answers from ChatGPT, Claude, Gemini, and other LLMs.
 
-### Do I need coding experience to use AIQ?
+### Do I need coding experience to use AIX?
 
-No! AIQ provides a user-friendly dashboard for:
+No! AIX provides a user-friendly dashboard for:
 - Executing queries across multiple LLMs
 - Analyzing citation patterns
 - Tracking brand mentions
@@ -30,9 +30,9 @@ However, developers can extend functionality through the API and custom integrat
 
 Start with Gemini's free tier for testing, then add other providers as needed.
 
-### Can I use AIQ in production?
+### Can I use AIX in production?
 
-Yes! AIQ is production-ready and includes:
+Yes! AIX is production-ready and includes:
 - Multi-organization support
 - Role-based access control
 - Encrypted API key storage
@@ -55,7 +55,7 @@ Yes! AIQ is production-ready and includes:
 
 ### Do I need my own Supabase account?
 
-Yes. AIQ uses Supabase for:
+Yes. AIX uses Supabase for:
 - PostgreSQL database
 - Real-time subscriptions
 - Row-level security
@@ -65,7 +65,7 @@ The free tier is sufficient for most use cases (500MB database, 50,000 monthly a
 
 ### Can I use a different database?
 
-Currently, AIQ is built specifically for Supabase/PostgreSQL. Support for other databases would require significant refactoring.
+Currently, AIX is built specifically for Supabase/PostgreSQL. Support for other databases would require significant refactoring.
 
 ## Features & Capabilities
 
@@ -86,7 +86,7 @@ Yes! Execute the same query across multiple providers simultaneously and compare
 - Response quality
 - Latency and cost
 
-### Does AIQ track costs automatically?
+### Does AIX track costs automatically?
 
 Yes. Every query execution tracks:
 - Input/output tokens
@@ -188,7 +188,7 @@ ORDER BY citation_count DESC;
 
 ### Can I integrate with other tools?
 
-AIQ includes API routes that can be called from:
+AIX includes API routes that can be called from:
 - Zapier/Make (webhooks)
 - Custom scripts (API calls)
 - Other applications (REST API)
@@ -260,9 +260,9 @@ No application-level costs, but consider:
    - Screenshots/error messages
    - Environment details
 
-### Can I contribute to AIQ?
+### Can I contribute to AIX?
 
-Yes! AIQ is open source. Contributions welcome:
+Yes! AIX is open source. Contributions welcome:
 - Bug fixes
 - New features
 - Documentation improvements

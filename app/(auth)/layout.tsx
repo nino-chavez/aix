@@ -25,7 +25,7 @@ export default function AuthLayout({
               SIGNAL X STUDIO
             </div>
             <h1 className="text-4xl font-bold mb-2 bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent">
-              AIQ
+              AIX
             </h1>
             <p className="text-white/50 text-xs">
               Measure Your AI Visibility

@@ -15,7 +15,7 @@ import { calculateAEOScoreBreakdown } from '@/lib/services/aeo-score-service';
 import { calculateCompetitiveBenchmarkBreakdown } from '@/lib/services/competitive-analysis-service';
 
 export const metadata = {
-  title: 'AEO Assessment | AIQ',
+  title: 'AEO Assessment | AIX',
   description: 'View your Answer Engine Optimization readiness score and competitive benchmark',
 };
 

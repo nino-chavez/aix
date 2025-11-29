@@ -12,8 +12,8 @@ const baseUrl = isProduction ? '/docs/' : '/';
 const url = isProduction ? 'https://aiq.signalx.studio' : 'https://aiq-docs.vercel.app';
 
 const config: Config = {
-  title: 'AIQ',
-  tagline: 'Answer Intelligence Quotient - Measure Your AI Visibility',
+  title: 'AIX',
+  tagline: 'Answer Intelligence Experience - Measure Your AI Visibility',
   favicon: 'img/favicon.ico',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
@@ -28,7 +28,7 @@ const config: Config = {
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
   organizationName: 'signal-x-studio', // Usually your GitHub org/user name.
-  projectName: 'aiq', // Usually your repo name.
+  projectName: 'aix', // Usually your repo name.
 
   onBrokenLinks: 'warn', // Allow broken links during initial documentation phase
 
@@ -48,7 +48,7 @@ const config: Config = {
           routeBasePath: '/', // Docs at root of baseUrl (no extra /docs/ prefix)
           sidebarPath: './sidebars.ts',
           editUrl:
-            'https://github.com/signal-x-studio/aiq/tree/main/documentation/',
+            'https://github.com/signal-x-studio/aix/tree/main/documentation/',
         },
         blog: false, // Disable blog
         theme: {
@@ -73,9 +73,9 @@ const config: Config = {
       },
     },
     navbar: {
-      title: 'AIQ',
+      title: 'AIX',
       logo: {
-        alt: 'AIQ Logo',
+        alt: 'AIX Logo',
         src: 'img/logo.svg',
       },
       hideOnScroll: true, // Modern UX: hide navbar on scroll down
@@ -87,7 +87,7 @@ const config: Config = {
           label: 'Docs',
         },
         {
-          href: 'https://aiq.signalx.studio',
+          href: 'https://aix.signalx.studio',
           label: 'Launch App',
           position: 'left',
         },
@@ -96,7 +96,7 @@ const config: Config = {
           position: 'right',
         },
         {
-          href: 'https://github.com/signal-x-studio/aiq',
+          href: 'https://github.com/signal-x-studio/aix',
           label: 'GitHub',
           position: 'right',
         },
@@ -127,11 +127,11 @@ const config: Config = {
           items: [
             {
               label: 'Launch App',
-              href: 'https://aiq.signalx.studio',
+              href: 'https://aix.signalx.studio',
             },
             {
               label: 'Pricing',
-              href: 'https://aiq.signalx.studio/#pricing',
+              href: 'https://aix.signalx.studio/#pricing',
             },
           ],
         },
@@ -140,20 +140,20 @@ const config: Config = {
           items: [
             {
               label: 'GitHub',
-              href: 'https://github.com/signal-x-studio/aiq',
+              href: 'https://github.com/signal-x-studio/aix',
             },
             {
               label: 'Issues',
-              href: 'https://github.com/signal-x-studio/aiq/issues',
+              href: 'https://github.com/signal-x-studio/aix/issues',
             },
             {
               label: 'Discussions',
-              href: 'https://github.com/signal-x-studio/aiq/discussions',
+              href: 'https://github.com/signal-x-studio/aix/discussions',
             },
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} AIQ by Signal X Studio. Built with Docusaurus.`,
+      copyright: `Copyright © ${new Date().getFullYear()} AIX by Signal X Studio. Built with Docusaurus.`,
     },
     prism: {
       theme: prismThemes.github,

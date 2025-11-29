@@ -1,6 +1,6 @@
 /**
  * Navigation Configuration
- * Centralized navigation structure for AIQ application
+ * Centralized navigation structure for AIX application
  */
 
 import {

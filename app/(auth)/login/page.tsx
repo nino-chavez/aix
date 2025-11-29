@@ -2,8 +2,8 @@ import { Suspense } from 'react';
 import { LoginForm } from '@/components/auth/LoginForm';
 
 export const metadata = {
-  title: 'Sign In | AIQ',
-  description: 'Sign in to your AIQ account',
+  title: 'Sign In | AIX',
+  description: 'Sign in to your AIX account',
 };
 
 export default function LoginPage() {

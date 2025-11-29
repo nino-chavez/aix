@@ -15,7 +15,7 @@ export default function Home() {
             SIGNAL X STUDIO
           </div>
           <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-6 leading-tight bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent">
-            AIQ
+            AIX
           </h1>
           <p className="text-2xl sm:text-3xl text-white/70 font-normal max-w-2xl">
             Internal platform for consultants to deliver AEO Readiness assessments and drive $475k-$1.45M client engagements.
@@ -89,7 +89,7 @@ export default function Home() {
               </svg>
             </a>
             <a
-              href="https://aiq.signalx.studio/docs"
+              href="https://aix.signalx.studio/docs"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center px-8 py-4 border border-white/10 rounded-lg text-white/70 font-medium transition-all duration-200 hover:text-white/90 hover:border-white/20"
@@ -102,7 +102,7 @@ export default function Home() {
             </a>
           </div>
           <p className="text-sm text-white/40">
-            Built by Signal X Studio
+            Part of the <a href="https://signalx.studio#ix-suite" className="text-white/50 hover:text-white/70 transition-colors">IX Suite</a> by Signal X Studio
           </p>
         </div>
       </main>

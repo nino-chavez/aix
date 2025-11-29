@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * AIQ Query and Citation Data Cleanup Script
+ * AIX Query and Citation Data Cleanup Script
  *
  * Purpose: Clean up query execution history to test new citation extraction fixes
  *
@@ -92,7 +92,7 @@ async function askConfirmation(message: string): Promise<boolean> {
 
 async function cleanup() {
   console.log('╔══════════════════════════════════════════════════════════════╗');
-  console.log('║   AIQ Query and Citation Data Cleanup                      ║');
+  console.log('║   AIX Query and Citation Data Cleanup                      ║');
   console.log('╚══════════════════════════════════════════════════════════════╝');
   console.log('');
 

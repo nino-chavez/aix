@@ -13,6 +13,7 @@ import {
   FileText,
   Eye,
   ArrowRight,
+  Search,
 } from 'lucide-react';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
@@ -84,6 +85,15 @@ const settingsSections = [
     href: '/dashboard/settings/views',
     color: 'from-teal-500/20 to-cyan-600/20',
     iconColor: 'text-teal-400',
+  },
+  {
+    id: 'search-console',
+    icon: Search,
+    title: 'Search Console',
+    description: 'Connect Google Search Console to fetch search query data',
+    href: '/dashboard/settings/search-console',
+    color: 'from-amber-500/20 to-orange-600/20',
+    iconColor: 'text-amber-400',
   },
 ];
 

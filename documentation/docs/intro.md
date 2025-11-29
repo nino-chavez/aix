@@ -4,13 +4,13 @@ sidebar_position: 1
 
 # Introduction
 
-Welcome to **AIQ (Answer Intelligence Quotient)** – the AI answer intelligence platform that helps you measure and improve your brand's visibility in AI-generated answers.
+Welcome to **AIX (Answer Intelligence Experience)** – the AI answer intelligence platform that helps you measure and improve your brand's visibility in AI-generated answers.
 
 *Formerly known as Clear Cite*
 
-## What is AIQ?
+## What is AIX?
 
-AIQ is a powerful platform that helps you:
+AIX is a powerful platform that helps you:
 
 - **Discover** what questions consumers are asking AI assistants
 - **Execute** queries across multiple LLM providers (Claude, GPT-4, Gemini, Perplexity)
@@ -26,7 +26,7 @@ As AI assistants become the primary way people search for information, tradition
 
 **The Problem**: Before AI assistants mention your brand, consumers search for solutions to their problems. If your domain isn't cited during this "pre-brand awareness" phase, you miss critical opportunities.
 
-**The Solution**: AIQ helps you measure your Answer Intelligence Quotient – a quantifiable score of your brand's visibility in AI answers. Track citations, benchmark competitors, and optimize your AI presence.
+**The Solution**: AIX helps you measure your Answer Intelligence Experience – a quantifiable score of your brand's visibility in AI answers. Track citations, benchmark competitors, and optimize your AI presence.
 
 ## Key Features
 
@@ -80,7 +80,7 @@ Track which domains get cited:
 
 ## How It Works
 
-AIQ combines:
+AIX combines:
 1. **AI Query Generation**: Claude generates queries based on your industry and focus
 2. **Multi-LLM Execution**: Queries run across multiple AI providers in parallel
 3. **Citation Extraction**: Automatically extracts and tracks cited URLs
@@ -97,9 +97,9 @@ Ready to start optimizing for Answer Engines? Follow these guides:
 
 ## Need Help?
 
-- **GitHub Issues**: [Report bugs or request features](https://github.com/signal-x-studio/aiq/issues)
+- **GitHub Issues**: [Report bugs or request features](https://github.com/signal-x-studio/aix/issues)
 - **Documentation**: Browse the guides in the sidebar
-- **Main App**: [Launch AIQ](https://aiq.signalx.studio)
+- **Main App**: [Launch AIX](https://aix.signalx.studio)
 
 ---
 

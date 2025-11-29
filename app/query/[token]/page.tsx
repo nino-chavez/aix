@@ -136,6 +136,6 @@ function ErrorView({ message }: { message: string }) {
 }
 
 export const metadata = {
-  title: 'Shared Query - AIQ',
+  title: 'Shared Query - AIX',
   description: 'View shared query results',
 };

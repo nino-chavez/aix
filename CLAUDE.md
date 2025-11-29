@@ -1,23 +1,23 @@
-# AIQ Development Instructions
+# AIX Development Instructions
 
 **AI Answer Intelligence Platform**
 **Stack:** Next.js 15, TypeScript, Supabase, Tailwind CSS
 
-This document provides development instructions for AI coding assistants working on the AIQ platform.
+This document provides development instructions for AI coding assistants working on the AIX platform.
 
 ## Project Overview
 
-AIQ (Answer Intelligence Quotient) is an AI visibility measurement platform that helps brands understand how they appear in AI-generated answers across multiple LLMs (Claude, GPT-4, Gemini, Perplexity).
+AIX (Answer Intelligence Experience) is an AI visibility measurement platform that helps brands understand how they appear in AI-generated answers across multiple LLMs (Claude, GPT-4, Gemini, Perplexity).
 
 **Current Status:** Phase 22+ (Platform Unification - Implementation Ready)
-**Strategic Decision:** Enhance AIQ with SemanticIQ's superior query generation logic (see docs/strategy/README.md)
+**Strategic Decision:** Enhance AIX with SemanticIQ's superior query generation logic (see docs/strategy/README.md)
 
 ## Agent Operating System
 
 **Version:** 3.0.0
 **Framework:** Multi-Mode Workflow System + Intent-Driven Engineering
 
-AIQ uses a unified Agent-OS for token-optimized, autonomous development with light human supervision.
+AIX uses a unified Agent-OS for token-optimized, autonomous development with light human supervision.
 
 ### Workflow Modes
 
@@ -90,13 +90,13 @@ context:
 
 ### Overview
 
-ALL development work must align with AIQ's strategic positioning, business model, and platform roadmap. Non-compliance triggers auto-rollback.
+ALL development work must align with AIX's strategic positioning, business model, and platform roadmap. Non-compliance triggers auto-rollback.
 
 ### Strategic Documents (MUST READ Before Starting Work)
 
 **Business Strategy:**
 1. **Strategic Overview** (`docs/strategy/00_STRATEGIC_OVERVIEW.md`)
-   - AIQ is an **internal consulting platform** (NOT client-facing SaaS)
+   - AIX is an **internal consulting platform** (NOT client-facing SaaS)
    - Service generation engine ($475k-$1.45M engagements per client)
    - AEO Readiness Score framework (0-100 with 4 weighted dimensions)
    - Consultant-mediated (NOT client self-service)
@@ -132,7 +132,7 @@ ALL development work must align with AIQ's strategic positioning, business model
 - [ ] Read relevant section of STRATEGIC_OVERVIEW.md
 - [ ] Verify feature aligns with "Internal Consulting Platform" positioning
 - [ ] Check feature supports consultant workflow (NOT client self-service)
-- [ ] Confirm feature does NOT position AIQ as SaaS product
+- [ ] Confirm feature does NOT position AIX as SaaS product
 - [ ] Verify feature enhances AEO Readiness Score framework
 
 #### Roadmap & Phase Scope
@@ -185,7 +185,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 - Client self-service signup flows
 - Public subscription pricing pages
 - Self-service client dashboards
-- Features positioning AIQ as SaaS product
+- Features positioning AIX as SaaS product
 - Competing with Profound AI positioning
 - Standalone tool without consultant mediation
 
@@ -229,23 +229,23 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 **This workflow MUST be supported by all features:**
 
 ```
-1. Consultant logs into AIQ
+1. Consultant logs into AIX
 2. Creates new client assessment
 3. Inputs client domain + competitors
-4. AIQ runs multi-LLM queries (Claude, GPT-4, Gemini, Perplexity)
-5. AIQ calculates AEO Readiness Score (0-100)
+4. AIX runs multi-LLM queries (Claude, GPT-4, Gemini, Perplexity)
+5. AIX calculates AEO Readiness Score (0-100)
    - Visibility: 30%
    - Content Readiness: 25%
    - Data Quality: 25%
    - AI Optimization: 20%
-6. AIQ generates competitive benchmark (#X of N)
-7. AIQ identifies service gaps ($100k-$300k opportunity)
+6. AIX generates competitive benchmark (#X of N)
+7. AIX identifies service gaps ($100k-$300k opportunity)
 8. Consultant reviews results
 9. Consultant generates white-label PDF report
 10. Consultant presents to client
 11. Client approves service engagement
-12. Consultant delivers services using AIQ
-13. AIQ tracks before/after metrics to prove ROI
+12. Consultant delivers services using AIX
+13. AIX tracks before/after metrics to prove ROI
 ```
 
 ### Compliance Enforcement
@@ -643,7 +643,7 @@ __tests__/
 ### Platform Unification (Phase 22+)
 **Status:** ✅ Strategy Complete, Ready for Implementation
 
-**Decision:** Keep AIQ (Next.js/TypeScript) and enhance with SemanticIQ's superior features
+**Decision:** Keep AIX (Next.js/TypeScript) and enhance with SemanticIQ's superior features
 **Timeline:** 12 weeks to production-ready unified platform
 **See:** docs/strategy/README.md for complete strategy
 

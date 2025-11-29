@@ -103,7 +103,7 @@ function HomePageContent(): ReactNode {
               letterSpacing: '0.05em',
               color: '#5B7CFF'
             }}>
-              AIQ DOCUMENTATION
+              AIX DOCUMENTATION
             </div>
 
             <Heading as="h1" style={{
@@ -116,7 +116,7 @@ function HomePageContent(): ReactNode {
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text'
             }}>
-              Everything you need to master AIQ
+              Everything you need to master AIX
             </Heading>
 
             <p style={{
@@ -137,14 +137,14 @@ function HomePageContent(): ReactNode {
               {
                 icon: <RocketIcon />,
                 title: 'Quick Start',
-                description: 'Get up and running with AIQ in under 5 minutes',
+                description: 'Get up and running with AIX in under 5 minutes',
                 link: '/getting-started/quick-start',
                 badge: 'Start Here'
               },
               {
                 icon: <BookIcon />,
                 title: 'User Guide',
-                description: 'Learn how to use every feature of the AIQ platform',
+                description: 'Learn how to use every feature of the AIX platform',
                 link: '/category/user-guide'
               },
               {
@@ -355,12 +355,12 @@ function HomePageContent(): ReactNode {
               maxWidth: '600px',
               margin: '0 auto 2rem'
             }}>
-              Launch AIQ and start measuring your Answer Intelligence Quotient today.
+              Launch AIX and start measuring your Answer Intelligence Experience today.
             </p>
 
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
               <a
-                href="https://aiq.signalx.studio/dashboard/analytics"
+                href="https://aix.signalx.studio/dashboard/analytics"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -377,7 +377,7 @@ function HomePageContent(): ReactNode {
                 }}
                 className="primary-button"
               >
-                Launch AIQ
+                Launch AIX
                 <svg style={{ width: '16px', height: '16px', marginLeft: '0.5rem' }} viewBox="0 0 16 16" fill="none">
                   <path d="M6 3l5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
@@ -444,7 +444,7 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title="Documentation"
-      description="Comprehensive documentation for AIQ - Answer Intelligence Quotient platform">
+      description="Comprehensive documentation for AIX - Answer Intelligence Experience platform">
       <HomePageContent />
     </Layout>
   );

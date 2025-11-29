@@ -1,8 +1,8 @@
-# AIQ Agent Configuration
+# AIX Agent Configuration
 
-**Specialized AI Agents for AIQ Development**
+**Specialized AI Agents for AIX Development**
 
-This document defines the specialized agents available for the AIQ platform development, when to invoke them, and their capabilities.
+This document defines the specialized agents available for the AIX platform development, when to invoke them, and their capabilities.
 
 ## Agent Invocation
 

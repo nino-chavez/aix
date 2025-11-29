@@ -1,4 +1,4 @@
-# AIQ Batch Worker
+# AIX Batch Worker
 
 Background worker service for processing batch query executions using pg-boss (PostgreSQL-based job queue).
 
